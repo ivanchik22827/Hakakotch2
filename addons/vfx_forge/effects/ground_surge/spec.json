@@ -1,0 +1,94 @@
+{
+  "id": "ground_surge",
+  "label": "Ground surge",
+  "script": "res://addons/vfx_forge/effects/ground_surge/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Radius",
+      "type": "float",
+      "default": 3.0,
+      "min": 0.25,
+      "max": 30,
+      "step": 0.05
+    },
+    {
+      "key": "height",
+      "label": "Stone height",
+      "type": "float",
+      "default": 1.47,
+      "min": 0.05,
+      "max": 15,
+      "step": 0.01
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 2.65,
+      "min": 0.3,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "wave_color",
+      "label": "Wave and ember color",
+      "type": "color",
+      "default": [
+        1.0,
+        0.65,
+        0.25,
+        1.0
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "stone_color",
+      "label": "Stone color",
+      "type": "color",
+      "default": [
+        0.255,
+        0.206,
+        0.152,
+        1.0
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.005
+    },
+    {
+      "key": "dust_color",
+      "label": "Dust color",
+      "type": "color",
+      "default": [
+        0.73,
+        0.5,
+        0.25,
+        1.0
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "wave_intensity",
+      "label": "Wave intensity",
+      "type": "float",
+      "default": 1.0,
+      "min": 0,
+      "max": 2.5,
+      "step": 0.05
+    },
+    {
+      "key": "dust_density",
+      "label": "Dust opacity",
+      "type": "float",
+      "default": 1.0,
+      "min": 0,
+      "max": 2.0,
+      "step": 0.05
+    }
+  ]
+}

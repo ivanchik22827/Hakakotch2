@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "type": "magic_fx_dome",
+  "params": {
+    "radius": 2.55,
+    "height": 1.62,
+    "duration": 1.48,
+    "primary": [
+      0.12,
+      0.87,
+      0.72,
+      1
+    ],
+    "accent": [
+      0.9,
+      1,
+      0.63,
+      1
+    ],
+    "ray_count": 18,
+    "impact_fraction": 0.27,
+    "ground_reach": 1.35
+  }
+}

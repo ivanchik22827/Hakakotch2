@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "type": "fire_plume",
+  "params": {
+    "scale": 1,
+    "duration": 2.6,
+    "stylization": 0.42,
+    "smoke_density": 0.88,
+    "fire_color": [
+      1,
+      0.32,
+      0.065,
+      1
+    ],
+    "smoke_color": [
+      0.33,
+      0.3,
+      0.29,
+      1
+    ]
+  }
+}

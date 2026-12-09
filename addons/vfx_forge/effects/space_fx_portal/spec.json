@@ -1,0 +1,57 @@
+{
+  "id": "space_fx_portal",
+  "label": "Orrery Gate",
+  "script": "res://addons/vfx_forge/effects/space_fx_portal/effect.gd",
+  "parameters": [
+    {
+      "key": "height",
+      "label": "Opening height",
+      "type": "float",
+      "default": 2.4,
+      "min": 0.2,
+      "max": 12,
+      "step": 0.05
+    },
+    {
+      "key": "radius",
+      "label": "Effect radius",
+      "type": "float",
+      "default": 2,
+      "min": 0.2,
+      "max": 12,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 4.8,
+      "min": 0.3,
+      "max": 16,
+      "step": 0.05
+    },
+    {
+      "key": "color",
+      "label": "Energy tint",
+      "type": "color",
+      "default": [
+        0.19,
+        0.72,
+        1,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "turns",
+      "label": "Throat spiral turns",
+      "type": "float",
+      "default": 1.7,
+      "min": 0.25,
+      "max": 5,
+      "step": 0.005
+    }
+  ]
+}

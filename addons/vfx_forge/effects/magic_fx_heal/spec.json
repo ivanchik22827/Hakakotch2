@@ -1,0 +1,98 @@
+{
+  "id": "magic_fx_heal",
+  "label": "Verdant Renewal",
+  "script": "res://addons/vfx_forge/effects/magic_fx_heal/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Aura radius",
+      "type": "float",
+      "default": 1.45,
+      "min": 0.25,
+      "max": 7,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Mote rise height",
+      "type": "float",
+      "default": 3,
+      "min": 0.5,
+      "max": 10,
+      "step": 0.01
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 3.2,
+      "min": 0.5,
+      "max": 16,
+      "step": 0.05
+    },
+    {
+      "key": "primary",
+      "label": "Aura and motes",
+      "type": "color",
+      "default": [
+        0.24,
+        0.95,
+        0.44,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "accent",
+      "label": "Healing crosses",
+      "type": "color",
+      "default": [
+        1,
+        0.95,
+        0.5,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "mote_count",
+      "label": "Mote count",
+      "type": "int",
+      "default": 24,
+      "min": 6,
+      "max": 48,
+      "step": 1
+    },
+    {
+      "key": "lift_cycles",
+      "label": "Lift cycles",
+      "type": "float",
+      "default": 1.3,
+      "min": 0.5,
+      "max": 4,
+      "step": 0.01
+    },
+    {
+      "key": "sway",
+      "label": "Lateral sway",
+      "type": "float",
+      "default": 0.38,
+      "min": 0,
+      "max": 0.8,
+      "step": 0.01
+    },
+    {
+      "key": "breath_count",
+      "label": "Ground pulse count",
+      "type": "int",
+      "default": 3,
+      "min": 1,
+      "max": 5,
+      "step": 1
+    }
+  ]
+}

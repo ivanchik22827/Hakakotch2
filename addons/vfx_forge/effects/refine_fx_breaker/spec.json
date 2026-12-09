@@ -1,0 +1,92 @@
+{
+  "id": "refine_fx_breaker",
+  "label": "Breaker Strike",
+  "script": "res://addons/vfx_forge/effects/refine_fx_breaker/effect.gd",
+  "parameters": [
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 0.65,
+      "min": 0.2,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "key": "start",
+      "label": "Source",
+      "type": "vector3",
+      "default": [
+        -2.5,
+        2.65,
+        -0.24
+      ],
+      "min": -1000,
+      "max": 1000,
+      "step": 0.05
+    },
+    {
+      "key": "end",
+      "label": "Contact",
+      "type": "vector3",
+      "default": [
+        1.85,
+        0.18,
+        0.18
+      ],
+      "min": -1000,
+      "max": 1000,
+      "step": 0.05
+    },
+    {
+      "key": "width",
+      "label": "Channel width",
+      "type": "float",
+      "default": 0.078,
+      "min": 0.01,
+      "max": 0.6,
+      "step": 0.01
+    },
+    {
+      "key": "jaggedness",
+      "label": "Lateral bend",
+      "type": "float",
+      "default": 0.49,
+      "min": 0,
+      "max": 5,
+      "step": 0.01
+    },
+    {
+      "key": "color",
+      "label": "Ion color",
+      "type": "color",
+      "default": [
+        0.39,
+        0.74,
+        1,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "branch_count",
+      "label": "Forks",
+      "type": "int",
+      "default": 5,
+      "min": 0,
+      "max": 9,
+      "step": 1
+    },
+    {
+      "key": "seed",
+      "label": "Channel seed",
+      "type": "int",
+      "default": 4623,
+      "min": 0,
+      "max": 65535,
+      "step": 1
+    }
+  ]
+}

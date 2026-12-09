@@ -1,0 +1,66 @@
+{
+  "id": "aoe",
+  "label": "Radial shockwave",
+  "script": "res://addons/vfx_forge/effects/aoe/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Radius",
+      "type": "float",
+      "default": 3.6,
+      "min": 0.25,
+      "max": 50,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 0.84,
+      "min": 0.2,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "charge_fraction",
+      "label": "Charge fraction",
+      "type": "float",
+      "default": 0.28,
+      "min": 0.12,
+      "max": 0.7,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Maximum height",
+      "type": "float",
+      "default": 1.25,
+      "min": 0.05,
+      "max": 20,
+      "step": 0.05
+    },
+    {
+      "key": "spark_count",
+      "label": "Spark count",
+      "type": "int",
+      "default": 28,
+      "min": 0,
+      "max": 64,
+      "step": 1
+    },
+    {
+      "key": "color",
+      "label": "Color",
+      "type": "color",
+      "default": [
+        1,
+        0.31,
+        0.075,
+        0.95
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}

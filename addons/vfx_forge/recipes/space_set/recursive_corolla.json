@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "type": "space_fx_flower",
+  "params": {
+    "radius": 2,
+    "duration": 4.7,
+    "color": [
+      1,
+      0.21,
+      0.57,
+      1
+    ],
+    "petals": 7
+  }
+}

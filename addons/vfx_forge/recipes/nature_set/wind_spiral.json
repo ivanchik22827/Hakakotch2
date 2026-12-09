@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "type": "nature_fx_wind",
+  "params": {
+    "mode": 0,
+    "radius": 1.88,
+    "height": 3.18,
+    "duration": 3.65,
+    "count": 42,
+    "tint": [
+      0.4,
+      0.78,
+      0.68,
+      1
+    ],
+    "highlight": [
+      0.85,
+      0.98,
+      0.81,
+      1
+    ],
+    "seed": 404,
+    "heading": 0,
+    "turns": 1.82,
+    "gust": 0.83,
+    "dust_density": 0.72
+  }
+}

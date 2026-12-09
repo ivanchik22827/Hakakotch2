@@ -1,0 +1,4126 @@
+{
+  "version": 1,
+  "effects": [
+    {
+      "id": "binbun_beam__base_beam_vfx",
+      "pack": "Binbun Beam",
+      "pack_id": "binbun_beam",
+      "name": "Base beam vfx",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/beam_vfx/effects/base/base_beam_vfx.tscn",
+      "group": "character",
+      "tags": [
+        "beam",
+        "character"
+      ]
+    },
+    {
+      "id": "binbun_loot__loot_vfx_common",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Loot vfx common",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/floating/loot_vfx_common.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__loot_vfx_epic",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Loot vfx epic",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/floating/loot_vfx_epic.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__loot_vfx_legendary",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Loot vfx legendary",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/floating/loot_vfx_legendary.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__loot_vfx_mythic",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Loot vfx mythic",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/floating/loot_vfx_mythic.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__loot_vfx_rare",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Loot vfx rare",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/floating/loot_vfx_rare.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__loot_vfx_uncommon",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Loot vfx uncommon",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/floating/loot_vfx_uncommon.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "loot"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_area_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Area 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Area_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_area_transparent_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Area Transparent 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Area_Transparent_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_mesh_surface_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Mesh Surface 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Mesh_Surface_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_mesh_surface_transparent_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Mesh Surface Transparent 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Mesh_Surface_Transparent_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_single_transparent_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Single Transparent 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Single_Transparent_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_single_transparent_01_infinite",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Single Transparent 01 Infinite",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Single_Transparent_01_Infinite.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_skinned_mesh_surface_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Skinned Mesh Surface 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Skinned_Mesh_Surface_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_skinned_mesh_surface_transparent_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Skinned Mesh Surface Transparent 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Skinned_Mesh_Surface_Transparent_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_sphere_surface_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Sphere Surface 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Sphere_Surface_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_sphere_surface_01_small",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Sphere Surface 01 Small",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Sphere_Surface_01_Small.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_sphere_surface_02_lava",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Sphere Surface 02 Lava",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Sphere_Surface_02_Lava.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_sphere_surface_transparent_01",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Sphere Surface Transparent 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Sphere_Surface_Transparent_01.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_bubbles_sphere_surface_transparent_01_small",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Bubbles Sphere Surface Transparent 01 Small",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/VFX/Particles/VFX_Bubbles_Sphere_Surface_Transparent_01_Small.tscn",
+      "group": "character",
+      "tags": [
+        "bubble",
+        "character",
+        "small"
+      ]
+    },
+    {
+      "id": "emberset__loot_beam_rare",
+      "pack": "Emberset",
+      "pack_id": "emberset",
+      "name": "Loot beam rare",
+      "scene": "res://addons/vfx_pack_manager/packs/emberset/addons/emberset/effects/loot/loot_beam_rare.tscn",
+      "group": "character",
+      "tags": [
+        "beam",
+        "character",
+        "loot"
+      ]
+    },
+    {
+      "id": "reeboo_status__armor_up",
+      "pack": "REEBOO Status Effects",
+      "pack_id": "reeboo_status",
+      "name": "Armor up",
+      "scene": "res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/status_effects/armor_up.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "status"
+      ]
+    },
+    {
+      "id": "reeboo_status__buff_gain",
+      "pack": "REEBOO Status Effects",
+      "pack_id": "reeboo_status",
+      "name": "Buff gain",
+      "scene": "res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/status_effects/buff_gain.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "status"
+      ]
+    },
+    {
+      "id": "reeboo_status__poisoned",
+      "pack": "REEBOO Status Effects",
+      "pack_id": "reeboo_status",
+      "name": "Poisoned",
+      "scene": "res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/status_effects/poisoned.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "poison",
+        "status"
+      ]
+    },
+    {
+      "id": "reeboo_stylized__hit_spark",
+      "pack": "REEBOO Stylized VFX",
+      "pack_id": "reeboo_stylized",
+      "name": "Hit spark",
+      "scene": "res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/effects/hit_spark.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "spark"
+      ]
+    },
+    {
+      "id": "reeboo_stylized__pickup_sparkle",
+      "pack": "REEBOO Stylized VFX",
+      "pack_id": "reeboo_stylized",
+      "name": "Pickup sparkle",
+      "scene": "res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/effects/pickup_sparkle.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "spark"
+      ]
+    },
+    {
+      "id": "reeboo_stylized__slash",
+      "pack": "REEBOO Stylized VFX",
+      "pack_id": "reeboo_stylized",
+      "name": "Slash",
+      "scene": "res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/effects/slash.tscn",
+      "group": "character",
+      "tags": [
+        "character"
+      ]
+    },
+    {
+      "id": "shield__main",
+      "pack": "Shield",
+      "pack_id": "shield",
+      "name": "Main",
+      "scene": "res://addons/vfx_pack_manager/packs/shield/main.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "shield"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_monster_01",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Monster 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_01.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_monster_02",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Monster 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_02.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_monster_03",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Monster 03",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_03.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_monster_04",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Monster 04",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_04.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_tentacle_arm_01",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Tentacle Arm 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_01.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_tentacle_arm_02",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Tentacle Arm 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_02.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_tentacle_arm_03",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Tentacle Arm 03",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_03.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_goo_tentacle_arm_04",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Goo Tentacle Arm 04",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_04.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "goo",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_cosmos",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Cosmos",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Cosmos.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_dark",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Dark",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Dark.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_earth",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Earth",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Earth.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_electric",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Electric",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Electric.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_fire",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Fire",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Fire.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "fire",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_ice",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Ice",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Ice.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "ice",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_nature",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Nature",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Nature.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "nature",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_sound",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Sound",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Sound.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_void",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Void",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Void.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "trail"
+      ]
+    },
+    {
+      "id": "vefects_trails__vfx_trail_water",
+      "pack": "Trails",
+      "pack_id": "vefects_trails",
+      "name": "Trail Water",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Trails VFX/VFX/Particles/VFX_Trail_Water.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "trail",
+        "water"
+      ]
+    },
+    {
+      "id": "lightning__lightning_aura",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning aura",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_aura.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "lightning"
+      ]
+    },
+    {
+      "id": "lightning__lightning_ball",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning ball",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_ball.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "lightning"
+      ]
+    },
+    {
+      "id": "lightning__lightning_beam",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning beam",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_beam.tscn",
+      "group": "character",
+      "tags": [
+        "beam",
+        "character",
+        "lightning"
+      ]
+    },
+    {
+      "id": "lightning__lightning_travel",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning travel",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_travel.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "lightning"
+      ]
+    },
+    {
+      "id": "lightning__lightning_whip",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning whip",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_whip.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "lightning"
+      ]
+    },
+    {
+      "id": "vefects_zap__vfx_zap_01_red",
+      "pack": "Zap",
+      "pack_id": "vefects_zap",
+      "name": "Zap 01 Red",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_01_Red.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "zap"
+      ]
+    },
+    {
+      "id": "vefects_zap__vfx_zap_02_blue",
+      "pack": "Zap",
+      "pack_id": "vefects_zap",
+      "name": "Zap 02 Blue",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_02_Blue.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "zap"
+      ]
+    },
+    {
+      "id": "vefects_zap__vfx_zap_03_yellow",
+      "pack": "Zap",
+      "pack_id": "vefects_zap",
+      "name": "Zap 03 Yellow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_03_Yellow.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "zap"
+      ]
+    },
+    {
+      "id": "vefects_zap__vfx_zap_04_green",
+      "pack": "Zap",
+      "pack_id": "vefects_zap",
+      "name": "Zap 04 Green",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_04_Green.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "zap"
+      ]
+    },
+    {
+      "id": "vefects_zap__vfx_zap_05_purple",
+      "pack": "Zap",
+      "pack_id": "vefects_zap",
+      "name": "Zap 05 Purple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_05_Purple.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "zap"
+      ]
+    },
+    {
+      "id": "vefects_zap__vfx_zap_06_white",
+      "pack": "Zap",
+      "pack_id": "vefects_zap",
+      "name": "Zap 06 White",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_06_White.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "zap"
+      ]
+    },
+    {
+      "id": "vefects_zap__vfx_zap_07_black",
+      "pack": "Zap",
+      "pack_id": "vefects_zap",
+      "name": "Zap 07 Black",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_07_Black.tscn",
+      "group": "character",
+      "tags": [
+        "character",
+        "zap"
+      ]
+    },
+    {
+      "id": "binbun_loot__ground_loot_vfx_common",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Ground loot vfx common",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/ground/ground_loot_vfx_common.tscn",
+      "group": "level",
+      "tags": [
+        "ground",
+        "level",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__ground_loot_vfx_epic",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Ground loot vfx epic",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/ground/ground_loot_vfx_epic.tscn",
+      "group": "level",
+      "tags": [
+        "ground",
+        "level",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__ground_loot_vfx_legendary",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Ground loot vfx legendary",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/ground/ground_loot_vfx_legendary.tscn",
+      "group": "level",
+      "tags": [
+        "ground",
+        "level",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__ground_loot_vfx_mythic",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Ground loot vfx mythic",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/ground/ground_loot_vfx_mythic.tscn",
+      "group": "level",
+      "tags": [
+        "ground",
+        "level",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__ground_loot_vfx_rare",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Ground loot vfx rare",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/ground/ground_loot_vfx_rare.tscn",
+      "group": "level",
+      "tags": [
+        "ground",
+        "level",
+        "loot"
+      ]
+    },
+    {
+      "id": "binbun_loot__ground_loot_vfx_uncommon",
+      "pack": "Binbun Loot",
+      "pack_id": "binbun_loot",
+      "name": "Ground loot vfx uncommon",
+      "scene": "res://addons/vfx_pack_manager/packs/binbun/assets/BinbunVFX/loot_effects/effects/ground/ground_loot_vfx_uncommon.tscn",
+      "group": "level",
+      "tags": [
+        "ground",
+        "level",
+        "loot"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_1s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_2s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_big_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion Big 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_Big_2s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_big_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion Big 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_Big_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_small_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion Small 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_Small_2s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_distortion_small_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 Distortion Small 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_01_Distortion_Small_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_1s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_2s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_big_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White Big 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_Big_2s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_big_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White Big 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_Big_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_small_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White Small 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_Small_2s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_01_white_small_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 01 White Small 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_01_White_Small_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_02_red_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 02 Red 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_02_Red_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_02_red_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 02 Red Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_02_Red_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_02_red_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 02 Red Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_02_Red_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_03_orange_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 03 Orange 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_03_Orange_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_03_orange_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 03 Orange Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_03_Orange_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_03_orange_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 03 Orange Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_03_Orange_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_04_yellow_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 04 Yellow 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_04_Yellow_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_04_yellow_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 04 Yellow Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_04_Yellow_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_04_yellow_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 04 Yellow Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_04_Yellow_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_05_green_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 05 Green 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_05_Green_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_05_green_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 05 Green Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_05_Green_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_05_green_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 05 Green Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_05_Green_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_06_teal_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 06 Teal 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_06_Teal_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_06_teal_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 06 Teal Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_06_Teal_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_06_teal_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 06 Teal Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_06_Teal_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_07_purple_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 07 Purple 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_07_Purple_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_07_purple_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 07 Purple Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_07_Purple_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_07_purple_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 07 Purple Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_07_Purple_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_08_lavender_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 08 Lavender 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_08_Lavender_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_08_lavender_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 08 Lavender Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_08_Lavender_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_08_lavender_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 08 Lavender Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_08_Lavender_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_09_pink_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 09 Pink 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_09_Pink_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_09_pink_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 09 Pink Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_09_Pink_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_09_pink_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 09 Pink Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_09_Pink_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_10_black_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 10 Black 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_10_Black_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_10_black_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 10 Black Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_10_Black_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_10_black_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave 10 Black Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_10_Black_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_1s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_2s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_big_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion Big 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_Big_2s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_big_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion Big 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_Big_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "distortion",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_small_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion Small 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_Small_2s.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_distortion_small_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 Distortion Small 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves Distortion/Particles/VFX_Shockwave_Vertical_01_Distortion_Small_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "distortion",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_1s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_2s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_big_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White Big 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_Big_2s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_big_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White Big 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_Big_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_small_2s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White Small 2s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_Small_2s.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_01_white_small_500ms",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 01 White Small 500ms",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/VFX_Shockwave_Vertical_01_White_Small_500ms.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_02_red_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 02 Red 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_02_Red_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_02_red_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 02 Red Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_02_Red_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_02_red_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 02 Red Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_02_Red_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_03_orange_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 03 Orange 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_03_Orange_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_03_orange_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 03 Orange Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_03_Orange_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_03_orange_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 03 Orange Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_03_Orange_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_04_yellow_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 04 Yellow 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_04_Yellow_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_04_yellow_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 04 Yellow Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_04_Yellow_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_04_yellow_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 04 Yellow Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_04_Yellow_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_05_green_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 05 Green 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_05_Green_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_05_green_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 05 Green Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_05_Green_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_05_green_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 05 Green Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_05_Green_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_06_teal_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 06 Teal 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_06_Teal_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_06_teal_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 06 Teal Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_06_Teal_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_06_teal_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 06 Teal Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_06_Teal_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_07_purple_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 07 Purple 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_07_Purple_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_07_purple_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 07 Purple Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_07_Purple_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_07_purple_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 07 Purple Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_07_Purple_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_08_lavender_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 08 Lavender 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_08_Lavender_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_08_lavender_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 08 Lavender Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_08_Lavender_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_08_lavender_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 08 Lavender Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_08_Lavender_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_09_pink_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 09 Pink 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_09_Pink_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_09_pink_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 09 Pink Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_09_Pink_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_09_pink_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 09 Pink Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_09_Pink_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_10_black_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 10 Black 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_10_Black_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_10_black_big_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 10 Black Big 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_10_Black_Big_1s.tscn",
+      "group": "level",
+      "tags": [
+        "big",
+        "color",
+        "level",
+        "shockwave"
+      ]
+    },
+    {
+      "id": "vefects_easy_shockwaves__vfx_shockwave_vertical_10_black_small_1s",
+      "pack": "Easy Shockwaves",
+      "pack_id": "vefects_easy_shockwaves",
+      "name": "Shockwave Vertical 10 Black Small 1s",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Shockwaves VFX/VFX/Shockwaves/Particles/Color Variation/VFX_Shockwave_Vertical_10_Black_Small_1s.tscn",
+      "group": "level",
+      "tags": [
+        "color",
+        "level",
+        "shockwave",
+        "small"
+      ]
+    },
+    {
+      "id": "emberset__arcane_portal",
+      "pack": "Emberset",
+      "pack_id": "emberset",
+      "name": "Arcane portal",
+      "scene": "res://addons/vfx_pack_manager/packs/emberset/addons/emberset/effects/portal/arcane_portal.tscn",
+      "group": "level",
+      "tags": [
+        "arcane",
+        "level",
+        "portal"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_extra",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot Extra",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_Extra.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_extra_02",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot Extra 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_Extra_02.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_extra_02_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot Extra 02 Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_Extra_02_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_extra_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot Extra Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_Extra_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_GS_Pure.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_GS_Pure_02.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_black",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Black",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Black.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_blue",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Blue",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Blue.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_green",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Green",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Green.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_GS_Pure_02_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_orange",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Orange",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Orange.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_pink",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Pink",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Pink.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_purple",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Purple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Purple.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_white",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 White",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_White.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_02_yellow",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure 02 Yellow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Yellow.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_black",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Black",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Black.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_blue",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Blue",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Blue.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_green",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Green",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Green.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_GS_Pure_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_orange",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Orange",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Orange.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_pink",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Pink",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Pink.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_purple",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Purple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Purple.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_white",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure White",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_White.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_gs_pure_yellow",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot GS Pure Yellow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Yellow.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_01_floor_rot_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 01 Floor Rot Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_02_floor_rot",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 02 Floor Rot",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_02_Floor_Rot.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_02_floor_rot_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat 02 Floor Rot Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_02_Floor_Rot_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_bunch",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Bunch",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Bunch.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_bunch_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Bunch Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_Directional_01_Floor_Bunch_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_extra",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Extra",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Extra.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_extra_02",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Extra 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Extra_02.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_extra_02_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Extra 02 Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_Directional_01_Floor_Extra_02_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_extra_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Extra Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_Directional_01_Floor_Extra_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_GS_Pure.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_GS_Pure_02.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_black",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Black",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Black.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_blue",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Blue",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Blue.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_green",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Green",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Green.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_Directional_01_Floor_GS_Pure_02_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_orange",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Orange",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Orange.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_pink",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Pink",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Pink.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_purple",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Purple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Purple.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_white",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 White",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_White.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_02_yellow",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure 02 Yellow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Yellow.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_black",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Black",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Black.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_blue",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Blue",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Blue.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_green",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Green",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Green.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_Directional_01_Floor_GS_Pure_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_orange",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Orange",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Orange.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_pink",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Pink",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Pink.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_purple",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Purple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Purple.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_white",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure White",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_White.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_gs_pure_yellow",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor GS Pure Yellow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Yellow.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "color",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_Directional_01_Floor_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_rot",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Rot",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Rot.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_blood__vfx_splat_directional_01_floor_rot_once",
+      "pack": "Free Blood",
+      "pack_id": "vefects_free_blood",
+      "name": "Splat Directional 01 Floor Rot Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_Directional_01_Floor_Rot_Once.tscn",
+      "group": "level",
+      "tags": [
+        "blood",
+        "floor",
+        "level"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_floor_01",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire Floor 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_01.tscn",
+      "group": "level",
+      "tags": [
+        "fire",
+        "floor",
+        "level",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_floor_01_simple",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire Floor 01 Simple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_01_Simple.tscn",
+      "group": "level",
+      "tags": [
+        "fire",
+        "floor",
+        "level",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_floor_01_smoke",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire Floor 01 Smoke",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_01_Smoke.tscn",
+      "group": "level",
+      "tags": [
+        "fire",
+        "floor",
+        "level",
+        "nature",
+        "smoke"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_floor_02",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire Floor 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_02.tscn",
+      "group": "level",
+      "tags": [
+        "fire",
+        "floor",
+        "level",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_floor_02_simple",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire Floor 02 Simple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_02_Simple.tscn",
+      "group": "level",
+      "tags": [
+        "fire",
+        "floor",
+        "level",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_floor_02_smoke",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire Floor 02 Smoke",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_02_Smoke.tscn",
+      "group": "level",
+      "tags": [
+        "fire",
+        "floor",
+        "level",
+        "nature",
+        "smoke"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_splash_01",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Splash 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_01.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "splash",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_splash_01_loop",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Splash 01 Loop",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_01_Loop.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "loop",
+        "splash",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_splash_03",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Splash 03",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_03.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "splash",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_splash_03_loop",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Splash 03 Loop",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_03_Loop.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "loop",
+        "splash",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_splash_04",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Splash 04",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_04.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "splash",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__vfx_splash_04_loop",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Splash 04 Loop",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_04_Loop.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "loop",
+        "splash",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_tentacles__splashes",
+      "pack": "Tentacles",
+      "pack_id": "vefects_tentacles",
+      "name": "Splashes",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Tentacles VFX/VFX/Splash/Prefabs/_ Splashes.tscn",
+      "group": "level",
+      "tags": [
+        "level",
+        "splash",
+        "tentacle"
+      ]
+    },
+    {
+      "id": "vefects_bubbles__vfx_underwater_bubbles_01_loop",
+      "pack": "Bubbles",
+      "pack_id": "vefects_bubbles",
+      "name": "Underwater Bubbles 01 Loop",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Bubbles VFX/Water VFX/Underwater/Particles/VFX_Underwater_Bubbles_01_Loop.tscn",
+      "group": "nature",
+      "tags": [
+        "bubble",
+        "loop",
+        "nature",
+        "water"
+      ]
+    },
+    {
+      "id": "emberset__campfire",
+      "pack": "Emberset",
+      "pack_id": "emberset",
+      "name": "Campfire",
+      "scene": "res://addons/vfx_pack_manager/packs/emberset/addons/emberset/effects/fire/campfire.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "emberset__lightning_strike",
+      "pack": "Emberset",
+      "pack_id": "emberset",
+      "name": "Lightning strike",
+      "scene": "res://addons/vfx_pack_manager/packs/emberset/addons/emberset/effects/lightning/lightning_strike.tscn",
+      "group": "nature",
+      "tags": [
+        "lightning",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_big",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Big",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Big.tscn",
+      "group": "nature",
+      "tags": [
+        "big",
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_big_simple",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Big Simple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Big_Simple.tscn",
+      "group": "nature",
+      "tags": [
+        "big",
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_big_smoke",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Big Smoke",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Big_Smoke.tscn",
+      "group": "nature",
+      "tags": [
+        "big",
+        "fire",
+        "nature",
+        "smoke"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_medium",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Medium",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Medium.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_medium_simple",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Medium Simple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Medium_Simple.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_medium_smoke",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Medium Smoke",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Medium_Smoke.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "smoke"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_small",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Small",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Small.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_small_simple",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Small Simple",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Small_Simple.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "small"
+      ]
+    },
+    {
+      "id": "vefects_free_fire__vfx_fire_01_small_smoke",
+      "pack": "Free Fire",
+      "pack_id": "vefects_free_fire",
+      "name": "Fire 01 Small Smoke",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Free Fire VFX/Particles/VFX_Fire_01_Small_Smoke.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "small",
+        "smoke"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Flames/Particles/VFX_Stylized_Fire_01.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_cam_oriented",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Cam Oriented",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Flames/Particles/VFX_Stylized_Fire_01_Cam_Oriented.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_dark",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Dark",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Dark/Particles/VFX_Stylized_Fire_01_Dark.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_electric",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Electric",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Electric/Particles/VFX_Stylized_Fire_01_Electric.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_ethereal",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Ethereal",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Ethereal/Particles/VFX_Stylized_Fire_01_Ethereal.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_infinite",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Infinite",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Flames/Particles/VFX_Stylized_Fire_01_Infinite.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_mystic",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Mystic",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Mystic/Particles/VFX_Stylized_Fire_01_Mystic.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_once",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Once",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Flames/Particles/VFX_Stylized_Fire_01_Once.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_poison",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Poison",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Poison/Particles/VFX_Stylized_Fire_01_Poison.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "poison"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_pure",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Pure",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Pure/Particles/VFX_Stylized_Fire_01_Pure.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_rainbow",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Rainbow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Rainbow/Particles/VFX_Stylized_Fire_01_Rainbow.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_01_water",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 01 Water",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Water/Particles/VFX_Stylized_Fire_01_Water.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "water"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Flames/Particles/VFX_Stylized_Fire_02.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_dark",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Dark",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Dark/Particles/VFX_Stylized_Fire_02_Dark.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_electric",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Electric",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Electric/Particles/VFX_Stylized_Fire_02_Electric.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_ethereal",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Ethereal",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Ethereal/Particles/VFX_Stylized_Fire_02_Ethereal.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_mystic",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Mystic",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Mystic/Particles/VFX_Stylized_Fire_02_Mystic.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_poison",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Poison",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Poison/Particles/VFX_Stylized_Fire_02_Poison.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "poison"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_pure",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Pure",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Pure/Particles/VFX_Stylized_Fire_02_Pure.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_rainbow",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Rainbow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Rainbow/Particles/VFX_Stylized_Fire_02_Rainbow.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_02_water",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire 02 Water",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Water/Particles/VFX_Stylized_Fire_02_Water.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "water"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Flames/Particles/VFX_Stylized_Fire_Radial_01.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_dark",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Dark",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Dark/Particles/VFX_Stylized_Fire_Radial_01_Dark.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_electric",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Electric",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Electric/Particles/VFX_Stylized_Fire_Radial_01_Electric.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_ethereal",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Ethereal",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Ethereal/Particles/VFX_Stylized_Fire_Radial_01_Ethereal.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_mystic",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Mystic",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Mystic/Particles/VFX_Stylized_Fire_Radial_01_Mystic.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_poison",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Poison",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Poison/Particles/VFX_Stylized_Fire_Radial_01_Poison.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "poison"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_pure",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Pure",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Pure/Particles/VFX_Stylized_Fire_Radial_01_Pure.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_rainbow",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Rainbow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Rainbow/Particles/VFX_Stylized_Fire_Radial_01_Rainbow.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_01_water",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 01 Water",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Water/Particles/VFX_Stylized_Fire_Radial_01_Water.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "water"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Flames/Particles/VFX_Stylized_Fire_Radial_02.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_dark",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Dark",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Dark/Particles/VFX_Stylized_Fire_Radial_02_Dark.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_electric",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Electric",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Electric/Particles/VFX_Stylized_Fire_Radial_02_Electric.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_ethereal",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Ethereal",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Ethereal/Particles/VFX_Stylized_Fire_Radial_02_Ethereal.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_mystic",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Mystic",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Mystic/Particles/VFX_Stylized_Fire_Radial_02_Mystic.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_poison",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Poison",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Poison/Particles/VFX_Stylized_Fire_Radial_02_Poison.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "poison"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_pure",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Pure",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Pure/Particles/VFX_Stylized_Fire_Radial_02_Pure.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_rainbow",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Rainbow",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Rainbow/Particles/VFX_Stylized_Fire_Radial_02_Rainbow.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_stylized_fire__vfx_stylized_fire_radial_02_water",
+      "pack": "Stylized Fire",
+      "pack_id": "vefects_stylized_fire",
+      "name": "Stylized Fire Radial 02 Water",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Stylized Fire/VFX/Water/Particles/VFX_Stylized_Fire_Radial_02_Water.tscn",
+      "group": "nature",
+      "tags": [
+        "fire",
+        "nature",
+        "water"
+      ]
+    },
+    {
+      "id": "tornado__node_3d",
+      "pack": "Tornado",
+      "pack_id": "tornado",
+      "name": "Node 3d",
+      "scene": "res://addons/vfx_pack_manager/packs/tornado/node_3d.tscn",
+      "group": "nature",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "id": "lightning__lightning_chain",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning chain",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_chain.tscn",
+      "group": "nature",
+      "tags": [
+        "lightning",
+        "nature"
+      ]
+    },
+    {
+      "id": "lightning__lightning_spark",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning spark",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_spark.tscn",
+      "group": "nature",
+      "tags": [
+        "lightning",
+        "nature",
+        "spark"
+      ]
+    },
+    {
+      "id": "lightning__lightning_tesla",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning tesla",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_tesla.tscn",
+      "group": "nature",
+      "tags": [
+        "lightning",
+        "nature"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_flower_petals_01_colored",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Flower Petals 01 Colored",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Flower_Petals_01_Colored.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_flower_petals_01_colored_closer",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Flower Petals 01 Colored Closer",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Flower_Petals_01_Colored_Closer.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_flower_petals_02_colored_closer",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Flower Petals 02 Colored Closer",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Flower_Petals_02_Colored_Closer.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_grass_blades_01",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Grass Blades 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Grass_Blades_01.tscn",
+      "group": "nature",
+      "tags": [
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_tree_leaves_01",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Tree Leaves 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Tree_Leaves_01.tscn",
+      "group": "nature",
+      "tags": [
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_tree_leaves_01_colored",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Tree Leaves 01 Colored",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Tree_Leaves_01_Colored.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_tree_leaves_01_colored_closer",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Tree Leaves 01 Colored Closer",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Tree_Leaves_01_Colored_Closer.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_tree_leaves_01_colored_extreme",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Tree Leaves 01 Colored Extreme",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Tree_Leaves_01_Colored_Extreme.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_tree_leaves_02_colored_closer",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Tree Leaves 02 Colored Closer",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Tree_Leaves_02_Colored_Closer.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_debris_tree_leaves_03_colored_closer",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Debris Tree Leaves 03 Colored Closer",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Debris_Tree_Leaves_03_Colored_Closer.tscn",
+      "group": "nature",
+      "tags": [
+        "color",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_dust_specs_01",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Dust Specs 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Dust_Specs_01.tscn",
+      "group": "nature",
+      "tags": [
+        "dust",
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_flows_01",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Flows 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_01.tscn",
+      "group": "nature",
+      "tags": [
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_flows_02_fast",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Flows 02 Fast",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_02_Fast.tscn",
+      "group": "nature",
+      "tags": [
+        "nature",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_flows_trails_01",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Flows Trails 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_Trails_01.tscn",
+      "group": "nature",
+      "tags": [
+        "nature",
+        "trail",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_wind__vfx_wind_flows_trails_02_fast",
+      "pack": "Wind",
+      "pack_id": "vefects_wind",
+      "name": "Wind Flows Trails 02 Fast",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_Trails_02_Fast.tscn",
+      "group": "nature",
+      "tags": [
+        "nature",
+        "trail",
+        "wind"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_01",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_01.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_02",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 02",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_02.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_03",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 03",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_03.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_04",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 04",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_04.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_05",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 05",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_05.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_06",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 06",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_06.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_07",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 07",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_07.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_08",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 08",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_08.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_09",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 09",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_09.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_10",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 10",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_10.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_11",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 11",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_11.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_12",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 12",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_12.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_distortion__vfx_distortion_flat_13",
+      "pack": "Distortion",
+      "pack_id": "vefects_distortion",
+      "name": "Distortion Flat 13",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Distortion VFX/VFX/Particles/VFX_Distortion_Flat_13.tscn",
+      "group": "global",
+      "tags": [
+        "distortion",
+        "global"
+      ]
+    },
+    {
+      "id": "vefects_easy_impact_frames__vfx_extra_eye_candy_01",
+      "pack": "Easy Impact Frames",
+      "pack_id": "vefects_easy_impact_frames",
+      "name": "Extra Eye Candy 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Impact Frames/VFX/Extra/Particles/VFX_Extra_Eye_Candy_01.tscn",
+      "group": "global",
+      "tags": [
+        "global",
+        "impact"
+      ]
+    },
+    {
+      "id": "vefects_easy_impact_frames__vfx_impact_frame_01",
+      "pack": "Easy Impact Frames",
+      "pack_id": "vefects_easy_impact_frames",
+      "name": "Impact Frame 01",
+      "scene": "res://addons/vfx_pack_manager/packs/vefects/Vefects/Easy Impact Frames/VFX/Impact Frames/Particles/VFX_Impact_Frame_01.tscn",
+      "group": "global",
+      "tags": [
+        "global",
+        "impact"
+      ]
+    },
+    {
+      "id": "emberset__hit_spark",
+      "pack": "Emberset",
+      "pack_id": "emberset",
+      "name": "Hit spark",
+      "scene": "res://addons/vfx_pack_manager/packs/emberset/addons/emberset/effects/impact/hit_spark.tscn",
+      "group": "global",
+      "tags": [
+        "global",
+        "impact",
+        "spark"
+      ]
+    },
+    {
+      "id": "lightning__lightning_dome",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning dome",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_dome.tscn",
+      "group": "global",
+      "tags": [
+        "dome",
+        "global",
+        "lightning"
+      ]
+    },
+    {
+      "id": "lightning__lightning_forked",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning forked",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_forked.tscn",
+      "group": "global",
+      "tags": [
+        "global",
+        "lightning"
+      ]
+    },
+    {
+      "id": "lightning__lightning_nova",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning nova",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_nova.tscn",
+      "group": "global",
+      "tags": [
+        "global",
+        "lightning",
+        "nova"
+      ]
+    },
+    {
+      "id": "lightning__lightning_storm",
+      "pack": "Ultimate Lightning",
+      "pack_id": "lightning",
+      "name": "Lightning storm",
+      "scene": "res://addons/vfx_pack_manager/packs/lightning/vfx_1/lightning/variants/lightning_storm.tscn",
+      "group": "global",
+      "tags": [
+        "global",
+        "lightning",
+        "storm"
+      ]
+    }
+  ]
+}

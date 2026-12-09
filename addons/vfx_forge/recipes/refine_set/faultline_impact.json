@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "type": "refine_fx_fault",
+  "params": {
+    "duration": 1.24,
+    "radius": 3.15,
+    "height": 1.3,
+    "color": [
+      1,
+      0.54,
+      0.19,
+      1
+    ],
+    "dust_color": [
+      0.57,
+      0.38,
+      0.26,
+      1
+    ],
+    "chip_count": 19,
+    "seed": 319
+  }
+}

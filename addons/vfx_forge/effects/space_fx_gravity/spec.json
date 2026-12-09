@@ -1,0 +1,48 @@
+{
+  "id": "space_fx_gravity",
+  "label": "Photon Well",
+  "script": "res://addons/vfx_forge/effects/space_fx_gravity/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Effect radius",
+      "type": "float",
+      "default": 2,
+      "min": 0.2,
+      "max": 12,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 5.4,
+      "min": 0.3,
+      "max": 16,
+      "step": 0.05
+    },
+    {
+      "key": "color",
+      "label": "Energy tint",
+      "type": "color",
+      "default": [
+        1,
+        0.45,
+        0.11,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "shear",
+      "label": "Accretion spiral shear",
+      "type": "float",
+      "default": 2.4,
+      "min": 0.5,
+      "max": 5,
+      "step": 0.005
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "pulse_ring",
+  "label": "Pulse Ring",
+  "script": "res://addons/vfx_forge/effects/pulse_ring/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Outer radius",
+      "type": "float",
+      "default": 3.4,
+      "min": 0.25,
+      "max": 40,
+      "step": 0.05
+    },
+    {
+      "key": "width",
+      "label": "Ring half-width (radius fraction)",
+      "type": "float",
+      "default": 0.09,
+      "min": 0.025,
+      "max": 0.3,
+      "step": 0.005
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 1.15,
+      "min": 0.16,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "expansion",
+      "label": "Expansion (duration fraction)",
+      "type": "float",
+      "default": 0.64,
+      "min": 0.22,
+      "max": 0.9,
+      "step": 0.01
+    },
+    {
+      "key": "erosion",
+      "label": "Erosion strength",
+      "type": "float",
+      "default": 0.91,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "erosion_start",
+      "label": "Erosion start (duration fraction)",
+      "type": "float",
+      "default": 0.31,
+      "min": 0,
+      "max": 0.85,
+      "step": 0.01
+    },
+    {
+      "key": "noise_scale",
+      "label": "Erosion grain scale",
+      "type": "float",
+      "default": 8.0,
+      "min": 2,
+      "max": 24,
+      "step": 0.1
+    },
+    {
+      "key": "color",
+      "label": "Pulse color",
+      "type": "color",
+      "default": [
+        0.06,
+        0.73,
+        0.86,
+        1.0
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "edge_color",
+      "label": "Rim and erosion edge",
+      "type": "color",
+      "default": [
+        0.9,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "intensity",
+      "label": "Intensity",
+      "type": "float",
+      "default": 1.0,
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    }
+  ]
+}

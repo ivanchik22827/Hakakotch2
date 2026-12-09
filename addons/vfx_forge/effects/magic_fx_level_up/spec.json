@@ -1,0 +1,98 @@
+{
+  "id": "magic_fx_level_up",
+  "label": "Ascension Crown",
+  "script": "res://addons/vfx_forge/effects/magic_fx_level_up/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Spiral launch radius",
+      "type": "float",
+      "default": 1.55,
+      "min": 0.4,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Crown height",
+      "type": "float",
+      "default": 3.85,
+      "min": 0.8,
+      "max": 14,
+      "step": 0.01
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 2.26,
+      "min": 0.45,
+      "max": 12,
+      "step": 0.01
+    },
+    {
+      "key": "primary",
+      "label": "Spiral and launch ring",
+      "type": "color",
+      "default": [
+        1,
+        0.61,
+        0.12,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "accent",
+      "label": "Spiral heads and crown",
+      "type": "color",
+      "default": [
+        1,
+        1,
+        0.79,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "spiral_turns",
+      "label": "Spiral turns",
+      "type": "float",
+      "default": 1.72,
+      "min": 0.55,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "key": "strands",
+      "label": "Spiral strands",
+      "type": "int",
+      "default": 2,
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    {
+      "key": "burst_points",
+      "label": "Crown sparks",
+      "type": "int",
+      "default": 22,
+      "min": 6,
+      "max": 42,
+      "step": 1
+    },
+    {
+      "key": "crown_fraction",
+      "label": "Crown time fraction",
+      "type": "float",
+      "default": 0.69,
+      "min": 0.52,
+      "max": 0.82,
+      "step": 0.01
+    }
+  ]
+}

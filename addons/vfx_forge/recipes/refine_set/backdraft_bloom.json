@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "type": "refine_fx_backdraft",
+  "params": {
+    "duration": 1.64,
+    "radius": 2.65,
+    "height": 3.25,
+    "lean": 0.31,
+    "fire_color": [
+      1,
+      0.34,
+      0.08,
+      1
+    ],
+    "smoke_color": [
+      0.36,
+      0.27,
+      0.24,
+      1
+    ],
+    "ember_count": 22,
+    "seed": 576
+  }
+}

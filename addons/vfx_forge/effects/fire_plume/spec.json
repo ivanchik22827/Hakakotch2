@@ -1,0 +1,71 @@
+{
+  "id": "fire_plume",
+  "label": "Fire Plume",
+  "script": "res://addons/vfx_forge/effects/fire_plume/effect.gd",
+  "parameters": [
+    {
+      "key": "scale",
+      "label": "Scale",
+      "type": "float",
+      "default": 1,
+      "min": 0.1,
+      "max": 10,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 2.6,
+      "min": 0.5,
+      "max": 10,
+      "step": 0.05
+    },
+    {
+      "key": "stylization",
+      "label": "Stylization",
+      "type": "float",
+      "default": 0.42,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "smoke_density",
+      "label": "Smoke density",
+      "type": "float",
+      "default": 0.88,
+      "min": 0,
+      "max": 1.5,
+      "step": 0.01
+    },
+    {
+      "key": "fire_color",
+      "label": "Fire color",
+      "type": "color",
+      "default": [
+        1,
+        0.32,
+        0.065,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "smoke_color",
+      "label": "Smoke color",
+      "type": "color",
+      "default": [
+        0.33,
+        0.3,
+        0.29,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}

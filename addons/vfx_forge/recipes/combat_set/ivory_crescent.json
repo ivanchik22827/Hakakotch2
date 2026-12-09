@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "type": "combat_fx_contact",
+  "params": {
+    "mode": 1,
+    "radius": 2.23,
+    "height": 1.36,
+    "surface_normal": [
+      0,
+      1,
+      0
+    ],
+    "duration": 0.58,
+    "sweep_degrees": 218,
+    "heading_degrees": 13,
+    "tilt": 0.88,
+    "particles": 14,
+    "seed": 127,
+    "color": [
+      0.44,
+      0.96,
+      1,
+      1
+    ]
+  }
+}

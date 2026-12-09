@@ -1,0 +1,89 @@
+{
+  "id": "magic_fx_dome",
+  "label": "Bastion Burst",
+  "script": "res://addons/vfx_forge/effects/magic_fx_dome/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Dome radius",
+      "type": "float",
+      "default": 2.55,
+      "min": 0.35,
+      "max": 12,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Dome height",
+      "type": "float",
+      "default": 1.62,
+      "min": 0.25,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 1.48,
+      "min": 0.3,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "primary",
+      "label": "Dome and ground wave",
+      "type": "color",
+      "default": [
+        0.12,
+        0.87,
+        0.72,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "accent",
+      "label": "Wavefront and shards",
+      "type": "color",
+      "default": [
+        0.9,
+        1,
+        0.63,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "ray_count",
+      "label": "Shard count",
+      "type": "int",
+      "default": 18,
+      "min": 6,
+      "max": 32,
+      "step": 1
+    },
+    {
+      "key": "impact_fraction",
+      "label": "Release time fraction",
+      "type": "float",
+      "default": 0.27,
+      "min": 0.12,
+      "max": 0.55,
+      "step": 0.01
+    },
+    {
+      "key": "ground_reach",
+      "label": "Ground reach multiplier",
+      "type": "float",
+      "default": 1.35,
+      "min": 0.85,
+      "max": 1.6,
+      "step": 0.01
+    }
+  ]
+}

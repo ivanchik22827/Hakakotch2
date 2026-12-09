@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "type": "refine_fx_breaker",
+  "params": {
+    "duration": 0.65,
+    "start": [
+      -2.5,
+      2.65,
+      -0.24
+    ],
+    "end": [
+      1.85,
+      0.18,
+      0.18
+    ],
+    "width": 0.078,
+    "jaggedness": 0.49,
+    "color": [
+      0.39,
+      0.74,
+      1,
+      1
+    ],
+    "branch_count": 5,
+    "seed": 4623
+  }
+}

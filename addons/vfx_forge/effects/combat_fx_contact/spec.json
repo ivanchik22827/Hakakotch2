@@ -1,0 +1,115 @@
+{
+  "id": "combat_fx_contact",
+  "label": "Combat · Surface and Slash",
+  "script": "res://addons/vfx_forge/effects/combat_fx_contact/effect.gd",
+  "parameters": [
+    {
+      "key": "mode",
+      "label": "Style (0 Surface impact, 1 Crescent slash)",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1
+    },
+    {
+      "key": "radius",
+      "label": "Impact / crescent radius",
+      "type": "float",
+      "default": 2.15,
+      "min": 0.4,
+      "max": 8,
+      "step": 0.05
+    },
+    {
+      "key": "height",
+      "label": "Debris height / slash height",
+      "type": "float",
+      "default": 1.35,
+      "min": 0.2,
+      "max": 4,
+      "step": 0.05
+    },
+    {
+      "key": "surface_normal",
+      "label": "Surface normal (local XYZ)",
+      "type": "vector3",
+      "default": [
+        0,
+        1,
+        0
+      ],
+      "min": -1000,
+      "max": 1000,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 0.95,
+      "min": 0.27,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "key": "sweep_degrees",
+      "label": "Slash sweep (degrees)",
+      "type": "float",
+      "default": 215,
+      "min": 60,
+      "max": 290,
+      "step": 1
+    },
+    {
+      "key": "heading_degrees",
+      "label": "Slash heading (degrees)",
+      "type": "float",
+      "default": -21,
+      "min": -180,
+      "max": 180,
+      "step": 1
+    },
+    {
+      "key": "tilt",
+      "label": "Slash plane tilt",
+      "type": "float",
+      "default": 0.64,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "particles",
+      "label": "Debris / slash sparks",
+      "type": "int",
+      "default": 22,
+      "min": 0,
+      "max": 42,
+      "step": 1
+    },
+    {
+      "key": "seed",
+      "label": "Debris seed",
+      "type": "int",
+      "default": 41,
+      "min": 0,
+      "max": 4096,
+      "step": 1
+    },
+    {
+      "key": "color",
+      "label": "Energy color",
+      "type": "color",
+      "default": [
+        1,
+        0.42,
+        0.1,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}

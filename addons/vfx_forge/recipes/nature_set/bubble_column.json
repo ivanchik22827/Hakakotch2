@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "type": "nature_fx_water",
+  "params": {
+    "mode": 1,
+    "radius": 1.32,
+    "height": 3.08,
+    "duration": 4.6,
+    "count": 46,
+    "tint": [
+      0.3,
+      0.91,
+      0.78,
+      1
+    ],
+    "highlight": [
+      0.88,
+      1,
+      0.98,
+      1
+    ],
+    "seed": 582,
+    "spread": 1.1,
+    "oscillation": 0.83,
+    "pop": 0.48
+  }
+}

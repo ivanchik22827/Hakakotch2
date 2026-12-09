@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "type": "zap_arc",
+  "params": {
+    "start": [
+      -2.0,
+      0.85,
+      0.0
+    ],
+    "end": [
+      2.0,
+      1.2,
+      0.0
+    ],
+    "width": 0.095,
+    "jaggedness": 0.32,
+    "smoothing": 0.46,
+    "branch_count": 3,
+    "contact_size": 0.39,
+    "pulse_duration": 0.46,
+    "leader_fraction": 0.27,
+    "pulse_count": 2,
+    "interval": 0.29,
+    "repeat_strength": 0.43,
+    "color": [
+      0.31,
+      0.69,
+      1.0,
+      1.0
+    ]
+  }
+}

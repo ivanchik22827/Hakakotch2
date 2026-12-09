@@ -1,0 +1,98 @@
+{
+  "id": "magic_fx_curse",
+  "label": "Falling Hex",
+  "script": "res://addons/vfx_forge/effects/magic_fx_curse/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Rune field radius",
+      "type": "float",
+      "default": 1.64,
+      "min": 0.4,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Rune origin height",
+      "type": "float",
+      "default": 3.15,
+      "min": 0.7,
+      "max": 12,
+      "step": 0.01
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 2.78,
+      "min": 0.6,
+      "max": 16,
+      "step": 0.01
+    },
+    {
+      "key": "primary",
+      "label": "Crown and seal",
+      "type": "color",
+      "default": [
+        0.63,
+        0.15,
+        1,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "accent",
+      "label": "Runes and impacts",
+      "type": "color",
+      "default": [
+        1,
+        0.39,
+        0.68,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "rune_count",
+      "label": "Rune count",
+      "type": "int",
+      "default": 9,
+      "min": 4,
+      "max": 18,
+      "step": 1
+    },
+    {
+      "key": "drop_fraction",
+      "label": "Rune fall fraction",
+      "type": "float",
+      "default": 0.42,
+      "min": 0.21,
+      "max": 0.59,
+      "step": 0.01
+    },
+    {
+      "key": "rotation_turns",
+      "label": "Rune turns during fall",
+      "type": "float",
+      "default": -0.18,
+      "min": -1.5,
+      "max": 1.5,
+      "step": 0.01
+    },
+    {
+      "key": "seal_strength",
+      "label": "Ground seal opacity",
+      "type": "float",
+      "default": 0.86,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}

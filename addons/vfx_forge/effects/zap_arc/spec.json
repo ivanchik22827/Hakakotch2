@@ -1,0 +1,137 @@
+{
+  "id": "zap_arc",
+  "label": "Zap Arc",
+  "script": "res://addons/vfx_forge/effects/zap_arc/effect.gd",
+  "parameters": [
+    {
+      "key": "start",
+      "label": "Start (local XYZ)",
+      "type": "vector3",
+      "default": [
+        -2.0,
+        0.85,
+        0.0
+      ],
+      "min": -1000,
+      "max": 1000,
+      "step": 0.05
+    },
+    {
+      "key": "end",
+      "label": "End (local XYZ)",
+      "type": "vector3",
+      "default": [
+        2.0,
+        1.2,
+        0.0
+      ],
+      "min": -1000,
+      "max": 1000,
+      "step": 0.05
+    },
+    {
+      "key": "width",
+      "label": "Arc half-width",
+      "type": "float",
+      "default": 0.095,
+      "min": 0.005,
+      "max": 0.5,
+      "step": 0.005
+    },
+    {
+      "key": "jaggedness",
+      "label": "Channel displacement",
+      "type": "float",
+      "default": 0.32,
+      "min": 0,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "key": "smoothing",
+      "label": "Channel smoothing",
+      "type": "float",
+      "default": 0.46,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "branch_count",
+      "label": "Branch count",
+      "type": "int",
+      "default": 3,
+      "min": 0,
+      "max": 6,
+      "step": 1
+    },
+    {
+      "key": "contact_size",
+      "label": "Contact radius",
+      "type": "float",
+      "default": 0.39,
+      "min": 0.02,
+      "max": 2,
+      "step": 0.01
+    },
+    {
+      "key": "pulse_duration",
+      "label": "Pulse duration (s)",
+      "type": "float",
+      "default": 0.46,
+      "min": 0.09,
+      "max": 2,
+      "step": 0.01
+    },
+    {
+      "key": "leader_fraction",
+      "label": "Leader fraction",
+      "type": "float",
+      "default": 0.27,
+      "min": 0.1,
+      "max": 0.65,
+      "step": 0.01
+    },
+    {
+      "key": "pulse_count",
+      "label": "Pulse count",
+      "type": "int",
+      "default": 2,
+      "min": 1,
+      "max": 6,
+      "step": 1
+    },
+    {
+      "key": "interval",
+      "label": "Pulse spacing (s)",
+      "type": "float",
+      "default": 0.29,
+      "min": 0.03,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "key": "repeat_strength",
+      "label": "Strength retained per repeat",
+      "type": "float",
+      "default": 0.43,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "color",
+      "label": "Discharge color",
+      "type": "color",
+      "default": [
+        0.31,
+        0.69,
+        1.0,
+        1.0
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}

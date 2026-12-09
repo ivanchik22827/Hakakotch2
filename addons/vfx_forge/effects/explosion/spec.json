@@ -1,0 +1,190 @@
+{
+  "id": "explosion",
+  "label": "Explosion",
+  "script": "res://addons/vfx_forge/effects/explosion/effect.gd",
+  "preview": {
+    "radius": 3.6,
+    "height": 4.14,
+    "center_y": 2.07,
+    "scale_param": "scale"
+  },
+  "parameters": [
+    {
+      "key": "scale",
+      "label": "Scale",
+      "type": "float",
+      "default": 1,
+      "min": 0.1,
+      "max": 10,
+      "step": 0.05
+    },
+    {
+      "key": "core_size",
+      "label": "Explosion core size",
+      "type": "float",
+      "default": 1,
+      "min": 0.1,
+      "max": 10,
+      "step": 0.05
+    },
+    {
+      "key": "shockwave_radius",
+      "label": "Shockwave radius",
+      "type": "float",
+      "default": 1,
+      "min": 0.1,
+      "max": 10,
+      "step": 0.05
+    },
+    {
+      "key": "rock_size",
+      "label": "Rock size",
+      "type": "float",
+      "default": 1,
+      "min": 0.1,
+      "max": 10,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 2.2,
+      "min": 0.5,
+      "max": 10,
+      "step": 0.05
+    },
+    {
+      "key": "stylization",
+      "label": "Stylization",
+      "type": "float",
+      "default": 0.58,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "fire_color",
+      "label": "Fire color",
+      "type": "color",
+      "default": [
+        1,
+        0.28,
+        0.035,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.005
+    },
+    {
+      "key": "smoke_color",
+      "label": "Smoke color",
+      "type": "color",
+      "default": [
+        0.26,
+        0.24,
+        0.28,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "flash_intensity",
+      "label": "Flash intensity over lifetime",
+      "type": "curve",
+      "default": {
+        "interpolation": "linear",
+        "points": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0.012,
+            "y": 0.52
+          },
+          {
+            "x": 0.03,
+            "y": 0.18
+          },
+          {
+            "x": 0.06,
+            "y": 0.035
+          },
+          {
+            "x": 0.1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          }
+        ]
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "flame_gradient",
+      "label": "Flame color over lifetime",
+      "type": "gradient",
+      "default": {
+        "interpolation": "linear",
+        "points": [
+          {
+            "position": 0,
+            "color": [
+              1,
+              0.52,
+              0.09,
+              1
+            ]
+          },
+          {
+            "position": 0.095,
+            "color": [
+              1,
+              0.36,
+              0.045,
+              1
+            ]
+          },
+          {
+            "position": 0.22,
+            "color": [
+              1,
+              0.22,
+              0.035,
+              1
+            ]
+          },
+          {
+            "position": 0.42,
+            "color": [
+              0.66,
+              0.085,
+              0.015,
+              1
+            ]
+          },
+          {
+            "position": 1,
+            "color": [
+              0.66,
+              0.085,
+              0.015,
+              1
+            ]
+          }
+        ]
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}

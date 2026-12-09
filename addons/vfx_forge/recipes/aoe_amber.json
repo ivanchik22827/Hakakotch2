@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "type": "aoe",
+  "params": {
+    "radius": 3.6,
+    "duration": 0.84,
+    "charge_fraction": 0.28,
+    "height": 1.25,
+    "spark_count": 28,
+    "color": [
+      1,
+      0.31,
+      0.075,
+      0.95
+    ]
+  }
+}

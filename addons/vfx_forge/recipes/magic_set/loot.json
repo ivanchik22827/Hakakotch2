@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "type": "magic_fx_loot",
+  "params": {
+    "radius": 0.94,
+    "height": 4.25,
+    "duration": 4.1,
+    "primary": [
+      1,
+      0.42,
+      0.09,
+      1
+    ],
+    "accent": [
+      1,
+      0.9,
+      0.47,
+      1
+    ],
+    "beam_width": 0.43,
+    "veins": 5,
+    "hover_fraction": 0.19,
+    "glint_count": 17
+  }
+}

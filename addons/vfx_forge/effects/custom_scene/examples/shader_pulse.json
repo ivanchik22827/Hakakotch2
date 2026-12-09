@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "type": "custom_scene",
+  "params": {
+    "scene_path": "res://addons/vfx_forge/effects/custom_scene/examples/shader_pulse.tscn",
+    "duration": 1.0
+  }
+}

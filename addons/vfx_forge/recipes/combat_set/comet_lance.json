@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "type": "combat_fx_flight",
+  "params": {
+    "mode": 0,
+    "start": [
+      -2.5,
+      0.75,
+      0
+    ],
+    "end": [
+      2.5,
+      1.05,
+      0
+    ],
+    "flight_time": 0.63,
+    "tail_length": 2.28,
+    "width": 0.2,
+    "contact_size": 0.76,
+    "turns": 2.25,
+    "color": [
+      0.1,
+      0.8,
+      1,
+      1
+    ]
+  }
+}

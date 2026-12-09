@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "type": "nature_fx_precipitation",
+  "params": {
+    "mode": 0,
+    "radius": 2.7,
+    "height": 3.3,
+    "duration": 4.5,
+    "count": 112,
+    "tint": [
+      0.39,
+      0.65,
+      0.91,
+      1
+    ],
+    "highlight": [
+      0.81,
+      0.93,
+      1,
+      1
+    ],
+    "seed": 171,
+    "slant": 0.32,
+    "impact_strength": 1,
+    "ripples": 3
+  }
+}

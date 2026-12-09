@@ -1,0 +1,98 @@
+{
+  "id": "magic_fx_shield",
+  "label": "Aegis Sphere",
+  "script": "res://addons/vfx_forge/effects/magic_fx_shield/effect.gd",
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Radius",
+      "type": "float",
+      "default": 1.28,
+      "min": 0.2,
+      "max": 6,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Shield height",
+      "type": "float",
+      "default": 2.56,
+      "min": 0.4,
+      "max": 12,
+      "step": 0.01
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 3.6,
+      "min": 0.45,
+      "max": 30,
+      "step": 0.05
+    },
+    {
+      "key": "primary",
+      "label": "Membrane",
+      "type": "color",
+      "default": [
+        0.08,
+        0.46,
+        1,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "accent",
+      "label": "Orbit and scan",
+      "type": "color",
+      "default": [
+        0.6,
+        1,
+        1,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "cells",
+      "label": "Grid divisions",
+      "type": "int",
+      "default": 12,
+      "min": 4,
+      "max": 24,
+      "step": 1
+    },
+    {
+      "key": "orbit_turns",
+      "label": "Orbit turns",
+      "type": "float",
+      "default": 0.68,
+      "min": -3,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "key": "deploy_fraction",
+      "label": "Deployment fraction",
+      "type": "float",
+      "default": 0.17,
+      "min": 0.04,
+      "max": 0.38,
+      "step": 0.01
+    },
+    {
+      "key": "collapse_fraction",
+      "label": "Collapse fraction",
+      "type": "float",
+      "default": 0.2,
+      "min": 0.05,
+      "max": 0.45,
+      "step": 0.01
+    }
+  ]
+}

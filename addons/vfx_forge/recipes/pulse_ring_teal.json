@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "type": "pulse_ring",
+  "params": {
+    "radius": 3.4,
+    "width": 0.09,
+    "duration": 1.15,
+    "expansion": 0.64,
+    "erosion": 0.91,
+    "erosion_start": 0.31,
+    "noise_scale": 8.0,
+    "color": [
+      0.06,
+      0.73,
+      0.86,
+      1.0
+    ],
+    "edge_color": [
+      0.9,
+      1.0,
+      0.8,
+      1.0
+    ],
+    "intensity": 1.0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "type": "space_fx_portal",
+  "params": {
+    "height": 2.4,
+    "radius": 2,
+    "duration": 4.8,
+    "color": [
+      0.19,
+      0.72,
+      1,
+      1
+    ],
+    "turns": 1.7
+  }
+}

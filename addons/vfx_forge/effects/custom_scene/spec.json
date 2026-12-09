@@ -1,0 +1,25 @@
+{
+  "id": "custom_scene",
+  "label": "Custom PackedScene",
+  "script": "res://addons/vfx_forge/effects/custom_scene/effect.gd",
+  "parameters": [
+    {
+      "key": "scene_path",
+      "label": "PackedScene path",
+      "type": "scene_path",
+      "default": "res://addons/vfx_forge/effects/custom_scene/examples/shader_pulse.tscn",
+      "min": 0,
+      "max": 0,
+      "step": 0
+    },
+    {
+      "key": "duration",
+      "label": "Maximum lifetime (s)",
+      "type": "float",
+      "default": 1.0,
+      "min": 0.01,
+      "max": 60.0,
+      "step": 0.01
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "type": "combat_fx_channel",
+  "params": {
+    "mode": 1,
+    "start": [
+      -2.5,
+      0.99,
+      0
+    ],
+    "end": [
+      2.5,
+      1.4,
+      0
+    ],
+    "width": 0.055,
+    "rise_time": 0.13,
+    "hold_time": 0.26,
+    "decay_time": 0.28,
+    "jaggedness": 0.86,
+    "hop_time": 0.145,
+    "forks": 3,
+    "contact_size": 0.49,
+    "color": [
+      0.62,
+      0.45,
+      1,
+      1
+    ]
+  }
+}

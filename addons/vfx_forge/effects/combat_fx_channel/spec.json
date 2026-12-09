@@ -1,0 +1,128 @@
+{
+  "id": "combat_fx_channel",
+  "label": "Combat · Channel",
+  "script": "res://addons/vfx_forge/effects/combat_fx_channel/effect.gd",
+  "parameters": [
+    {
+      "key": "mode",
+      "label": "Style (0 Beam, 1 Chain arc)",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1
+    },
+    {
+      "key": "start",
+      "label": "Source (local XYZ)",
+      "type": "vector3",
+      "default": [
+        -2.5,
+        0.9,
+        0
+      ],
+      "min": -1000,
+      "max": 1000,
+      "step": 0.05
+    },
+    {
+      "key": "end",
+      "label": "Terminal contact (local XYZ)",
+      "type": "vector3",
+      "default": [
+        2.5,
+        1.15,
+        0
+      ],
+      "min": -1000,
+      "max": 1000,
+      "step": 0.05
+    },
+    {
+      "key": "width",
+      "label": "Beam / channel width",
+      "type": "float",
+      "default": 0.21,
+      "min": 0.015,
+      "max": 0.65,
+      "step": 0.005
+    },
+    {
+      "key": "rise_time",
+      "label": "Rise / leader time (s)",
+      "type": "float",
+      "default": 0.18,
+      "min": 0.05,
+      "max": 2,
+      "step": 0.01
+    },
+    {
+      "key": "hold_time",
+      "label": "Hold / arc sustain (s)",
+      "type": "float",
+      "default": 0.74,
+      "min": 0.06,
+      "max": 4,
+      "step": 0.01
+    },
+    {
+      "key": "decay_time",
+      "label": "Decay time (s)",
+      "type": "float",
+      "default": 0.29,
+      "min": 0.09,
+      "max": 2,
+      "step": 0.01
+    },
+    {
+      "key": "jaggedness",
+      "label": "Chain relay offset / roughness",
+      "type": "float",
+      "default": 0.46,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    },
+    {
+      "key": "hop_time",
+      "label": "Chain hop spacing (s)",
+      "type": "float",
+      "default": 0.16,
+      "min": 0.055,
+      "max": 0.9,
+      "step": 0.005
+    },
+    {
+      "key": "forks",
+      "label": "Chain forks per hop",
+      "type": "int",
+      "default": 2,
+      "min": 0,
+      "max": 4,
+      "step": 1
+    },
+    {
+      "key": "contact_size",
+      "label": "Contact radius",
+      "type": "float",
+      "default": 0.52,
+      "min": 0.04,
+      "max": 2,
+      "step": 0.01
+    },
+    {
+      "key": "color",
+      "label": "Energy color",
+      "type": "color",
+      "default": [
+        0.31,
+        0.92,
+        0.5,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "type": "zap",
+  "params": {
+    "start": [
+      0,
+      0.85,
+      0
+    ],
+    "end": [
+      4.2,
+      1.25,
+      0
+    ],
+    "pulse_count": 2,
+    "interval": 0.19,
+    "second_strength": 0.45,
+    "pulse_duration": 0.17,
+    "width": 0.09,
+    "jaggedness": 0.26,
+    "color": [
+      0.7,
+      0.28,
+      1,
+      1
+    ]
+  }
+}

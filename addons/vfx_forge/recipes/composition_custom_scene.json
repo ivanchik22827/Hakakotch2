@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "type": "composition",
+  "layers": [
+    {
+      "start_time": 0.0,
+      "offset": [0.0, 0.0, 0.0],
+      "anchor": "origin",
+      "repeat_count": 1,
+      "repeat_interval": 0.0,
+      "recipe": {
+        "version": 1,
+        "type": "custom_scene",
+        "params": {
+          "scene_path": "res://addons/vfx_forge/effects/custom_scene/examples/shader_pulse.tscn",
+          "duration": 1.0
+        }
+      }
+    },
+    {
+      "start_time": 0.2,
+      "offset": [0.0, 0.0, 0.0],
+      "anchor": "origin",
+      "repeat_count": 1,
+      "repeat_interval": 0.0,
+      "recipe": {
+        "version": 1,
+        "type": "aoe",
+        "params": {
+          "radius": 3.6,
+          "duration": 0.84,
+          "charge_fraction": 0.28,
+          "height": 1.25,
+          "spark_count": 28,
+          "color": [1, 0.31, 0.075, 0.95]
+        }
+      }
+    }
+  ]
+}

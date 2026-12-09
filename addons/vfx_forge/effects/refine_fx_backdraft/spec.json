@@ -1,0 +1,89 @@
+{
+  "id": "refine_fx_backdraft",
+  "label": "Backdraft Bloom",
+  "script": "res://addons/vfx_forge/effects/refine_fx_backdraft/effect.gd",
+  "parameters": [
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 1.64,
+      "min": 0.35,
+      "max": 7,
+      "step": 0.01
+    },
+    {
+      "key": "radius",
+      "label": "Burst radius",
+      "type": "float",
+      "default": 2.65,
+      "min": 0.45,
+      "max": 14,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Plume height",
+      "type": "float",
+      "default": 3.25,
+      "min": 0.6,
+      "max": 16,
+      "step": 0.01
+    },
+    {
+      "key": "lean",
+      "label": "Smoke drift along local X",
+      "type": "float",
+      "default": 0.31,
+      "min": -0.65,
+      "max": 0.65,
+      "step": 0.01
+    },
+    {
+      "key": "fire_color",
+      "label": "Flame color",
+      "type": "color",
+      "default": [
+        1,
+        0.34,
+        0.08,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "smoke_color",
+      "label": "Soot color",
+      "type": "color",
+      "default": [
+        0.36,
+        0.27,
+        0.24,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "ember_count",
+      "label": "Embers",
+      "type": "int",
+      "default": 22,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    {
+      "key": "seed",
+      "label": "Plume seed",
+      "type": "int",
+      "default": 576,
+      "min": 0,
+      "max": 65535,
+      "step": 1
+    }
+  ]
+}

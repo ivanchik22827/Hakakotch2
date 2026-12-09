@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "type": "magic_fx_shield",
+  "params": {
+    "radius": 1.28,
+    "height": 2.56,
+    "duration": 3.6,
+    "primary": [
+      0.08,
+      0.46,
+      1,
+      1
+    ],
+    "accent": [
+      0.6,
+      1,
+      1,
+      1
+    ],
+    "cells": 12,
+    "orbit_turns": 0.68,
+    "deploy_fraction": 0.17,
+    "collapse_fraction": 0.2
+  }
+}

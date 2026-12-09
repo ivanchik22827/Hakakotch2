@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "type": "space_fx_rift",
+  "params": {
+    "height": 2.4,
+    "radius": 2,
+    "duration": 2.3,
+    "color": [
+      0.8,
+      0.19,
+      0.98,
+      1
+    ],
+    "split": 0.32
+  }
+}

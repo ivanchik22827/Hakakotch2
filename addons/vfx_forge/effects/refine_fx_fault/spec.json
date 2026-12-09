@@ -1,0 +1,80 @@
+{
+  "id": "refine_fx_fault",
+  "label": "Faultline Impact",
+  "script": "res://addons/vfx_forge/effects/refine_fx_fault/effect.gd",
+  "parameters": [
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 1.24,
+      "min": 0.25,
+      "max": 5,
+      "step": 0.01
+    },
+    {
+      "key": "radius",
+      "label": "Impact radius",
+      "type": "float",
+      "default": 3.15,
+      "min": 0.6,
+      "max": 16,
+      "step": 0.01
+    },
+    {
+      "key": "height",
+      "label": "Debris height",
+      "type": "float",
+      "default": 1.3,
+      "min": 0.2,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "key": "color",
+      "label": "Fracture color",
+      "type": "color",
+      "default": [
+        1,
+        0.54,
+        0.19,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "dust_color",
+      "label": "Dust and stone",
+      "type": "color",
+      "default": [
+        0.57,
+        0.38,
+        0.26,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "chip_count",
+      "label": "Stone fragments",
+      "type": "int",
+      "default": 19,
+      "min": 0,
+      "max": 40,
+      "step": 1
+    },
+    {
+      "key": "seed",
+      "label": "Fracture seed",
+      "type": "int",
+      "default": 319,
+      "min": 0,
+      "max": 65535,
+      "step": 1
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "nature_fx_wind",
+  "label": "Nature / Vortex and sandstorm",
+  "script": "res://addons/vfx_forge/effects/nature_fx_wind/effect.gd",
+  "parameters": [
+    {
+      "key": "mode",
+      "label": "Mode (0 Wind vortex, 1 Sandstorm)",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1
+    },
+    {
+      "key": "radius",
+      "label": "Radius (m)",
+      "type": "float",
+      "default": 1.88,
+      "min": 0.35,
+      "max": 8,
+      "step": 0.05
+    },
+    {
+      "key": "height",
+      "label": "Height (m)",
+      "type": "float",
+      "default": 3.18,
+      "min": 0.15,
+      "max": 7,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "Duration (s)",
+      "type": "float",
+      "default": 3.65,
+      "min": 0.35,
+      "max": 12,
+      "step": 0.05
+    },
+    {
+      "key": "count",
+      "label": "Particle count",
+      "type": "int",
+      "default": 42,
+      "min": 4,
+      "max": 160,
+      "step": 1
+    },
+    {
+      "key": "tint",
+      "label": "Body color",
+      "type": "color",
+      "default": [
+        0.4,
+        0.78,
+        0.68,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "highlight",
+      "label": "Highlight color",
+      "type": "color",
+      "default": [
+        0.85,
+        0.98,
+        0.81,
+        1
+      ],
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "seed",
+      "label": "Seed",
+      "type": "int",
+      "default": 17,
+      "min": 0,
+      "max": 99999,
+      "step": 1
+    },
+    {
+      "key": "heading",
+      "label": "Heading (degrees)",
+      "type": "float",
+      "default": 0,
+      "min": -180,
+      "max": 180,
+      "step": 1
+    },
+    {
+      "key": "turns",
+      "label": "Wind vortex / Turns",
+      "type": "float",
+      "default": 1.75,
+      "min": 0.75,
+      "max": 3,
+      "step": 0.05
+    },
+    {
+      "key": "gust",
+      "label": "Gust strength",
+      "type": "float",
+      "default": 0.78,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "key": "dust_density",
+      "label": "Sandstorm / Dust opacity",
+      "type": "float",
+      "default": 0.72,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  ]
+}
