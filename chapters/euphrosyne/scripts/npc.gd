@@ -1,0 +1,474 @@
+@tool
+extends Node3D
+## Персонаж-заглушка главы Евфросинии.
+##
+## Визуал (узел Visual) отделён от коллизии (Blocker) и от точки
+## взаимодействия (отдельный узел Interactable в сцене главы).
+## Если художник кладёт в Visual свою модель, процедурная «кукла» не строится,
+## а позы/жесты пытаются играть анимации с теми же именами в AnimationPlayer
+## внутри модели (см. ASSETS.md). Перед персонажа — локальная ось -Z.
+
+@export var display_id := ""
+## euphrosyne | nun | adult_f | adult_m | child_f | child_m | elder
+@export var kind := "adult_f"
+@export var height := 1.65
+@export var robe_color := Color(0.45, 0.38, 0.3)
+@export var accent_color := Color(0.85, 0.8, 0.7)
+## still | sway | chew | fidget | watch | hunch | breathe
+@export var idle_style := "breathe"
+@export var start_pose := "stand"
+## false — у персонажа нет своей коллизии (Евфросиния под управлением игрока).
+@export var has_blocker := true
+@export var start_present := true
+
+var puppet: Node3D
+var idle_node: Node3D
+var head: Node3D
+var arm_l: Node3D
+var arm_r: Node3D
+var hand_slot: Node3D
+var hand_mesh_r: MeshInstance3D
+var _anim: AnimationPlayer
+var _walking := false
+var _t := 0.0
+var _pose := "stand"
+var _hand_mat: StandardMaterial3D
+var _built := false
+
+
+func _ready() -> void:
+	_t = randf() * 10.0
+	_build_if_needed()
+	if not Engine.is_editor_hint():
+		_setup_blocker()
+		set_pose(start_pose, 0.0)
+		set_present(start_present)
+
+
+func _setup_blocker() -> void:
+	var blk := get_node_or_null("Blocker") as StaticBody3D
+	if blk == null:
+		return
+	if not has_blocker:
+		blk.queue_free()
+		return
+	var cs := blk.get_node_or_null("Shape") as CollisionShape3D
+	if cs and cs.shape is CapsuleShape3D:
+		var cap := (cs.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
+		cap.radius = 0.24 if kind.begins_with("child") else 0.32
+		cap.height = maxf(height, cap.radius * 2.0 + 0.1)
+		cs.shape = cap
+		cs.position = Vector3(0, cap.height * 0.5, 0)
+
+
+## Показать/убрать персонажа вместе с его коллизией.
+func set_present(on: bool) -> void:
+	visible = on
+	var blk := get_node_or_null("Blocker") as StaticBody3D
+	if blk and not blk.is_queued_for_deletion():
+		blk.collision_layer = 1 if on else 0
+
+
+func _build_if_needed() -> void:
+	if _built:
+		return
+	_built = true
+	var visual := get_node_or_null("Visual") as Node3D
+	if visual == null:
+		visual = Node3D.new()
+		visual.name = "Visual"
+		add_child(visual)
+	# Художественная модель внутри Visual отключает куклу.
+	for c in visual.get_children():
+		if c.owner != null and not c.name.begins_with("_"):
+			_anim = c.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			puppet = visual
+			idle_node = c as Node3D
+			head = c.find_child("Head", true, false) as Node3D
+			hand_slot = c.find_child("HandSlot", true, false) as Node3D
+			if hand_slot == null:
+				hand_slot = Node3D.new()
+				hand_slot.name = "_HandSlot"
+				hand_slot.position = Vector3(0.25, height * 0.5, -0.2)
+				visual.add_child(hand_slot)
+			return
+	_build_puppet(visual)
+
+
+func _mat(c: Color, rough := 0.85) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	return m
+
+
+func _mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, nm := "") -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	if nm != "":
+		mi.name = nm
+	parent.add_child(mi)
+	return mi
+
+
+func _build_puppet(visual: Node3D) -> void:
+	var child := kind.begins_with("child")
+	var head_r := height * (0.1 if child else 0.075)
+	var body_h := height - head_r * 2.0 - 0.02
+	var top_r := height * (0.1 if child else 0.085)
+	var bot_r := top_r * (1.35 if kind in ["euphrosyne", "nun", "adult_f", "child_f", "elder"] else 1.1)
+	if kind == "adult_m" or kind == "child_m":
+		top_r *= 1.12
+	var skin := Color(0.93, 0.8, 0.68)
+
+	puppet = Node3D.new()
+	puppet.name = "_Puppet"
+	visual.add_child(puppet)
+	idle_node = Node3D.new()
+	idle_node.name = "_Idle"
+	puppet.add_child(idle_node)
+
+	var body := CylinderMesh.new()
+	body.top_radius = top_r
+	body.bottom_radius = bot_r
+	body.height = body_h
+	body.radial_segments = 20
+	body.rings = 2
+	_mesh(idle_node, body, _mat(robe_color), Vector3(0, body_h * 0.5, 0), "_Body")
+	# Пояс/отделка — помогает читать силуэт и перед.
+	var belt := CylinderMesh.new()
+	belt.top_radius = top_r * 1.08
+	belt.bottom_radius = top_r * 1.12
+	belt.height = 0.05
+	belt.radial_segments = 20
+	_mesh(idle_node, belt, _mat(accent_color), Vector3(0, body_h * 0.62, 0), "_Belt")
+
+	head = Node3D.new()
+	head.name = "_Head"
+	head.position = Vector3(0, body_h, 0)
+	idle_node.add_child(head)
+	var hs := SphereMesh.new()
+	hs.radius = head_r
+	hs.height = head_r * 2.0
+	hs.radial_segments = 20
+	hs.rings = 10
+	_mesh(head, hs, _mat(skin), Vector3(0, head_r, 0), "_HeadMesh")
+	# «Лицо»: светлая пластина спереди — показывает, куда смотрит человек.
+	var face := SphereMesh.new()
+	face.radius = head_r * 0.62
+	face.height = head_r * 0.5
+	var fm := _mat(skin.lightened(0.25))
+	var fmi := _mesh(head, face, fm, Vector3(0, head_r * 0.95, -head_r * 0.72), "_Face")
+	fmi.rotation_degrees.x = 90
+	# Головной убор.
+	match kind:
+		"euphrosyne", "nun":
+			var veil := SphereMesh.new()
+			veil.radius = head_r * 1.22
+			veil.height = head_r * 2.6
+			var vm := _mesh(head, veil, _mat(accent_color if kind == "nun" else Color(0.12, 0.12, 0.16)), Vector3(0, head_r * 1.05, head_r * 0.22), "_Veil")
+			vm.scale = Vector3(1, 1, 0.95)
+			var cap := SphereMesh.new()
+			cap.radius = head_r * 1.05
+			cap.height = head_r * 1.2
+			_mesh(head, cap, _mat(Color(0.9, 0.88, 0.82) if kind == "euphrosyne" else robe_color.lightened(0.3)), Vector3(0, head_r * 1.45, 0.0), "_Cap")
+			if kind == "euphrosyne":
+				# Светлая наплечная полоса — отличает её от сестёр на дальнем плане.
+				var stole := BoxMesh.new()
+				stole.size = Vector3(0.07, body_h * 0.75, 0.04)
+				_mesh(idle_node, stole, _mat(Color(0.95, 0.82, 0.45), 0.5), Vector3(0, body_h * 0.6, -top_r * 1.02), "_Stole")
+		"adult_f", "child_f", "elder":
+			var scarf := SphereMesh.new()
+			scarf.radius = head_r * 1.12
+			scarf.height = head_r * 1.5
+			_mesh(head, scarf, _mat(accent_color), Vector3(0, head_r * 1.35, head_r * 0.12), "_Scarf")
+		"adult_m":
+			var hat := CylinderMesh.new()
+			hat.top_radius = head_r * 0.85
+			hat.bottom_radius = head_r * 1.05
+			hat.height = head_r * 0.7
+			_mesh(head, hat, _mat(accent_color), Vector3(0, head_r * 1.85, 0), "_Hat")
+		"child_m":
+			var hair := SphereMesh.new()
+			hair.radius = head_r * 1.05
+			hair.height = head_r * 1.3
+			_mesh(head, hair, _mat(Color(0.55, 0.42, 0.25)), Vector3(0, head_r * 1.45, head_r * 0.15), "_Hair")
+
+	var arm_len := body_h * 0.42
+	var arm_r_ := head_r * 0.36
+	for side in [-1, 1]:
+		var pivot := Node3D.new()
+		pivot.name = "_ArmL" if side < 0 else "_ArmR"
+		pivot.position = Vector3(side * (top_r + arm_r_ * 0.9), body_h * 0.93, 0)
+		idle_node.add_child(pivot)
+		var cap := CapsuleMesh.new()
+		cap.radius = arm_r_
+		cap.height = arm_len
+		_mesh(pivot, cap, _mat(robe_color.darkened(0.08)), Vector3(0, -arm_len * 0.5, 0), "_Sleeve")
+		var hand := SphereMesh.new()
+		hand.radius = arm_r_ * 0.95
+		hand.height = arm_r_ * 1.9
+		var hmat := _mat(skin)
+		var hmi := _mesh(pivot, hand, hmat, Vector3(0, -arm_len - arm_r_ * 0.3, 0), "_Hand")
+		pivot.rotation_degrees.z = side * 6.0
+		if side < 0:
+			arm_l = pivot
+		else:
+			arm_r = pivot
+			hand_mesh_r = hmi
+			_hand_mat = hmat
+			hand_slot = Node3D.new()
+			hand_slot.name = "_HandSlot"
+			hand_slot.position = Vector3(0, -arm_len - arm_r_ * 0.6, -0.04)
+			pivot.add_child(hand_slot)
+
+
+# ---------------------------------------------------------------- idle
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or idle_node == null or idle_node == get_node_or_null("Visual"):
+		return
+	_t += delta
+	var p := Vector3.ZERO
+	var r := Vector3.ZERO
+	if _walking:
+		p.y = abs(sin(_t * 9.0)) * 0.035
+		r.z = sin(_t * 9.0) * 0.03
+	else:
+		match idle_style:
+			"sway":
+				r.z = sin(_t * 0.9) * 0.045
+				r.x = 0.06
+			"chew":
+				p.y = sin(_t * 5.0) * 0.006
+				r.x = -0.04 + sin(_t * 0.4) * 0.02
+			"fidget":
+				r.y = sin(_t * 1.7) * 0.06 + sin(_t * 3.1) * 0.02
+				p.y = abs(sin(_t * 2.2)) * 0.01
+			"watch":
+				r.y = sin(_t * 0.35) * 0.08
+			"hunch":
+				r.x = 0.22 + sin(_t * 2.4) * 0.015
+			"still":
+				r.x = sin(_t * 0.8) * 0.005
+			_:
+				p.y = sin(_t * 1.3) * 0.006
+	idle_node.position = p
+	idle_node.rotation = r
+
+
+# ------------------------------------------------------------- staging API
+func _anim_play(n: String) -> bool:
+	if _anim and _anim.has_animation(n):
+		_anim.play(n)
+		return true
+	return false
+
+
+func face_toward(point: Vector3, dur := 0.35) -> void:
+	var d := point - global_position
+	d.y = 0
+	if d.length() < 0.01:
+		return
+	var target_yaw := atan2(-d.x, -d.z)
+	var cur := rotation.y
+	target_yaw = cur + wrapf(target_yaw - cur, -PI, PI)
+	if dur <= 0.0:
+		rotation.y = target_yaw
+		return
+	create_tween().tween_property(self, "rotation:y", target_yaw, dur).set_trans(Tween.TRANS_SINE)
+
+
+## Повернуть голову к точке (или вернуть прямо при point == null).
+func look_at_point(point: Variant, dur := 0.4) -> void:
+	if head == null:
+		return
+	var target := Vector3.ZERO
+	if point is Vector3:
+		var local := global_transform.affine_inverse() * (point as Vector3)
+		var hpos := head.position + Vector3(0, 0.1, 0)
+		var d := local - hpos
+		var yaw := clampf(atan2(-d.x, -d.z), deg_to_rad(-75), deg_to_rad(75))
+		var flat := Vector2(d.x, d.z).length()
+		var pitch := clampf(atan2(d.y, flat), deg_to_rad(-35), deg_to_rad(30))
+		target = Vector3(pitch, yaw, 0)
+	if dur <= 0.0:
+		head.rotation = target
+	else:
+		create_tween().tween_property(head, "rotation", target, dur).set_trans(Tween.TRANS_SINE)
+
+
+func set_pose(pose: String, dur := 0.45) -> void:
+	_pose = pose
+	if _anim_play(pose) or puppet == null or puppet == get_node_or_null("Visual"):
+		return
+	var s := height / 1.65
+	var pos := Vector3.ZERO
+	var rot := Vector3.ZERO
+	match pose:
+		"sit":
+			pos = Vector3(0, -0.42 * s, 0)
+			rot = Vector3(-0.08, 0, 0)
+		"kneel":
+			pos = Vector3(0, -0.45 * s, 0)
+			rot = Vector3(0.12, 0, 0)
+		"crouch":
+			pos = Vector3(0, -0.38 * s, 0)
+			rot = Vector3(0.25, 0, 0)
+		"bend":
+			pos = Vector3(0, -0.05, 0)
+			rot = Vector3(0.38, 0, 0)
+		"lean":
+			rot = Vector3(0, 0, 0.12)
+		"cower":
+			pos = Vector3(0, -0.5 * s, 0)
+			rot = Vector3(0.4, 0, 0)
+		_:
+			pass
+	if dur <= 0.0:
+		puppet.position = pos
+		puppet.rotation = rot
+		return
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(puppet, "position", pos, dur)
+	tw.tween_property(puppet, "rotation", rot, dur)
+
+
+## Положение руки: down | forward | up | chest | point | offer
+func arm_pose(which: String, pose: String, dur := 0.35) -> void:
+	var arm := arm_r if which == "r" else arm_l
+	if arm == null:
+		return
+	var side := 1.0 if which == "r" else -1.0
+	var rot := Vector3(0, 0, side * deg_to_rad(6))
+	match pose:
+		"forward", "offer":
+			rot = Vector3(deg_to_rad(75), 0, side * deg_to_rad(4))
+		"up":
+			rot = Vector3(deg_to_rad(165), 0, side * deg_to_rad(8))
+		"chest":
+			rot = Vector3(deg_to_rad(65), 0, -side * deg_to_rad(38))
+		"point":
+			rot = Vector3(deg_to_rad(95), 0, side * deg_to_rad(10))
+		"table":
+			rot = Vector3(deg_to_rad(45), 0, -side * deg_to_rad(8))
+		"hold":
+			rot = Vector3(deg_to_rad(35), 0, -side * deg_to_rad(10))
+	if dur <= 0.0:
+		arm.rotation = rot
+	else:
+		create_tween().tween_property(arm, "rotation", rot, dur).set_trans(Tween.TRANS_SINE)
+
+
+## Короткий жест. Возвращает длительность.
+func gesture(name_: String) -> float:
+	if _anim_play(name_):
+		return _anim.current_animation_length if _anim else 0.8
+	if head == null:
+		return 0.5
+	match name_:
+		"nod":
+			var tw := create_tween()
+			var r0 := head.rotation
+			tw.tween_property(head, "rotation:x", r0.x - 0.35, 0.2)
+			tw.tween_property(head, "rotation:x", r0.x, 0.25)
+			tw.tween_property(head, "rotation:x", r0.x - 0.25, 0.18)
+			tw.tween_property(head, "rotation:x", r0.x, 0.22)
+			return 0.85
+		"shake":
+			var tw := create_tween()
+			var y0 := head.rotation.y
+			for i in 3:
+				tw.tween_property(head, "rotation:y", y0 + 0.3, 0.12)
+				tw.tween_property(head, "rotation:y", y0 - 0.3, 0.12)
+			tw.tween_property(head, "rotation:y", y0, 0.12)
+			return 0.85
+		"bow":
+			var tw := create_tween()
+			var r := puppet.rotation if puppet else Vector3.ZERO
+			if puppet:
+				tw.tween_property(puppet, "rotation:x", r.x + 0.35, 0.35)
+				tw.tween_property(puppet, "rotation:x", r.x, 0.45)
+			return 0.8
+		"raise_hand":
+			arm_pose("r", "up", 0.3)
+			var tw := create_tween()
+			tw.tween_interval(0.9)
+			tw.tween_callback(arm_pose.bind("r", "down", 0.4))
+			return 1.3
+		"hand_chest":
+			arm_pose("r", "chest", 0.35)
+			var tw := create_tween()
+			tw.tween_interval(1.0)
+			tw.tween_callback(arm_pose.bind("r", "down", 0.4))
+			return 1.4
+		"flinch":
+			var tw := create_tween()
+			var p0 := position
+			var back := global_transform.basis.z.normalized() * 0.12
+			tw.tween_property(self, "position", p0 + Vector3(back.x, 0, back.z), 0.12)
+			tw.tween_property(self, "position", p0, 0.5)
+			arm_pose("l", "chest", 0.15)
+			return 0.65
+		"write":
+			var tw := create_tween()
+			arm_pose("r", "table", 0.25)
+			for i in 4:
+				tw.tween_property(arm_r, "rotation:z", deg_to_rad(-20), 0.18)
+				tw.tween_property(arm_r, "rotation:z", deg_to_rad(4), 0.18)
+			return 1.6
+		"beckon":
+			arm_pose("r", "forward", 0.25)
+			var tw := create_tween()
+			tw.tween_interval(0.3)
+			tw.tween_property(arm_r, "rotation:x", deg_to_rad(120), 0.2)
+			tw.tween_property(arm_r, "rotation:x", deg_to_rad(75), 0.2)
+			tw.tween_property(arm_r, "rotation:x", deg_to_rad(120), 0.2)
+			tw.tween_callback(arm_pose.bind("r", "down", 0.4))
+			return 1.4
+	return 0.3
+
+
+func walk_to(target: Vector3, speed := 1.3) -> void:
+	var from := global_position
+	var flat := Vector3(target.x, from.y, target.z)
+	var dist := from.distance_to(flat)
+	if dist < 0.02:
+		return
+	face_toward(flat, 0.25)
+	_walking = true
+	_anim_play("walk")
+	var tw := create_tween()
+	tw.tween_property(self, "global_position", flat, dist / speed)
+	await tw.finished
+	_walking = false
+	if is_inside_tree():
+		set_pose(_pose, 0.2)
+
+
+## Пройти по точкам.
+func walk_path(points: Array, speed := 1.3) -> void:
+	for p in points:
+		if not is_inside_tree():
+			return
+		await walk_to(p, speed)
+
+
+func hold_prop(prop: Node3D, local_offset := Vector3.ZERO, local_rot := Vector3.ZERO) -> void:
+	if hand_slot == null or prop == null:
+		return
+	if prop.get_parent():
+		prop.get_parent().remove_child(prop)
+	hand_slot.add_child(prop)
+	prop.position = local_offset
+	prop.rotation = local_rot
+
+
+func set_hand_color(c: Color) -> void:
+	if _hand_mat:
+		_hand_mat.albedo_color = c
+
+
+func head_top() -> Vector3:
+	return global_position + Vector3(0, height + 0.25, 0)
