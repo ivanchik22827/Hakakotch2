@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://be5ph12kt0hri"]
+
+[ext_resource type="PackedScene" uid="uid://dlqgqsk864an0" path="res://Models/glTF/TwistedTree_3.gltf" id="1_vps3e"]
+
+[node name="Node3D" type="Node3D" unique_id=1762849009]
+
+[node name="TwistedTree_32" parent="." unique_id=762200578 instance=ExtResource("1_vps3e")]

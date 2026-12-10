@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://b80ivbjwcoo5a"]
+
+[ext_resource type="PackedScene" uid="uid://ca687ft3ugl6r" path="res://Models/glTF/Grass_Wispy_Tall.gltf" id="1_5xk8p"]
+
+[node name="Node3D" type="Node3D" unique_id=965366487]
+
+[node name="Grass_Wispy_Tall2" parent="." unique_id=1552846378 instance=ExtResource("1_5xk8p")]

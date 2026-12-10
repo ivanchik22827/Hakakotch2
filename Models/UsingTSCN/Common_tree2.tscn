@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://b5jaw6q5v4tl8"]
+
+[ext_resource type="PackedScene" uid="uid://c2nn8xcltw6j8" path="res://Models/glTF/CommonTree_4.gltf" id="1_w2q7f"]
+
+[node name="Node3D" type="Node3D" unique_id=1853426490]
+
+[node name="CommonTree_42" parent="." unique_id=1860011200 instance=ExtResource("1_w2q7f")]

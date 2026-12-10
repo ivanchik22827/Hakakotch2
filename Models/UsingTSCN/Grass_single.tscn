@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://csbjl7vtmh76t"]
+
+[ext_resource type="PackedScene" uid="uid://c5ahrdmxygw6m" path="res://Models/glTF/Grass_Common_Short.gltf" id="1_b3gwi"]
+
+[node name="Node3D" type="Node3D" unique_id=732615808]
+
+[node name="Grass_Common_Short2" parent="." unique_id=1336014682 instance=ExtResource("1_b3gwi")]
