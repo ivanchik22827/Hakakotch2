@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://clodqk04w1804"]
+
+[ext_resource type="Script" uid="uid://ctgwavfoe74ck" path="res://chapters/euphrosyne/scripts/npc.gd" id="1_coh8x"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_shsxj"]
+radius = 0.32
+height = 1.65
+
+[node name="NPC" type="Node3D" unique_id=1967349721]
+script = ExtResource("1_coh8x")
+
+[node name="Visual" type="Node3D" parent="." unique_id=1373268036]
+
+[node name="Blocker" type="StaticBody3D" parent="." unique_id=142376317]
+collision_layer = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Blocker" unique_id=892289609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CapsuleShape3D_shsxj")
