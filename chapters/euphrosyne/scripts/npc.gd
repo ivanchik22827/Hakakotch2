@@ -59,6 +59,8 @@ func _setup_blocker() -> void:
 		cap.height = maxf(height, cap.radius * 2.0 + 0.1)
 		cs.shape = cap
 		cs.position = Vector3(0, cap.height * 0.5, 0)
+	# Слой 2: люди. Камера их не «упирает» (её луч видит только слой 1).
+	blk.collision_layer = 2
 
 
 ## Показать/убрать персонажа вместе с его коллизией.
@@ -66,7 +68,7 @@ func set_present(on: bool) -> void:
 	visible = on
 	var blk := get_node_or_null("Blocker") as StaticBody3D
 	if blk and not blk.is_queued_for_deletion():
-		blk.collision_layer = 1 if on else 0
+		blk.collision_layer = 2 if on else 0
 
 
 func _build_if_needed() -> void:

@@ -5,10 +5,16 @@ extends Node3D
 ##  * глава стартует сама при добавлении в дерево (_ready);
 ##  * в конце, на устойчивом финальном кадре, ровно один раз испускает
 ##    chapter_finished (без аргументов) и больше не принимает ввод;
-##  * своя камера, ввод (клавиатура, без InputMap), HUD, звук;
-##  * при удалении из дерева гасит свой звук; таймеры — дочерние узлы;
-##    мышь глава не захватывает.
-## Реплики — lines_ru.gd. Сюжет с мальчиком и реплики — художественный вымысел.
+##  * своя камера (от третьего лица), ввод (клавиатура и мышь, без InputMap),
+##    HUD, звук;
+##  * мышь захватывается для обзора (Esc — отпустить, клик — снова захватить);
+##    на финале и при удалении главы из дерева мышь отпускается, звук гаснет,
+##    таймеры и твины принадлежат узлам главы.
+## Реплики — lines_ru.gd. Сюжет главы и реплики — художественный вымысел.
+##
+## Ход главы: келья → утренний обход трёх мест (в любом порядке: писчая
+## беседка, кросны, стройка; по пути — жители) → крик на торгу, мальчик →
+## дощечка-образец → отдельная локация «Школа» → слово (QTE) → разрыв НИТИ.
 
 signal chapter_finished
 
@@ -16,8 +22,21 @@ const Lines := preload("res://chapters/euphrosyne/lines_ru.gd")
 const Bank := preload("res://chapters/euphrosyne/scripts/audio_bank.gd")
 
 const ACTION_KEYS := [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
-const IDLE_HINT_TIME := 35.0
+const IDLE_HINT_TIME := 40.0
 const QTE_WINDOW := 2.6
+const ARRIVE_DIST := 13.0
+
+## id точки разговора → узел в Actors.
+const TALKERS := {
+	"fekla": "Fekla", "alena": "Alena", "stepan": "Stepan", "lukash": "Lukash",
+	"dobrynya": "Dobrynya", "zhdan": "Zhdan", "ustinya": "Ustinya", "gordey": "Gordey",
+	"evsey": "Evsey", "ulita": "Ulita", "marylya": "Marylya", "ksenya": "Ksenya",
+	"ioann": "Ioann", "ivas": "Ivas",
+}
+## Кто стоит в круге на торгу. Первые четыре — «стороны», их выслушивают.
+const CIRCLE := ["Zhdan", "Gordey", "Dobrynya", "Alena", "Ustinya", "Evsey"]
+const LISTENERS := ["zhdan", "ustinya", "gordey", "evsey"]
+const VSTATES := ["morning", "late", "crowd", "after"]
 
 ## Файлы звуков вместо процедурных заменителей: ключи slide, scratch, shout,
 ## bell, glitch, rupture, whoosh, room, crowd, kids, hum.
@@ -31,6 +50,7 @@ const QTE_WINDOW := 2.6
 @onready var actors: Node3D = $Actors
 @onready var props: Node3D = $Props
 @onready var audio: Node = $Audio
+@onready var level: Node3D = $Level
 
 var flags := {}
 var phase := "intro"
@@ -44,14 +64,17 @@ var _line_skip := false
 var _line_gen := 0
 var _idle_t := 0.0
 var _bark_cd := 0.0
-var _shot_override := ""
 var _qte_state := ""
 var _qte_pressed := false
 var _qte_t := 0.0
 var _glitch := 0.0
 var _rupture := 0.0
-var _waiting_who := ""   # "ulita" | "ivas" — ждём, пока ребёнок сам проведёт черту
+var _waiting_who := ""   # "ulita" | "ksenya" | "ivas" — ждём, пока ребёнок сделает сам
 var _wait_left := 0.0
+var _talking_to := ""
+var _wander := {}
+var _home := {}
+var _vcount := {}
 var _streams := {}
 var _bird_t := 3.0
 var _rng := RandomNumberGenerator.new()
@@ -66,22 +89,32 @@ func _ready() -> void:
 	player.set("camera", cam)
 	cam.set("follow", player)
 	cam.current = true
+	cam.snap()
 	_make_sounds()
 	_set_glitch(0.0, 0.0)
-	# Хлеб в руках у мальчика, корзина с полотном — у Агафьи.
+	for a in actors.get_children():
+		if a != player:
+			_home[String(a.name)] = [a.global_position, a.rotation.y]
+	# Предметы в руках и позы.
 	npc("Ivas").hold_prop(prop("Bread"), Vector3(0, 0.02, -0.05))
-	npc("Agafya").hold_prop(prop("Basket"), Vector3(0, -0.05, -0.12))
-	npc("Agafya").arm_pose("r", "hold", 0.0)
 	npc("Ivas").arm_pose("r", "chest", 0.0)
-	npc("Gordey").arm_pose("r", "up", 0.0)
-	npc("Zhdan").arm_pose("r", "forward", 0.0)
 	npc("Ulita").arm_pose("r", "table", 0.0)
+	npc("Ioann").hold_prop(prop("Plan"), Vector3(0, 0.0, -0.08), Vector3(deg_to_rad(-60), 0, 0))
+	npc("Ioann").arm_pose("r", "hold", 0.0)
+	npc("Lukash").hold_prop(prop("CarryLog"), Vector3(0, 0.05, -0.12), Vector3(0, deg_to_rad(90), 0))
+	npc("Lukash").arm_pose("r", "hold", 0.0)
+	npc("Stepan").arm_pose("r", "table", 0.0)
+	npc("Marylya").arm_pose("r", "table", 0.0)
+	npc("Marylya").arm_pose("l", "table", 0.0)
+	_setup_wanderers()
 	_run_intro()
 
 
 func _exit_tree() -> void:
 	for p in _all_players():
 		p.stop()
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _all_players() -> Array:
@@ -132,11 +165,12 @@ func _seq_begin(lock := true) -> void:
 
 func _seq_end() -> void:
 	_busy = false
-	_shot_override = ""
 	_cooldown = 0.3
 	_idle_t = 0.0
+	cam.clear_focus()
 	if not _finished:
 		player.set("control_enabled", true)
+	_update_objective()
 
 
 ## Одна реплика: держится по длине текста, E — дочитать быстрее.
@@ -160,7 +194,11 @@ func _line(sp: String, text: String, extra := 0.0) -> void:
 
 
 func say(key: String) -> void:
-	for l in Lines.LINES.get(key, []):
+	await say_lines(Lines.LINES.get(key, []))
+
+
+func say_lines(lines: Array) -> void:
+	for l in lines:
 		await _line(l[0], l[1])
 
 
@@ -182,20 +220,59 @@ func _progress() -> void:
 	_idle_t = 0.0
 
 
-func _zone(p: Vector3) -> String:
-	if p.z > -4.2:
-		return "room"
-	if p.z > -16.0:
-		return "yard"
-	return "square"
+func _pois_done() -> int:
+	return int(flags.get("poi_ulita", false)) + int(flags.get("poi_loom", false)) + int(flags.get("poi_build", false))
+
+
+# ================================================================ objective
+func _update_objective() -> void:
+	if _finished:
+		hud.set_objective("")
+		return
+	var O := Lines.OBJECTIVES
+	var t := ""
+	match phase:
+		"intro":
+			t = ""
+		"village":
+			var ok: String = "✓" if ThemeDB.fallback_font.has_char(0x2713) else "+"
+			t = O["village"]
+			for k in ["poi_ulita", "poi_loom", "poi_build"]:
+				t += "\n  %s  %s" % [ok if flags.get(k, false) else "·", O[k]]
+		"shout":
+			t = O["shout"]
+		"square":
+			t = O["square"]
+		"board":
+			if flags.get("board_placed", false):
+				t = O["board_wait"]
+			elif flags.get("has_board", false):
+				t = O["board_place"]
+			else:
+				t = O["board_take"]
+		"school":
+			t = O["school"]
+		"speech":
+			t = O["speech"]
+	hud.set_objective(t)
 
 
 # ==================================================================== input
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and not _finished and phase != "intro" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
 	if not (event is InputEventKey):
 		return
 	var k := event as InputEventKey
 	if not k.pressed or k.echo:
+		return
+	if k.physical_keycode == KEY_ESCAPE or k.keycode == KEY_ESCAPE:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			get_viewport().set_input_as_handled()
 		return
 	if not (k.physical_keycode in ACTION_KEYS or k.keycode in ACTION_KEYS):
 		return
@@ -228,8 +305,8 @@ func _process(delta: float) -> void:
 	if _qte_state == "window":
 		_qte_t += delta
 		hud.qte_show(clampf(_qte_t / QTE_WINDOW, 0, 1), Lines.PROMPTS["qte"])
-	_update_camera()
 	_update_audio(delta)
+	_update_wanderers(delta)
 	if _finished:
 		return
 	_update_waiting(delta)
@@ -237,7 +314,7 @@ func _process(delta: float) -> void:
 		_target = null
 		return
 	_update_target()
-	_update_ambient_rules(delta)
+	_update_rules(delta)
 
 
 func _update_target() -> void:
@@ -248,11 +325,16 @@ func _update_target() -> void:
 	fwd.y = 0.0
 	fwd = fwd.normalized()
 	for it in _interacts:
-		var st: Array = _istate(String(it.id))
-		if st[0] == 0:
+		var fn = it.get("_follow_node")
+		if fn != null and not (fn as Node3D).is_visible_in_tree():
 			continue
 		var d: float = it.distance_to_point(pp)
 		if d > float(it.radius):
+			continue
+		if absf(it.global_position.y - pp.y) > 2.5:
+			continue
+		var st: Array = _istate(String(it.id))
+		if st[0] == 0:
 			continue
 		# Доступное действие важнее сделанного, сделанное — важнее недоступного;
 		# из близких — тот, к кому Евфросиния повернулась.
@@ -260,7 +342,7 @@ func _update_target() -> void:
 		var to: Vector3 = it.global_position - pp
 		to.y = 0.0
 		if to.length() > 0.05:
-			score += (1.0 - fwd.dot(to.normalized())) * 0.35
+			score += (1.0 - fwd.dot(to.normalized())) * 0.5
 		if score < best_d:
 			best_d = score
 			best = it
@@ -276,21 +358,6 @@ func _update_target() -> void:
 	hud.set_prompt(st2[1], st2[0], cam.unproject_position(a))
 
 
-func _update_camera() -> void:
-	var shot := _shot_override
-	if shot == "":
-		var z := _zone(player.global_position)
-		match z:
-			"room":
-				shot = "School_Wide" if phase in ["school", "speech"] else "Room_Wide"
-			"yard":
-				shot = "Yard_Wide"
-			"square":
-				var near_boy: bool = player.global_position.distance_to(mpos("IvasCenter")) < 6.5
-				shot = "Square_Circle" if (flags.get("beside", false) and not flags.get("convinced", false) and near_boy) else "Square_Wide"
-	cam.use_shot(shot, false, 2.6)
-
-
 func _update_waiting(delta: float) -> void:
 	if _waiting_who == "":
 		return
@@ -298,37 +365,34 @@ func _update_waiting(delta: float) -> void:
 	if _wait_left <= 0.0:
 		var who := _waiting_who
 		_waiting_who = ""
-		if who == "ulita":
-			_run_ulita_writes()
-		else:
-			_run_ivas_writes()
+		match who:
+			"ulita":
+				_run_ulita_writes()
+			"ksenya":
+				_run_ksenya_weaves()
+			_:
+				_run_ivas_writes()
 
 
-func _update_ambient_rules(delta: float) -> void:
+func _update_rules(delta: float) -> void:
 	_idle_t += delta
 	var pp: Vector3 = player.global_position
-	# Дверь до крика: Агафья в проёме объясняет, почему не пройти.
-	if phase == "room" and _bark_cd <= 0.0 and pp.distance_to(mpos("DoorIn")) < 1.2 and player.is_moving():
-		_bark_cd = 7.0
-		bark("agafya_block_ulita" if not flags.get("ulita_wrote", false) else "agafya_block_ganna")
-	# После крика, если игрок вернулся в комнату.
-	if phase == "to_square" and _zone(pp) == "room" and pp.z < 1.5 and _bark_cd <= 0.0 and not flags.get("room_go", false):
-		flags["room_go"] = true
-		_bark_cd = 6.0
-		bark("room_go")
-	# Первый выход на площадь.
-	if phase == "to_square" and pp.z < -17.0 and not flags.get("arrived", false):
-		flags["arrived"] = true
+	if phase == "village" and _pois_done() == 3 and not flags.get("shout", false):
+		flags["shout"] = true
+		_delayed_shout()
+	if phase == "shout" and pp.distance_to(mpos("IvasCenter")) < ARRIVE_DIST:
 		phase = "square"
+		flags["arrived"] = true
 		_progress()
+		_update_objective()
 		bark("crowd_barks")
 	if _idle_t > IDLE_HINT_TIME and not hud.line_visible():
 		_idle_t = 0.0
 		var key := ""
 		match phase:
-			"room":
-				key = "idle_room"
-			"to_square":
+			"village":
+				key = "idle_village"
+			"shout":
 				key = "idle_shout"
 			"square":
 				key = "idle_square2" if flags.get("beside", false) else "idle_square"
@@ -340,99 +404,180 @@ func _update_ambient_rules(delta: float) -> void:
 			bark(key)
 
 
+# ============================================================== wanderers
+## Жители, которые ходят по своим делам (пути — маркеры Path_<Имя>_N).
+func _setup_wanderers() -> void:
+	var paths := {}
+	for m in marks.get_children():
+		var nm := String(m.name)
+		if nm.begins_with("Path_"):
+			var parts := nm.split("_")
+			if parts.size() == 3:
+				if not paths.has(parts[1]):
+					paths[parts[1]] = []
+				paths[parts[1]].append([int(parts[2]), (m as Node3D).global_position])
+	for who in paths:
+		var arr: Array = paths[who]
+		arr.sort_custom(func(a, b): return a[0] < b[0])
+		var pts: Array = []
+		for e in arr:
+			pts.append(e[1])
+		# Туда и обратно.
+		for i in range(pts.size() - 2, 0, -1):
+			pts.append(pts[i])
+		_wander[who] = {"pts": pts, "i": 0, "wait": _rng.randf_range(0.5, 3.0), "speed": 1.15, "on": true, "block": 0.0}
+
+
+func _set_wander(n: String, on: bool) -> void:
+	if _wander.has(n):
+		_wander[n]["on"] = on
+		if not on:
+			npc(n).set("_walking", false)
+
+
+func _update_wanderers(delta: float) -> void:
+	for n in _wander:
+		var w: Dictionary = _wander[n]
+		if not w["on"]:
+			continue
+		var a = npc(n)
+		if _talking_to == n:
+			a.set("_walking", false)
+			continue
+		if w["wait"] > 0.0:
+			w["wait"] -= delta
+			continue
+		var tgt: Vector3 = w["pts"][w["i"]]
+		var d: Vector3 = tgt - a.global_position
+		d.y = 0.0
+		if d.length() < 0.08:
+			w["i"] = (int(w["i"]) + 1) % (w["pts"] as Array).size()
+			w["wait"] = _rng.randf_range(2.5, 6.0)
+			a.set("_walking", false)
+			continue
+		# Уступить дорогу Евфросинии.
+		var ahead: Vector3 = player.global_position - a.global_position
+		ahead.y = 0.0
+		if ahead.length() < 1.15 and ahead.normalized().dot(d.normalized()) > 0.3:
+			w["block"] += delta
+			if w["block"] < 2.0:
+				a.set("_walking", false)
+				continue
+		else:
+			w["block"] = 0.0
+		var step := minf(d.length(), float(w["speed"]) * delta)
+		a.global_position += d.normalized() * step
+		a.rotation.y = lerp_angle(a.rotation.y, atan2(-d.x, -d.z), clampf(8.0 * delta, 0.0, 1.0))
+		a.set("_walking", true)
+
+
 # ============================================================ interactions
+func _vstate() -> String:
+	if flags.get("convinced", false):
+		return "after"
+	if phase in ["shout", "square"]:
+		return "crowd"
+	return "late" if _pois_done() >= 2 else "morning"
+
+
+func _vtalked(id: String) -> bool:
+	return flags.get("v_%s_%s" % [id, _vstate()], false)
+
+
+func _pre_school() -> bool:
+	return phase in ["village", "shout", "square", "board"]
+
+
 ## Возвращает [состояние, текст]: 0 скрыто, 1 доступно, 2 недоступно, 3 сделано.
 func _istate(id: String) -> Array:
 	var P := Lines.PROMPTS
 	match id:
+		"lectern", "icon", "plinth":
+			return [3, P["look"]] if _pre_school() else [0, ""]
 		"ulita":
-			if phase == "room":
+			if phase == "village":
 				if _waiting_who == "ulita":
-					return [2, "Не торопить"]
-				if flags.get("ulita_wrote", false):
-					return [3, P["talk"]]
-				return [1, P["talk"]]
-			if phase == "board":
-				if flags.get("has_board", false) or flags.get("board_placed", false):
-					return [3, P["talk"]]
-				if flags.get("ulita_in_yard", false):
-					return [1, P["take_board"]]
-				return [0, ""]
+					return [2, P["wait"]]
+				return [3 if flags.get("poi_ulita", false) else 1, P["talk"]]
+			if phase == "board" and flags.get("ulita_arrived", false) and not flags.get("has_board", false) and not flags.get("board_placed", false):
+				return [1, P["take_board"]]
 			if phase == "school":
 				return [3 if flags.get("s_ulita", false) else 1, P["talk"]]
-			return [0, ""]
+			return [3, P["talk"]] if _pre_school() else [0, ""]
 		"board":
-			if phase != "room":
+			if phase != "village":
 				return [0, ""]
 			if flags.get("board_slid", false):
-				return [3, P["board_done"]]
+				return [2, P["wait"]] if _waiting_who == "ulita" else [3, P["board_done"]]
 			return [1, P["board_slide"]]
-		"ganna":
-			if phase == "room":
-				if flags.get("ganna_bandaged", false):
-					return [3, P["talk"]]
-				if flags.get("ganna_seated", false) and flags.get("has_linen", false):
-					return [1, P["ganna_bandage"]]
-				return [1, P["talk"]]
+		"marylya", "ksenya":
 			if phase == "school":
-				return [3 if flags.get("s_ganna", false) else 1, P["talk"]]
-			return [0, ""]
-		"mikula":
-			if phase != "room":
+				return [3 if flags.get("s_" + id, false) else 1, P["talk"]]
+			if _waiting_who == "ksenya":
+				return [2, P["wait"]]
+			if id == "marylya":
+				return [3 if flags.get("talked_marylya", false) else 1, P["talk"]]
+			return [3 if flags.get("talked_ksenya", false) else 1, P["talk"]]
+		"loom":
+			if not _pre_school():
 				return [0, ""]
-			if flags.get("mikula_moved", false):
-				return [3, P["talk"]]
-			if flags.get("talked_ganna", false):
-				return [1, P["mikula_ask"]]
-			return [1, P["talk"]]
-		"agafya":
-			if phase == "room":
-				if flags.get("talked_ganna", false) and not flags.get("has_linen", false) and not flags.get("ganna_bandaged", false):
-					return [1, P["agafya_linen"]]
-				return [3 if flags.get("has_linen", false) or flags.get("ganna_bandaged", false) else 1, P["talk"]]
+			if flags.get("poi_loom", false):
+				return [3, P["look"]]
+			if _waiting_who == "ksenya":
+				return [2, P["wait"]]
+			if flags.get("talked_marylya", false):
+				return [1, P["loom_call"]]
+			# До разговора с Марылей — просто посмотреть (не перебивает её).
+			return [3, P["look"]]
+		"ioann":
 			if phase == "school":
-				return [3, P["talk"]]
-			return [0, ""]
-		"lectern":
-			return [3, P["look"]] if phase == "room" else [0, ""]
-		"fekla":
-			return [1, P["talk"]] if phase in ["to_square", "square", "board"] else [0, ""]
-		"beside":
-			if phase != "square":
+				return [3 if flags.get("s_ioann", false) else 1, P["talk"]]
+			return [3 if flags.get("talked_ioann", false) else 1, P["talk"]]
+		"stake":
+			if not _pre_school() or flags.get("poi_build", false):
 				return [0, ""]
-			if not flags.get("beside", false):
-				return [1, P["beside"]]
-			if flags.get("convinced", false):
+			if flags.get("ioann_at_stake", false):
+				return [1, P["stake_pull"]]
+			if flags.get("talked_ioann", false):
+				return [2, P["stake_pull"]]
+			return [2, P["stake_locked"]]
+		"fekla", "alena", "stepan", "lukash", "dobrynya", "zhdan", "ustinya", "gordey", "evsey":
+			var node_name: String = TALKERS[id]
+			if phase == "school":
+				if id in ["fekla", "zhdan"]:
+					return [3 if flags.get("s_" + id, false) else 1, P["talk"]]
 				return [0, ""]
-			if flags.get("heard_zhdan", false) and flags.get("heard_ivas", false):
-				return [1, P["speak_people"]]
-			return [2, P["speak_locked"]]
-		"zhdan", "ustinya", "gordey", "evsey":
-			if phase == "square" and not flags.get("convinced", false):
+			if node_name in CIRCLE and phase in ["shout", "square"] and not flags.get("convinced", false):
 				if not flags.get("beside", false):
 					return [2, P["listen"]]
-				return [3 if flags.get("heard_" + id, false) else 1, P["listen"]]
-			if id == "zhdan" and phase == "school":
-				return [3 if flags.get("s_zhdan", false) else 1, P["talk"]]
-			return [0, ""]
+				if id in LISTENERS:
+					return [3 if flags.get("heard_" + id, false) else 1, P["listen"]]
+				return [3 if _vtalked(id) else 1, P["talk"]]
+			return [3 if _vtalked(id) else 1, P["talk"]]
 		"ivas":
-			if phase == "square" and not flags.get("convinced", false):
+			if phase in ["shout", "square"] and not flags.get("convinced", false):
 				if not flags.get("beside", false):
 					return [2, P["kneel"]]
 				return [3 if flags.get("heard_ivas", false) else 1, P["kneel"] if not flags.get("heard_ivas", false) else P["talk"]]
-			if phase == "board" and flags.get("ivas_at_bench", false):
+			if phase == "board":
 				if _waiting_who == "ivas":
-					return [2, "Не торопить"]
+					return [2, P["wait"]]
 				return [3, P["talk"]]
 			if phase == "school":
 				return [3 if flags.get("s_ivas", false) else 1, P["talk"]]
 			return [0, ""]
-		"yard_table":
+		"beside":
+			if phase != "square" or flags.get("convinced", false):
+				return [0, ""]
+			if not flags.get("beside", false):
+				return [1, P["beside"]]
+			if flags.get("heard_zhdan", false) and flags.get("heard_ivas", false):
+				return [1, P["speak_people"]]
+			return [2, P["speak_locked"]]
+		"ivas_bench":
 			if phase != "board" or not flags.get("ivas_at_bench", false) or flags.get("board_placed", false):
 				return [0, ""]
-			if flags.get("has_board", false):
-				return [1, P["place_board"]]
-			return [2, P["place_board"]]
+			return [1, P["place_board"]] if flags.get("has_board", false) else [2, P["place_board"]]
 		"works":
 			if phase != "school":
 				return [0, ""]
@@ -449,100 +594,106 @@ func _activate(id: String) -> void:
 	if st[0] == 0:
 		return
 	match id:
+		"lectern", "icon", "plinth":
+			await _look(id, id)
 		"ulita":
-			if phase == "room":
+			if phase == "village":
 				if _waiting_who == "ulita":
 					_wait_left = maxf(_wait_left, 3.0)
-					npc("Ulita").look_at_point(eu().head_top())
-					await say("wait_again")
-					npc("Ulita").look_at_point(mpos("BoardSlid"))
-				elif flags.get("ulita_wrote", false):
+					await _look("board", "wait_again")
+				elif flags.get("poi_ulita", false):
 					await _talk("Ulita", "ulita_after")
 				else:
 					flags["talked_ulita"] = true
+					_progress()
 					await _talk("Ulita", "ulita_need")
 					npc("Ulita").look_at_point(prop("SampleBoard").global_position)
-			elif phase == "board":
-				if flags.get("has_board", false) or flags.get("board_placed", false):
-					await _talk("Ulita", "ulita_bring_again")
-				else:
-					await _run_take_board()
 			elif phase == "school":
 				flags["s_ulita"] = true
 				await _talk("Ulita", "s_ulita")
+			elif st[1] == Lines.PROMPTS["take_board"]:
+				await _run_take_board()
+			elif flags.get("ulita_arrived", false) or flags.get("has_board", false) or flags.get("board_placed", false):
+				await _talk("Ulita", "ulita_bring_again")
+			else:
+				bark("ulita_running")
 		"board":
 			if not flags.get("board_slid", false):
 				await _run_slide_board()
 			elif _waiting_who == "ulita":
 				_wait_left = maxf(_wait_left, 3.0)
-				await say("wait_hint")
+				await _look("board", "wait_hint")
 			else:
-				await say("board_done")
-		"ganna":
+				await _look("board", "board_done")
+		"marylya":
 			if phase == "school":
-				flags["s_ganna"] = true
-				await _talk("Ganna", "s_ganna")
-			elif flags.get("ganna_bandaged", false):
-				await _talk("Ganna", "ganna_after")
-			elif not flags.get("talked_ganna", false):
-				flags["talked_ganna"] = true
+				flags["s_marylya"] = true
+				await _talk("Marylya", "s_marylya")
+			elif _waiting_who == "ksenya":
+				_wait_left = maxf(_wait_left, 3.0)
+				await _look("loom", "wait_hint")
+			elif flags.get("poi_loom", false):
+				await _talk("Marylya", "marylya_after")
+			elif flags.get("talked_marylya", false):
+				await _talk("Marylya", "marylya_again")
+			else:
+				flags["talked_marylya"] = true
 				_progress()
-				await _talk("Ganna", "ganna_need")
-				npc("Ganna").look_at_point(mpos("GannaBench") + Vector3(0, 0.5, 0))
-			elif not flags.get("ganna_seated", false):
-				await _talk("Ganna", "ganna_need_again")
-			elif not flags.get("has_linen", false):
-				await _talk("Ganna", "ganna_no_linen")
-			else:
-				await _run_bandage()
-		"mikula":
-			if flags.get("mikula_moved", false):
-				await _talk("Mikula", "mikula_after")
-			elif flags.get("talked_ganna", false):
-				await _run_mikula_moves()
-			else:
-				await _talk("Mikula", "mikula_idle")
-		"agafya":
+				await _talk("Marylya", "marylya_need")
+		"ksenya":
 			if phase == "school":
-				await _talk("Agafya", "s_agafya")
-			elif st[1] == Lines.PROMPTS["agafya_linen"]:
-				await _run_take_linen()
-			elif flags.get("has_linen", false) or flags.get("ganna_bandaged", false):
-				await _talk("Agafya", "agafya_after_linen")
+				flags["s_ksenya"] = true
+				await _talk("Ksenya", "s_ksenya")
+			elif _waiting_who == "ksenya":
+				_wait_left = maxf(_wait_left, 3.0)
+				await _look("loom", "wait_hint")
 			else:
-				await _talk("Agafya", "agafya_idle")
-		"lectern":
-			await say("lectern")
-		"fekla":
-			await _talk("Fekla", "fekla_point")
-		"beside":
-			if not flags.get("beside", false):
-				await _run_beside()
-			elif st[0] == 2:
-				await say("speak_locked")
+				flags["talked_ksenya"] = true
+				await _talk("Ksenya", "ksenya_after" if flags.get("poi_loom", false) else "ksenya_before")
+		"loom":
+			if _waiting_who == "ksenya":
+				_wait_left = maxf(_wait_left, 3.0)
+				await _look("loom", "wait_hint")
+			elif st[1] == Lines.PROMPTS["loom_call"]:
+				await _run_loom_call()
 			else:
-				await _run_convince()
-		"zhdan", "ustinya", "gordey", "evsey":
+				await _look("loom", "loom_look")
+		"ioann":
 			if phase == "school":
-				flags["s_zhdan"] = true
-				await _talk("Zhdan", "s_zhdan")
-			elif st[0] == 2:
-				await say("crowd_locked")
+				flags["s_ioann"] = true
+				await _talk("Ioann", "s_ioann")
+			elif flags.get("poi_build", false):
+				await _talk("Ioann", "ioann_after")
+			elif flags.get("talked_ioann", false):
+				await _talk("Ioann", "ioann_wait")
 			else:
-				var first: bool = not flags.get("heard_" + id, false)
-				flags["heard_" + id] = true
-				var nn: String = id.capitalize()
-				if id == "evsey":
-					await _talk(nn, "evsey_line")
-				elif first:
-					_progress()
-					await _talk(nn, id + "_listen")
-				else:
-					await _talk(nn, id + "_again")
-		"ivas":
-			if phase == "square":
+				await _run_ioann_asks()
+		"stake":
+			if st[0] == 2:
+				await _look("stake", "stake_locked" if not flags.get("talked_ioann", false) else "ioann_wait")
+			else:
+				await _run_pull_rope()
+		"fekla", "alena", "stepan", "lukash", "dobrynya", "zhdan", "ustinya", "gordey", "evsey":
+			var node_name: String = TALKERS[id]
+			if phase == "school":
+				flags["s_" + id] = true
+				await _talk(node_name, "s_" + id)
+			elif node_name in CIRCLE and phase in ["shout", "square"] and not flags.get("convinced", false):
 				if st[0] == 2:
-					await say("boy_before")
+					await _look("", "crowd_locked")
+				elif id in LISTENERS:
+					var first: bool = not flags.get("heard_" + id, false)
+					flags["heard_" + id] = true
+					_progress()
+					await _talk(node_name, id + ("_listen" if first else "_again"))
+				else:
+					await _villager_talk(id)
+			else:
+				await _villager_talk(id)
+		"ivas":
+			if phase in ["shout", "square"]:
+				if st[0] == 2:
+					await _look("", "boy_before")
 				elif not flags.get("heard_ivas", false):
 					await _run_kneel()
 				else:
@@ -550,35 +701,86 @@ func _activate(id: String) -> void:
 			elif phase == "board":
 				if _waiting_who == "ivas":
 					_wait_left = maxf(_wait_left, 3.5)
-					await say("wait_hint")
+					await _look("ivas_bench", "wait_hint")
 				else:
-					await say("ivas_bench_wait")
+					await _look("", "ivas_bench_wait")
 			elif phase == "school":
 				flags["s_ivas"] = true
-				await say("s_ivas")
-		"yard_table":
+				await _talk("Ivas", "s_ivas")
+		"beside":
+			if not flags.get("beside", false):
+				await _run_beside()
+			elif st[0] == 2:
+				await _look("", "speak_locked")
+			else:
+				await _run_convince()
+		"ivas_bench":
 			if st[0] == 2:
-				await say("ivas_bench_wait")
+				await _look("", "ivas_bench_wait")
 			else:
 				await _run_place_board()
 		"works":
 			await _run_works()
 		"speech":
 			if st[0] == 2:
-				await say("speech_locked")
+				await _look("", "speech_locked")
 			else:
 				await _run_speech()
 
 
-## Короткий разговор: блокирует игрока, оба смотрят друг на друга.
+## Разговор: игрок стоит, оба смотрят друг на друга, камера — из-за плеча.
 func _talk(npc_name: String, key: String) -> void:
+	await _talk_lines(npc_name, Lines.LINES.get(key, []))
+
+
+func _talk_lines(npc_name: String, lines: Array) -> void:
 	_seq_begin()
+	_talking_to = npc_name
 	var n = npc(npc_name)
 	player.face_toward(n.global_position)
+	if _wander.has(npc_name) and bool(_wander[npc_name]["on"]):
+		n.face_toward(player.global_position, 0.3)
 	n.look_at_point(eu().head_top())
-	await say(key)
+	cam.focus_on(n.global_position + Vector3(0, 1.0, 0))
+	await say_lines(lines)
 	n.look_at_point(null)
+	_talking_to = ""
 	_seq_end()
+
+
+## Осмотр / мысль: короткая блокировка, камера смотрит на предмет.
+func _look(interact_id: String, key: String) -> void:
+	_seq_begin()
+	var it := get_node_or_null("Interact/I_" + interact_id) as Node3D
+	if it:
+		player.face_toward(it.global_position)
+		cam.focus_on(it.global_position, 0.35, 1.6)
+	await say(key)
+	_seq_end()
+
+
+func _villager_talk(id: String) -> void:
+	var st := _vstate()
+	var tbl: Dictionary = Lines.VILLAGERS.get(id, {})
+	var idx := VSTATES.find(st)
+	var key := ""
+	for j in range(idx, -1, -1):
+		if tbl.has(VSTATES[j]):
+			key = VSTATES[j]
+			break
+	if key == "":
+		for j in range(idx, VSTATES.size()):
+			if tbl.has(VSTATES[j]):
+				key = VSTATES[j]
+				break
+	if key == "":
+		return
+	var variants: Array = tbl[key]
+	var ck := id + "/" + key
+	var n := int(_vcount.get(ck, 0))
+	_vcount[ck] = n + 1
+	flags["v_%s_%s" % [id, st]] = true
+	await _talk_lines(TALKERS[id], variants[n % variants.size()])
 
 
 # ================================================================ 0. intro
@@ -586,29 +788,27 @@ func _run_intro() -> void:
 	_seq_begin()
 	phase = "intro"
 	hud.fade_to(1.0, 0.0)
-	_shot_override = "Room_Open"
-	cam.use_shot("Room_Open", true)
-	_play_loop("Ambience", "room", -20.0)
+	_play_loop("Ambience", "room", -22.0)
 	hud.show_card(Lines.CARDS["open_title"], Lines.CARDS["open_sub"], Lines.CARDS["open_note"], 0.8)
 	await _wait(3.6)
 	hud.hide_card(0.8)
 	hud.fade_to(0.0, 1.6)
-	await _wait(1.2)
-	_shot_override = "Room_Wide"
-	await _wait(1.0)
-	phase = "room"
+	await _wait(1.4)
+	await say("intro")
+	phase = "village"
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_seq_end()
 
 
-# ================================================================ 1. table
+# ======================================================= 1. писчая беседка
 func _run_slide_board() -> void:
 	_seq_begin()
 	_progress()
 	flags["board_slid"] = true
-	_shot_override = "Room_Table"
 	var board := prop("SampleBoard")
 	await player.step_to(mpos("BoardPush"))
 	player.face_toward(board.global_position)
+	cam.focus_on(mpos("BoardSlid"), 0.4)
 	eu().arm_pose("r", "forward", 0.3)
 	await _wait(0.35)
 	_sfx("slide", -6.0)
@@ -632,10 +832,10 @@ func _run_slide_board() -> void:
 func _run_ulita_writes() -> void:
 	if _finished:
 		return
-	var was_busy := _busy
-	if not was_busy:
-		_seq_begin()
-	_shot_override = "Room_Table"
+	while _busy:
+		await _wait(0.2)
+	_seq_begin()
+	cam.focus_on(mpos("BoardSlid"), 0.4)
 	var u = npc("Ulita")
 	u.gesture("write")
 	_sfx("scratch", -8.0)
@@ -646,168 +846,201 @@ func _run_ulita_writes() -> void:
 	await _wait(1.1)
 	u.set_pose("sit", 0.5)
 	u.look_at_point(eu().head_top())
-	flags["ulita_wrote"] = true
+	flags["poi_ulita"] = true
 	_progress()
 	await say("ulita_wrote")
 	u.look_at_point(prop("TabletLetter").global_position)
 	u.set("idle_style", "fidget")
-	if not was_busy:
-		_seq_end()
-	_check_room_done()
+	_seq_end()
 
 
-# ================================================================ 2. bench
-func _run_mikula_moves() -> void:
+# ================================================================ 2. кросны
+func _run_loom_call() -> void:
 	_seq_begin()
 	_progress()
-	_shot_override = "Room_Bench"
-	var m = npc("Mikula")
-	var g = npc("Ganna")
+	var m = npc("Marylya")
+	var k = npc("Ksenya")
+	player.face_toward(m.global_position)
+	cam.focus_on(mpos("LoomCenter"), 0.4)
 	m.look_at_point(eu().head_top())
-	await say("mikula_moves")
-	m.look_at_point(null)
+	var lines: Array = Lines.LINES["loom_call"]
+	await _line(lines[0][0], lines[0][1])
+	k.look_at_point(eu().head_top())
+	await _line(lines[1][0], lines[1][1])
+	await _line(lines[2][0], lines[2][1])
+	# Марыля уступает место дочери.
 	m.set_pose("stand", 0.4)
-	await _wait(0.4)
-	var sack := prop("Sack")
-	m.hold_prop(sack, Vector3(0, 0.0, -0.15))
-	m.arm_pose("r", "hold", 0.3)
-	await m.walk_to(mpos("MikulaCorner"), 1.2)
-	# Мешок — на пол в углу, сам встаёт к стене.
-	sack.get_parent().remove_child(sack)
-	props.add_child(sack)
-	sack.global_position = mpos("SackCorner")
-	sack.rotation = Vector3.ZERO
 	m.arm_pose("r", "down", 0.3)
-	m.face_toward(g.global_position)
-	m.set("idle_style", "watch")
-	m.gesture("hand_chest")
-	flags["mikula_moved"] = true
-	await _wait(0.6)
-	g.look_at_point(null)
-	await g.walk_to(mpos("GannaBench"), 0.7)
-	g.face_toward(g.global_position + Vector3(-1, 0, 0), 0.4)
-	g.set_pose("sit", 0.6)
-	g.set("idle_style", "breathe")
-	flags["ganna_seated"] = true
-	await _wait(0.6)
-	g.gesture("nod")
+	m.arm_pose("l", "down", 0.3)
+	await _wait(0.4)
+	await m.walk_to(mpos("MarylyaAside"), 1.1)
+	m.face_toward(mpos("LoomCenter"))
+	m.look_at_point(mpos("LoomCenter") + Vector3(0, 0.9, 0))
+	await k.walk_to(mpos("LoomSeat"), 1.0)
+	k.face_toward(mpos("LoomCenter"), 0.3)
+	k.set_pose("sit", 0.4)
+	k.arm_pose("r", "table", 0.4)
+	k.look_at_point(mpos("LoomCenter") + Vector3(0, 0.8, 0))
+	await _wait(0.5)
+	await say("wait_hint")
+	_waiting_who = "ksenya"
+	_wait_left = 5.0
 	_seq_end()
 
 
-func _run_take_linen() -> void:
+func _run_ksenya_weaves() -> void:
+	if _finished:
+		return
+	while _busy:
+		await _wait(0.2)
 	_seq_begin()
+	cam.focus_on(mpos("LoomCenter"), 0.4)
+	var k = npc("Ksenya")
+	var m = npc("Marylya")
+	k.gesture("write")
+	_sfx("slide", -14.0, 1.6)
+	await _wait(0.7)
+	_sfx("slide", -14.0, 1.4)
+	var row := prop("NewRow")
+	row.visible = true
+	row.scale = Vector3(0.05, 1, 1)
+	create_tween().tween_property(row, "scale", Vector3.ONE, 1.2).set_trans(Tween.TRANS_SINE)
+	await _wait(1.3)
+	k.look_at_point(m.head_top())
+	flags["poi_loom"] = true
 	_progress()
-	var a = npc("Agafya")
-	player.face_toward(a.global_position)
-	a.look_at_point(eu().head_top())
-	a.gesture("bow")
-	await say("agafya_give")
-	var linen := prop("Linen")
-	eu().hold_prop(linen, Vector3(0, 0, -0.06))
-	eu().arm_pose("r", "hold", 0.3)
-	flags["has_linen"] = true
-	a.look_at_point(null)
+	var lines: Array = Lines.LINES["ksenya_wove"]
+	await _line(lines[0][0], lines[0][1])
+	m.look_at_point(k.head_top())
+	m.gesture("nod")
+	await _line(lines[1][0], lines[1][1])
+	k.look_at_point(mpos("LoomCenter") + Vector3(0, 0.8, 0))
+	k.set("idle_style", "fidget")
 	_seq_end()
 
 
-func _run_bandage() -> void:
+# ================================================================ 3. стройка
+func _run_ioann_asks() -> void:
+	flags["talked_ioann"] = true
+	_progress()
+	await _talk("Ioann", "ioann_need")
+	# Иоанн идёт к своему колышку и ждёт там (игрок свободен).
+	var io = npc("Ioann")
+	await io.walk_path([mpos("IoannPath"), mpos("IoannStake")], 1.4)
+	io.face_toward(mpos("StakeB"))
+	io.set_pose("crouch", 0.4)
+	io.arm_pose("r", "forward", 0.3)
+	flags["ioann_at_stake"] = true
+
+
+func _run_pull_rope() -> void:
 	_seq_begin()
 	_progress()
-	_shot_override = "Room_Bench"
-	var g = npc("Ganna")
-	await player.step_to(mpos("BenchSpot"))
-	player.face_toward(g.global_position)
+	await player.step_to(mpos("StakeSpot"))
+	player.face_toward(mpos("StakeA"))
+	cam.focus_on(mpos("RopeMid"), 0.5)
 	eu().set_pose("crouch", 0.5)
 	eu().arm_pose("r", "forward", 0.4)
-	g.arm_pose("r", "forward", 0.4)
-	g.look_at_point(eu().head_top())
+	await _wait(0.6)
+	var rope := prop("Rope")
+	rope.visible = true
+	rope.scale = Vector3(1, 1, 0.02)
+	_sfx("scratch", -14.0, 0.7)
+	var tw := create_tween().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(rope, "scale", Vector3.ONE, 0.9)
 	await _wait(1.0)
-	# Полотно уходит на руку Ганны: рука становится белой.
-	var linen := prop("Linen")
-	linen.visible = false
-	g.set_hand_color(Color(0.97, 0.97, 0.95))
-	_sfx("scratch", -16.0)
-	await _wait(0.9)
-	eu().arm_pose("r", "down", 0.4)
 	eu().set_pose("stand", 0.5)
-	flags["has_linen"] = false
-	flags["ganna_bandaged"] = true
-	await say("ganna_done")
-	g.gesture("raise_hand")
-	await _wait(1.2)
-	g.arm_pose("r", "chest", 0.4)
-	g.look_at_point(null)
+	eu().arm_pose("r", "down", 0.4)
+	var io = npc("Ioann")
+	io.set_pose("stand", 0.4)
+	io.arm_pose("r", "hold", 0.3)
+	io.look_at_point(eu().head_top())
+	flags["poi_build"] = true
+	await say("rope_done")
+	io.look_at_point(null)
 	_seq_end()
-	_check_room_done()
+	# Возвращается к своим чертежам.
+	await io.walk_path([mpos("IoannPath"), _home["Ioann"][0]], 1.3)
+	io.rotation.y = _home["Ioann"][1]
 
 
-func _check_room_done() -> void:
-	if flags.get("ulita_wrote", false) and flags.get("ganna_bandaged", false) and not flags.get("shout", false):
-		flags["shout"] = true
-		await _wait(3.0)
-		while _busy:
-			await _wait(0.2)
-		_run_shout()
+# ================================================================ 4. крик
+func _delayed_shout() -> void:
+	await _wait(2.5)
+	while _busy:
+		await _wait(0.2)
+	_run_shout()
 
 
-# ================================================================ 3. shout
 func _run_shout() -> void:
 	_seq_begin()
+	var center := mpos("IvasCenter")
+	await say("all_done")
 	phase = "shout"
-	var gate := mpos("GatePoint")
-	var door := mpos("DoorIn")
-	_sfx3d("shout", gate + Vector3(0, 1.6, -3), 4.0)
-	await _wait(0.3)
-	_line("yard", Lines.LINES["shout"][0][1])
-	for n in ["Ulita", "Ganna", "Mikula"]:
-		npc(n).look_at_point(door + Vector3(0, 1.4, 0))
-	player.face_toward(door)
-	var a = npc("Agafya")
-	a.face_toward(gate, 0.5)
+	_sfx3d("shout", center + Vector3(0, 1.6, 0), 10.0)
+	_sfx("shout", -14.0)
+	_line("torg", Lines.LINES["shout"][0][1])
+	player.face_toward(center)
+	cam.focus_on(center, 0.0, 1.5)
 	_play_loop("Crowd", "crowd", -30.0)
-	_fade_player("Crowd", -6.0, 3.0)
-	await _wait(1.4)
-	# Ворота распахиваются — привратница выглядывает наружу.
-	_open_gate()
-	_sfx3d("shout", gate + Vector3(1, 1.6, -6), 2.0)
-	await _wait(0.6)
-	_shot_override = "Room_Door"
-	cam.use_shot("Room_Door", true)
-	await _wait(0.8)
-	# Агафья отходит от двери — за ней двор, ворота и толпа.
-	await a.walk_to(mpos("AgafyaAside"), 1.3)
-	a.face_toward(door)
-	a.look_at_point(eu().head_top())
-	await _wait(1.6)
-	await say("agafya_reveal")
-	a.gesture("beckon")
-	var f = npc("Fekla")
-	f.face_toward(mpos("IvasCenter"))
-	f.arm_pose("r", "point", 0.4)
-	_shot_override = ""
-	phase = "to_square"
+	_fade_player("Crowd", -4.0, 3.0)
+	_gather_crowd()
+	_ulita_to_square()
+	await _wait(2.2)
+	await say("shout_thought")
 	_seq_end()
 
 
-func _open_gate() -> void:
-	var gl := prop("GateL")
-	var gr := prop("GateR")
-	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(gl, "rotation:y", deg_to_rad(-100), 1.2)
-	tw.tween_property(gr, "rotation:y", deg_to_rad(100), 1.2)
+func _gather_crowd() -> void:
+	var b = npc("Ivas")
+	b.global_position = mpos("IvasCenter")
+	b.rotation.y = mark("IvasCenter").rotation.y
+	b.set_present(true)
+	b.set_pose("kneel", 0.0)
+	for n in CIRCLE:
+		_set_wander(n, false)
+		var p = npc(n)
+		p.set_pose("stand", 0.2)
+		_walk_then(p, mpos("C_" + n), mpos("IvasCenter"), 2.3)
+	npc("Gordey").arm_pose("r", "up", 0.4)
+	npc("Zhdan").arm_pose("r", "forward", 0.4)
 
 
-# ================================================================ 4. square
+func _walk_then(p, to: Vector3, face: Vector3, speed: float) -> void:
+	await p.walk_to(to, speed)
+	if not flags.get("convinced", false):
+		p.face_toward(face)
+		p.look_at_point(face + Vector3(0, 0.5, 0))
+
+
+func _ulita_to_square() -> void:
+	var u = npc("Ulita")
+	u.set_pose("stand", 0.3)
+	u.look_at_point(null)
+	u.arm_pose("r", "hold", 0.3)
+	u.hold_prop(prop("SampleBoard"), Vector3(0, 0.05, -0.12), Vector3(deg_to_rad(-70), 0, 0))
+	await _wait(0.6)
+	var pts := []
+	for i in 4:
+		pts.append(mpos("UlitaRun_%d" % i))
+	await u.walk_path(pts, 2.2)
+	u.face_toward(mpos("IvasCenter"))
+	u.set("idle_style", "fidget")
+	flags["ulita_arrived"] = true
+	_update_objective()
+
+
+# ================================================================ 5. торг
 func _run_beside() -> void:
 	_seq_begin()
 	_progress()
 	flags["beside"] = true
-	_shot_override = "Square_Circle"
 	var center := mpos("IvasCenter")
 	await player.step_to(mpos("BesideSpot"), 1.8)
 	player.face_toward(npc("Zhdan").global_position)
+	cam.focus_on(npc("Zhdan").global_position + Vector3(0, 1, 0), 0.5)
 	# Круг расступается: шаг назад, взгляды на Евфросинию.
-	for n in ["Zhdan", "Ustinya", "Gordey", "Evsey", "Extra1", "Extra2"]:
+	for n in CIRCLE:
 		var p = npc(n)
 		var away: Vector3 = p.global_position - center
 		away.y = 0
@@ -820,7 +1053,7 @@ func _run_beside() -> void:
 	_fade_player("Crowd", -14.0, 1.2)
 	await _wait(1.6)
 	await say("beside_reaction")
-	for n in ["Zhdan", "Ustinya", "Gordey", "Evsey"]:
+	for n in CIRCLE:
 		npc(n).look_at_point(center + Vector3(0, 0.6, 0))
 	npc("Ivas").look_at_point(null)
 	_seq_end()
@@ -830,10 +1063,10 @@ func _run_kneel() -> void:
 	_seq_begin()
 	_progress()
 	flags["heard_ivas"] = true
-	_shot_override = "Square_Boy"
 	var b = npc("Ivas")
 	await player.step_to(mpos("KneelSpot"))
 	player.face_toward(b.global_position)
+	cam.focus_on(b.global_position + Vector3(0, 0.6, 0), 0.6)
 	eu().set_pose("crouch", 0.5)
 	b.gesture("flinch")
 	await _wait(1.0)
@@ -856,24 +1089,24 @@ func _run_kneel() -> void:
 func _run_convince() -> void:
 	_seq_begin()
 	_progress()
-	_shot_override = "Square_Circle"
 	var center := mpos("IvasCenter")
 	await player.step_to(mpos("BesideSpot"))
 	player.face_toward(npc("Zhdan").global_position)
+	cam.focus_on(center + Vector3(0, 1.0, 0), 0.6)
 	var lines: Array = Lines.LINES["speak_people"]
 	var z = npc("Zhdan")
 	var g = npc("Gordey")
 	var u = npc("Ustinya")
 	var e = npc("Evsey")
-	for n in [z, g, u, e]:
-		n.look_at_point(eu().head_top())
+	for n in CIRCLE:
+		npc(n).look_at_point(eu().head_top())
 	await _line(lines[0][0], lines[0][1])
 	g.arm_pose("r", "down", 0.6)
 	g.walk_to(g.global_position + (g.global_position - center).normalized() * 0.6, 0.8)
 	await _line(lines[1][0], lines[1][1])
 	z.look_at_point(npc("Ivas").head_top())
 	await _line(lines[2][0], lines[2][1])
-	u.look_at_point(u.global_position + Vector3(0, 0, 0) + (center - u.global_position).normalized() * 1.0)
+	u.look_at_point(u.global_position + (center - u.global_position).normalized() * 1.0)
 	e.gesture("nod")
 	await _line(lines[3][0], lines[3][1])
 	await _line(lines[4][0], lines[4][1])
@@ -883,6 +1116,7 @@ func _run_convince() -> void:
 	# Ждан берёт хлеб, ломает и отдаёт половину.
 	var ivas = npc("Ivas")
 	var bread := prop("Bread")
+	cam.focus_on(center + Vector3(0, 0.8, 0), 0.6)
 	z.walk_to(center + (z.global_position - center).normalized() * 0.75, 0.8)
 	await _wait(0.8)
 	z.hold_prop(bread, Vector3(0, 0.02, -0.05))
@@ -901,14 +1135,9 @@ func _run_convince() -> void:
 	z.arm_pose("r", "down", 0.4)
 	ivas.gesture("nod")
 	flags["convinced"] = true
-	# Круг расходится.
-	g.walk_to(mpos("GordeyAfter"), 1.1)
-	u.walk_to(mpos("UstinyaAfter"), 1.0)
-	e.walk_to(mpos("EvseyAfter"), 0.7)
-	npc("Extra1").walk_to(mpos("Extra1After"), 1.0)
-	npc("Extra2").walk_to(mpos("Extra2After"), 1.1)
-	await _wait(0.6)
-	z.walk_to(mpos("ZhdanAfter"), 0.9)
+	# Круг расходится: каждый — к своему делу.
+	for n in CIRCLE:
+		_go_home(n)
 	ivas.set_pose("stand", 0.5)
 	ivas.look_at_point(eu().head_top())
 	await _line(Lines.LINES["crowd_after"][1][0], Lines.LINES["crowd_after"][1][1])
@@ -916,42 +1145,40 @@ func _run_convince() -> void:
 	ivas.look_at_point(null)
 	_fade_player("Crowd", -32.0, 4.0)
 	_ivas_to_bench()
-	_ulita_to_yard()
 	phase = "board"
-	_shot_override = "Square_Wide"
-	await _wait(1.2)
+	await _wait(1.0)
 	_seq_end()
+
+
+func _go_home(n: String) -> void:
+	var p = npc(n)
+	p.look_at_point(null)
+	p.arm_pose("r", "down", 0.4)
+	await _wait(_rng.randf_range(0.0, 0.8))
+	await p.walk_to(_home[n][0], 1.1)
+	p.rotation.y = _home[n][1]
+	if n == "Evsey":
+		p.set_pose("sit", 0.4)
+	_set_wander(n, true)
 
 
 func _ivas_to_bench() -> void:
 	var b = npc("Ivas")
 	b.set("idle_style", "still")
-	await b.walk_path([mpos("GatePoint") + Vector3(0, 0, -0.6), mpos("GatePoint") + Vector3(0, 0, 1.2), mpos("IvasBench")], 1.25)
-	b.face_toward(b.global_position + Vector3(0, 0, 1), 0.4)
+	await b.walk_path([mpos("IvasBenchWay"), mpos("IvasBench")], 1.2)
+	b.rotation.y = mark("IvasBench").rotation.y
 	b.set_pose("sit", 0.5)
 	flags["ivas_at_bench"] = true
 
 
-func _ulita_to_yard() -> void:
-	var u = npc("Ulita")
-	u.set_pose("stand", 0.0)
-	u.look_at_point(null)
-	u.set("idle_style", "fidget")
-	u.global_position = mpos("DoorOut") + Vector3(0, 0, 0.4)
-	u.hold_prop(prop("SampleBoard"), Vector3(0, 0.05, -0.12), Vector3(deg_to_rad(-70), 0, 0))
-	u.arm_pose("r", "hold", 0.0)
-	await u.walk_to(mpos("UlitaYard"), 1.0)
-	u.face_toward(mpos("GatePoint"))
-	flags["ulita_in_yard"] = true
-
-
-# ================================================================ 5. board
+# ================================================================ 6. дощечка
 func _run_take_board() -> void:
 	_seq_begin()
 	_progress()
 	var u = npc("Ulita")
 	player.face_toward(u.global_position)
 	u.face_toward(player.global_position)
+	cam.focus_on(u.global_position + Vector3(0, 0.8, 0), 0.4)
 	u.look_at_point(eu().head_top())
 	u.arm_pose("r", "offer", 0.4)
 	await say("ulita_bring")
@@ -967,16 +1194,17 @@ func _run_take_board() -> void:
 func _run_place_board() -> void:
 	_seq_begin()
 	_progress()
-	_shot_override = "Yard_Bench"
 	var b = npc("Ivas")
-	await player.step_to(mpos("YardTableSpot"))
+	await player.step_to(mpos("IvasBenchSpot"))
 	player.face_toward(b.global_position)
+	cam.focus_on(b.global_position + Vector3(0, 0.5, 0), 0.5)
 	var board := prop("SampleBoard")
-	var top := mark("YardTableTop")
+	var top := mark("IvasBoardTop")
 	var gxf := board.global_transform
 	board.get_parent().remove_child(board)
 	props.add_child(board)
 	board.global_transform = gxf
+	eu().set_pose("crouch", 0.4)
 	eu().arm_pose("r", "forward", 0.3)
 	_sfx("slide", -8.0)
 	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
@@ -984,10 +1212,10 @@ func _run_place_board() -> void:
 	tw.tween_property(board, "global_rotation", top.global_rotation, 0.8)
 	await _wait(0.9)
 	eu().arm_pose("r", "down", 0.4)
+	eu().set_pose("stand", 0.4)
 	flags["has_board"] = false
 	flags["board_placed"] = true
 	b.look_at_point(top.global_position)
-	b.set_pose("sit", 0.3)
 	await _wait(0.5)
 	await say("ivas_board_wait")
 	_waiting_who = "ivas"
@@ -1001,11 +1229,11 @@ func _run_ivas_writes() -> void:
 	while _busy:
 		await _wait(0.2)
 	_seq_begin()
-	_shot_override = "Yard_Bench"
 	var b = npc("Ivas")
+	cam.focus_on(mpos("IvasBoardTop"), 0.5)
 	b.look_at_point(eu().head_top())
 	await _wait(0.8)
-	b.look_at_point(mpos("YardTableTop"))
+	b.look_at_point(mpos("IvasBoardTop"))
 	b.arm_pose("r", "table", 0.5)
 	await _wait(0.5)
 	_sfx("scratch", -10.0)
@@ -1031,21 +1259,23 @@ func _run_timeskip() -> void:
 	_setup_school()
 	await _wait(2.8)
 	hud.hide_card(0.6)
-	_shot_override = "School_Wide"
-	cam.use_shot("School_Wide", true)
 	hud.fade_to(0.0, 1.4)
 	phase = "school"
 	await _wait(1.2)
 	_seq_end()
 
 
+## Отдельная локация: школа при обители, годы спустя.
 func _setup_school() -> void:
-	_fade_player("Crowd", -60.0, 0.1)
+	for p in ["Crowd", "Birds"]:
+		var pl := audio.get_node_or_null(p)
+		if pl:
+			pl.stop()
 	_play_loop("Kids", "kids", -18.0)
-	var school := find_child("School", true, false) as Node3D
-	school.visible = true
-	_set_school_colliders(true)
-	# Свет: тёплый поздний день.
+	level.get_node("Village").visible = false
+	level.get_node("School").visible = true
+	for n in _wander:
+		_set_wander(n, false)
 	var sun := $Sun as DirectionalLight3D
 	sun.rotation_degrees = Vector3(-28, -60, 0)
 	sun.light_color = Color(1.0, 0.82, 0.62)
@@ -1055,35 +1285,36 @@ func _setup_school() -> void:
 		board.get_parent().remove_child(board)
 		props.add_child(board)
 	board.global_transform = mark("WorksBoard").global_transform
-	# Расстановка.
-	_place("Ulita", "S_Ulita", "stand")
-	_place("Ivas", "S_Ivas", "sit")
-	_place("Ganna", "S_Ganna", "sit")
-	_place("Zhdan", "S_Zhdan", "stand")
-	_place("Agafya", "S_Agafya", "stand")
-	_place("Ustinya", "S_Ustinya", "stand")
-	for k in ["Kid1", "Kid2", "Kid3"]:
-		npc(k).visible = true
-		_place(k, "S_" + k, "sit")
-	for n in ["Mikula", "Gordey", "Evsey", "Fekla"]:
-		npc(n).visible = false
-		var blk = npc(n).get_node_or_null("Blocker") as CollisionObject3D
-		if blk:
-			blk.collision_layer = 0
-	npc("Ivas").hold_prop(prop("BreadHalf"), Vector3.ZERO)
+	var cast := {
+		"Ulita": ["S_Ulita", "stand"], "Ivas": ["S_Ivas", "sit"], "Ksenya": ["S_Kid1", "sit"],
+		"Kid2": ["S_Kid2", "sit"], "Kid3": ["S_Kid3", "sit"], "Zhdan": ["S_Zhdan", "stand"],
+		"Marylya": ["S_Marylya", "stand"], "Ioann": ["S_Ioann", "stand"], "Fekla": ["S_Fekla", "stand"],
+	}
+	for a in actors.get_children():
+		if a == player:
+			continue
+		var nm := String(a.name)
+		if cast.has(nm):
+			a.set_present(true)
+			_place(nm, cast[nm][0], cast[nm][1])
+		else:
+			a.set_present(false)
 	prop("BreadHalf").visible = false
-	npc("Ivas").arm_pose("r", "table", 0.0)
+	for n in ["Ivas", "Ksenya", "Kid2", "Kid3"]:
+		npc(n).arm_pose("r", "table", 0.0)
 	npc("Zhdan").hold_prop(prop("Basket"), Vector3(0, -0.05, -0.12))
-	prop("Linen").visible = false
 	npc("Zhdan").arm_pose("r", "hold", 0.0)
-	npc("Agafya").arm_pose("r", "down", 0.0)
+	npc("Ioann").arm_pose("r", "down", 0.0)
+	prop("Plan").visible = false
+	npc("Marylya").arm_pose("r", "down", 0.0)
+	npc("Marylya").arm_pose("l", "down", 0.0)
 	npc("Ulita").arm_pose("r", "down", 0.0)
 	npc("Ulita").set("idle_style", "watch")
 	npc("Ivas").set("idle_style", "hunch")
-	player.global_position = mpos("S_Player")
-	player.rotation.y = mark("S_Player").rotation.y
+	player.place(mpos("S_Player"), mark("S_Player").rotation.y)
 	eu().arm_pose("r", "down", 0.0)
 	eu().set_pose("stand", 0.0)
+	cam.snap()
 
 
 func _place(n: String, m: String, pose: String) -> void:
@@ -1095,19 +1326,13 @@ func _place(n: String, m: String, pose: String) -> void:
 	a.look_at_point(null, 0.0)
 
 
-func _set_school_colliders(on: bool) -> void:
-	var school := find_child("School", true, false)
-	for c in school.find_children("*", "CollisionObject3D", true, false):
-		(c as CollisionObject3D).collision_layer = 1 if on else 0
-
-
-# =============================================================== 6. school
+# =============================================================== 7. школа
 func _run_works() -> void:
 	_seq_begin()
 	_progress()
 	flags["saw_works"] = true
-	_shot_override = "School_Works"
 	player.face_toward(mpos("WorksBoard"))
+	cam.focus_on(mpos("WorksBoard"), 0.3, 1.8)
 	await _wait(0.6)
 	await say("works")
 	_seq_end()
@@ -1117,10 +1342,11 @@ func _run_speech() -> void:
 	_seq_begin()
 	_progress()
 	phase = "speech"
+	_update_objective()
 	await player.step_to(mpos("SpeechSpot"))
 	player.face_toward(mpos("S_Kid2"))
-	_shot_override = "School_Speech3"
-	for n in ["Ulita", "Ivas", "Ganna", "Zhdan", "Agafya", "Ustinya", "Kid1", "Kid2", "Kid3"]:
+	cam.focus_on(mpos("KidsCenter"), 0.5)
+	for n in ["Ulita", "Ivas", "Ksenya", "Zhdan", "Marylya", "Ioann", "Fekla", "Kid2", "Kid3"]:
 		npc(n).look_at_point(eu().head_top())
 	await say("speech_hush")
 	# Тишина перед речью.
@@ -1137,8 +1363,6 @@ func _run_speech() -> void:
 func _speech_phrase(i: int) -> void:
 	var ph: Dictionary = Lines.SPEECH[i]
 	var addr := String(ph["addressee"])
-	var shot: String = ["School_Speech1", "School_Speech2", "School_Speech3"][i]
-	_shot_override = shot
 	var target_pos: Vector3
 	match addr:
 		"zhdan":
@@ -1146,8 +1370,9 @@ func _speech_phrase(i: int) -> void:
 		"ivas":
 			target_pos = npc("Ivas").global_position
 		_:
-			target_pos = mpos("S_Kid2")
+			target_pos = mpos("KidsCenter")
 	player.face_toward(target_pos, 0.5)
+	cam.focus_on(target_pos + Vector3(0, 0.9, 0), 0.55, 1.8)
 	await _wait(0.7)
 	var cue: Array = ph["cue"]
 	if addr == "ivas":
@@ -1206,9 +1431,9 @@ func _after_phrase(i: int) -> void:
 	hud.set("nit_sync", [91.4, 83.7, 74.2][i])
 	_sfx("glitch", -18.0 + i * 3.0)
 	cam.shake(0.25 + i * 0.15)
-	var wall := find_child("NitWall", true, false)
-	if wall:
-		wall.call("set_strength", 0.5 + 0.18 * (i + 1))
+	for wall in find_children("NitWall*", "", true, false):
+		if wall.has_method("set_strength"):
+			wall.call("set_strength", 0.62 + 0.15 * (i + 1))
 	match i:
 		0:
 			npc("Zhdan").gesture("nod")
@@ -1222,7 +1447,9 @@ func _after_phrase(i: int) -> void:
 func _run_rupture() -> void:
 	_finished = true
 	player.set("control_enabled", false)
+	cam.set("input_enabled", false)
 	hud.clear_prompt()
+	hud.set_objective("")
 	await _wait(1.2)
 	_sfx("rupture", -4.0)
 	_fade_player("Hum", -12.0, 1.5)
@@ -1233,6 +1460,8 @@ func _run_rupture() -> void:
 	for p in _all_players():
 		p.stop()
 	_set_glitch(0.0, 0.0)
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.show_final(Lines.CARDS["end_title"], Lines.CARDS["end_sub"])
 	await _wait(0.4)
 	if not _signal_sent:
@@ -1292,7 +1521,7 @@ func _sfx3d(key: String, pos: Vector3, db := 0.0) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = _streams[key]
 	p.volume_db = db
-	p.unit_size = 8.0
+	p.unit_size = 12.0
 	audio.add_child(p)
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
@@ -1300,14 +1529,16 @@ func _sfx3d(key: String, pos: Vector3, db := 0.0) -> void:
 
 
 func _update_audio(delta: float) -> void:
-	if _finished or phase in ["speech"]:
+	if _finished or phase in ["speech", "school"]:
 		return
-	# Птицы за окном — утро и день.
+	# Птицы — то тут, то там вокруг Евфросинии.
 	_bird_t -= delta
 	if _bird_t <= 0.0:
-		_bird_t = _rng.randf_range(3.5, 8.0)
+		_bird_t = _rng.randf_range(3.0, 7.0)
 		var b := audio.get_node_or_null("Birds") as AudioStreamPlayer3D
 		if b:
+			var a := _rng.randf() * TAU
+			b.global_position = player.global_position + Vector3(cos(a) * 7.0, 4.0, sin(a) * 7.0)
 			b.stream = _streams["birds"][_rng.randi() % 3]
 			b.pitch_scale = _rng.randf_range(0.9, 1.15)
 			b.play()

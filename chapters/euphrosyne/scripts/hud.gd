@@ -18,6 +18,7 @@ var _card_sub: Label
 var _card_note: Label
 var _fade: ColorRect
 var _nit: Label
+var _obj: Label
 var _qte: Control
 var _final: Control
 var _thought_font: FontVariation
@@ -87,6 +88,12 @@ func _build() -> void:
 	_nit.label_settings = _ls(14, Color(0.55, 0.95, 1.0, 0.75), 3)
 	_nit.position = Vector2(18, 14)
 	add_child(_nit)
+
+	# Текущая цель (что сейчас делать).
+	_obj = Label.new()
+	_obj.label_settings = _ls(19, Color(0.97, 0.93, 0.82, 0.92), 5)
+	_obj.position = Vector2(18, 40)
+	add_child(_obj)
 
 	# Подписи.
 	_sub_panel = PanelContainer.new()
@@ -275,6 +282,15 @@ func prompt_text() -> String:
 	return _prompt_text.text if _prompt.visible else ""
 
 
+# -------------------------------------------------------------- objective
+func set_objective(text: String) -> void:
+	_obj.text = text
+
+
+func objective_text() -> String:
+	return _obj.text
+
+
 # ------------------------------------------------------------------ cards
 func show_card(title: String, sub: String, note := "", dur := 0.8) -> void:
 	_card_title.text = title
@@ -344,4 +360,5 @@ func show_final(title: String, sub: String) -> void:
 	var g2 := glyphs.duplicate() as Label
 	vb.add_child(g2)
 	_nit.visible = false
+	_obj.visible = false
 	_card.modulate.a = 0.0

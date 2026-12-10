@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## Евфросиния под управлением игрока. Ввод — только клавиатура, без InputMap
-## (глава не зависит от настроек ввода проекта): WASD / стрелки.
+## Евфросиния под управлением игрока. Ввод без InputMap (глава не зависит от
+## настроек ввода проекта): WASD / стрелки, направление — от камеры.
 
 @export var speed := 2.7
 @export var turn_speed := 10.0
@@ -14,6 +14,14 @@ var _move_dir := Vector3.ZERO
 
 func _ready() -> void:
 	body = get_node_or_null("Body")
+	collision_mask = 1 | 2  # стены и люди
+
+
+## Перенести Евфросинию (смена локации).
+func place(pos: Vector3, yaw: float) -> void:
+	global_position = pos
+	rotation.y = yaw
+	velocity = Vector3.ZERO
 
 
 func _physics_process(delta: float) -> void:
