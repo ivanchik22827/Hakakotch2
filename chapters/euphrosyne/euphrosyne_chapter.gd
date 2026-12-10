@@ -12,9 +12,13 @@ extends Node3D
 ##    таймеры и твины принадлежат узлам главы.
 ## Реплики — lines_ru.gd. Сюжет главы и реплики — художественный вымысел.
 ##
-## Ход главы: келья → утренний обход трёх мест (в любом порядке: писчая
-## беседка, кросны, стройка; по пути — жители) → крик на торгу, мальчик →
-## дощечка-образец → отдельная локация «Школа» → слово (QTE) → разрыв НИТИ.
+## Ход главы: старт у входа в храм → утренний обход (в любом порядке: писчая
+## беседка, кросны, стройка) и разговор с каждым жителем → идти к храму: перед
+## ним уже стоят все с мальчиком → дощечка-образец → скачок во времени: школа
+## под открытым небом на месте кельи (парты, аналой) → слово (QTE) → разрыв НИТИ.
+##
+## Жители не ходят: до схода стоят на своих местах, а в постановке
+## переносятся в нужную точку мгновенно (npc.walk_to — телепорт).
 
 signal chapter_finished
 
@@ -24,7 +28,9 @@ const Bank := preload("res://chapters/euphrosyne/scripts/audio_bank.gd")
 const ACTION_KEYS := [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
 const IDLE_HINT_TIME := 40.0
 const QTE_WINDOW := 2.6
-const ARRIVE_DIST := 13.0
+const ARRIVE_DIST := 12.0
+## Если Евфросиния ближе — сход у храма собирается под короткое затемнение.
+const GATHER_HIDE_DIST := 30.0
 
 ## id точки разговора → узел в Actors.
 const TALKERS := {
@@ -37,6 +43,8 @@ const TALKERS := {
 const CIRCLE := ["Zhdan", "Gordey", "Dobrynya", "Alena", "Ustinya", "Evsey"]
 const LISTENERS := ["zhdan", "ustinya", "gordey", "evsey"]
 const VSTATES := ["morning", "late", "crowd", "after"]
+## С кем нужно поговорить до похода к храму (вдобавок к трём делам).
+const VILLAGERS_ALL := ["fekla", "alena", "stepan", "lukash", "dobrynya", "zhdan", "ustinya", "gordey", "evsey"]
 
 ## Файлы звуков вместо процедурных заменителей: ключи slide, scratch, shout,
 ## bell, glitch, rupture, whoosh, room, crowd, kids, hum.
@@ -72,7 +80,6 @@ var _rupture := 0.0
 var _waiting_who := ""   # "ulita" | "ksenya" | "ivas" — ждём, пока ребёнок сделает сам
 var _wait_left := 0.0
 var _talking_to := ""
-var _wander := {}
 var _home := {}
 var _vcount := {}
 var _streams := {}
@@ -106,7 +113,6 @@ func _ready() -> void:
 	npc("Stepan").arm_pose("r", "table", 0.0)
 	npc("Marylya").arm_pose("r", "table", 0.0)
 	npc("Marylya").arm_pose("l", "table", 0.0)
-	_setup_wanderers()
 	_run_intro()
 
 
@@ -224,6 +230,19 @@ func _pois_done() -> int:
 	return int(flags.get("poi_ulita", false)) + int(flags.get("poi_loom", false)) + int(flags.get("poi_build", false))
 
 
+func _met_count() -> int:
+	var n := 0
+	for id in VILLAGERS_ALL:
+		if flags.get("met_" + id, false):
+			n += 1
+	return n
+
+
+## Все три дела сделаны и с каждым жителем поговорили.
+func _village_done() -> bool:
+	return _pois_done() == 3 and _met_count() == VILLAGERS_ALL.size()
+
+
 # ================================================================ objective
 func _update_objective() -> void:
 	if _finished:
@@ -239,8 +258,10 @@ func _update_objective() -> void:
 			t = O["village"]
 			for k in ["poi_ulita", "poi_loom", "poi_build"]:
 				t += "\n  %s  %s" % [ok if flags.get(k, false) else "·", O[k]]
-		"shout":
-			t = O["shout"]
+			var met := _met_count()
+			t += "\n  %s  %s (%d/%d)" % [ok if met == VILLAGERS_ALL.size() else "·", O["talk_all"], met, VILLAGERS_ALL.size()]
+		"temple":
+			t = O["temple"]
 		"square":
 			t = O["square"]
 		"board":
@@ -306,7 +327,6 @@ func _process(delta: float) -> void:
 		_qte_t += delta
 		hud.qte_show(clampf(_qte_t / QTE_WINDOW, 0, 1), Lines.PROMPTS["qte"])
 	_update_audio(delta)
-	_update_wanderers(delta)
 	if _finished:
 		return
 	_update_waiting(delta)
@@ -377,23 +397,20 @@ func _update_waiting(delta: float) -> void:
 func _update_rules(delta: float) -> void:
 	_idle_t += delta
 	var pp: Vector3 = player.global_position
-	if phase == "village" and _pois_done() == 3 and not flags.get("shout", false):
-		flags["shout"] = true
-		_delayed_shout()
-	if phase == "shout" and pp.distance_to(mpos("IvasCenter")) < ARRIVE_DIST:
-		phase = "square"
+	if phase == "village" and _village_done() and not flags.get("to_temple", false):
+		flags["to_temple"] = true
+		_delayed_to_temple()
+	if phase == "temple" and not flags.get("arrived", false) and pp.distance_to(mpos("IvasCenter")) < ARRIVE_DIST:
 		flags["arrived"] = true
-		_progress()
-		_update_objective()
-		bark("crowd_barks")
+		_run_arrive()
 	if _idle_t > IDLE_HINT_TIME and not hud.line_visible():
 		_idle_t = 0.0
 		var key := ""
 		match phase:
 			"village":
 				key = "idle_village"
-			"shout":
-				key = "idle_shout"
+			"temple":
+				key = "idle_temple"
 			"square":
 				key = "idle_square2" if flags.get("beside", false) else "idle_square"
 			"board":
@@ -404,78 +421,11 @@ func _update_rules(delta: float) -> void:
 			bark(key)
 
 
-# ============================================================== wanderers
-## Жители, которые ходят по своим делам (пути — маркеры Path_<Имя>_N).
-func _setup_wanderers() -> void:
-	var paths := {}
-	for m in marks.get_children():
-		var nm := String(m.name)
-		if nm.begins_with("Path_"):
-			var parts := nm.split("_")
-			if parts.size() == 3:
-				if not paths.has(parts[1]):
-					paths[parts[1]] = []
-				paths[parts[1]].append([int(parts[2]), (m as Node3D).global_position])
-	for who in paths:
-		var arr: Array = paths[who]
-		arr.sort_custom(func(a, b): return a[0] < b[0])
-		var pts: Array = []
-		for e in arr:
-			pts.append(e[1])
-		# Туда и обратно.
-		for i in range(pts.size() - 2, 0, -1):
-			pts.append(pts[i])
-		_wander[who] = {"pts": pts, "i": 0, "wait": _rng.randf_range(0.5, 3.0), "speed": 1.15, "on": true, "block": 0.0}
-
-
-func _set_wander(n: String, on: bool) -> void:
-	if _wander.has(n):
-		_wander[n]["on"] = on
-		if not on:
-			npc(n).set("_walking", false)
-
-
-func _update_wanderers(delta: float) -> void:
-	for n in _wander:
-		var w: Dictionary = _wander[n]
-		if not w["on"]:
-			continue
-		var a = npc(n)
-		if _talking_to == n:
-			a.set("_walking", false)
-			continue
-		if w["wait"] > 0.0:
-			w["wait"] -= delta
-			continue
-		var tgt: Vector3 = w["pts"][w["i"]]
-		var d: Vector3 = tgt - a.global_position
-		d.y = 0.0
-		if d.length() < 0.08:
-			w["i"] = (int(w["i"]) + 1) % (w["pts"] as Array).size()
-			w["wait"] = _rng.randf_range(2.5, 6.0)
-			a.set("_walking", false)
-			continue
-		# Уступить дорогу Евфросинии.
-		var ahead: Vector3 = player.global_position - a.global_position
-		ahead.y = 0.0
-		if ahead.length() < 1.15 and ahead.normalized().dot(d.normalized()) > 0.3:
-			w["block"] += delta
-			if w["block"] < 2.0:
-				a.set("_walking", false)
-				continue
-		else:
-			w["block"] = 0.0
-		var step := minf(d.length(), float(w["speed"]) * delta)
-		a.global_position += d.normalized() * step
-		a.rotation.y = lerp_angle(a.rotation.y, atan2(-d.x, -d.z), clampf(8.0 * delta, 0.0, 1.0))
-		a.set("_walking", true)
-
-
 # ============================================================ interactions
 func _vstate() -> String:
 	if flags.get("convinced", false):
 		return "after"
-	if phase in ["shout", "square"]:
+	if phase == "square":
 		return "crowd"
 	return "late" if _pois_done() >= 2 else "morning"
 
@@ -485,14 +435,14 @@ func _vtalked(id: String) -> bool:
 
 
 func _pre_school() -> bool:
-	return phase in ["village", "shout", "square", "board"]
+	return phase in ["village", "temple", "square", "board"]
 
 
 ## Возвращает [состояние, текст]: 0 скрыто, 1 доступно, 2 недоступно, 3 сделано.
 func _istate(id: String) -> Array:
 	var P := Lines.PROMPTS
 	match id:
-		"lectern", "icon", "plinth":
+		"plinth":
 			return [3, P["look"]] if _pre_school() else [0, ""]
 		"ulita":
 			if phase == "village":
@@ -547,7 +497,7 @@ func _istate(id: String) -> Array:
 				if id in ["fekla", "zhdan"]:
 					return [3 if flags.get("s_" + id, false) else 1, P["talk"]]
 				return [0, ""]
-			if node_name in CIRCLE and phase in ["shout", "square"] and not flags.get("convinced", false):
+			if node_name in CIRCLE and phase in ["temple", "square"] and not flags.get("convinced", false):
 				if not flags.get("beside", false):
 					return [2, P["listen"]]
 				if id in LISTENERS:
@@ -555,7 +505,7 @@ func _istate(id: String) -> Array:
 				return [3 if _vtalked(id) else 1, P["talk"]]
 			return [3 if _vtalked(id) else 1, P["talk"]]
 		"ivas":
-			if phase in ["shout", "square"] and not flags.get("convinced", false):
+			if phase in ["temple", "square"] and not flags.get("convinced", false):
 				if not flags.get("beside", false):
 					return [2, P["kneel"]]
 				return [3 if flags.get("heard_ivas", false) else 1, P["kneel"] if not flags.get("heard_ivas", false) else P["talk"]]
@@ -594,8 +544,8 @@ func _activate(id: String) -> void:
 	if st[0] == 0:
 		return
 	match id:
-		"lectern", "icon", "plinth":
-			await _look(id, id)
+		"plinth":
+			await _look(id, "plinth_look")
 		"ulita":
 			if phase == "village":
 				if _waiting_who == "ulita":
@@ -678,7 +628,7 @@ func _activate(id: String) -> void:
 			if phase == "school":
 				flags["s_" + id] = true
 				await _talk(node_name, "s_" + id)
-			elif node_name in CIRCLE and phase in ["shout", "square"] and not flags.get("convinced", false):
+			elif node_name in CIRCLE and phase in ["temple", "square"] and not flags.get("convinced", false):
 				if st[0] == 2:
 					await _look("", "crowd_locked")
 				elif id in LISTENERS:
@@ -691,7 +641,7 @@ func _activate(id: String) -> void:
 			else:
 				await _villager_talk(id)
 		"ivas":
-			if phase in ["shout", "square"]:
+			if phase in ["temple", "square"]:
 				if st[0] == 2:
 					await _look("", "boy_before")
 				elif not flags.get("heard_ivas", false):
@@ -738,8 +688,6 @@ func _talk_lines(npc_name: String, lines: Array) -> void:
 	_talking_to = npc_name
 	var n = npc(npc_name)
 	player.face_toward(n.global_position)
-	if _wander.has(npc_name) and bool(_wander[npc_name]["on"]):
-		n.face_toward(player.global_position, 0.3)
 	n.look_at_point(eu().head_top())
 	cam.focus_on(n.global_position + Vector3(0, 1.0, 0))
 	await say_lines(lines)
@@ -780,6 +728,10 @@ func _villager_talk(id: String) -> void:
 	var n := int(_vcount.get(ck, 0))
 	_vcount[ck] = n + 1
 	flags["v_%s_%s" % [id, st]] = true
+	var first_meet: bool = phase == "village" and not flags.get("met_" + id, false)
+	flags["met_" + id] = true
+	if first_meet:
+		_progress()
 	await _talk_lines(TALKERS[id], variants[n % variants.size()])
 
 
@@ -964,70 +916,73 @@ func _run_pull_rope() -> void:
 	io.rotation.y = _home["Ioann"][1]
 
 
-# ================================================================ 4. крик
-func _delayed_shout() -> void:
-	await _wait(2.5)
+# ======================================================= 4. к храму
+func _delayed_to_temple() -> void:
+	await _wait(1.5)
 	while _busy:
 		await _wait(0.2)
-	_run_shout()
+	_run_to_temple()
 
 
-func _run_shout() -> void:
+## Всё сделано — пора к храму. Пока Евфросиния идёт, перед храмом уже
+## стоят все с мальчиком (их переносит сюда сразу, без ходьбы).
+func _run_to_temple() -> void:
 	_seq_begin()
-	var center := mpos("IvasCenter")
 	await say("all_done")
-	phase = "shout"
+	var near: bool = player.global_position.distance_to(mpos("IvasCenter")) < GATHER_HIDE_DIST
+	if near:
+		hud.fade_to(1.0, 0.35)
+		await _wait(0.4)
+	_gather_crowd()
+	if near:
+		hud.fade_to(0.0, 0.5)
+	phase = "temple"
+	_seq_end()
+
+
+## Подошла к храму: круг людей вокруг мальчика, крик.
+func _run_arrive() -> void:
+	_seq_begin()
+	_progress()
+	phase = "square"
+	var center := mpos("IvasCenter")
 	_sfx3d("shout", center + Vector3(0, 1.6, 0), 10.0)
 	_sfx("shout", -14.0)
-	_line("torg", Lines.LINES["shout"][0][1])
 	player.face_toward(center)
 	cam.focus_on(center, 0.0, 1.5)
 	_play_loop("Crowd", "crowd", -30.0)
 	_fade_player("Crowd", -4.0, 3.0)
-	_gather_crowd()
-	_ulita_to_square()
-	await _wait(2.2)
+	await _line("torg", Lines.LINES["shout"][0][1])
 	await say("shout_thought")
 	_seq_end()
+	bark("crowd_barks")
 
 
 func _gather_crowd() -> void:
+	var center := mpos("IvasCenter")
 	var b = npc("Ivas")
-	b.global_position = mpos("IvasCenter")
+	b.global_position = center
 	b.rotation.y = mark("IvasCenter").rotation.y
 	b.set_present(true)
 	b.set_pose("kneel", 0.0)
 	for n in CIRCLE:
-		_set_wander(n, false)
 		var p = npc(n)
-		p.set_pose("stand", 0.2)
-		_walk_then(p, mpos("C_" + n), mpos("IvasCenter"), 2.3)
-	npc("Gordey").arm_pose("r", "up", 0.4)
-	npc("Zhdan").arm_pose("r", "forward", 0.4)
-
-
-func _walk_then(p, to: Vector3, face: Vector3, speed: float) -> void:
-	await p.walk_to(to, speed)
-	if not flags.get("convinced", false):
-		p.face_toward(face)
-		p.look_at_point(face + Vector3(0, 0.5, 0))
-
-
-func _ulita_to_square() -> void:
+		p.set_pose("stand", 0.0)
+		p.global_position = mpos("C_" + n)
+		p.face_toward(center, 0.0)
+		p.look_at_point(center + Vector3(0, 0.5, 0), 0.0)
+	npc("Gordey").arm_pose("r", "up", 0.0)
+	npc("Zhdan").arm_pose("r", "forward", 0.0)
+	# Улита с дощечкой-образцом — рядом, у края круга.
 	var u = npc("Ulita")
-	u.set_pose("stand", 0.3)
-	u.look_at_point(null)
-	u.arm_pose("r", "hold", 0.3)
+	u.set_pose("stand", 0.0)
+	u.look_at_point(null, 0.0)
+	u.arm_pose("r", "hold", 0.0)
 	u.hold_prop(prop("SampleBoard"), Vector3(0, 0.05, -0.12), Vector3(deg_to_rad(-70), 0, 0))
-	await _wait(0.6)
-	var pts := []
-	for i in 4:
-		pts.append(mpos("UlitaRun_%d" % i))
-	await u.walk_path(pts, 2.2)
-	u.face_toward(mpos("IvasCenter"))
+	u.global_position = mpos("UlitaWait")
+	u.rotation.y = mark("UlitaWait").rotation.y
 	u.set("idle_style", "fidget")
 	flags["ulita_arrived"] = true
-	_update_objective()
 
 
 # ================================================================ 5. торг
@@ -1135,39 +1090,42 @@ func _run_convince() -> void:
 	z.arm_pose("r", "down", 0.4)
 	ivas.gesture("nod")
 	flags["convinced"] = true
-	# Круг расходится: каждый — к своему делу.
-	for n in CIRCLE:
-		_go_home(n)
 	ivas.set_pose("stand", 0.5)
 	ivas.look_at_point(eu().head_top())
 	await _line(Lines.LINES["crowd_after"][1][0], Lines.LINES["crowd_after"][1][1])
 	eu().gesture("beckon")
 	ivas.look_at_point(null)
 	_fade_player("Crowd", -32.0, 4.0)
-	_ivas_to_bench()
-	phase = "board"
 	await _wait(1.0)
+	# Круг расходится — каждый сразу на своём месте (под короткое затемнение).
+	hud.fade_to(1.0, 0.35)
+	await _wait(0.4)
+	for n in CIRCLE:
+		_go_home(n)
+	_ivas_to_bench()
+	cam.clear_focus()
+	hud.fade_to(0.0, 0.5)
+	phase = "board"
+	await _wait(0.5)
 	_seq_end()
 
 
 func _go_home(n: String) -> void:
 	var p = npc(n)
-	p.look_at_point(null)
-	p.arm_pose("r", "down", 0.4)
-	await _wait(_rng.randf_range(0.0, 0.8))
-	await p.walk_to(_home[n][0], 1.1)
+	p.look_at_point(null, 0.0)
+	p.arm_pose("r", "down", 0.0)
+	p.global_position = _home[n][0]
 	p.rotation.y = _home[n][1]
 	if n == "Evsey":
-		p.set_pose("sit", 0.4)
-	_set_wander(n, true)
+		p.set_pose("sit", 0.0)
 
 
 func _ivas_to_bench() -> void:
 	var b = npc("Ivas")
 	b.set("idle_style", "still")
-	await b.walk_path([mpos("IvasBenchWay"), mpos("IvasBench")], 1.2)
+	b.global_position = mpos("IvasBench")
 	b.rotation.y = mark("IvasBench").rotation.y
-	b.set_pose("sit", 0.5)
+	b.set_pose("sit", 0.0)
 	flags["ivas_at_bench"] = true
 
 
@@ -1265,17 +1223,17 @@ func _run_timeskip() -> void:
 	_seq_end()
 
 
-## Отдельная локация: школа при обители, годы спустя.
+## Школа при обители, годы спустя: под открытым небом, на месте кельи —
+## парты, аналой и полка с работами (Level/Village/SchoolYard).
 func _setup_school() -> void:
 	for p in ["Crowd", "Birds"]:
 		var pl := audio.get_node_or_null(p)
 		if pl:
 			pl.stop()
 	_play_loop("Kids", "kids", -18.0)
-	level.get_node("Village").visible = false
-	level.get_node("School").visible = true
-	for n in _wander:
-		_set_wander(n, false)
+	var yard := level.get_node("Village/SchoolYard") as Node3D
+	yard.visible = true
+	yard.process_mode = Node.PROCESS_MODE_INHERIT
 	var sun := $Sun as DirectionalLight3D
 	sun.rotation_degrees = Vector3(-28, -60, 0)
 	sun.light_color = Color(1.0, 0.82, 0.62)
@@ -1314,6 +1272,7 @@ func _setup_school() -> void:
 	player.place(mpos("S_Player"), mark("S_Player").rotation.y)
 	eu().arm_pose("r", "down", 0.0)
 	eu().set_pose("stand", 0.0)
+	cam.clear_focus()
 	cam.snap()
 
 
