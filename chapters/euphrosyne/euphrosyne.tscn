@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d3ol7ybfu6xmo"]
 
 [ext_resource type="Script" uid="uid://bvcawbrsr7b2f" path="res://chapters/euphrosyne/euphrosyne_chapter.gd" id="1_mbyu3"]
-[ext_resource type="Environment" path="res://addons/stylized_skies/environments/live/dawn_golden_sunrise.tres" id="2_02huj"]
+[ext_resource type="Environment" uid="uid://d4fh3dqjwl70a" path="res://addons/stylized_skies/environments/live/dawn_golden_sunrise.tres" id="2_02huj"]
 [ext_resource type="Script" uid="uid://bx5rhf538bp3x" path="res://chapters/euphrosyne/scripts/nit_wall.gd" id="2_2neng"]
 [ext_resource type="PackedScene" uid="uid://8wbm847dcyjk" path="res://Models/UsingTSCN/Flowers1.tscn" id="2_u10gg"]
 [ext_resource type="PackedScene" uid="uid://dowwxatqqopuw" path="res://Models/UsingTSCN/Grass_many_другая.tscn" id="3_02huj"]
@@ -389,227 +389,6 @@ size = Vector3(1.9, 2.2, 0.1)
 [sub_resource type="BoxMesh" id="BoxMesh_lrfya"]
 size = Vector3(1.9, 2.2, 0.1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hyxpn"]
-albedo_color = Color(0.6, 0.47, 0.34, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_d138c"]
-size = Vector3(6, 0.1, 5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_aj03i"]
-size = Vector3(2.4, 3, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_8dyau"]
-size = Vector3(2.4, 3, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rwpk3"]
-size = Vector3(2.4, 3, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_2qlm5"]
-size = Vector3(2.4, 3, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_nslky"]
-size = Vector3(1.2, 0.8, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cf4pm"]
-size = Vector3(1.2, 0.8, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_62esy"]
-size = Vector3(6, 3, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_7hqny"]
-size = Vector3(6, 3, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bdx1g"]
-size = Vector3(0.3, 3, 5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_i3n51"]
-size = Vector3(0.3, 3, 5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cnisi"]
-size = Vector3(0.3, 3, 5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_blj3w"]
-size = Vector3(0.3, 3, 5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hgp2g"]
-albedo_color = Color(0.3, 0.22, 0.15, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_mb7jn"]
-size = Vector3(6.04, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_t5ssp"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kudhj"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bhhxv"]
-size = Vector3(2.44, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4k1i7"]
-size = Vector3(2.44, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2nme6"]
-size = Vector3(6.04, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_uylqh"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_enq0a"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_602fo"]
-size = Vector3(2.44, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_awe4y"]
-size = Vector3(2.44, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_q2lcr"]
-size = Vector3(6.04, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3d7v8"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_81exr"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2xp1n"]
-size = Vector3(2.44, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7krh4"]
-size = Vector3(2.44, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_l4wjs"]
-size = Vector3(6.04, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2di2x"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_g1b40"]
-size = Vector3(0.04, 0.05, 5.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_54xtr"]
-size = Vector3(6.04, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4iyr3"]
-size = Vector3(0.12, 2.2, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_547tt"]
-size = Vector3(0.12, 2.2, 0.36)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hk6yo"]
-albedo_color = Color(0.45, 0.34, 0.24, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_cc6wx"]
-size = Vector3(6, 0.12, 5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_6qn6h"]
-size = Vector3(6, 0.12, 5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sopvd"]
-albedo_color = Color(0.36, 0.3, 0.24, 1)
-roughness = 0.9
-
-[sub_resource type="PrismMesh" id="PrismMesh_2vvyc"]
-size = Vector3(6.9, 2, 5.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y1o7o"]
-albedo_color = Color(0.85, 0.78, 0.55, 1)
-roughness = 0.4
-
-[sub_resource type="BoxMesh" id="BoxMesh_snd6d"]
-size = Vector3(0.36, 0.6, 0.7)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6bvxh"]
-size = Vector3(0.36, 0.6, 0.7)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gkmmx"]
-size = Vector3(0.36, 0.6, 0.7)
-
-[sub_resource type="BoxMesh" id="BoxMesh_k6g34"]
-size = Vector3(0.8, 0.45, 2.1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_22tq5"]
-albedo_color = Color(0.5, 0.45, 0.4, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_sux0o"]
-size = Vector3(0.75, 0.05, 1.9)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_n4qe3"]
-size = Vector3(0.8, 0.45, 2.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_uu3kb"]
-size = Vector3(0.8, 0.06, 1.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_uhtf5"]
-size = Vector3(0.6, 0.72, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3qcmk"]
-albedo_color = Color(0.45, 0.2, 0.15, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_50y4c"]
-size = Vector3(0.3, 0.06, 0.22)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8yrs3"]
-albedo_color = Color(0.96, 0.95, 0.9, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_cx1no"]
-top_radius = 0.03
-bottom_radius = 0.03
-height = 0.16
-radial_segments = 16
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_2imha"]
-size = Vector3(0.8, 0.8, 1.2)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_wf0ap"]
-top_radius = 0.06
-bottom_radius = 0.06
-height = 1.0
-radial_segments = 16
-
-[sub_resource type="BoxMesh" id="BoxMesh_fqtq3"]
-size = Vector3(0.6, 0.05, 0.45)
-
-[sub_resource type="BoxMesh" id="BoxMesh_e0hvn"]
-size = Vector3(0.42, 0.06, 0.32)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_jb5k4"]
-size = Vector3(0.6, 1.1, 0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_d504p"]
-size = Vector3(0.5, 0.05, 0.3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jxnd7"]
-albedo_color = Color(0.9, 0.72, 0.35, 1)
-roughness = 0.3
-
-[sub_resource type="BoxMesh" id="BoxMesh_3f6rd"]
-size = Vector3(0.36, 0.46, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f3n05"]
-albedo_color = Color(0.4, 0.24, 0.16, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_pgoml"]
-size = Vector3(0.26, 0.34, 0.02)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lbifd"]
-shading_mode = 0
-albedo_color = Color(0.9, 0.3, 0.2, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_k7ixm"]
-radius = 0.05
-height = 0.1
-radial_segments = 16
-rings = 8
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vgrgn"]
 albedo_color = Color(0.9, 0.87, 0.8, 1)
 roughness = 0.9
@@ -635,6 +414,10 @@ radius = 1.35
 height = 2.7
 radial_segments = 16
 rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jxnd7"]
+albedo_color = Color(0.9, 0.72, 0.35, 1)
+roughness = 0.3
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_iuhub"]
 top_radius = 0.07
@@ -672,6 +455,10 @@ size = Vector3(0.12, 1.9, 0.12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0cm2j"]
 size = Vector3(0.12, 1.9, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sopvd"]
+albedo_color = Color(0.36, 0.3, 0.24, 1)
+roughness = 0.9
 
 [sub_resource type="PrismMesh" id="PrismMesh_v8okg"]
 size = Vector3(1.7, 0.6, 1.2)
@@ -930,6 +717,10 @@ roughness = 0.9
 [sub_resource type="BoxMesh" id="BoxMesh_0bnuf"]
 size = Vector3(6, 2.8, 5)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hgp2g"]
+albedo_color = Color(0.3, 0.22, 0.15, 1)
+roughness = 0.9
+
 [sub_resource type="BoxMesh" id="BoxMesh_pvtrq"]
 size = Vector3(6.04, 0.05, 5.04)
 
@@ -950,6 +741,10 @@ size = Vector3(6.8, 2.1, 5.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wsdde"]
 size = Vector3(0.08, 1.9, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y1o7o"]
+albedo_color = Color(0.85, 0.78, 0.55, 1)
+roughness = 0.4
 
 [sub_resource type="BoxMesh" id="BoxMesh_h7513"]
 size = Vector3(0.08, 0.6, 0.7)
@@ -1641,6 +1436,10 @@ size = Vector3(1.6, 0.1, 0.1)
 [sub_resource type="BoxMesh" id="BoxMesh_tg7qs"]
 size = Vector3(1.5, 0.08, 0.1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8yrs3"]
+albedo_color = Color(0.96, 0.95, 0.9, 1)
+roughness = 0.9
+
 [sub_resource type="BoxMesh" id="BoxMesh_llwbs"]
 size = Vector3(1.3, 0.62, 0.03)
 
@@ -2164,150 +1963,6 @@ roughness = 0.9
 [sub_resource type="BoxMesh" id="BoxMesh_bkam1"]
 size = Vector3(1.2, 0.03, 0.9)
 
-[sub_resource type="BoxMesh" id="BoxMesh_1hsl4"]
-size = Vector3(40, 0.2, 40)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_48qk5"]
-size = Vector3(40, 0.2, 40)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hgof8"]
-size = Vector3(2, 0.02, 10)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1k51a"]
-render_priority = 0
-shader = ExtResource("3_7fk3a")
-shader_parameter/tint = Vector3(0.55, 0.95, 1)
-shader_parameter/alpha_mul = 0.62
-shader_parameter/tiling = Vector2(4.571429, 1.5714285)
-shader_parameter/scroll_speed = 0.02
-
-[sub_resource type="QuadMesh" id="QuadMesh_6wl6d"]
-size = Vector2(32, 11)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3y5rx"]
-render_priority = 0
-shader = ExtResource("3_7fk3a")
-shader_parameter/tint = Vector3(0.55, 0.95, 1)
-shader_parameter/alpha_mul = 0.62
-shader_parameter/tiling = Vector2(4.571429, 1.5714285)
-shader_parameter/scroll_speed = 0.02
-
-[sub_resource type="QuadMesh" id="QuadMesh_7bbxw"]
-size = Vector2(32, 11)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_s8p8f"]
-render_priority = 0
-shader = ExtResource("3_7fk3a")
-shader_parameter/tint = Vector3(0.55, 0.95, 1)
-shader_parameter/alpha_mul = 0.62
-shader_parameter/tiling = Vector2(4.857143, 1.5714285)
-shader_parameter/scroll_speed = 0.02
-
-[sub_resource type="QuadMesh" id="QuadMesh_qjml2"]
-size = Vector2(34, 11)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u1a0q"]
-render_priority = 0
-shader = ExtResource("3_7fk3a")
-shader_parameter/tint = Vector3(0.55, 0.95, 1)
-shader_parameter/alpha_mul = 0.62
-shader_parameter/tiling = Vector2(4.857143, 1.5714285)
-shader_parameter/scroll_speed = 0.02
-
-[sub_resource type="QuadMesh" id="QuadMesh_rcnwn"]
-size = Vector2(34, 11)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_407ih"]
-size = Vector3(33, 8, 0.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_v1e1s"]
-size = Vector3(33, 8, 0.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_yppty"]
-size = Vector3(0.6, 8, 35)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_eeaix"]
-size = Vector3(0.6, 8, 35)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8bw1y"]
-size = Vector3(14.6, 0.1, 10.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_orf0s"]
-size = Vector3(14.6, 3.6, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_06s10"]
-size = Vector3(14.6, 3.6, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_qt38e"]
-size = Vector3(6.5, 3.6, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_2qy4x"]
-size = Vector3(6.5, 3.6, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_1uhh2"]
-size = Vector3(6.5, 3.6, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_alh1k"]
-size = Vector3(6.5, 3.6, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_f2k5a"]
-size = Vector3(1.6, 1.3, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_11455"]
-size = Vector3(1.6, 1.3, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2lyxb"]
-size = Vector3(0.3, 3.6, 10.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_q4yoq"]
-size = Vector3(0.3, 3.6, 10.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wcmep"]
-size = Vector3(0.3, 3.6, 10.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_pyrwb"]
-size = Vector3(0.3, 3.6, 10.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_snpe8"]
-albedo_color = Color(0.62, 0.5, 0.38, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_hu3cq"]
-size = Vector3(14.6, 0.12, 10.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_1appm"]
-size = Vector3(14.6, 0.12, 10.6)
-
-[sub_resource type="PrismMesh" id="PrismMesh_cgafj"]
-size = Vector3(15.6, 2.8, 11.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_nmuab"]
-size = Vector3(0.36, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_coak0"]
-size = Vector3(0.36, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rcur6"]
-size = Vector3(0.36, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_fkvh4"]
-size = Vector3(0.36, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hxr84"]
-size = Vector3(0.36, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xkmj3"]
-size = Vector3(0.36, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3myud"]
-size = Vector3(0.12, 2.3, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xexh2"]
-size = Vector3(0.12, 2.3, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_n5yi4"]
-size = Vector3(0.5, 0.65, 0.04)
-
 [sub_resource type="BoxMesh" id="BoxMesh_uv54t"]
 size = Vector3(2.8, 0.08, 0.8)
 
@@ -2449,188 +2104,6 @@ size = Vector3(0.32, 0.025, 0.24)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_s0qm7"]
 size = Vector3(2, 1.25, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vujia"]
-size = Vector3(0.12, 1.2, 12)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_qcfra"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_l8651"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_hgd2q"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_gyx55"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_77cof"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_43gul"]
-size = Vector3(0.2, 1.2, 12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8yfeq"]
-size = Vector3(0.12, 1.2, 12)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_bh58o"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_inwig"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ybu0u"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_682u5"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_achq5"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_rgtm4"]
-size = Vector3(0.2, 1.2, 12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lca6v"]
-size = Vector3(0.12, 1.2, 24)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7xvrr"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_j4w78"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_gdxsx"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vvu5x"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ycw4j"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_o35yq"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_lh8tq"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_f5b03"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_h5obc"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.5
-radial_segments = 16
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_m8yuf"]
-size = Vector3(0.2, 1.2, 24)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v6txa"]
-albedo_color = Color(0.88, 0.86, 0.8, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_cycun"]
-top_radius = 0.154
-bottom_radius = 0.154
-height = 4.62
-radial_segments = 16
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2c8r2"]
-albedo_color = Color(0.38, 0.5, 0.28, 1)
-roughness = 0.9
-
-[sub_resource type="SphereMesh" id="SphereMesh_dp51d"]
-radius = 1.65
-height = 3.3
-radial_segments = 16
-rings = 8
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_c5c1r"]
-size = Vector3(0.35, 3, 0.35)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_afuv0"]
-top_radius = 0.14
-bottom_radius = 0.14
-height = 4.2
-radial_segments = 16
-
-[sub_resource type="SphereMesh" id="SphereMesh_kxi8g"]
-radius = 1.5
-height = 3.0
-radial_segments = 16
-rings = 8
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_o8icp"]
-size = Vector3(0.35, 3, 0.35)
-
-[sub_resource type="BoxMesh" id="BoxMesh_mthoy"]
-size = Vector3(1.6, 0.08, 0.38)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8qkb1"]
-size = Vector3(0.08, 0.4, 0.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_472eu"]
-size = Vector3(0.08, 0.4, 0.34)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_v6jl5"]
-size = Vector3(1.6, 0.45, 0.38)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_whwgf"]
 albedo_color = Color(0.85, 0.8, 0.6, 1)
@@ -5781,8 +5254,8 @@ material_override = SubResource("StandardMaterial3D_h8xs4")
 mesh = SubResource("BoxMesh_bkam1")
 
 [node name="SchoolYard" type="Node3D" parent="Level/Village" unique_id=412970724]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 11)
 process_mode = 4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 11)
 visible = false
 
 [node name="PupilTable0" type="Node3D" parent="Level/Village/SchoolYard" unique_id=244651474]
@@ -6439,7 +5912,7 @@ radius = 1.8
 follow = NodePath("../../Actors/Ivas")
 
 [node name="I_beside" type="Node3D" parent="Interact" unique_id=2103113741]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 0, 2.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 2.2)
 script = ExtResource("7_oxyr5")
 id = "beside"
 radius = 2.0
@@ -6535,10 +6008,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 0, 2.2)
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.4, 0, 2.6)
 
 [node name="IvasBench" type="Marker3D" parent="Marks" unique_id=1868205985]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, 5.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, 5)
 
 [node name="IvasBoardTop" type="Marker3D" parent="Marks" unique_id=801128027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0.47, 5.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.47, 5)
 
 [node name="IvasBenchSpot" type="Marker3D" parent="Marks" unique_id=1411057071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.05, 0, 3.9)
