@@ -432,29 +432,27 @@ func gesture(name_: String) -> float:
 	return 0.3
 
 
-func walk_to(target: Vector3, speed := 1.3) -> void:
+## Жители не ходят: персонаж сразу переносится в точку (телепорт),
+## повёрнутый по направлению «движения». speed оставлен для совместимости.
+func walk_to(target: Vector3, _speed := 1.3) -> void:
 	var from := global_position
 	var flat := Vector3(target.x, from.y, target.z)
-	var dist := from.distance_to(flat)
-	if dist < 0.02:
+	var d := flat - from
+	if d.length() < 0.02:
 		return
-	face_toward(flat, 0.25)
-	_walking = true
-	_anim_play("walk")
-	var tw := create_tween()
-	tw.tween_property(self, "global_position", flat, dist / speed)
-	await tw.finished
+	rotation.y = atan2(-d.x, -d.z)
+	global_position = flat
 	_walking = false
-	if is_inside_tree():
-		set_pose(_pose, 0.2)
+	set_pose(_pose, 0.0)
 
 
-## Пройти по точкам.
+## Перенестись в последнюю точку пути (промежуточные точки не нужны).
 func walk_path(points: Array, speed := 1.3) -> void:
-	for p in points:
-		if not is_inside_tree():
-			return
-		await walk_to(p, speed)
+	if points.is_empty():
+		return
+	if points.size() > 1:
+		global_position = Vector3(points[-2].x, global_position.y, points[-2].z)
+	walk_to(points[-1], speed)
 
 
 func hold_prop(prop: Node3D, local_offset := Vector3.ZERO, local_rot := Vector3.ZERO) -> void:
