@@ -21,7 +21,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/vfx_forge/plugin.cfg")
+enabled=PackedStringArray("res://addons/vfx_forge/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
 [physics]
 
