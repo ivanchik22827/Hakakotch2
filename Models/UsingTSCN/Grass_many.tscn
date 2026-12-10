@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://dixron66ea3pa"]
+
+[ext_resource type="PackedScene" uid="uid://c5ahrdmxygw6m" path="res://Models/glTF/Grass_Common_Short.gltf" id="1_ms6ye"]
+
+[node name="Node3D" type="Node3D" unique_id=1025322528]
+
+[node name="Grass_Common_Short2" parent="." unique_id=1336014682 instance=ExtResource("1_ms6ye")]
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2" unique_id=1374153778 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2" unique_id=1720043533 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0119004, 0, 0.5426682)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2" unique_id=967831211 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3028374, 0, -1.037987)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2" unique_id=1199760557 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01388979, 0, -0.92551947)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2" unique_id=59245443 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3478589, 0, -1.1082197)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2" unique_id=141195496 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0311193, 0, 0.032851696)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2" unique_id=1558617050 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6874566, 0, 1.3608855)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2" unique_id=990296452 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.026796937, 0, 1.055418)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2/Grass_Common_Short2" unique_id=1342688606 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5803627, 0, 0.69582313)
+
+[node name="Grass_Common_Short3" parent="Grass_Common_Short2" unique_id=405350114 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5573304)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short3" unique_id=1017105876 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)
+
+[node name="Grass_Common_Short4" parent="Grass_Common_Short2" unique_id=1044212748 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1380161)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short4" unique_id=438970912 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)
+
+[node name="Grass_Common_Short3" parent="Grass_Common_Short2/Grass_Common_Short4" unique_id=596465029 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5573304)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short4/Grass_Common_Short3" unique_id=301404085 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)
+
+[node name="Grass_Common_Short5" parent="Grass_Common_Short2" unique_id=2126280249 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0078504, 0, 0)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short5" unique_id=2116840389 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)
+
+[node name="Grass_Common_Short3" parent="Grass_Common_Short2/Grass_Common_Short5" unique_id=453647965 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5573304)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short5/Grass_Common_Short3" unique_id=816072566 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)
+
+[node name="Grass_Common_Short4" parent="Grass_Common_Short2/Grass_Common_Short5" unique_id=1468204597 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1380161)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short5/Grass_Common_Short4" unique_id=1370144172 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)
+
+[node name="Grass_Common_Short3" parent="Grass_Common_Short2/Grass_Common_Short5/Grass_Common_Short4" unique_id=916992555 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5573304)
+
+[node name="Grass_Common_Short2" parent="Grass_Common_Short2/Grass_Common_Short5/Grass_Common_Short4/Grass_Common_Short3" unique_id=2051059006 instance=ExtResource("1_ms6ye")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57665884, 0, 0)

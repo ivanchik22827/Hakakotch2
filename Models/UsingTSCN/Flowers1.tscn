@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://8wbm847dcyjk"]
+
+[ext_resource type="PackedScene" uid="uid://b1letactclwre" path="res://Models/glTF/Flower_3_Group.gltf" id="1_g67kj"]
+
+[node name="Node3D" type="Node3D" unique_id=85243312]
+
+[node name="Flower_3_Group2" parent="." unique_id=134138736 instance=ExtResource("1_g67kj")]

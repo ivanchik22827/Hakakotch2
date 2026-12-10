@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dowwxatqqopuw"]
+
+[ext_resource type="PackedScene" uid="uid://ca687ft3ugl6r" path="res://Models/glTF/Grass_Wispy_Tall.gltf" id="1_a4iql"]
+
+[node name="Node3D" type="Node3D" unique_id=447683799]
+
+[node name="Grass_Wispy_Tall2" parent="." unique_id=1552846378 instance=ExtResource("1_a4iql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08511937, 0, 0.14426398)
+
+[node name="Grass_Wispy_Tall2" parent="Grass_Wispy_Tall2" unique_id=2052518489 instance=ExtResource("1_a4iql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.774763, 0, -0.025116205)
+
+[node name="Grass_Wispy_Tall2" parent="Grass_Wispy_Tall2/Grass_Wispy_Tall2" unique_id=1934350865 instance=ExtResource("1_a4iql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2787032, 0, -0.8846607)
+
+[node name="Grass_Wispy_Tall2" parent="Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2" unique_id=1909030007 instance=ExtResource("1_a4iql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9664295, 0, -0.26433945)
+
+[node name="Grass_Wispy_Tall2" parent="Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2" unique_id=139007516 instance=ExtResource("1_a4iql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.60808873, 0, 0.8456733)
+
+[node name="Grass_Wispy_Tall2" parent="Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2" unique_id=380475050 instance=ExtResource("1_a4iql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26074517, 0, 1.0698056)
+
+[node name="Grass_Wispy_Tall2" parent="Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2/Grass_Wispy_Tall2" unique_id=1290006263 instance=ExtResource("1_a4iql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1069994, 0, 0.32492948)

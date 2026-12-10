@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://c6i6sq28vudmn"]
+
+[ext_resource type="PackedScene" uid="uid://b86ui05yxi5qk" path="res://Models/glTF/RockPath_Round_Thin.gltf" id="1_3wmg0"]
+
+[node name="Node3D" type="Node3D" unique_id=983603963]
+
+[node name="RockPath_Round_Thin2" parent="." unique_id=1279864619 instance=ExtResource("1_3wmg0")]

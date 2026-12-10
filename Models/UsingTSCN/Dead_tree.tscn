@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cqvo0v36dr3k0"]
+
+[ext_resource type="PackedScene" uid="uid://dkxu0gh78sjtl" path="res://Models/glTF/DeadTree_1.gltf" id="1_rpb47"]
+
+[node name="Node3D" type="Node3D" unique_id=1408690223]
+
+[node name="DeadTree_12" parent="." unique_id=1708953855 instance=ExtResource("1_rpb47")]
