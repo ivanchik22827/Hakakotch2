@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfd3ly7gj4fre"
-path.s3tc="res://.godot/imported/Leaves.png-59b84c32552b99635401f803a7075a1c.s3tc.ctex"
+path.s3tc="res://.godot/imported/Leaves.png-0d6d5d5a9bbac836b89f67d7f0355c0b.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Artemiy/Nature/textures/Leaves.png"
-dest_files=["res://.godot/imported/Leaves.png-59b84c32552b99635401f803a7075a1c.s3tc.ctex"]
+source_file="res://Artemiy/Nature/Textures/Leaves.png"
+dest_files=["res://.godot/imported/Leaves.png-0d6d5d5a9bbac836b89f67d7f0355c0b.s3tc.ctex"]
 
 [params]
 

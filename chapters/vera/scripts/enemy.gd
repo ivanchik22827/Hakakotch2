@@ -1,0 +1,257 @@
+extends CharacterBody3D
+## Немецкий солдат в бою. Идёт к укрытию из списка covers, из-за укрытия
+## то приседает, то встаёт и стреляет; со временем наступает к следующему
+## укрытию (список упорядочен от дальнего к ближнему). Нет укрытий —
+## подходит на дистанцию огня. Попадание — проверка лучом.
+
+signal died(enemy: Node)
+
+const Detect := preload("res://chapters/vera/scripts/detect.gd")
+const Figure := preload("res://chapters/vera/scripts/figure.gd")
+
+enum { IDLE, MOVE, COVER, DEAD }
+
+@export var max_health := 70.0
+@export var speed := 3.6
+@export var damage := 12.0
+@export var engage_range := 48.0
+
+var level: Node
+var player: Node3D
+var covers: Array = []
+var cover_i := 0
+var health := 70.0
+var state := IDLE
+var group_id := ""
+
+var _target := Vector3.ZERO
+var _cycle_t := 0.0
+var _crouched := false
+var _shots_left := 0
+var _shot_t := 0.0
+var _advance_t := 8.0
+var _no_los_t := 0.0
+var _stuck_t := 0.0
+var _first_shot := true
+var _col: CollisionShape3D
+var visual: Node3D
+
+
+func _ready() -> void:
+	collision_layer = Detect.L_ENEMY
+	collision_mask = Detect.L_WORLD | Detect.L_PLAYER
+	health = max_health
+	_col = get_node_or_null("Col")
+	if _col == null:
+		_col = CollisionShape3D.new()
+		_col.name = "Col"
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.35
+		cap.height = 1.8
+		_col.shape = cap
+		_col.position = Vector3(0, 0.9, 0)
+		add_child(_col)
+	visual = get_node_or_null("Visual")
+	if visual == null:
+		var vs: PackedScene = level.soldier_visual if level and level.get("soldier_visual") else null
+		if vs:
+			visual = vs.instantiate()
+		else:
+			var f := Figure.new()
+			f.coat = Color(0.33, 0.36, 0.3)
+			f.trousers = Color(0.27, 0.29, 0.25)
+			f.hat = "helmet"
+			f.hat_color = Color(0.3, 0.33, 0.29)
+			f.prop = "rifle"
+			visual = f
+		visual.name = "Visual"
+		add_child(visual)
+
+
+func activate() -> void:
+	if state != IDLE:
+		return
+	_advance_t = randf_range(7.0, 11.0)
+	_go_next_cover(true)
+
+
+func _go_next_cover(first: bool) -> void:
+	if not first:
+		cover_i += 1
+	if cover_i < covers.size():
+		_target = covers[cover_i]
+		state = MOVE
+		_stuck_t = 0.0
+		_set_crouch(false)
+	else:
+		state = COVER
+		_cycle_t = 0.0
+
+
+func _set_crouch(c: bool) -> void:
+	_crouched = c
+	var cap := _col.shape as CapsuleShape3D
+	if cap:
+		cap.height = 1.15 if c else 1.8
+		_col.position.y = cap.height * 0.5
+	if visual and visual.has_method("pose"):
+		visual.pose("crouch" if c else ("aim" if state == COVER else "stand"))
+
+
+func _physics_process(delta: float) -> void:
+	if state == DEAD:
+		return
+	if not is_on_floor():
+		velocity.y -= 22.0 * delta
+	else:
+		velocity.y = -0.5
+	match state:
+		IDLE:
+			velocity.x = 0
+			velocity.z = 0
+		MOVE:
+			var d := _target - global_position
+			d.y = 0
+			if d.length() < 0.45:
+				state = COVER
+				_cycle_t = randf_range(0.3, 1.0)
+				_set_crouch(true)
+				velocity.x = 0
+				velocity.z = 0
+			else:
+				var v := d.normalized() * speed
+				velocity.x = v.x
+				velocity.z = v.z
+				_face(global_position + d, delta)
+				if get_real_velocity().length() < 0.4:
+					_stuck_t += delta
+					if _stuck_t > 2.5:
+						state = COVER
+						_set_crouch(false)
+				else:
+					_stuck_t = 0.0
+		COVER:
+			velocity.x = 0
+			velocity.z = 0
+			_cover_logic(delta)
+	move_and_slide()
+
+
+func _cover_logic(delta: float) -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	_face(player.global_position, delta)
+	var dist := global_position.distance_to(player.global_position)
+	_cycle_t -= delta
+	_advance_t -= delta
+	if _crouched:
+		if _cycle_t <= 0.0:
+			_set_crouch(false)
+			_shots_left = randi_range(2, 4)
+			_shot_t = randf_range(0.25, 0.5)
+			_cycle_t = randf_range(2.0, 3.0)
+		return
+	# Стоит и стреляет.
+	var los := _has_los()
+	if los and dist < engage_range:
+		_no_los_t = 0.0
+		_shot_t -= delta
+		if _shot_t <= 0.0 and _shots_left > 0:
+			_shoot(dist)
+			_shots_left -= 1
+			_shot_t = randf_range(0.4, 0.65)
+	else:
+		_no_los_t += delta
+	if _cycle_t <= 0.0:
+		_set_crouch(true)
+		_cycle_t = randf_range(0.7, 1.3)
+	if _advance_t <= 0.0 or _no_los_t > 3.5:
+		_advance_t = randf_range(8.0, 12.0)
+		_no_los_t = 0.0
+		if cover_i + 1 < covers.size():
+			_go_next_cover(false)
+		elif dist > 12.0:
+			# Укрытия кончились — подойти ближе к игроку.
+			var to_p := player.global_position - global_position
+			to_p.y = 0
+			_target = global_position + to_p.normalized() * minf(8.0, dist - 9.0)
+			state = MOVE
+			_set_crouch(false)
+
+
+func _face(p: Vector3, delta: float) -> void:
+	var d := p - global_position
+	d.y = 0
+	if d.length() > 0.05:
+		rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 8.0))
+
+
+func _head() -> Vector3:
+	return global_position + Vector3(0, 1.5 if not _crouched else 1.0, 0)
+
+
+func _has_los() -> bool:
+	var q := PhysicsRayQueryParameters3D.create(_head(), _player_point(),
+		Detect.L_WORLD | Detect.L_PLAYER)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and hit["collider"] == player
+
+
+func _player_point() -> Vector3:
+	if player.has_method("aim_point"):
+		return player.aim_point()
+	return player.global_position + Vector3(0, 1.3, 0)
+
+
+func _shoot(dist: float) -> void:
+	# Стреляют метко: вблизи почти каждая вторая-третья пуля в цель.
+	var chance := clampf(0.72 - dist * 0.011, 0.28, 0.68)
+	if player.get("sprinting"):
+		chance *= 0.65
+	if player.get("crouching"):
+		chance *= 0.75
+	if _first_shot:
+		chance *= 0.7
+		_first_shot = false
+	var aim := _player_point()
+	var hit := randf() < chance
+	if not hit:
+		aim += Vector3(randf_range(-1.2, 1.2), randf_range(-0.6, 1.0), randf_range(-1.2, 1.2))
+	var from := _head() + (-global_basis.z) * 0.6
+	if level:
+		level.spawn_tracer(from, aim, Color(1.0, 0.75, 0.4))
+		level.play_3d("rifle", global_position, -4.0)
+		level.muzzle_flash(from)
+	if hit and player.has_method("take_damage"):
+		player.take_damage(damage, self)
+
+
+func take_damage(amount: float, _from: Node = null) -> void:
+	if state == DEAD:
+		return
+	health -= amount
+	if health <= 0.0:
+		_die()
+		return
+	if state == IDLE:
+		activate()
+	elif state == COVER and not _crouched:
+		_set_crouch(true)
+		_cycle_t = randf_range(0.8, 1.4)
+
+
+func _die() -> void:
+	state = DEAD
+	collision_layer = 0
+	collision_mask = Detect.L_WORLD
+	_col.disabled = true
+	if visual and visual.has_method("pose"):
+		visual.pose("dead")
+	if level:
+		level.play_3d("hurt", global_position, -8.0)
+	died.emit(self)
+
+
+func is_dead() -> bool:
+	return state == DEAD

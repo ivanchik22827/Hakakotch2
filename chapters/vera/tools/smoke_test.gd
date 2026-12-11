@@ -1,0 +1,371 @@
+extends SceneTree
+## Технический прогон главы Веры без игрока (headless, ускоренно).
+## Godot --headless --fixed-fps 60 --path . --script res://chapters/vera/tools/smoke_test.gd
+## Проходит маршрут телепортами и симулированным вводом, проверяет приёмку.
+## Это НЕ плейтест: баланс и читаемость он не оценивает.
+
+const SCENE := "res://chapters/vera/vera.tscn"
+
+var L: Node3D
+var fails := 0
+var checks := 0
+var finished_signals := 0
+var full_ascii_t := -1.0
+var t := 0.0
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _process(delta: float) -> bool:
+	t += delta
+	if L and is_instance_valid(L) and L.is_inside_tree() and full_ascii_t < 0.0:
+		if L.post.is_full_ascii():
+			full_ascii_t = L.play_time
+	return false
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if cond:
+		print("  OK   ", what)
+	else:
+		fails += 1
+		print("  FAIL ", what)
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func secs(s: float) -> void:
+	var end := t + s
+	while t < end:
+		await process_frame
+
+
+func until(cond: Callable, timeout: float, what: String) -> bool:
+	var end := t + timeout
+	while t < end:
+		if cond.call():
+			return true
+		await process_frame
+	print("  ...таймаут: ", what)
+	return false
+
+
+func tp(pos: Vector3) -> void:
+	L.debug_teleport(pos)
+	await physics_frame
+	await physics_frame
+
+
+func key(k: Key, pressed: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	e.keycode = k
+	e.pressed = pressed
+	Input.parse_input_event(e)
+	await process_frame
+
+
+func tap(k: Key) -> void:
+	await key(k, true)
+	await key(k, false)
+
+
+func alive(group: String) -> int:
+	var n := 0
+	if L._encounters.has(group):
+		for e in L._encounters[group]["enemies"]:
+			if is_instance_valid(e) and not e.is_dead():
+				n += 1
+	return n
+
+
+func marker(path: String) -> Vector3:
+	return (L.get_node(path) as Node3D).global_position
+
+
+func _run() -> void:
+	print("=== VERA smoke test ===")
+	var ps: PackedScene = load(SCENE)
+	L = ps.instantiate()
+	L.skip_title = true
+	L.defense_duration = 30.0
+	L.chapter_finished.connect(func() -> void: finished_signals += 1)
+	root.add_child(L)
+	await secs(3.0)
+
+	print("[1] Старт и первый бой")
+	ok(L.section == "start", "раздел start, objective задан")
+	await tap(KEY_C)
+	await secs(0.3)
+	ok(L.player.crouching and L.player._cap.height < 1.5, "C — присед (капсула %.2f)" % L.player._cap.height)
+	await tap(KEY_C)
+	await secs(0.3)
+	ok(not L.player.crouching, "C ещё раз — встать")
+	await tp(Vector3(26, 0, 0))
+	await until(func() -> bool: return L.section == "e1", 3.0, "e1")
+	await secs(0.5)
+	ok(alive("E1") == 2, "E1: 2 противника")
+	print("[2] Смерть и откат в бою E1")
+	L.player.take_damage(999.0)
+	await secs(3.5)
+	ok(L.deaths == 1, "смерть засчитана")
+	ok(L.player.global_position.distance_to(marker("Checkpoints/CP_E1")) < 1.0, "игрок на чекпоинте CP_E1")
+	ok(L.player.health == L.player.max_health and not L.player.dead, "здоровье восстановлено")
+	ok(alive("E1") == 2, "E1 вернулся в исходное состояние")
+	L.debug_kill_all()
+	await secs(0.3)
+	ok(L._enc_cleared("E1"), "E1 зачищен")
+
+	print("[3] Блокпост, оборона, поезд")
+	await tp(Vector3(68, 0, 0))
+	await until(func() -> bool: return L._def.get("active", false), 25.0, "оборона")
+	ok(L.defense_runs == 1, "оборона запущена один раз")
+	await secs(9.0)
+	ok(L._defense_alive() > 0, "волна противников появилась")
+	await until(func() -> bool: return L.grenades_thrown > 0, 15.0, "граната партизана")
+	ok(L.grenades_thrown > 0, "партизан бросает гранаты (%d)" % L.grenades_thrown)
+	L.player.take_damage(999.0)
+	await secs(3.5)
+	ok(L._def["t"] < 3.0 and L.defense_runs == 1, "смерть в обороне: таймер сброшен, повторного запуска нет")
+	var guard := 0
+	while not L._def.get("done", false) and guard < 400:
+		L.debug_kill_all()
+		await secs(0.5)
+		guard += 1
+	ok(L._def.get("done", false), "оборона завершена после добивания")
+	await until(func() -> bool: return L.section == "after_train", 30.0, "after_train")
+	ok(L.train_departures == 1, "поезд уехал один раз")
+	await tp(Vector3(68, 0, 0))
+	await secs(1.0)
+	ok(L.defense_runs == 1 and L.train_departures == 1, "повторный заход за блокпост ничего не запускает")
+	await secs(3.0)
+	var loco: Node3D = L.train.get_node("Loco")
+	ok(loco.global_position.distance_to(Vector3(80, 0, 26.5)) > 1.0, "поезд едет по кривой пути")
+	await until(func() -> bool: return not L.train.visible, 30.0, "поезд ушёл")
+	ok(not L.train.visible, "поезд ушёл с путей за поворот")
+
+	print("[4] Переход и сопровождение")
+	await tp(Vector3(96, 0, 0))
+	await until(func() -> bool: return alive("E2") == 3, 3.0, "E2")
+	L.debug_kill_all()
+	await secs(0.3)
+	await tp(marker("Marks/A1_Man") + Vector3(0, 0, 1.4))
+	await until(func() -> bool: return L._interact_current == "escort", 3.0, "подсказка сопровождения")
+	await tap(KEY_E)
+	await until(func() -> bool: return L._esc_stage == "wait", 20.0, "сопровождение")
+	ok(L._esc_stage == "wait" and alive("EA2") == 3, "встреча: засада EA2 из 3 противников, пара ждёт")
+	await secs(4.0)
+	ok(L.man.visual.get_pose() == "crouch" and L.woman.visual.get_pose() == "crouch", "гражданские прячутся в укрытии")
+	var mp: Vector3 = L.man.global_position
+	await secs(1.5)
+	ok(L.man.global_position.distance_to(mp) < 0.2 and L._esc_stage == "wait", "пока идёт бой — ждут на месте")
+	# Смерть во время боя.
+	L.player.take_damage(999.0)
+	await secs(3.5)
+	ok(L._esc_stage == "wait" and alive("EA2") == 3 and L.man.global_position.distance_to(marker("Marks/H1_Man")) < 0.5,
+		"смерть в бою сопровождения: засада и пара восстановлены")
+	# Остаётся один из EA2 — появляется вторая группа.
+	var killed := 0
+	for e in L._encounters["EA2"]["enemies"]:
+		if killed < 2 and is_instance_valid(e) and not e.is_dead():
+			e.take_damage(999.0)
+			killed += 1
+	await secs(0.5)
+	ok(L._esc_ea3 and alive("EA3") >= 2 and L._esc_stage == "wait", "вторая группа (EA3), пара всё ещё ждёт")
+	L.debug_kill_all()
+	await until(func() -> bool: return L._esc_stage == "walk", 3.0, "после зачистки")
+	ok(L._esc_stage == "walk", "все перебиты — пара идёт сама")
+	# Игрок стоит на месте — пара доходит сама.
+	await until(func() -> bool: return L._esc_stage == "done", 70.0, "A4")
+	ok(L._esc_stage == "done" and not L.man.visible, "пара сама дошла до подвала у аптеки")
+
+	print("[5] Связной и первая бомбёжка")
+	await until(func() -> bool: return L.section == "e3", 5.0, "e3")
+	await tp(Vector3(200, 0, 0))
+	await until(func() -> bool: return alive("E3") == 2, 3.0, "E3")
+	L.debug_kill_all()
+	await secs(0.5)
+	await tp(marker("Marks/Contact") + Vector3(-1.6, 0, 0))
+	await until(func() -> bool: return L._interact_current == "contact", 3.0, "подсказка связного")
+	await tap(KEY_E)
+	await until(func() -> bool: return L.section == "bomb1", 20.0, "bomb1")
+	ok(L.cutscene_cam.current, "постановочная камера на бомбёжке")
+	await until(func() -> bool: return L.section == "return", 30.0, "return")
+	ok(L.city_state == 2 and L.city_state_switches == 1, "второе состояние города включено один раз")
+	ok(L.cam_rig.camera.current and L.player.control, "управление вернулось игроку")
+	ok(not L.get_node("World/Buildings/Target1").visible, "здание 1 обрушено, завал на месте")
+	L._set_city_state(2)
+	ok(L.city_state_switches == 1, "повторный вызов не переключает состояние")
+
+	print("[6] Стелс: обнаружение и восстановление")
+	await tp(Vector3(222, 0, -24))
+	await until(func() -> bool: return L.section == "patrol1", 3.0, "patrol1")
+	var p1: Node3D = L._patrols[0]
+	# Короткое попадание в луч — шкала растёт и спадает, тревоги нет.
+	var a0: int = L.alarms
+	await tp(p1.global_position + (-p1.global_basis.z) * 8.0)
+	await secs(0.25)
+	var s1: float = p1.suspicion
+	await tp(Vector3(222, 0, -12))
+	await secs(3.0)
+	ok(s1 > 0.0 and p1.suspicion < s1 and L.alarms == a0, "P1: короткий заход в луч — подозрение спало без тревоги (%.2f)" % s1)
+	# Долго в луче — тревога и откат.
+	p1 = L._patrols[0]
+	await tp(p1.global_position + (-p1.global_basis.z) * 6.0)
+	await until(func() -> bool: return L.alarms > a0, 6.0, "тревога P1")
+	ok(L.alarms == a0 + 1, "P1: обнаружение → тревога")
+	await secs(3.0)
+	ok(L.player.global_position.distance_to(marker("Checkpoints/CP_Patrol1")) < 1.0, "P1: откат к чекпоинту")
+	# Переулок.
+	await tp(Vector3(160, 0, -24))
+	await until(func() -> bool: return L.section == "lane", 3.0, "lane")
+	var p2: Node3D = L._patrols[1]
+	await secs(1.0)
+	a0 = L.alarms
+	var p2f: Vector3 = p2.global_position + (-p2.global_basis.z) * 5.0
+	p2f.z = clampf(p2f.z, -25.2, -22.8)
+	await tp(p2f)
+	await until(func() -> bool: return L.alarms > a0, 6.0, "тревога P2")
+	ok(L.alarms == a0 + 1, "P2 (переулок): обнаружение → тревога")
+	await secs(3.0)
+	ok(L.player.global_position.distance_to(marker("Checkpoints/CP_Lane")) < 1.0, "P2: откат к чекпоинту")
+	# Выстрел привлекает патрульного.
+	L.player.try_fire()
+	await secs(0.2)
+	ok(L._patrols[1].state == L._patrols[1].INVESTIGATE or L._patrols[1].global_position.distance_to(L.player.global_position) > 35.0,
+		"выстрел: ближний патрульный идёт проверить (или далеко)")
+
+	print("[7] Вторая бомбёжка: безопасность")
+	await tp(Vector3(106, 0, -8))
+	await until(func() -> bool: return L.section == "bomb2", 3.0, "bomb2")
+	ok(L.bomb2_safety.visible, "безопасный барьер включён")
+	# Попытка оказаться в зоне обрушения прямо перед ударом.
+	await secs(9.0)
+	await tp(Vector3(96, 0, 0))
+	await until(func() -> bool: return L.rubble2.visible, 6.0, "завал 2")
+	await secs(0.5)
+	var pp: Vector3 = L.player.global_position
+	ok(not (pp.x > 87.5 and pp.x < 104.4 and absf(pp.z) < 9.5), "игрок вне зоны завала (%.1f, %.1f)" % [pp.x, pp.z])
+	ok(not L.player.dead, "игрок жив после обрушения")
+	var before: Vector3 = L.player.global_position
+	await key(KEY_D, true)
+	await secs(0.6)
+	await key(KEY_D, false)
+	ok(L.player.global_position.distance_to(before) > 0.5, "игрок может двигаться (не застрял)")
+	ok((L.get_node("World/State2/Fence104/Col") as CollisionShape3D).disabled, "забор снесён — обход открыт")
+
+	print("[8] Перекрёсток: прожектор")
+	await tp(Vector3(95, 0, -24))
+	await until(func() -> bool: return L.section == "crossing", 3.0, "crossing")
+	a0 = L.alarms
+	var sl: Node3D = L.searchlight
+	# Встать в точку, где луч задерживается (в начале задержки).
+	await until(func() -> bool: return not sl._moving and sl._t < 0.2, 10.0, "задержка луча")
+	var aimp: Vector3 = sl._points[sl._i]
+	await tp(Vector3(aimp.x, 0, aimp.z))
+	await until(func() -> bool: return L.alarms > a0, 8.0, "тревога прожектора")
+	ok(L.alarms > a0, "прожектор: обнаружение → тревога")
+	await secs(3.0)
+	ok(L.player.global_position.distance_to(marker("Checkpoints/CP_Crossing")) < 1.0, "прожектор: откат к чекпоинту")
+
+	print("[9] Машина")
+	await tp(Vector3(60, 0, 0))
+	await until(func() -> bool: return L.section == "final", 3.0, "final")
+	await tp(marker("Marks/CarDoor") + Vector3(0.3, 0, 0.5))
+	await secs(2.0)
+	ok(L.section == "final" and not L.car_triggered, "подход к машине без E ничего не запускает")
+	ok(L._interact_current == "car", "подсказка [E] у двери")
+	await tap(KEY_E)
+	await tap(KEY_E)
+	await secs(0.2)
+	ok(L.car_presses == 1 and L.car_triggered, "двойное E сработало один раз")
+	ok(L.hud.fade_alpha() > 0.99, "экран мгновенно чёрный")
+
+	print("[10] Допрос и QTE")
+	var ir: Node = L.interrogation
+	await until(func() -> bool: return L.section == "interro", 6.0, "interro")
+	# QTE 1: клавиша зажата ещё до появления QTE и удерживается — не засчитывается.
+	var n0: int = ir.qte_log.size()
+	await until(func() -> bool: return L.post.glitch > 0.1, 120.0, "начало жёсткого допроса")
+	await key(KEY_SPACE, true)
+	await until(func() -> bool: return ir.qte_active, 20.0, "первое QTE")
+	await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат QTE")
+	await key(KEY_SPACE, false)
+	ok(ir.qte_log.size() > n0 and ir.qte_log[-1]["res"] == "skip", "удержание кнопки: не засчитано (%s)" % str(ir.qte_log[-1]["res"] if ir.qte_log.size() > 0 else "-"))
+	# Пропуск: ничего не нажимать.
+	n0 = ir.qte_log.size()
+	await until(func() -> bool: return ir.qte_log.size() > n0, 30.0, "QTE без нажатия")
+	ok(ir.qte_log[-1]["res"] == "skip", "пропуск → мягкий повтор")
+	# Раннее нажатие (промах).
+	n0 = ir.qte_log.size()
+	await until(func() -> bool: return ir.qte_active, 20.0, "QTE повтор 2")
+	await secs(0.3)
+	await tap(KEY_SPACE)
+	await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат QTE")
+	ok(ir.qte_log[-1]["res"] == "early", "раннее нажатие → промах, повтор")
+	ok(ir.qte_log.filter(func(x) -> bool: return x["i"] == 0).size() == 3, "вопрос 1 повторён после трёх промахов")
+	# Попадания по всем вопросам (двойное нажатие в окне не ломает счёт).
+	for q in 4:
+		n0 = ir.qte_log.size()
+		await until(func() -> bool: return ir.qte_active, 30.0, "QTE %d" % q)
+		await until(func() -> bool: return ir.qte_p >= 0.7, 5.0, "окно")
+		await tap(KEY_SPACE)
+		await tap(KEY_SPACE)
+		await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат")
+		ok(ir.qte_log[-1]["res"] == "ok" and ir.qte_log.size() == n0 + 1, "QTE %d: попадание" % (q + 1))
+	var ok_count: int = ir.qte_log.filter(func(x) -> bool: return x["res"] == "ok").size()
+	ok(ok_count == 4, "все 4 вопроса пройдены, предательства нет")
+
+	print("[11] Финал")
+	await until(func() -> bool: return finished_signals > 0, 90.0, "chapter_finished")
+	await secs(3.0)
+	ok(finished_signals == 1 and L.finished_count == 1, "chapter_finished ровно один раз")
+	ok(full_ascii_t >= 0.0 and full_ascii_t <= L.final_shot_time, "полный ASCII (%.1f) до выстрела (%.1f)" % [full_ascii_t, L.final_shot_time])
+	ok(L.finished_time - L.final_shot_time >= 2.0, "пауза тишины после выстрела (%.1f с)" % (L.finished_time - L.final_shot_time))
+	var playing := 0
+	for p in L.find_children("*", "AudioStreamPlayer", true, false):
+		if (p as AudioStreamPlayer).playing:
+			playing += 1
+	for p in L.find_children("*", "AudioStreamPlayer3D", true, false):
+		if (p as AudioStreamPlayer3D).playing:
+			playing += 1
+	ok(playing == 0, "после финала тишина (играет: %d)" % playing)
+	ok(ir.black_at_shot > 0.99, "выстрел и чёрный экран — в один кадр (%.2f)" % ir.black_at_shot)
+	ok(L.is_inside_tree() and L.hud.fade_alpha() > 0.99, "последний кадр (чёрный) остаётся на экране")
+	print("    время по сценарию прогона: %.1f с (телепорты, не игровое время)" % L.play_time)
+
+	print("[12] Удаление сцены посреди игры")
+	root.remove_child(L)
+	L.queue_free()
+	await frames(5)
+	var L2: Node3D = ps.instantiate()
+	L2.skip_title = true
+	L2.start_section = "blockpost"
+	root.add_child(L2)
+	await secs(2.0)
+	L = L2
+	await secs(14.0)
+	print("    -- удаляю сцену посреди обороны (ошибки после этой строки = провал) --")
+	root.remove_child(L2)
+	ok(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "мышь освобождена при удалении")
+	var p_after := 0
+	for p in L2.find_children("*", "AudioStreamPlayer", true, false):
+		if (p as AudioStreamPlayer).playing:
+			p_after += 1
+	for p in L2.find_children("*", "AudioStreamPlayer3D", true, false):
+		if (p as AudioStreamPlayer3D).playing:
+			p_after += 1
+	ok(p_after == 0, "звук остановлен при удалении")
+	L2.queue_free()
+	L = null
+	await secs(3.0)
+	print("    -- конец проверки удаления --")
+
+	print("=== ИТОГ: проверок %d, провалов %d ===" % [checks, fails])
+	quit(1 if fails > 0 else 0)
