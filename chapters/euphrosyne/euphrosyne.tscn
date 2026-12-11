@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d3ol7ybfu6xmo"]
 
 [ext_resource type="Script" uid="uid://bvcawbrsr7b2f" path="res://chapters/euphrosyne/euphrosyne_chapter.gd" id="1_mbyu3"]
-[ext_resource type="Environment" uid="uid://d4fh3dqjwl70a" path="res://addons/stylized_skies/environments/live/dawn_golden_sunrise.tres" id="2_02huj"]
+[ext_resource type="Environment" uid="uid://cwuajh1jiivjs" path="res://chapters/euphrosyne/euphrosyne_environment.tres" id="2_02huj"]
 [ext_resource type="Script" uid="uid://bx5rhf538bp3x" path="res://chapters/euphrosyne/scripts/nit_wall.gd" id="2_2neng"]
 [ext_resource type="PackedScene" uid="uid://8wbm847dcyjk" path="res://Models/UsingTSCN/Flowers1.tscn" id="2_u10gg"]
 [ext_resource type="PackedScene" uid="uid://dowwxatqqopuw" path="res://Models/UsingTSCN/Grass_many_другая.tscn" id="3_02huj"]
