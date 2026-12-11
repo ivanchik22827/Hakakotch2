@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/Т34/textures/Image_0.png" id="1_qkt2h"]
+[ext_resource type="Texture2D" path="res://Artemiy/Т34/textures/Image_1.png" id="2_tg1x4"]
+[ext_resource type="Texture2D" path="res://Artemiy/Т34/textures/Image_2.png" id="3_qap00"]
+[ext_resource type="ArrayMesh" path="res://chapters/vera/models/t34_0.res" id="4_jqsgi"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j7jyc"]
+albedo_texture = ExtResource("1_qkt2h")
+metallic = 1.0
+metallic_texture = ExtResource("2_tg1x4")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_tg1x4")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_qap00")
+
+[node name="Model" type="Node3D" unique_id=1910985237]
+
+[node name="Mesh_0" type="MeshInstance3D" parent="." unique_id=888788636]
+material_override = SubResource("StandardMaterial3D_j7jyc")
+mesh = ExtResource("4_jqsgi")

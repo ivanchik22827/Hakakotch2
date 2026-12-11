@@ -15,9 +15,12 @@ extends Node3D
 @export var hat_color := Color(0.25, 0.3, 0.24)
 @export var prop := "none"         ## none | rifle | pistol | lamp | papers
 
-## Готовая модель ручного фонаря (фото 7). Пусто — коробка-заглушка.
-## Модель: метры, стекло смотрит в −Z, пивот — ручка (там, где кисть).
-const LAMP_MODEL := ""
+## Готовая модель ручного фонаря (Artemiy/Projector). Пусто — коробка-заглушка.
+## Модель подгоняется кодом: высота LAMP_HEIGHT м, стекло — в −Z (поворот
+## LAMP_YAW), ручка (верх модели) — в кисти, корпус висит вниз.
+const LAMP_MODEL := "res://Artemiy/Projector/model/projector2.glb"
+const LAMP_YAW := 180.0
+const LAMP_HEIGHT := 0.26
 @export var height := 1.75
 
 var arm_l: Node3D
@@ -142,8 +145,23 @@ func _build() -> void:
 			# чтобы не перекрывать собственный луч.
 			if LAMP_MODEL != "" and ResourceLoader.exists(LAMP_MODEL):
 				var lm: Node3D = (load(LAMP_MODEL) as PackedScene).instantiate()
-				lm.name = "Lamp"
-				hand_r.add_child(lm)
+				var ab := AABB()
+				var have := false
+				for mi in lm.find_children("*", "MeshInstance3D", true, false):
+					var m := mi as MeshInstance3D
+					if m.mesh != null:
+						ab = m.mesh.get_aabb() if not have else ab.merge(m.mesh.get_aabb())
+						have = true
+				# Обёртка гасит наклон руки в позе «lamp» (70°): фонарь висит вертикально.
+				var holder := Node3D.new()
+				holder.name = "Lamp"
+				holder.rotation.x = -deg_to_rad(70.0)
+				var sc := LAMP_HEIGHT * k / maxf(ab.size.y, 0.001)
+				var rb := Basis(Vector3.UP, deg_to_rad(LAMP_YAW))
+				var top := ab.position + Vector3(ab.size.x * 0.5, ab.size.y, ab.size.z * 0.5)
+				lm.transform = Transform3D(rb.scaled(Vector3.ONE * sc), -(rb * top) * sc)
+				holder.add_child(lm)
+				hand_r.add_child(holder)
 				for g in lm.find_children("*", "GeometryInstance3D", true, false):
 					(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				return
