@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="hackaton-game"
-run/main_scene="uid://cyt746t8otu5r"
+run/main_scene="res://chapters/intro/intro.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
