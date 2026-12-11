@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bncq8xd0hhik2"
-path.s3tc="res://.godot/imported/Bark_TwistedTree_Normal.png-e0e6fadc6cedf039bdf271c3b33d3f5a.s3tc.ctex"
+path.s3tc="res://.godot/imported/Bark_TwistedTree_Normal.png-26e02b5b1ea99de6682afdeb9d4d92cf.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Artemiy/Nature/textures/Bark_TwistedTree_Normal.png"
-dest_files=["res://.godot/imported/Bark_TwistedTree_Normal.png-e0e6fadc6cedf039bdf271c3b33d3f5a.s3tc.ctex"]
+source_file="res://Artemiy/Nature/Textures/Bark_TwistedTree_Normal.png"
+dest_files=["res://.godot/imported/Bark_TwistedTree_Normal.png-26e02b5b1ea99de6682afdeb9d4d92cf.s3tc.ctex"]
 
 [params]
 

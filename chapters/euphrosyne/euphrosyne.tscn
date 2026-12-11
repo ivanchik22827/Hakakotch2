@@ -551,12 +551,6 @@ bottom_radius = 0.05
 height = 0.8
 radial_segments = 16
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_omjhh"]
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.8
-radial_segments = 16
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_khydh"]
 albedo_color = Color(0.66, 0.36, 0.26, 1)
 roughness = 0.9
@@ -1971,7 +1965,7 @@ transform = Transform3D(1.055, 0, 0, 0, 1.055, 0, 0, 0, 1.055, 11, 0, 10)
 [node name="Cathedral" parent="Level/Village/Monastery/Church" unique_id=1364150521 instance=ExtResource("19_cath")]
 transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 1.1)
 
-[node name="Mesh_0" parent="Level/Village/Monastery/Church/Cathedral" index="0" unique_id=1486096748]
+[node name="Mesh_0" parent="Level/Village/Monastery/Church/Cathedral" index="0" unique_id=443850098]
 material_override = SubResource("StandardMaterial3D_cath")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Monastery/Church" unique_id=251671535]
@@ -2195,19 +2189,19 @@ shape = SubResource("BoxShape3D_e2jfa")
 [node name="Trees" type="Node3D" parent="Level/Village/Monastery/WritingNook" unique_id=866042569]
 
 [node name="CommonTreeA_003" parent="Level/Village/Monastery/WritingNook/Trees" unique_id=1303723043 instance=ExtResource("6_mca3o")]
-transform = Transform3D(-0.4543415, 0, -0.86376643, 0, 0.9759706, 0, 0.86376643, 0, -0.4543415, 16.08291, 0.22276774, 14.291322)
+transform = Transform3D(-0.4543415, 0, -0.86376643, 0, 0.9759706, 0, 0.86376643, 0, -0.4543415, 16.08291, 0.22276774, 16.472078)
 
 [node name="CommonTreeA_004" parent="Level/Village/Monastery/WritingNook/Trees" unique_id=1101424439 instance=ExtResource("6_mca3o")]
 transform = Transform3D(0.008121274, 0, -0.9303703, 0, 0.93040574, 0, 0.9303703, 0, 0.008121274, 21.736837, 0.22277156, 15.878919)
 
 [node name="CommonTreeB_005" parent="Level/Village/Monastery/WritingNook/Trees" unique_id=1853426490 instance=ExtResource("7_vsvgl")]
-transform = Transform3D(0.47245574, 0, 0.9011669, 0, 1.0175049, 0, -0.9011669, 0, 0.47245574, 11.581123, 0.22276774, 15.250835)
+transform = Transform3D(0.47245574, 0, 0.9011669, 0, 1.0175049, 0, -0.9011669, 0, 0.47245574, 11.581123, 0.22276774, 15.883478)
 
 [node name="CommonTreeB_007" parent="Level/Village/Monastery/WritingNook/Trees" unique_id=2089774650 instance=ExtResource("7_vsvgl")]
-transform = Transform3D(0.5836841, 0, 0.71196085, 0, 0.92063856, 0, -0.71196085, 0, 0.5836841, 17.541203, 0.22277156, 14.468913)
+transform = Transform3D(0.5836841, 0, 0.71196085, 0, 0.92063856, 0, -0.71196085, 0, 0.5836841, 17.541203, 0.22277156, 16.525362)
 
 [node name="CommonTreeB_008" parent="Level/Village/Monastery/WritingNook/Trees" unique_id=910167330 instance=ExtResource("7_vsvgl")]
-transform = Transform3D(0.4309568, 0, -0.76533335, 0, 0.8783273, 0, 0.76533335, 0, 0.4309568, 14.107782, 0.22276774, 14.052144)
+transform = Transform3D(0.4309568, 0, -0.76533335, 0, 0.8783273, 0, 0.76533335, 0, 0.4309568, 14.107782, 0.22276774, 16.41563)
 
 [node name="CommonTreeA_012" parent="Level/Village/Monastery/WritingNook/Trees" unique_id=1052159055 instance=ExtResource("6_mca3o")]
 transform = Transform3D(0.93900275, 0, 0.6104194, 0, 1.1199723, 0, -0.6104194, 0, 0.93900275, 26.067724, 0.22276774, 15.674754)
@@ -2784,7 +2778,7 @@ shape = SubResource("BoxShape3D_j37t6")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -20)
 
 [node name="ImportedModel" parent="Level/Village/Street/BuildSite" unique_id=1780064901 instance=ExtResource("art_foundation")]
-transform = Transform3D(6.725918, 0, 0, 0, 2.072134, 0, 0, 0, 7.880884, 0.5221495, -2.7755576e-17, -0.09698973)
+transform = Transform3D(6.725918, 0, 0, 0, 5.5977545, 0, 0, 0, 7.880884, 0.53718853, -0.016188145, -0.08411026)
 
 [node name="CurbNCol" type="StaticBody3D" parent="Level/Village/Street/BuildSite" unique_id=194325175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 3)
@@ -2807,11 +2801,6 @@ mesh = SubResource("CylinderMesh_pjgy3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.4, -3)
 material_override = SubResource("StandardMaterial3D_hehd5")
 mesh = SubResource("CylinderMesh_o53wn")
-
-[node name="StakeC" type="MeshInstance3D" parent="Level/Village/Street/BuildSite" unique_id=1880003220]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.4, -3.2)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_omjhh")
 
 [node name="Plinth0" type="Node3D" parent="Level/Village/Street/BuildSite" unique_id=1190618058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -2.8)

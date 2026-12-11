@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgono3omaiy7w"
-path.s3tc="res://.godot/imported/Mushrooms.png-7faa1b947a7426fdc9c180cc8c47af52.s3tc.ctex"
+path.s3tc="res://.godot/imported/Mushrooms.png-06e30308cf0e1ec1a96d379d305cd292.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Artemiy/Nature/textures/Mushrooms.png"
-dest_files=["res://.godot/imported/Mushrooms.png-7faa1b947a7426fdc9c180cc8c47af52.s3tc.ctex"]
+source_file="res://Artemiy/Nature/Textures/Mushrooms.png"
+dest_files=["res://.godot/imported/Mushrooms.png-06e30308cf0e1ec1a96d379d305cd292.s3tc.ctex"]
 
 [params]
 

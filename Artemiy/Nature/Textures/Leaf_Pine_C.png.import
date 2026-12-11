@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ekr4lf7dn2bk"
-path.s3tc="res://.godot/imported/Leaf_Pine_C.png-fccbcf3bb561be60c6aae0322601a3b7.s3tc.ctex"
+path.s3tc="res://.godot/imported/Leaf_Pine_C.png-73fface84b4940d8cd7669018a5bde29.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Artemiy/Nature/textures/Leaf_Pine_C.png"
-dest_files=["res://.godot/imported/Leaf_Pine_C.png-fccbcf3bb561be60c6aae0322601a3b7.s3tc.ctex"]
+source_file="res://Artemiy/Nature/Textures/Leaf_Pine_C.png"
+dest_files=["res://.godot/imported/Leaf_Pine_C.png-73fface84b4940d8cd7669018a5bde29.s3tc.ctex"]
 
 [params]
 
