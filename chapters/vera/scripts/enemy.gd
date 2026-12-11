@@ -3,18 +3,29 @@ extends CharacterBody3D
 ## то приседает, то встаёт и стреляет; со временем наступает к следующему
 ## укрытию (список упорядочен от дальнего к ближнему). Нет укрытий —
 ## подходит на дистанцию огня. Попадание — проверка лучом.
+## Хитбоксы (scripts/hitbox.gd): выстрел Веры в голову убивает сразу,
+## в тело — нужно body_shots попаданий. Модель меняется через
+## soldier_visual у уровня или узел «Visual» (см. hitbox.gd).
 
 signal died(enemy: Node)
 
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 const Figure := preload("res://chapters/vera/scripts/figure.gd")
+const Hitbox := preload("res://chapters/vera/scripts/hitbox.gd")
+const Loco := preload("res://chapters/vera/scripts/locomotion.gd")
 
 enum { IDLE, MOVE, COVER, DEAD }
 
 @export var max_health := 70.0
-@export var speed := 3.6
+@export var speed := 5.6             ## бег между укрытиями (анимация run)
+@export var walk_speed := 2.2        ## шаг (анимация walk) — короткие подходы
+@export var shots_per_burst := Vector2i(3, 5)
+@export var shot_gap := Vector2(0.26, 0.42)   ## пауза между выстрелами очереди
+@export var hide_time := Vector2(0.4, 0.8)    ## сколько сидит за укрытием между очередями
 @export var damage := 12.0
 @export var engage_range := 48.0
+@export var body_shots := 3          ## сколько попаданий в тело до смерти
+@export var head_y := 1.6            ## высота головы, если в модели её не нашли
 
 var level: Node
 var player: Node3D
@@ -33,7 +44,10 @@ var _advance_t := 8.0
 var _no_los_t := 0.0
 var _stuck_t := 0.0
 var _first_shot := true
+var _move_speed := 5.6
 var _col: CollisionShape3D
+var _head_col: CollisionShape3D
+var _head_ref: Variant = null
 var visual: Node3D
 
 
@@ -47,9 +61,9 @@ func _ready() -> void:
 		_col.name = "Col"
 		var cap := CapsuleShape3D.new()
 		cap.radius = 0.35
-		cap.height = 1.8
+		cap.height = Hitbox.BODY_STAND
 		_col.shape = cap
-		_col.position = Vector3(0, 0.9, 0)
+		_col.position = Vector3(0, Hitbox.BODY_STAND * 0.5, 0)
 		add_child(_col)
 	visual = get_node_or_null("Visual")
 	if visual == null:
@@ -66,12 +80,20 @@ func _ready() -> void:
 			visual = f
 		visual.name = "Visual"
 		add_child(visual)
+	# Капсула — только туловище, голова — отдельная сфера.
+	var bc := _col.shape as CapsuleShape3D
+	if bc:
+		bc.height = Hitbox.BODY_STAND
+		_col.position.y = Hitbox.BODY_STAND * 0.5
+	_head_col = Hitbox.add_head(self, head_y)
+	(_head_col.shape as SphereShape3D).radius = Hitbox.radius_for(visual)
+	_head_ref = Hitbox.find_head(visual)
 
 
 func activate() -> void:
 	if state != IDLE:
 		return
-	_advance_t = randf_range(7.0, 11.0)
+	_advance_t = randf_range(5.0, 8.0)
 	_go_next_cover(true)
 
 
@@ -80,6 +102,7 @@ func _go_next_cover(first: bool) -> void:
 		cover_i += 1
 	if cover_i < covers.size():
 		_target = covers[cover_i]
+		_move_speed = speed
 		state = MOVE
 		_stuck_t = 0.0
 		_set_crouch(false)
@@ -92,7 +115,7 @@ func _set_crouch(c: bool) -> void:
 	_crouched = c
 	var cap := _col.shape as CapsuleShape3D
 	if cap:
-		cap.height = 1.15 if c else 1.8
+		cap.height = Hitbox.BODY_CROUCH if c else Hitbox.BODY_STAND
 		_col.position.y = cap.height * 0.5
 	if visual and visual.has_method("pose"):
 		visual.pose("crouch" if c else ("aim" if state == COVER else "stand"))
@@ -101,6 +124,7 @@ func _set_crouch(c: bool) -> void:
 func _physics_process(delta: float) -> void:
 	if state == DEAD:
 		return
+	Hitbox.follow(_head_col, _head_ref, head_y - (0.55 if _crouched else 0.0))
 	if not is_on_floor():
 		velocity.y -= 22.0 * delta
 	else:
@@ -119,7 +143,7 @@ func _physics_process(delta: float) -> void:
 				velocity.x = 0
 				velocity.z = 0
 			else:
-				var v := d.normalized() * speed
+				var v := d.normalized() * _move_speed
 				velocity.x = v.x
 				velocity.z = v.z
 				_face(global_position + d, delta)
@@ -135,6 +159,17 @@ func _physics_process(delta: float) -> void:
 			velocity.z = 0
 			_cover_logic(delta)
 	move_and_slide()
+	_animate()
+
+
+func _animate() -> void:
+	var hv := Vector2(velocity.x, velocity.z).length()
+	var kind := "idle"
+	if state == MOVE and hv > 0.2:
+		kind = "run" if _move_speed > 3.5 else "walk"
+	elif _crouched:
+		kind = "crouch_idle"
+	Loco.drive(visual, kind, hv)
 
 
 func _cover_logic(delta: float) -> void:
@@ -147,9 +182,9 @@ func _cover_logic(delta: float) -> void:
 	if _crouched:
 		if _cycle_t <= 0.0:
 			_set_crouch(false)
-			_shots_left = randi_range(2, 4)
-			_shot_t = randf_range(0.25, 0.5)
-			_cycle_t = randf_range(2.0, 3.0)
+			_shots_left = randi_range(shots_per_burst.x, shots_per_burst.y)
+			_shot_t = randf_range(0.15, 0.3)
+			_cycle_t = randf_range(2.2, 3.2)
 		return
 	# Стоит и стреляет.
 	var los := _has_los()
@@ -159,14 +194,14 @@ func _cover_logic(delta: float) -> void:
 		if _shot_t <= 0.0 and _shots_left > 0:
 			_shoot(dist)
 			_shots_left -= 1
-			_shot_t = randf_range(0.4, 0.65)
+			_shot_t = randf_range(shot_gap.x, shot_gap.y)
 	else:
 		_no_los_t += delta
 	if _cycle_t <= 0.0:
 		_set_crouch(true)
-		_cycle_t = randf_range(0.7, 1.3)
-	if _advance_t <= 0.0 or _no_los_t > 3.5:
-		_advance_t = randf_range(8.0, 12.0)
+		_cycle_t = randf_range(hide_time.x, hide_time.y)
+	if _advance_t <= 0.0 or _no_los_t > 3.0:
+		_advance_t = randf_range(6.0, 9.0)
 		_no_los_t = 0.0
 		if cover_i + 1 < covers.size():
 			_go_next_cover(false)
@@ -175,6 +210,7 @@ func _cover_logic(delta: float) -> void:
 			var to_p := player.global_position - global_position
 			to_p.y = 0
 			_target = global_position + to_p.normalized() * minf(8.0, dist - 9.0)
+			_move_speed = walk_speed if dist < 18.0 else speed
 			state = MOVE
 			_set_crouch(false)
 
@@ -206,7 +242,8 @@ func _player_point() -> Vector3:
 
 func _shoot(dist: float) -> void:
 	# Стреляют метко: вблизи почти каждая вторая-третья пуля в цель.
-	var chance := clampf(0.72 - dist * 0.011, 0.28, 0.68)
+	# Стреляют чаще, поэтому каждая пуля чуть менее точна.
+	var chance := clampf(0.62 - dist * 0.010, 0.24, 0.58)
 	if player.get("sprinting"):
 		chance *= 0.65
 	if player.get("crouching"):
@@ -225,6 +262,19 @@ func _shoot(dist: float) -> void:
 		level.muzzle_flash(from)
 	if hit and player.has_method("take_damage"):
 		player.take_damage(damage, self)
+
+
+## Выстрел Веры: в голову — сразу насмерть, в тело — 1/body_shots здоровья.
+func take_shot(head: bool, from: Node = null) -> void:
+	if state == DEAD:
+		return
+	if level and level.has_method("spawn_blood"):
+		level.spawn_blood(_head_col.global_position if head else global_position + Vector3(0, 1.1, 0), head)
+	take_damage(max_health * 10.0 if head else max_health / float(maxi(body_shots, 1)) + 0.01, from)
+
+
+func is_head_hit(hit: Dictionary) -> bool:
+	return Hitbox.is_head_hit(self, hit)
 
 
 func take_damage(amount: float, _from: Node = null) -> void:
@@ -246,8 +296,10 @@ func _die() -> void:
 	collision_layer = 0
 	collision_mask = Detect.L_WORLD
 	_col.disabled = true
+	_head_col.disabled = true
 	if visual and visual.has_method("pose"):
 		visual.pose("dead")
+	Loco.drive(visual, "dead")
 	if level:
 		level.play_3d("hurt", global_position, -8.0)
 	died.emit(self)

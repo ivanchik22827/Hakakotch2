@@ -8,6 +8,22 @@ const C_DIM := Color(0.7, 0.68, 0.6)
 const C_ACCENT := Color(0.86, 0.3, 0.22)
 const C_GOLD := Color(0.95, 0.78, 0.38)
 
+# ---- Диалоги: панель как у Евфросинии (геометрия, шрифт Jura, печать текста
+# со звуком), но в военной гамме — хаки, олива, выцветшая шинель. ----
+const FONT_JURA := preload("res://chapters/intro/fonts/Jura-Variable.ttf")
+const SND_TYPE := preload("res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav")
+const REVEAL_CPS := 52.0
+const D_BG := Color(0.052, 0.056, 0.044, 0.93)        # тёмная олива
+const D_BORDER := Color(0.56, 0.55, 0.38, 0.32)       # хаки
+const D_LINE := Color(0.90, 0.88, 0.80)               # текст
+const D_TRANSL := Color(0.70, 0.69, 0.60)             # перевод немецкой реплики
+const D_VERA := Color(0.88, 0.66, 0.38)               # охра — Вера
+const D_ENEMY := Color(0.80, 0.36, 0.30)              # выцветший красный — немцы
+const D_ALLY := Color(0.58, 0.70, 0.44)               # полевой зелёный — свои
+const D_OTHER := Color(0.78, 0.74, 0.58)              # хаки — остальные
+const ENEMY_SPEAKERS := ["Штурмбаннфюрер", "Офицер", "Солдат", "Патрульный"]
+const ALLY_SPEAKERS := ["Партизан", "Связной"]
+
 var _root: Control
 var _obj_label: Label
 var _obj_panel: Control
@@ -22,6 +38,14 @@ var _sus_box: Control
 var _sus_fill: ColorRect
 var _sus_label: Label
 var _sub: RichTextLabel
+var _dlg: Panel
+var _dlg_div: ColorRect
+var _dlg_speaker: Label
+var _dlg_line: RichTextLabel
+var _dlg_tw: Tween
+var _type_player: AudioStreamPlayer
+var _font_body: FontVariation
+var _font_tag: FontVariation
 var _notice: Label
 var _title: Label
 var _title_sub: Label
@@ -38,6 +62,8 @@ var _controls: Label
 var _sub_id := 0
 var _notice_tw: Tween
 var _vig := 0.0
+var _blood: Control
+var _splats: Array = []   # кровь на экране: {p, r, drops, life, max}
 var _qte_state := {}   # progress 0..1, window [a, b], result ""
 var marker_world: Variant = null
 var camera: Camera3D
@@ -55,6 +81,11 @@ func _ready() -> void:
 	_vignette.color = Color(0.5, 0.0, 0.0, 0.0)
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_vignette)
+	_blood = Control.new()
+	_blood.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_blood.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blood.draw.connect(_draw_blood)
+	_root.add_child(_blood)
 
 	# --- Цель ---
 	_obj_panel = VBoxContainer.new()
@@ -74,39 +105,36 @@ func _ready() -> void:
 	_combat.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_combat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_combat)
-	var hp_back := _bar_back(Vector2(28, -70), Vector2(260, 14))
+	# Правый верхний угол: низ экрана отдан под панель реплик.
+	var hp_back := _bar_back_tr(-288, 44, Vector2(260, 14))
 	_combat.add_child(hp_back)
 	_hp_fill = _bar_fill(hp_back, Color(0.75, 0.2, 0.17))
 	var hl := _label("ЗДОРОВЬЕ", 12, C_DIM)
 	hl.position = Vector2(0, -18)
 	hp_back.add_child(hl)
-	_st_back = _bar_back(Vector2(28, -38), Vector2(260, 8))
+	_st_back = _bar_back_tr(-288, 64, Vector2(260, 8))
 	_combat.add_child(_st_back)
 	_st_fill = _bar_fill(_st_back, Color(0.85, 0.8, 0.55))
 	var sl := _label("СТАМИНА", 11, C_DIM)
-	sl.position = Vector2(270, -6)
+	sl.position = Vector2(-62, -6)
 	_st_back.add_child(sl)
 
 	_ammo = _label("8 / ∞", 30, C_TEXT)
 	_ammo.anchor_left = 1.0
 	_ammo.anchor_right = 1.0
-	_ammo.anchor_top = 1.0
-	_ammo.anchor_bottom = 1.0
 	_ammo.offset_left = -200
-	_ammo.offset_right = -30
-	_ammo.offset_top = -80
-	_ammo.offset_bottom = -36
+	_ammo.offset_right = -28
+	_ammo.offset_top = 76
+	_ammo.offset_bottom = 116
 	_ammo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_combat.add_child(_ammo)
 	_reload = _label("ПЕРЕЗАРЯДКА", 14, C_GOLD)
 	_reload.anchor_left = 1.0
 	_reload.anchor_right = 1.0
-	_reload.anchor_top = 1.0
-	_reload.anchor_bottom = 1.0
 	_reload.offset_left = -200
-	_reload.offset_right = -30
-	_reload.offset_top = -100
-	_reload.offset_bottom = -80
+	_reload.offset_right = -28
+	_reload.offset_top = 116
+	_reload.offset_bottom = 136
 	_reload.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_reload.visible = false
 	_combat.add_child(_reload)
@@ -161,7 +189,9 @@ func _ready() -> void:
 	_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_sub.add_theme_constant_override("outline_size", 6)
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sub.visible = false   # старые субтитры: текст держим для проверок, показывает панель
 	_root.add_child(_sub)
+	_build_dialogue()
 
 	# --- Уведомление ---
 	_notice = _label("", 26, C_TEXT)
@@ -276,6 +306,20 @@ func _bar_back(pos: Vector2, size: Vector2) -> ColorRect:
 	return r
 
 
+## Полоса, привязанная к правому верхнему углу (x — от правого края).
+func _bar_back_tr(x: float, y: float, size: Vector2) -> ColorRect:
+	var r := ColorRect.new()
+	r.color = Color(0, 0, 0, 0.55)
+	r.anchor_left = 1.0
+	r.anchor_right = 1.0
+	r.offset_left = x
+	r.offset_right = x + size.x
+	r.offset_top = y
+	r.offset_bottom = y + size.y
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
 func _bar_fill(back: ColorRect, c: Color) -> ColorRect:
 	var f := ColorRect.new()
 	f.color = c
@@ -371,16 +415,222 @@ func flash_damage(amount: float) -> void:
 	_vig = clampf(_vig + amount, 0.0, 0.6)
 
 
-## Субтитр. «Говорящий|de» + «Немецкий|Перевод» — немецкая реплика с переводом.
+## Мини-эффект ранения: несколько кровавых брызг у края экрана, тают ~1 с.
+func blood_hit(strength := 0.6) -> void:
+	var sz := _blood.size if _blood.size.x > 10 else Vector2(1280, 720)
+	var n := 1 + int(round(strength * 2.0))
+	for i in n:
+		var side := randi() % 4
+		var p := Vector2.ZERO
+		match side:
+			0: p = Vector2(randf_range(0.0, 0.18) * sz.x, randf_range(0.1, 0.9) * sz.y)
+			1: p = Vector2(randf_range(0.82, 1.0) * sz.x, randf_range(0.1, 0.9) * sz.y)
+			2: p = Vector2(randf_range(0.1, 0.9) * sz.x, randf_range(0.0, 0.15) * sz.y)
+			_: p = Vector2(randf_range(0.1, 0.9) * sz.x, randf_range(0.85, 1.0) * sz.y)
+		var r := randf_range(26.0, 54.0) * (0.7 + strength * 0.5) * sz.y / 720.0
+		var drops: Array = []
+		for k in randi_range(6, 11):
+			var a := randf() * TAU
+			var d := r * randf_range(0.7, 2.3)
+			drops.append([Vector2(cos(a), sin(a)) * d, r * randf_range(0.08, 0.26)])
+		var life := randf_range(0.9, 1.4)
+		_splats.append({"p": p, "r": r, "drops": drops, "life": life, "max": life})
+	if _splats.size() > 12:
+		_splats = _splats.slice(_splats.size() - 12)
+	_blood.queue_redraw()
+
+
+func blood_count() -> int:
+	return _splats.size()
+
+
+func _draw_blood() -> void:
+	for sp in _splats:
+		var k: float = clampf(sp["life"] / sp["max"], 0.0, 1.0)
+		var a := k * k * 0.85
+		var c := Color(0.42, 0.02, 0.03, a)
+		var cd := Color(0.25, 0.0, 0.01, a)
+		var p: Vector2 = sp["p"]
+		var r: float = sp["r"]
+		_blood.draw_circle(p, r, cd)
+		_blood.draw_circle(p + Vector2(r * 0.15, -r * 0.1), r * 0.78, c)
+		for d in sp["drops"]:
+			var dp: Vector2 = p + (d[0] as Vector2)
+			_blood.draw_circle(dp, d[1], c)
+			# Подтёк вниз.
+			_blood.draw_line(dp, dp + Vector2(0, (d[1] as float) * 3.0 * (1.0 - k + 0.3)), c, (d[1] as float) * 0.8)
+
+
+func _build_dialogue() -> void:
+	_font_body = FontVariation.new()
+	_font_body.base_font = FONT_JURA
+	_font_body.variation_opentype = {&"wght": 500}
+	_font_tag = FontVariation.new()
+	_font_tag.base_font = FONT_JURA
+	_font_tag.variation_opentype = {&"wght": 600}
+	_font_tag.spacing_glyph = 1
+	_type_player = AudioStreamPlayer.new()
+	_type_player.stream = SND_TYPE
+	_type_player.volume_db = -9.0
+	add_child(_type_player)
+
+	_dlg = Panel.new()
+	_dlg.name = "Dialogue"
+	_dlg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dlg.anchor_left = 0.055
+	_dlg.anchor_right = 0.945
+	_dlg.anchor_top = 1.0
+	_dlg.anchor_bottom = 1.0
+	_dlg.offset_top = -96.0
+	_dlg.offset_bottom = -22.0
+	var sk := StyleBoxFlat.new()
+	sk.bg_color = D_BG
+	sk.set_border_width_all(1)
+	sk.border_color = D_BORDER
+	sk.set_corner_radius_all(2)
+	sk.shadow_color = Color(0, 0, 0, 0.35)
+	sk.shadow_size = 12
+	_dlg.add_theme_stylebox_override("panel", sk)
+	_dlg.visible = false
+	_root.add_child(_dlg)
+	# Тонкая планка-«погон» слева сверху — военная деталь.
+	var strip := ColorRect.new()
+	strip.color = Color(D_BORDER, 0.55)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.position = Vector2(0, 0)
+	strip.size = Vector2(124, 2)
+	_dlg.add_child(strip)
+	_dlg_div = ColorRect.new()
+	_dlg_div.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dlg_div.anchor_bottom = 1.0
+	_dlg_div.offset_left = 124
+	_dlg_div.offset_right = 125
+	_dlg_div.offset_top = 12
+	_dlg_div.offset_bottom = -12
+	_dlg_div.color = Color(D_BORDER, 0.5)
+	_dlg.add_child(_dlg_div)
+	_dlg_speaker = Label.new()
+	_dlg_speaker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dlg_speaker.anchor_bottom = 1.0
+	_dlg_speaker.offset_left = 8
+	_dlg_speaker.offset_right = 116
+	_dlg_speaker.offset_top = 8
+	_dlg_speaker.offset_bottom = -8
+	_dlg_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dlg_speaker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_dlg_speaker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dlg_speaker.add_theme_font_override("font", _font_tag)
+	_dlg_speaker.add_theme_font_size_override("font_size", 16)
+	_dlg.add_child(_dlg_speaker)
+	_dlg_line = RichTextLabel.new()
+	_dlg_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dlg_line.bbcode_enabled = true
+	_dlg_line.scroll_active = false
+	_dlg_line.anchor_right = 1.0
+	_dlg_line.anchor_bottom = 1.0
+	_dlg_line.offset_left = 140
+	_dlg_line.offset_right = -24
+	_dlg_line.offset_top = 10
+	_dlg_line.offset_bottom = -8
+	_dlg_line.add_theme_font_override("normal_font", _font_body)
+	_dlg_line.add_theme_font_size_override("normal_font_size", 19)
+	_dlg_line.add_theme_color_override("default_color", D_LINE)
+	_dlg_line.add_theme_constant_override("line_separation", 2)
+	_dlg.add_child(_dlg_line)
+
+
+static func speaker_color(sp: String) -> Color:
+	if sp.begins_with("Вера"):
+		return D_VERA
+	for e in ENEMY_SPEAKERS:
+		if sp.begins_with(e):
+			return D_ENEMY
+	for a in ALLY_SPEAKERS:
+		if sp.begins_with(a):
+			return D_ALLY
+	return D_OTHER
+
+
+## Имя в узкой колонке: длинное звание сокращаем до фамилии.
+static func short_name(sp: String) -> String:
+	var parts := sp.split(" ", false)
+	if sp.length() > 12 and parts.size() > 1:
+		return parts[parts.size() - 1]
+	return sp
+
+
+## Реплика. «Говорящий|de» + «Немецкий|Перевод» — немецкая реплика с переводом.
 func say(speaker: String, text: String, dur: float) -> void:
 	_sub_id += 1
 	var my := _sub_id
 	_sub.text = format_line(speaker, text)
+	_show_dialogue(speaker, text)
 	var tw := create_tween()
 	tw.tween_interval(dur)
 	await tw.finished
 	if my == _sub_id:
 		_sub.text = ""
+		_hide_dialogue()
+
+
+func _show_dialogue(speaker: String, text: String) -> void:
+	var de := speaker.ends_with("|de")
+	var sp := speaker.trim_suffix("|de")
+	var col := speaker_color(sp)
+	var inner := sp == "Вера" and text.begins_with("(")
+	var name_txt := short_name(sp).to_upper()
+	if de:
+		name_txt += "\nНЕМ."
+	_dlg_speaker.text = name_txt
+	_dlg_speaker.add_theme_font_size_override("font_size", 16 if name_txt.length() <= 9 else 13)
+	_dlg_speaker.add_theme_color_override("font_color", col)
+	_dlg_div.color = Color(col, 0.45)
+	var body := text
+	if de:
+		var parts := text.split("|")
+		body = "«%s»\n[color=#%s]— %s[/color]" % [parts[0], D_TRANSL.to_html(false), parts[1] if parts.size() > 1 else ""]
+	elif inner:
+		body = "[i][color=#%s]%s[/color][/i]" % [D_TRANSL.to_html(false), text]
+	var was_same := _dlg.visible and _dlg_line.text == body
+	_dlg_line.text = body
+	_dlg.visible = true
+	if was_same:
+		return
+	# Печать текста, как у Евфросинии.
+	if _dlg_tw:
+		_dlg_tw.kill()
+	var plain_len := _dlg_line.get_parsed_text().length()
+	var keep := 0
+	# Если это продолжение прошлой реплики (ответ Веры по кускам) — печатаем только новое.
+	if _dlg_line.has_meta("prev") and text.begins_with(String(_dlg_line.get_meta("prev"))):
+		keep = String(_dlg_line.get_meta("prev")).length()
+	_dlg_line.set_meta("prev", text)
+	_dlg_line.visible_characters = keep
+	var dur := clampf(float(plain_len - keep) / REVEAL_CPS, 0.2, 2.4)
+	if _type_player:
+		_type_player.pitch_scale = randf_range(0.96, 1.04)
+		_type_player.play()
+	_dlg_tw = create_tween()
+	_dlg_tw.tween_property(_dlg_line, "visible_characters", plain_len, dur)
+	_dlg_tw.tween_callback(func() -> void:
+		_dlg_line.visible_characters = -1
+		if _type_player:
+			_type_player.stop())
+
+
+func _hide_dialogue() -> void:
+	if _dlg_tw:
+		_dlg_tw.kill()
+		_dlg_tw = null
+	if _type_player:
+		_type_player.stop()
+	_dlg.visible = false
+	_dlg_line.text = ""
+	_dlg_line.remove_meta("prev")
+
+
+func dialogue_visible() -> bool:
+	return _dlg.visible
 
 
 static func format_line(speaker: String, text: String) -> String:
@@ -391,7 +641,7 @@ static func format_line(speaker: String, text: String) -> String:
 		var parts := text.split("|")
 		body = "«%s»\n[color=#d8cfb8]— %s[/color]" % [parts[0], parts[1] if parts.size() > 1 else ""]
 	var col := "#e0a060" if sp.begins_with("Вера") else "#d9c58f"
-	if sp.begins_with("Генерал") or sp.begins_with("Офицер"):
+	if sp.begins_with("Штурмбаннфюрер") or sp.begins_with("Офицер"):
 		col = "#c96a5a"
 	return "[center][color=%s]%s:[/color] %s[/center]" % [col, sp, body]
 
@@ -399,6 +649,7 @@ static func format_line(speaker: String, text: String) -> String:
 func clear_subtitle() -> void:
 	_sub_id += 1
 	_sub.text = ""
+	_hide_dialogue()
 
 
 func get_subtitle() -> String:
@@ -460,12 +711,39 @@ func set_hud_visible(v: bool) -> void:
 
 # ---------- QTE ----------
 
-func qte_show(key: String, prompt: String) -> void:
+func qte_show(key: String, prompt: String, step := 0, steps := 0) -> void:
 	_qte.visible = true
 	_qte_key.text = key
-	_qte_label.text = prompt
-	_qte_state = {"p": 0.0, "a": 0.6, "b": 0.85, "res": ""}
+	_qte_key.position = Vector2(-90, -14)
+	_qte_label.text = _qte_step_text(prompt, step, steps)
+	_qte_state = {"mode": "ring", "p": 0.0, "a": 0.6, "b": 0.85, "res": ""}
 	_qte.queue_redraw()
+
+
+## QTE «мотать головой»: мышь влево-вправо, need — сколько рывков нужно.
+func qte_show_shake(prompt: String, need: int, step := 0, steps := 0) -> void:
+	_qte.visible = true
+	_qte_key.text = "◀  МЫШЬ  ▶"
+	_qte_key.position = Vector2(-90, -66)
+	_qte_label.text = _qte_step_text(prompt, step, steps)
+	_qte_state = {"mode": "shake", "t": 0.0, "n": 0, "need": need, "x": 0.0, "dir": 0, "res": ""}
+	_qte.queue_redraw()
+
+
+## t — доля оставшегося времени (1 → 0), n — сделано рывков, x — положение головы -1..1,
+## dir — какую сторону ждём (-1 влево, 1 вправо, 0 любую).
+func qte_shake(t: float, n: int, x: float, dir: int) -> void:
+	_qte_state["t"] = t
+	_qte_state["n"] = n
+	_qte_state["x"] = x
+	_qte_state["dir"] = dir
+	_qte.queue_redraw()
+
+
+func _qte_step_text(prompt: String, step: int, steps: int) -> String:
+	if steps > 1:
+		return "%s  ·  %d/%d" % [prompt, step + 1, steps]
+	return prompt
 
 
 func qte_progress(p: float, a: float, b: float) -> void:
@@ -491,6 +769,9 @@ func is_qte_visible() -> bool:
 func _draw_qte() -> void:
 	if _qte_state.is_empty():
 		return
+	if _qte_state.get("mode", "ring") == "shake":
+		_draw_qte_shake()
+		return
 	var p: float = _qte_state["p"]
 	var a: float = _qte_state["a"]
 	var b: float = _qte_state["b"]
@@ -513,9 +794,54 @@ func _draw_qte() -> void:
 	_qte_key.add_theme_color_override("font_color", c)
 
 
+func _draw_qte_shake() -> void:
+	var t: float = _qte_state["t"]
+	var n: int = _qte_state["n"]
+	var need: int = _qte_state["need"]
+	var x: float = _qte_state["x"]
+	var dir: int = _qte_state["dir"]
+	var res: String = _qte_state["res"]
+	var w := 170.0
+	var c := C_TEXT
+	if res == "ok":
+		c = Color(0.55, 0.9, 0.6)
+	elif res == "miss":
+		c = C_ACCENT
+	# Шкала поворота головы и зоны, до которых надо доворачивать.
+	_qte.draw_rect(Rect2(-w, -6, w * 2, 12), Color(0, 0, 0, 0.6))
+	var zl := Color(C_GOLD, 0.95 if dir <= 0 else 0.25)
+	var zr := Color(C_GOLD, 0.95 if dir >= 0 else 0.25)
+	_qte.draw_rect(Rect2(-w, -6, w * 0.22, 12), zl)
+	_qte.draw_rect(Rect2(w * 0.78, -6, w * 0.22, 12), zr)
+	_qte.draw_line(Vector2(0, -12), Vector2(0, 12), Color(C_DIM, 0.6), 2.0)
+	_qte.draw_circle(Vector2(clampf(x, -1.0, 1.0) * w, 0), 9.0, c)
+	# Стрелки: какую сторону ждём.
+	var al := Color(C_GOLD if dir <= 0 else C_DIM, 1.0 if dir <= 0 else 0.35)
+	var ar := Color(C_GOLD if dir >= 0 else C_DIM, 1.0 if dir >= 0 else 0.35)
+	_qte.draw_colored_polygon(PackedVector2Array([Vector2(-w - 28, 0), Vector2(-w - 12, -11), Vector2(-w - 12, 11)]), al)
+	_qte.draw_colored_polygon(PackedVector2Array([Vector2(w + 28, 0), Vector2(w + 12, -11), Vector2(w + 12, 11)]), ar)
+	# Счётчик рывков.
+	var gap := 18.0
+	var x0 := -gap * float(need - 1) * 0.5
+	for k in need:
+		var on := k < n
+		_qte.draw_circle(Vector2(x0 + gap * k, 30), 5.5, c if on else Color(0, 0, 0, 0.6))
+		if not on:
+			_qte.draw_arc(Vector2(x0 + gap * k, 30), 5.5, 0, TAU, 16, Color(C_DIM, 0.7), 1.5)
+	# Время.
+	_qte.draw_rect(Rect2(-w, 46, w * 2, 4), Color(0, 0, 0, 0.6))
+	_qte.draw_rect(Rect2(-w, 46, w * 2 * clampf(t, 0.0, 1.0), 4), C_ACCENT if t < 0.3 else C_GOLD)
+	_qte_key.add_theme_color_override("font_color", c)
+
+
 func _process(delta: float) -> void:
 	_vig = maxf(0.0, _vig - delta * 0.8)
 	_vignette.color.a = _vig
+	if not _splats.is_empty():
+		for sp in _splats:
+			sp["life"] -= delta
+		_splats = _splats.filter(func(sp) -> bool: return sp["life"] > 0.0)
+		_blood.queue_redraw()
 	if marker_world != null and camera != null and is_instance_valid(camera) and camera.is_inside_tree():
 		var wp: Vector3 = marker_world
 		var vp := camera.get_viewport()

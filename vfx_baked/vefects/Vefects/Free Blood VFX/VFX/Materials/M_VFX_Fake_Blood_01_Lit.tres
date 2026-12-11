@@ -1,0 +1,45 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://vfx_baked/vefects/Vefects/Free Blood VFX/Shared/Shaders/SH_Vefects_URP_Free_Blood_01_Lit.gdshader" id="1_cc861"]
+[ext_resource type="Texture2D" path="res://vfx_baked/vefects/Vefects/Free Blood VFX/VFX/Textures/LUTs/T_VFX_LUT_Blood_03.TGA" id="2_52a56"]
+[ext_resource type="Texture2D" path="res://vfx_baked/vefects/Vefects/Free Blood VFX/VFX/Textures/T_VFX_Splat_Radial_01_N.TGA" id="3_ec4b7"]
+[ext_resource type="Texture2D" path="res://vfx_baked/vefects/Vefects/Free Blood VFX/VFX/Textures/T_VFX_Perlin_01_N.TGA" id="4_7671b"]
+[ext_resource type="Texture2D" path="res://vfx_baked/vefects/Vefects/Free Blood VFX/VFX/Textures/T_VFX_Splat_Radial_01.TGA" id="5_348c5"]
+
+[resource]
+shader = ExtResource("1_cc861")
+shader_parameter/flat_color = 0
+shader_parameter/metallic = 0
+shader_parameter/smoothness = 1
+shader_parameter/emission_multiply = 0
+shader_parameter/opacity_multiply = 1
+shader_parameter/depth_fade = 0
+shader_parameter/lut = ExtResource("2_52a56")
+shader_parameter/lut_sampling = Vector3i(0, 0, 1)
+shader_parameter/lut_amplitude = 1
+shader_parameter/lut_offset = 0
+shader_parameter/lut_speed = 0
+shader_parameter/lut_hue_shift = 0
+shader_parameter/lut_hue_shift_speed = 0
+shader_parameter/lut_desaturate = 0
+shader_parameter/lut_value_intensity = 1
+shader_parameter/lut_erodes = 0
+shader_parameter/lut_erodes_masks = 0
+shader_parameter/lut_invert = 0
+shader_parameter/normal_texture = ExtResource("3_ec4b7")
+shader_parameter/normal_texture_sampling = Vector3i(1, 1, 1)
+shader_parameter/normal_intensity = 1
+shader_parameter/distortion_texture = ExtResource("4_7671b")
+shader_parameter/distortion_texture_sampling = Vector3i(0, 0, 1)
+shader_parameter/noise_distortion_uvs = Vector4(1, 1, 0, 0)
+shader_parameter/noise_distortion_uv_pan = Vector4(0, 0, 0, 0)
+shader_parameter/distortion_intensity = 0.1
+shader_parameter/erosion_texture = ExtResource("5_348c5")
+shader_parameter/erosion_texture_sampling = Vector3i(1, 1, 1)
+shader_parameter/erosion_uvs = Vector4(1, 1, 0, 0)
+shader_parameter/erosion_uv_pan = Vector4(0, 0, 0, 0)
+shader_parameter/erosion_intensity = 0
+shader_parameter/erosion_smoothness = 1
+shader_parameter/opacity_mask_st = Vector4(1, 1, 0, 0)
+shader_parameter/opacity_mask_erosion = 0
+shader_parameter/opacity_mask_erosion_smoothness = 1

@@ -24,7 +24,7 @@
   `fire` (короткая отдача) и `reload`.
 - Имена поз в коде: `stand`, `lamp`, `aim`, `crouch`, `dead`.
 
-## 2. Генерал (допрос)
+## 2. Штурмбаннфюрер Краузе (допрос, узел General)
 
 - **Куда:** `Interrogation/General/Visual`. Офицер у двери (`Interrogation/Officer/Visual`)
   может быть той же моделью в другой фуражке и без наград.

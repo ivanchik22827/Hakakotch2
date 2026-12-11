@@ -22,6 +22,9 @@ const Detect := preload("res://chapters/vera/scripts/detect.gd")
 @export var mag_size := 8
 @export var damage := 40.0
 @export var reload_time := 1.3
+@export var damage_taken_mult := 1.6     ## во сколько раз пули врагов больнее базового урона
+@export var hit_slow := 0.45             ## замедление при ранении (доля скорости)
+@export var hit_slow_time := 0.7         ## сколько длится замедление, сек
 
 var level: Node
 var cam_rig: Node3D
@@ -42,6 +45,7 @@ var _regen_t := 0.0
 var _aim_hold := 0.0
 var _move_dir := Vector3.ZERO
 var _crouch_toggle := false
+var _slow_t := 0.0
 var _cap: CapsuleShape3D
 var _col: CollisionShape3D
 @onready var visual: Node3D = $Visual
@@ -143,6 +147,10 @@ func _physics_process(delta: float) -> void:
 		speed = aim_speed
 	elif sprinting:
 		speed = sprint_speed
+	# Ранение: Веру на миг «сбивает» — скорость падает и плавно возвращается.
+	if _slow_t > 0.0:
+		_slow_t = maxf(0.0, _slow_t - delta)
+		speed *= 1.0 - hit_slow * (_slow_t / hit_slow_time)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	hv = hv.move_toward(dir * speed, delta * (40.0 if dir.length() > 0.1 else 30.0))
 	velocity.x = hv.x
@@ -199,7 +207,13 @@ func try_fire() -> void:
 	if not hit.is_empty():
 		end = hit["position"]
 		var c: Object = hit["collider"]
-		if c and c.has_method("take_damage"):
+		if c and c.has_method("take_shot"):
+			# Хитбоксы: голова — отдельная форма (scripts/hitbox.gd).
+			var head: bool = c.is_head_hit(hit)
+			c.take_shot(head, self)
+			if level:
+				level.hit_marker(head)
+		elif c and c.has_method("take_damage"):
 			var head: bool = (c as Node3D).global_position.y + 1.42 < end.y
 			c.take_damage(damage * (2.6 if head else 1.0), self)
 			if level:
@@ -234,11 +248,19 @@ func start_reload() -> void:
 func take_damage(amount: float, _from: Node = null) -> void:
 	if dead or invulnerable:
 		return
+	amount *= damage_taken_mult
 	health -= amount
 	_regen_t = 6.0
+	_slow_t = hit_slow_time
 	if level:
 		level.hud.flash_damage(0.25 + amount * 0.01)
+		if level.hud.has_method("blood_hit"):
+			level.hud.blood_hit(clampf(amount / 30.0, 0.35, 1.0))
 		level.play_2d("hurt", -3.0)
+		if level.has_method("spawn_blood"):
+			level.spawn_blood(global_position + Vector3(0, 1.1 if not crouching else 0.7, 0), false)
+		if cam_rig:
+			cam_rig.shake(0.35)
 	if health <= 0.0:
 		health = 0.0
 		dead = true
@@ -258,6 +280,7 @@ func respawn(xf: Transform3D) -> void:
 	reloading = false
 	dead = false
 	_aim_hold = 0.0
+	_slow_t = 0.0
 	_crouch_toggle = false
 	_set_crouch(false)
 	if visual and visual.has_method("pose"):

@@ -21,7 +21,7 @@ func _initialize() -> void:
 func _process(delta: float) -> bool:
 	t += delta
 	if L and is_instance_valid(L) and L.is_inside_tree() and full_ascii_t < 0.0:
-		if L.post.is_full_ascii():
+		if L.post.is_full_rupture():
 			full_ascii_t = L.play_time
 	return false
 
@@ -76,6 +76,43 @@ func tap(k: Key) -> void:
 	await key(k, false)
 
 
+func mouse_x(dx: float) -> void:
+	var e := InputEventMouseMotion.new()
+	e.relative = Vector2(dx, 0)
+	e.screen_relative = Vector2(dx, 0)
+	Input.parse_input_event(e)
+	await process_frame
+
+
+## Мотать головой, пока шаг «нет» не закончится.
+func do_shake() -> void:
+	var ir: Node = L.interrogation
+	var dir := 1.0
+	var guard := 0
+	while ir.shake_active and guard < 200:
+		guard += 1
+		await mouse_x(dir * ir.shake_px * 1.0)
+		await mouse_x(dir * ir.shake_px * 1.0)
+		dir = -dir
+	await process_frame
+
+
+## Пройти всю цепочку текущего вопроса.
+func pass_chain(ir: Node, n0: int) -> void:
+	var guard := t + 40.0
+	while ir.qte_log.size() == n0 and t < guard:
+		if ir.shake_active:
+			await do_shake()
+		elif ir.qte_active:
+			var mid: float = (ir.qte_win.x + ir.qte_win.y) * 0.5
+			await until(func() -> bool: return ir.qte_p >= mid or not ir.qte_active, 5.0, "окно")
+			await tap(KEY_SPACE)
+			await tap(KEY_SPACE)
+			await until(func() -> bool: return not ir.qte_active, 3.0, "конец шага")
+		else:
+			await process_frame
+
+
 func alive(group: String) -> int:
 	var n := 0
 	if L._encounters.has(group):
@@ -118,17 +155,58 @@ func _run() -> void:
 	ok(L.player.global_position.distance_to(marker("Checkpoints/CP_E1")) < 1.0, "игрок на чекпоинте CP_E1")
 	ok(L.player.health == L.player.max_health and not L.player.dead, "здоровье восстановлено")
 	ok(alive("E1") == 2, "E1 вернулся в исходное состояние")
+	print("[2b] Хитбоксы, урон по Вере, кровь")
+	var es: Array = L._encounters["E1"]["enemies"]
+	var e0: Node = es[0]
+	var e1: Node = es[1]
+	await secs(0.2)
+	# Настоящие лучи: в сферу головы и в капсулу туловища.
+	var hc: Vector3 = (e1.get_node("HeadCol") as Node3D).global_position
+	var side: Vector3 = (e1 as Node3D).global_basis.x * 3.0
+	var dss := (e1 as Node3D).get_world_3d().direct_space_state
+	var qh := PhysicsRayQueryParameters3D.create(hc + side, hc - side, 4)
+	var hh := dss.intersect_ray(qh)
+	ok(not hh.is_empty() and hh["collider"] == e1 and e1.is_head_hit(hh), "луч в голову → хитбокс головы")
+	var bp: Vector3 = (e1 as Node3D).global_position + Vector3(0, 0.9, 0)
+	var hb := dss.intersect_ray(PhysicsRayQueryParameters3D.create(bp + side, bp - side, 4))
+	ok(not hb.is_empty() and hb["collider"] == e1 and not e1.is_head_hit(hb), "луч в туловище → не голова")
+	e0.take_shot(false)
+	e0.take_shot(false)
+	ok(not e0.is_dead(), "два попадания в тело — ещё жив")
+	e0.take_shot(false)
+	ok(e0.is_dead(), "третье попадание в тело — убит")
+	e1.take_shot(true)
+	ok(e1.is_dead(), "одно попадание в голову — убит")
+	ok(L.blood_spawned >= 4, "кровь при попаданиях (%d)" % L.blood_spawned)
+	var h0: float = L.player.health
+	L.player.take_damage(10.0)
+	ok(absf(h0 - L.player.health - 10.0 * L.player.damage_taken_mult) < 0.01, "урон по Вере усилен (%.0f)" % (h0 - L.player.health))
+	ok(L.player._slow_t > 0.0, "ранение замедляет Веру")
+	ok(L.hud.blood_count() > 0, "кровь на экране")
+	L.hud.say("Вера", "Проверка панели.", 0.5)
+	await secs(0.1)
+	ok(L.hud.dialogue_visible(), "реплика — в диалоговой панели")
+	ok(L.find_children("AsciiBarrier_*", "", true, false).size() >= 8, "невидимые стены одеты в ASCII-барьеры (%d)" % L.find_children("AsciiBarrier_*", "", true, false).size())
 	L.debug_kill_all()
 	await secs(0.3)
 	ok(L._enc_cleared("E1"), "E1 зачищен")
 
 	print("[3] Блокпост, оборона, поезд")
+	var par: Node3D = L.partisan
+	ok(par.global_position.distance_to(marker("Marks/PartisanHide")) < 1.0, "партизан с начала сидит за мешками")
+	ok(par.visual.get_pose() == "crouch", "партизан в присяди (%s)" % par.visual.get_pose())
 	await tp(Vector3(68, 0, 0))
 	await until(func() -> bool: return L._def.get("active", false), 25.0, "оборона")
 	ok(L.defense_runs == 1, "оборона запущена один раз")
 	await secs(9.0)
 	ok(L._defense_alive() > 0, "волна противников появилась")
-	await until(func() -> bool: return L.grenades_thrown > 0, 15.0, "граната партизана")
+	var runner := false
+	for e in L._def_enemies:
+		if is_instance_valid(e) and not e.is_dead() and e.speed >= 5.0:
+			runner = true
+	ok(runner, "враги бегают (speed ≥ 5)")
+	ok(par.visual.get_pose() in ["crouch", "crouch_throw"], "партизан в обороне пригнувшись")
+	await until(func() -> bool: return L.grenades_thrown > 0, 25.0, "граната партизана")
 	ok(L.grenades_thrown > 0, "партизан бросает гранаты (%d)" % L.grenades_thrown)
 	L.player.take_damage(999.0)
 	await secs(3.5)
@@ -149,10 +227,20 @@ func _run() -> void:
 	ok(loco.global_position.distance_to(Vector3(80, 0, 26.5)) > 1.0, "поезд едет по кривой пути")
 	await until(func() -> bool: return not L.train.visible, 30.0, "поезд ушёл")
 	ok(not L.train.visible, "поезд ушёл с путей за поворот")
+	ok(par.visual.get_pose() == "crouch" and par.visual._move_kind in ["crouch_walk", "crouch_idle"], "партизан уходит гуськом (%s)" % par.visual._move_kind)
 
 	print("[4] Переход и сопровождение")
 	await tp(Vector3(96, 0, 0))
 	await until(func() -> bool: return alive("E2") == 3, 3.0, "E2")
+	ok(L.player_covers.size() >= 3, "у Веры за ж/д есть свои укрытия (%d)" % L.player_covers.size())
+	var r0: int = L.reinforcements
+	var k2 := 0
+	for e in L._encounters["E2"]["enemies"]:
+		if k2 < 2 and is_instance_valid(e) and not e.is_dead():
+			e.take_damage(999.0)
+			k2 += 1
+	await secs(0.4)
+	ok(L.reinforcements == r0 + 1 and alive("E2") >= 3 and not L._enc_cleared("E2"), "остался один — подбежало подкрепление (%d живых)" % alive("E2"))
 	L.debug_kill_all()
 	await secs(0.3)
 	await tp(marker("Marks/A1_Man") + Vector3(0, 0, 1.4))
@@ -162,13 +250,14 @@ func _run() -> void:
 	ok(L._esc_stage == "wait" and alive("EA2") == 3, "встреча: засада EA2 из 3 противников, пара ждёт")
 	await secs(4.0)
 	ok(L.man.visual.get_pose() == "crouch" and L.woman.visual.get_pose() == "crouch", "гражданские прячутся в укрытии")
+	ok(L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.6, "пара сидит за ближайшим укрытием")
 	var mp: Vector3 = L.man.global_position
 	await secs(1.5)
 	ok(L.man.global_position.distance_to(mp) < 0.2 and L._esc_stage == "wait", "пока идёт бой — ждут на месте")
 	# Смерть во время боя.
 	L.player.take_damage(999.0)
 	await secs(3.5)
-	ok(L._esc_stage == "wait" and alive("EA2") == 3 and L.man.global_position.distance_to(marker("Marks/H1_Man")) < 0.5,
+	ok(L._esc_stage == "wait" and alive("EA2") == 3 and L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.5,
 		"смерть в бою сопровождения: засада и пара восстановлены")
 	# Остаётся один из EA2 — появляется вторая группа.
 	var killed := 0
@@ -241,18 +330,23 @@ func _run() -> void:
 	ok(L._patrols[1].state == L._patrols[1].INVESTIGATE or L._patrols[1].global_position.distance_to(L.player.global_position) > 35.0,
 		"выстрел: ближний патрульный идёт проверить (или далеко)")
 
-	print("[7] Вторая бомбёжка: безопасность")
-	await tp(Vector3(106, 0, -8))
+	print("[7] Вторая бомбёжка: без стены и телепорта")
+	# Налёт начинается ещё на подходе к проспекту (у выхода из переулка).
+	await tp(Vector3(105, 0, -17))
 	await until(func() -> bool: return L.section == "bomb2", 3.0, "bomb2")
-	ok(L.bomb2_safety.visible, "безопасный барьер включён")
-	# Попытка оказаться в зоне обрушения прямо перед ударом.
-	await secs(9.0)
+	ok(L.section == "bomb2", "налёт начался на подходе к проспекту")
+	ok(not L.bomb2_safety.visible, "стены посреди проспекта нет")
+	# Игрок забегает в зону обрушения прямо перед ударом — его никуда не кидает.
 	await tp(Vector3(96, 0, 0))
-	await until(func() -> bool: return L.rubble2.visible, 6.0, "завал 2")
+	await until(func() -> bool: return L.rubble2.visible, 12.0, "завал 2")
 	await secs(0.5)
 	var pp: Vector3 = L.player.global_position
-	ok(not (pp.x > 87.5 and pp.x < 104.4 and absf(pp.z) < 9.5), "игрок вне зоны завала (%.1f, %.1f)" % [pp.x, pp.z])
+	ok(pp.distance_to(Vector3(96, 0, 0)) < 1.5, "игрока не телепортирует и не отбрасывает (%.1f, %.1f)" % [pp.x, pp.z])
 	ok(not L.player.dead, "игрок жив после обрушения")
+	await tp(Vector3(106, 0, -10))
+	await secs(0.4)
+	var rb: Array = L.rubble2.find_children("*", "CollisionObject3D", true, false)
+	ok(rb.is_empty() or rb.all(func(b) -> bool: return b.process_mode == Node.PROCESS_MODE_INHERIT), "вышел из зоны — завал снова твёрдый")
 	var before: Vector3 = L.player.global_position
 	await key(KEY_D, true)
 	await secs(0.6)
@@ -290,22 +384,25 @@ func _run() -> void:
 	print("[10] Допрос и QTE")
 	var ir: Node = L.interrogation
 	await until(func() -> bool: return L.section == "interro", 6.0, "interro")
-	# QTE 1: клавиша зажата ещё до появления QTE и удерживается — не засчитывается.
+	# Вопрос 1, попытка 1: ничего не делать — голова не мотается, срыв.
 	var n0: int = ir.qte_log.size()
-	await until(func() -> bool: return L.post.glitch > 0.1, 120.0, "начало жёсткого допроса")
-	await key(KEY_SPACE, true)
-	await until(func() -> bool: return ir.qte_active, 20.0, "первое QTE")
+	await until(func() -> bool: return L.post.rupture_break > 0.05, 120.0, "начало жёсткого допроса")
+	await until(func() -> bool: return ir.shake_active, 20.0, "первое QTE (мотать головой)")
 	await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат QTE")
-	await key(KEY_SPACE, false)
-	ok(ir.qte_log.size() > n0 and ir.qte_log[-1]["res"] == "skip", "удержание кнопки: не засчитано (%s)" % str(ir.qte_log[-1]["res"] if ir.qte_log.size() > 0 else "-"))
-	# Пропуск: ничего не нажимать.
+	ok(ir.qte_log.size() > n0 and ir.qte_log[-1]["res"] == "slow", "без движения мыши: не засчитано (%s)" % str(ir.qte_log[-1]["res"] if ir.qte_log.size() > 0 else "-"))
+	# Попытка 2: мелкие движения мышью (не до края) — тоже срыв.
 	n0 = ir.qte_log.size()
-	await until(func() -> bool: return ir.qte_log.size() > n0, 30.0, "QTE без нажатия")
-	ok(ir.qte_log[-1]["res"] == "skip", "пропуск → мягкий повтор")
-	# Раннее нажатие (промах).
+	await until(func() -> bool: return ir.shake_active, 20.0, "QTE повтор 2")
+	for k in 20:
+		await mouse_x(30.0 if k % 2 == 0 else -30.0)
+	await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат QTE")
+	ok(ir.qte_log[-1]["res"] == "slow", "мелкое ёрзанье мышью не считается кивком (%s, рывков %d, x=%.2f)" % [str(ir.qte_log[-1]["res"]), ir._shake_n, ir._shake_x])
+	# Попытка 3: голова — да, Пробел рано — срыв.
 	n0 = ir.qte_log.size()
-	await until(func() -> bool: return ir.qte_active, 20.0, "QTE повтор 2")
-	await secs(0.3)
+	await until(func() -> bool: return ir.shake_active, 20.0, "QTE повтор 3")
+	await do_shake()
+	await until(func() -> bool: return ir.qte_active and not ir.shake_active, 5.0, "шаг Пробел")
+	await secs(0.15)
 	await tap(KEY_SPACE)
 	await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат QTE")
 	ok(ir.qte_log[-1]["res"] == "early", "раннее нажатие → промах, повтор")
@@ -314,19 +411,30 @@ func _run() -> void:
 	for q in 4:
 		n0 = ir.qte_log.size()
 		await until(func() -> bool: return ir.qte_active, 30.0, "QTE %d" % q)
-		await until(func() -> bool: return ir.qte_p >= 0.7, 5.0, "окно")
-		await tap(KEY_SPACE)
-		await tap(KEY_SPACE)
-		await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат")
-		ok(ir.qte_log[-1]["res"] == "ok" and ir.qte_log.size() == n0 + 1, "QTE %d: попадание" % (q + 1))
+		await pass_chain(ir, n0)
+		ok(ir.qte_log.size() == n0 + 1 and ir.qte_log[-1]["res"] == "ok", "вопрос %d: вся цепочка пройдена (%s)" % [q + 1, str(ir.qte_log[-1]["res"])])
 	var ok_count: int = ir.qte_log.filter(func(x) -> bool: return x["res"] == "ok").size()
 	ok(ok_count == 4, "все 4 вопроса пройдены, предательства нет")
 
 	print("[11] Финал")
+	# QTE «Ответить ему»: сначала не та клавиша — Краузе переспрашивает.
+	await until(func() -> bool: return ir.key_need != 0, 120.0, "QTE ответа")
+	await tap(KEY_Z)
+	await until(func() -> bool: return ir.retort_log.size() > 0, 10.0, "промах ответа")
+	ok(ir.retort_log.size() > 0 and ir.retort_log[-1] == "miss", "не та клавиша → переспрашивает")
+	var rg := t + 90.0
+	while ir.retort_log.size() < 2 and t < rg:
+		if ir.key_need != 0:
+			await tap(ir.key_need)
+		else:
+			await process_frame
+	ok(ir.retort_log.size() == 2 and ir.retort_log[-1] == "ok", "Вера ответила ему (QTE клавишами)")
+	ok(L.night_lights.size() >= 15, "ночные огни (%d)" % L.night_lights.size())
+	ok(L.shelling_count > 0, "внезапные обстрелы были (%d)" % L.shelling_count)
 	await until(func() -> bool: return finished_signals > 0, 90.0, "chapter_finished")
 	await secs(3.0)
 	ok(finished_signals == 1 and L.finished_count == 1, "chapter_finished ровно один раз")
-	ok(full_ascii_t >= 0.0 and full_ascii_t <= L.final_shot_time, "полный ASCII (%.1f) до выстрела (%.1f)" % [full_ascii_t, L.final_shot_time])
+	ok(full_ascii_t >= 0.0 and full_ascii_t <= L.final_shot_time, "помехи съели экран (%.1f) до выстрела (%.1f)" % [full_ascii_t, L.final_shot_time])
 	ok(L.finished_time - L.final_shot_time >= 2.0, "пауза тишины после выстрела (%.1f с)" % (L.finished_time - L.final_shot_time))
 	var playing := 0
 	for p in L.find_children("*", "AudioStreamPlayer", true, false):
@@ -336,7 +444,8 @@ func _run() -> void:
 		if (p as AudioStreamPlayer3D).playing:
 			playing += 1
 	ok(playing == 0, "после финала тишина (играет: %d)" % playing)
-	ok(ir.black_at_shot > 0.99, "выстрел и чёрный экран — в один кадр (%.2f)" % ir.black_at_shot)
+	ok(ir.black_at_shot > 0.99, "в момент выстрела экран уже чёрный (%.2f)" % ir.black_at_shot)
+	ok(ir.black_time >= 0.0 and L.final_shot_time - ir.black_time >= 0.95, "сначала чёрный экран, выстрел через %.2f с" % (L.final_shot_time - ir.black_time))
 	ok(L.is_inside_tree() and L.hud.fade_alpha() > 0.99, "последний кадр (чёрный) остаётся на экране")
 	print("    время по сценарию прогона: %.1f с (телепорты, не игровое время)" % L.play_time)
 

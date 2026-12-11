@@ -5,6 +5,9 @@ extends CharacterBody3D
 ## speed (м/с). Дочерний Marker3D «Look» — куда светить, стоя в точке.
 ## Обнаружение: игрок в конусе И луч не перекрыт → растёт подозрение.
 ## Шкала полна → сигнал detected (один раз). Выстрел рядом — investigate().
+## Хитбоксы как у солдат (scripts/hitbox.gd): в голову — сразу насмерть,
+## в тело — body_shots попаданий, а раненый патрульный сразу поднимает
+## тревогу. Модель — patrol_visual у уровня или узел «Visual».
 
 signal detected(source: Node)
 signal died(patrol: Node)
@@ -12,13 +15,19 @@ signal died(patrol: Node)
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 const Figure := preload("res://chapters/vera/scripts/figure.gd")
 const ConeShader := preload("res://chapters/vera/shaders/light_cone.gdshader")
+const Hitbox := preload("res://chapters/vera/scripts/hitbox.gd")
+const Loco := preload("res://chapters/vera/scripts/locomotion.gd")
 
 enum { ROUTE, INVESTIGATE, ALARM, DEAD }
 
 @export var lamp_range := 13.0
 @export var lamp_half_angle := 21.0
 @export var walk_speed := 1.55
+@export var speed_mult := 1.25     ## общий множитель скорости обхода (и точек маршрута)
+@export var run_speed := 4.6       ## бег к месту шума/выстрела
 @export var max_health := 40.0
+@export var body_shots := 3
+@export var head_y := 1.6
 
 var level: Node
 var player: Node3D
@@ -33,6 +42,8 @@ var lamp: SpotLight3D
 var cone: MeshInstance3D
 var indicator: Label3D
 var visual: Node3D
+var _head_col: CollisionShape3D
+var _head_ref: Variant = null
 
 var _arrived := false
 var _wait_t := 0.0
@@ -58,7 +69,7 @@ func setup_route(route_node: Node3D) -> void:
 				"pos": (c as Node3D).global_position,
 				"wait": float(c.get_meta("wait", 0.0)),
 				"sweep": float(c.get_meta("sweep", 0.0)),
-				"speed": float(c.get_meta("speed", walk_speed)),
+				"speed": float(c.get_meta("speed", walk_speed)) * speed_mult,
 				"look": look,
 			})
 	if not route.is_empty():
@@ -80,9 +91,9 @@ func _ready() -> void:
 		c.name = "Col"
 		var cap := CapsuleShape3D.new()
 		cap.radius = 0.35
-		cap.height = 1.8
+		cap.height = Hitbox.BODY_STAND
 		c.shape = cap
-		c.position = Vector3(0, 0.9, 0)
+		c.position = Vector3(0, Hitbox.BODY_STAND * 0.5, 0)
 		add_child(c)
 	visual = get_node_or_null("Visual")
 	if visual == null:
@@ -101,6 +112,9 @@ func _ready() -> void:
 		add_child(visual)
 	if visual.has_method("pose"):
 		visual.pose("lamp")
+	_head_col = Hitbox.add_head(self, head_y)
+	(_head_col.shape as SphereShape3D).radius = Hitbox.radius_for(visual)
+	_head_ref = Hitbox.find_head(visual)
 	lamp_pivot = Node3D.new()
 	lamp_pivot.name = "LampPivot"
 	# Источник света — перед стеклом фонаря, чтобы ни рука, ни корпус фонаря
@@ -170,6 +184,7 @@ func investigate(pos: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	if state == DEAD:
 		return
+	Hitbox.follow(_head_col, _head_ref, head_y)
 	_t += delta
 	if not is_on_floor():
 		velocity.y -= 22.0 * delta
@@ -190,7 +205,7 @@ func _physics_process(delta: float) -> void:
 			var d := _inv_pos - global_position
 			d.y = 0
 			if not _inv_arrived and d.length() > 1.5:
-				hv = d.normalized() * 2.4
+				hv = d.normalized() * run_speed
 				_face(global_position + d, delta)
 				want = _ground_ahead(d.normalized())
 			else:
@@ -208,6 +223,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = hv.x
 	velocity.z = hv.z
 	move_and_slide()
+	var sp := Vector2(hv.x, hv.z).length()
+	Loco.drive(visual, ("run" if sp > 3.0 else "walk") if sp > 0.2 else "idle", sp)
 	_cur_dir = _cur_dir.slerp(want.normalized(), clampf(delta * 5.0, 0.0, 1.0)).normalized()
 	if absf(_cur_dir.dot(Vector3.UP)) < 0.98:
 		lamp_pivot.look_at(lamp_pivot.global_position + _cur_dir, Vector3.UP)
@@ -296,6 +313,19 @@ func _update_indicator() -> void:
 		indicator.text = ""
 
 
+## Выстрел Веры: в голову — сразу насмерть, в тело — 1/body_shots здоровья.
+func take_shot(head: bool, from: Node = null) -> void:
+	if state == DEAD:
+		return
+	if level and level.has_method("spawn_blood"):
+		level.spawn_blood(_head_col.global_position if head else global_position + Vector3(0, 1.1, 0), head)
+	take_damage(max_health * 10.0 if head else max_health / float(maxi(body_shots, 1)) + 0.01, from)
+
+
+func is_head_hit(hit: Dictionary) -> bool:
+	return Hitbox.is_head_hit(self, hit)
+
+
 func take_damage(amount: float, _from: Node = null) -> void:
 	if state == DEAD:
 		return
@@ -305,9 +335,11 @@ func take_damage(amount: float, _from: Node = null) -> void:
 		suspicion = 0.0
 		collision_layer = 0
 		($Col as CollisionShape3D).disabled = true
+		_head_col.disabled = true
 		indicator.text = ""
 		if visual and visual.has_method("pose"):
 			visual.pose("dead")
+		Loco.drive(visual, "dead")
 		# Фонарь падает на землю и светит вбок.
 		lamp_pivot.position = Vector3(0.6, 0.15, -0.8)
 		lamp_pivot.rotation = Vector3(0, randf() * TAU, 0)
@@ -317,6 +349,9 @@ func take_damage(amount: float, _from: Node = null) -> void:
 			level.play_3d("hurt", global_position, -8.0)
 		died.emit(self)
 	elif state != ALARM and player:
+		# Ранен, но жив: сразу понимает, откуда стреляли, — почти тревога.
+		suspicion = maxf(suspicion, 0.8)
+		_last_seen = player.global_position
 		investigate(player.global_position)
 
 
