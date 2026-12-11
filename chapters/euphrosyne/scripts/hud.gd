@@ -50,38 +50,145 @@ var _title_playing := false
 var _place_text := "ПОЛОЦК · XII ВЕК · ОБИТЕЛЬ"
 var _t := 0.0
 var nit_sync := 97.0
+var nit_alert := ""
 
 
 class QteRing:
 	extends Control
-	var progress := 0.0  # 0..1 — сколько окна прошло
+	const GLYPHS := ["А", "Ў", "І", "Ж", "З", "К", "Л", "М", "Н", "П", "Р", "С", "Т", "Ш", "Я", "×"]
+	var progress := 0.0    # 0..1 — сколько времени прошло
+	var charge := 0.0      # 0..1 — доля пройденной цепочки
+	var steps: Array = []  # Array[Dictionary]: {"label", "mode", "sub", "held"}
+	var key_idx := 0
 	var active := false
 	var flash := 0.0
-	var label := "E"
+	var hit_tremor := 0.0
+	var miss_flash := 0.0
 	var hint := ""
 	var ring_font: Font
+	var _time := 0.0
 
 	func _process(delta: float) -> void:
-		flash = maxf(0.0, flash - delta * 2.0)
+		_time += delta
+		flash = maxf(0.0, flash - delta * 1.5)
+		hit_tremor = maxf(0.0, hit_tremor - delta * 5.2)
+		miss_flash = maxf(0.0, miss_flash - delta * 4.0)
 		queue_redraw()
+
+	func _tile_width(st: Dictionary) -> float:
+		var mode := String(st.get("mode", "tap"))
+		if mode == "hold_pull":
+			return 184.0
+		if mode == "double":
+			return 70.0
+		var lbl := String(st.get("label", "E"))
+		return 64.0 if lbl.length() > 2 else 48.0
 
 	func _draw() -> void:
 		if not active and flash <= 0.0:
 			return
-		var c := size * 0.5
-		var gold := Color(0.88, 0.75, 0.45, 1.0)
+		var shake := Vector2(sin(_time * 67.0), cos(_time * 59.0)) * ((hit_tremor * 6.0 + miss_flash * 9.0) if active else 0.0)
+		var c := size * 0.5 + shake
 		var f := ring_font if ring_font else ThemeDB.fallback_font
+		var linen := Color(0.86, 0.82, 0.69)
+		var madder := Color(0.76, 0.14, 0.16)
+		var pine := Color(0.25, 0.41, 0.32)
+		var cornflower := Color(0.26, 0.50, 0.94)
+		var bg := Color(0.018, 0.025, 0.022, 0.94)
+
+		var glyph_base_x := 118.0
 		if active:
-			var r := lerpf(64.0, 30.0, progress)
-			draw_arc(c, r, 0, TAU, 64, Color(gold, 0.92 - progress * 0.4), 3.0, true)
-			draw_arc(c, 30.0, 0, TAU, 48, Color(0.86, 0.81, 0.70, 0.35), 1.5, true)
-			draw_circle(c, 24.0, Color(0.065, 0.052, 0.044, 0.92))
-			var ts := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-			draw_string(f, c + Vector2(-ts.x * 0.5, ts.y * 0.32), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, gold)
-			var hs := f.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
-			draw_string(f, c + Vector2(-hs.x * 0.5, 92), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.92, 0.88, 0.80, 0.9))
-		if flash > 0.0:
-			draw_arc(c, 30.0 + (1.0 - flash) * 60.0, 0, TAU, 64, Color(gold, flash), 2.5, true)
+			var count := maxi(steps.size(), 1)
+			var gap := 12.0
+			var total_w := 0.0
+			var widths: Array = []
+			for k in count:
+				var st: Dictionary = steps[k] if k < steps.size() and steps[k] is Dictionary else {"label": "E", "mode": "tap"}
+				var w := _tile_width(st)
+				widths.append(w)
+				total_w += w
+			total_w += gap * float(maxi(count - 1, 0))
+
+			var box_w := maxf(230.0, total_w + 52.0)
+			glyph_base_x = box_w * 0.5 + 14.0
+			var card := Rect2(c + Vector2(-box_w * 0.5, -62.0), Vector2(box_w, 120.0))
+			draw_rect(card, bg)
+			var border_col := madder if miss_flash > 0.1 else linen.lerp(madder, 0.25 + 0.55 * hit_tremor)
+			draw_rect(card, Color(border_col, 0.86), false, 2.0)
+
+			# Полоса оставшегося времени сверху.
+			var time_left := clampf(1.0 - progress, 0.0, 1.0)
+			var bar_col := linen.lerp(madder, smoothstep(0.25, 0.88, progress))
+			draw_rect(Rect2(card.position + Vector2(8.0, 6.0), Vector2((box_w - 16.0) * time_left, 4.0)), bar_col)
+
+			var cur_x := c.x - total_w * 0.5
+			var ky := c.y - 6.0
+			for k in count:
+				var st: Dictionary = steps[k] if k < steps.size() and steps[k] is Dictionary else {"label": "E", "mode": "tap"}
+				var tw: float = float(widths[k])
+				var kx := cur_x + tw * 0.5
+				cur_x += tw + gap
+				var lbl := String(st.get("label", "E"))
+				var mode := String(st.get("mode", "tap"))
+				var sub: float = float(st.get("sub", 0.0))
+				var held: bool = bool(st.get("held", false))
+
+				if k < key_idx:
+					var done_rect := Rect2(Vector2(kx - tw * 0.45, ky - 21.0), Vector2(tw * 0.90, 42.0))
+					draw_rect(done_rect, Color(pine, 0.42))
+					draw_rect(done_rect, Color(pine, 0.90), false, 1.5)
+					draw_string(f, Vector2(kx - tw * 0.5, ky + 6.0), lbl, HORIZONTAL_ALIGNMENT_CENTER, int(tw), 15 if lbl.length() <= 4 else 11, Color(linen, 0.62))
+				elif k == key_idx:
+					var pop := 1.0 + hit_tremor * 0.18
+					var hw := tw * 0.5 * pop
+					var hh := 27.0 * pop
+					var act_rect := Rect2(Vector2(kx - hw, ky - hh), Vector2(hw * 2.0, hh * 2.0))
+					var pulse_bg := (cornflower if held else madder)
+					draw_rect(act_rect, Color(pulse_bg, 0.24 + 0.18 * sin(_time * 10.0)))
+					draw_rect(act_rect, madder if miss_flash > 0.15 else linen.lerp(madder, 0.28 + 0.45 * sin(_time * 8.0) * 0.5), false, 2.4)
+
+					if mode == "hold_pull":
+						var top_txt := "ТЯНИ МЫШЬ ↓" if held else "ЗАЖМИ SPACE"
+						var sub_txt := "РЫВОК ВНИЗ ↓" if held else "ЗАТЕМ МЫШЬ ↓"
+						var drop := (4.0 * sin(_time * 14.0)) if held else (2.0 * sin(_time * 5.0))
+						draw_string(f, Vector2(kx - hw, ky - 2.0 + drop), top_txt, HORIZONTAL_ALIGNMENT_CENTER, int(hw * 2.0), 17, linen if held else Color(linen, 0.92))
+						draw_string(f, Vector2(kx - hw, ky + 15.0), sub_txt, HORIZONTAL_ALIGNMENT_CENTER, int(hw * 2.0), 11, cornflower if held else Color(madder, 0.95))
+						var bar_w := hw * 1.65
+						draw_rect(Rect2(Vector2(kx - bar_w * 0.5, ky + hh - 7.0), Vector2(bar_w, 4.0)), Color(0.10, 0.12, 0.11, 0.9))
+						draw_rect(Rect2(Vector2(kx - bar_w * 0.5, ky + hh - 7.0), Vector2(bar_w * clampf(sub, 0.0, 1.0), 4.0)), linen if held else madder)
+					elif mode == "double":
+						draw_string(f, Vector2(kx - hw, ky + 4.0), lbl, HORIZONTAL_ALIGNMENT_CENTER, int(hw * 2.0), 21, linen)
+						for p_i in 2:
+							var px := kx + (-12.0 if p_i == 0 else 4.0)
+							var done_pip := (p_i == 0 and sub >= 0.45)
+							draw_rect(Rect2(Vector2(px, ky + hh - 8.0), Vector2(8.0, 4.0)), linen if done_pip else Color(linen, 0.28))
+					else:
+						draw_string(f, Vector2(kx - hw, ky + 9.0), lbl, HORIZONTAL_ALIGNMENT_CENTER, int(hw * 2.0), 25 if lbl.length() <= 2 else 16, linen)
+				else:
+					var nxt_rect := Rect2(Vector2(kx - tw * 0.44, ky - 20.0), Vector2(tw * 0.88, 40.0))
+					draw_rect(nxt_rect, Color(0.05, 0.07, 0.06, 0.78))
+					draw_rect(nxt_rect, Color(linen, 0.32), false, 1.2)
+					draw_string(f, Vector2(kx - tw * 0.48, ky + 6.0), lbl, HORIZONTAL_ALIGNMENT_CENTER, int(tw * 0.96), 15 if lbl.length() <= 4 else 10, Color(linen, 0.60))
+
+			draw_string(f, Vector2(c.x - 190.0, card.position.y + card.size.y - 11.0), hint.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 380, 13, Color(linen, 0.92))
+
+		var tick := int(floor(_time * (8.0 + charge * 12.0)))
+		for i in 10:
+			var distance_x := glyph_base_x + i * 8.0 + hit_tremor * 8.0
+			var y := 0.0
+			var ink := linen
+			var glyph: String = String(GLYPHS[(i * 3 + tick) % GLYPHS.size()])
+			if active and float(i + 1) / 10.0 > 1.0 - progress:
+				ink = madder.lerp(linen, float((i + tick) % 3 == 0) * 0.55)
+				y = sin(i * 2.7 + _time * 9.0) * (progress * 8.0 + hit_tremor * 7.0)
+			elif not active:
+				var burst := 1.0 - flash
+				distance_x = 40.0 + i * 9.0 + burst * 95.0
+				y = sin(i * 2.7) * burst * 52.0
+				ink = madder.lerp(linen, float(i % 2))
+				ink.a = flash
+			for side in [-1.0, 1.0]:
+				draw_string(f, c + Vector2(distance_x * float(side), y), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ink)
 
 
 func _ready() -> void:
@@ -162,12 +269,22 @@ func _ls(sz: int, col := COLOR_LINE, use_tag := false) -> LabelSettings:
 	return s
 
 
+func _dialogue_skin(horizontal: float, vertical: float) -> StyleBoxFlat:
+	var skin := _panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	skin.content_margin_left = horizontal
+	skin.content_margin_right = horizontal
+	skin.content_margin_top = vertical
+	skin.content_margin_bottom = vertical
+	return skin
+
+
 func _build_overlays() -> void:
 	# Текущая цель — аккуратная плоская типографика без толстых обводок, в стиле intro.
 	_obj = Label.new()
 	_obj.label_settings = _ls(14, Color(0.92, 0.88, 0.80, 0.88), false)
 	_obj.label_settings.line_spacing = 3.0
-	_obj.position = Vector2(64, 32)
+	_obj.add_theme_stylebox_override("normal", _dialogue_skin(12, 7))
+	_obj.position = Vector2(36, 22)
 	add_child(_obj)
 
 	# Подсказка действия над предметом/персонажем.
@@ -202,7 +319,12 @@ func _build_overlays() -> void:
 	_prompt.add_child(_prompt_text)
 	_prompt.visible = false
 
-	# Окно речи (QTE).
+	# Окно речи (QTE) — на отдельном верхнем слое поверх глитч-шейдера и диалоговых панелей.
+	var qte_layer := CanvasLayer.new()
+	qte_layer.name = "QteLayer"
+	qte_layer.layer = 80
+	add_child(qte_layer)
+
 	var qte_ring := QteRing.new()
 	qte_ring.ring_font = _font_tag
 	qte_ring.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -210,21 +332,21 @@ func _build_overlays() -> void:
 	qte_ring.anchor_right = 0.5
 	qte_ring.anchor_top = 1.0
 	qte_ring.anchor_bottom = 1.0
-	qte_ring.offset_left = -80
-	qte_ring.offset_right = 80
-	qte_ring.offset_top = -340
-	qte_ring.offset_bottom = -180
+	qte_ring.offset_left = -300
+	qte_ring.offset_right = 300
+	qte_ring.offset_top = -325
+	qte_ring.offset_bottom = -145
 	qte_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_qte = qte_ring
-	add_child(_qte)
+	qte_layer.add_child(_qte)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var pulse := 0.5 + 0.5 * sin(_t * 2.2)
-	_vitals_sync.text = "%s · %03d%%" % [Lines.CARDS["nit_status"], int(round(nit_sync))]
+	_vitals_sync.text = nit_alert if nit_alert != "" else ("%s · %03d%%" % [Lines.CARDS["nit_status"], int(round(nit_sync))])
 	_vitals_rate.text = _place_text
-	var alert := nit_sync < 95.0
+	var alert := nit_sync < 95.0 or nit_alert != ""
 	_pulse_dot.color = Color(COLOR_CINNABAR, 0.28 + 0.72 * pulse) if alert else Color(COLOR_GOLD, 0.25 + 0.75 * pulse)
 	_vitals_sync.add_theme_color_override("font_color", Color(0.92, 0.62, 0.52, 0.92) if alert else Color(0.91, 0.85, 0.72, 0.84))
 
@@ -386,6 +508,8 @@ func prompt_text() -> String:
 # -------------------------------------------------------------- objective
 func set_objective(text: String) -> void:
 	_obj.text = text
+	_obj.self_modulate.a = 0.0 if text.is_empty() else 1.0
+	_obj.reset_size()
 
 
 func objective_text() -> String:
@@ -393,6 +517,48 @@ func objective_text() -> String:
 
 
 # ------------------------------------------------------------------ cards
+func show_location_caption() -> void:
+	var caption := CenterContainer.new()
+	caption.name = "LocationAnnouncement"
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(caption)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stack := VBoxContainer.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_theme_constant_override("separation", 12)
+	var plaque := PanelContainer.new()
+	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plaque.add_theme_stylebox_override("panel", _dialogue_skin(32, 16))
+	caption.add_child(plaque)
+	plaque.add_child(stack)
+	var title := Label.new()
+	title.text = Lines.CARDS["open_title"]
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", _font_body)
+	title.add_theme_font_size_override("font_size", clampi(int(size.x / 19.0), 24, 96))
+	title.add_theme_color_override("font_color", Color("#f4e8ce"))
+	title.add_theme_constant_override("outline_size", 0)
+	stack.add_child(title)
+	var rule := ColorRect.new()
+	rule.color = _divider.color
+	rule.custom_minimum_size.y = 1
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(rule)
+	var date := Label.new()
+	date.text = "XII ВЕК"
+	date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	date.add_theme_font_override("font", _font_tag)
+	date.add_theme_font_size_override("font_size", clampi(int(size.x / 49.0), 16, 34))
+	date.add_theme_color_override("font_color", COLOR_LINE)
+	stack.add_child(date)
+	caption.modulate.a = 0.0
+	var tween := caption.create_tween()
+	tween.tween_property(caption, "modulate:a", 1.0, 0.55)
+	tween.tween_interval(2.8)
+	tween.tween_property(caption, "modulate:a", 0.0, 0.7)
+	tween.tween_callback(caption.queue_free)
+
+
 func play_title_card() -> void:
 	if _title_tween:
 		_title_tween.kill()
@@ -524,11 +690,24 @@ func fade_to(a: float, dur := 0.8) -> void:
 
 
 # -------------------------------------------------------------------- QTE
-func qte_show(progress: float, hint: String) -> void:
+func qte_show(progress: float, hint: String, charge := 0.0, steps: Array = [], key_idx := 0) -> void:
 	var q := _qte as QteRing
 	q.active = true
 	q.progress = progress
+	q.charge = charge
+	q.steps = steps
+	q.key_idx = key_idx
 	q.hint = hint
+
+
+func qte_hit() -> void:
+	var q := _qte as QteRing
+	q.hit_tremor = 1.0
+
+
+func qte_miss() -> void:
+	var q := _qte as QteRing
+	q.miss_flash = 1.0
 
 
 func qte_hide(success := false) -> void:

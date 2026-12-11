@@ -1,4 +1,6 @@
 shader_type canvas_item;
+uniform sampler2D world_frame : hint_screen_texture, repeat_disable, filter_linear;
+uniform bool assemble_world = false;
 render_mode unshaded;
 
 // 10-second cyberpsychosis & Belarusian folk madness transition.
@@ -288,5 +290,13 @@ void fragment() {
 	col = mix(col, linen_flash, smoothstep(9.05, 9.48, t) * (1.0 - smoothstep(9.48, 10.0, t)) * 0.85);
 
 	float alpha = entry * exit_mask;
+	if (assemble_world && t > 7.5) {
+		vec2 tile = floor(uv / step_uv);
+		vec3 world = texture(world_frame, (tile + 0.5) * step_uv).rgb;
+		float ink = letter(tile, fract(uv / step_uv), dot(world, vec3(0.299, 0.587, 0.114)), 0.0);
+		col = mix(col, world * (0.18 + 1.7 * ink), smoothstep(7.6, 8.55, t));
+		float delay = 0.45 * hash(tile) + 0.3 * length(uv - 0.5);
+		alpha = 1.0 - smoothstep(8.6 + delay, 9.4 + delay, t);
+	}
 	COLOR = vec4(clamp(col, vec3(0.0), vec3(1.4)), clamp(alpha, 0.0, 1.0));
 }

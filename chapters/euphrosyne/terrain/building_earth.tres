@@ -1,15 +1,13 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cmkoi6mgt8pby"]
 
-[ext_resource type="Shader" path="res://chapters/euphrosyne/terrain/village_ground.gdshader" id="shader"]
-[ext_resource type="Texture2D" path="res://chapters/euphrosyne/terrain/track_diffuse.jpg" id="diffuse"]
-[ext_resource type="Texture2D" path="res://chapters/euphrosyne/terrain/track_nor_gl.jpg" id="nor_gl"]
-[ext_resource type="Texture2D" path="res://chapters/euphrosyne/terrain/track_rough.jpg" id="rough"]
+[ext_resource type="Texture2D" uid="uid://bj3dvhtvcno7x" path="res://chapters/euphrosyne/terrain/earth_marks.png" id="marks"]
+[ext_resource type="Texture2D" uid="uid://02jff7aprafm" path="res://chapters/euphrosyne/terrain/earth_normal.png" id="normal"]
+[ext_resource type="Shader" uid="uid://btinue6so84n6" path="res://chapters/euphrosyne/terrain/village_ground.gdshader" id="shader"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("shader")
-shader_parameter/albedo_texture = ExtResource("diffuse")
-shader_parameter/normal_texture = ExtResource("nor_gl")
-shader_parameter/roughness_texture = ExtResource("rough")
-shader_parameter/tile_metres = 2.0
-shader_parameter/normal_strength = 0.18
-shader_parameter/tint = Color(1, 0.95, 0.82, 1)
+shader_parameter/meadow = false
+shader_parameter/marks = ExtResource("marks")
+shader_parameter/normal_texture = ExtResource("normal")
+shader_parameter/earth_color = Color(0.55, 0.42, 0.29, 1)

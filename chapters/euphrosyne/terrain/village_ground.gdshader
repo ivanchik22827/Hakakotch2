@@ -1,11 +1,12 @@
 shader_type spatial;
+render_mode specular_disabled;
 
-uniform sampler2D albedo_texture : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform bool meadow = false;
+uniform sampler2D marks : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_texture : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D roughness_texture : repeat_enable, filter_linear_mipmap_anisotropic;
-uniform float tile_metres = 2.4;
-uniform float normal_strength = 1.2;
-uniform vec4 tint : source_color = vec4(1.0);
+uniform sampler2D noise_texture;
+uniform sampler2D color_gradient;
+uniform vec4 earth_color : source_color = vec4(0.62, 0.47, 0.32, 1.0);
 varying vec2 world_xz;
 
 void vertex() {
@@ -13,17 +14,23 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = world_xz / tile_metres;
-	vec2 offset_uv = uv + vec2(0.37, 0.53);
-	float patch = smoothstep(-0.65, 0.65, sin(world_xz.x * 0.73 + sin(world_xz.y * 0.55)) * cos(world_xz.y * 0.61));
-	vec3 detail = mix(texture(albedo_texture, uv).rgb, texture(albedo_texture, offset_uv).rgb, patch);
-	float broad = 0.92 + 0.08 * sin(world_xz.x * 0.23) * cos(world_xz.y * 0.21);
-	ALBEDO = tint.rgb * mix(vec3(dot(detail, vec3(0.299, 0.587, 0.114))), detail, 0.35) * broad;
-	vec2 slopes = mix(texture(normal_texture, uv).rg, texture(normal_texture, offset_uv).rg, patch) * 2.0 - 1.0;
-	// Construct the normal in world XZ so BoxMesh face UVs cannot flip the relief.
-	vec3 n = normalize(vec3(slopes.x * normal_strength, sqrt(max(0.001, 1.0 - dot(slopes, slopes))), -slopes.y * normal_strength));
-	if (abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y) > 0.8) {
-		NORMAL = normalize(mat3(VIEW_MATRIX) * n);
+	vec2 uv = world_xz / 3.2;
+	if (meadow) {
+		float patch = texture(noise_texture, world_xz * 0.1).r;
+		// Same palette sample and root tint as the grass blades at UV.y = 1.
+		ALBEDO = texture(color_gradient, vec2(patch, 0.0)).rgb * vec3(0.34, 0.35, 0.23);
+	} else {
+		float stroke = texture(marks, uv).r - 0.5;
+		ALBEDO = earth_color.rgb * (1.0 + stroke * 0.8);
 	}
-	ROUGHNESS = mix(texture(roughness_texture, uv).r, texture(roughness_texture, offset_uv).r, patch);
+	vec2 slope = texture(normal_texture, uv).rg * 2.0 - 1.0;
+	if ((mat3(INV_VIEW_MATRIX) * NORMAL).y > 0.8) {
+		float strength = meadow ? 0.16 : 0.28;
+		NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x * strength, 1.0, -slope.y * strength));
+	}
+	ROUGHNESS = 1.0;
+}
+
+void light() {
+	DIFFUSE_LIGHT += LIGHT_COLOR * max(dot(LIGHT, NORMAL), 0.0) * ATTENUATION / PI;
 }

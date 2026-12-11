@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 const DURATION := 10.0
-const REVEAL_AT := 9.25
+const REVEAL_AT := 7.5
 const CLIP_STEP := 1.65
 const CROSSFEED := 0.45
 
@@ -71,6 +71,7 @@ func _make_player(stream: AudioStream, volume_db: float, bus: StringName = &"Mas
 
 func play_immersion(reveal: Callable = Callable()) -> void:
 	var effect: ShaderMaterial = $Effect.material
+	effect.set_shader_parameter("assemble_world", reveal.is_valid())
 	var clip_idx := 0
 	var active_a := true
 	$VideoA.stream = CLIPS[0]
@@ -158,3 +159,5 @@ func play_immersion(reveal: Callable = Callable()) -> void:
 	storm_player.stop()
 	data_player.stop()
 	beep_player.stop()
+	if get_parent() == get_tree().root:
+		queue_free()

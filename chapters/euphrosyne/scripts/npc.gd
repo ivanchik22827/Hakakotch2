@@ -10,6 +10,7 @@ extends Node3D
 
 const TALKING := preload("res://Artemiy/Man_2/animations/Talking (1).fbx")
 const SEATED := preload("res://Artemiy/girl/animations/Sitting Idle.fbx")
+const THIEF_SQUARE_IDLE := preload("res://Artemiy/Thief/animations/Sitting Idle (1).fbx")
 const THIEF_SITTING := preload("res://Artemiy/Thief/animations/Sitting.fbx")
 const ARGUING := preload("res://Artemiy/Man_1/animations/Standing Arguing.fbx")
 
@@ -40,6 +41,14 @@ var _walking := false
 var _t := 0.0
 var _pose := "stand"
 var _hand_mat: StandardMaterial3D
+const EU_CLIPS := {
+	"walk": preload("res://Artemiy/Efrosinya/animations/Standard Walk.fbx"),
+	"kneel_down": preload("res://Artemiy/Efrosinya/animations/Kneeling Down.fbx"),
+	"kneel_idle": preload("res://Artemiy/Efrosinya/animations/Kneeling.fbx"),
+	"talk_a": preload("res://Artemiy/Efrosinya/animations/Talking.fbx"),
+	"talk_b": preload("res://Artemiy/Efrosinya/animations/Talking (1).fbx"),
+}
+var _talk_variant := false
 var _built := false
 
 
@@ -143,16 +152,58 @@ func _build_character(visual: Node3D) -> void:
 	var sitting := personal
 	if display_id == "ivas":
 		sitting = _import_pose(THIEF_SITTING, bones)
+		library.add_animation("square_idle", _import_pose(THIEF_SQUARE_IDLE, bones))
 	elif not kind.begins_with("child"):
 		sitting = _import_pose(SEATED, bones)
 	library.add_animation("sit", sitting)
+	if display_id == "ulita":
+		library.add_animation("write_seated", _seated_writing(sitting))
 	if display_id == "zhdan":
 		var argue := _import_pose(ARGUING, bones)
 		argue.loop_mode = Animation.LOOP_NONE
 		library.add_animation("argue", argue)
+	if kind == "euphrosyne" or display_id in ["ioann", "marylya", "ksenya"]:
+		for name_ in EU_CLIPS:
+			if kind != "euphrosyne" and name_ != "walk":
+				continue
+			var clip := _import_pose(EU_CLIPS[name_], bones)
+			if name_ == "kneel_down":
+				clip.loop_mode = Animation.LOOP_NONE
+			if name_ == "walk":
+				for i in clip.get_track_count():
+					if clip.track_get_type(i) == Animation.TYPE_POSITION_3D and String(clip.track_get_path(i)).ends_with("Hips"):
+						var origin: Vector3 = clip.track_get_key_value(i, 0)
+						for key in clip.track_get_key_count(i):
+							var point: Vector3 = clip.track_get_key_value(i, key)
+							clip.track_set_key_value(i, key, Vector3(origin.x, point.y, origin.z))
+			library.add_animation(name_, clip)
 	_anim.add_animation_library("village", library)
+	if kind == "euphrosyne":
+		_anim.set_blend_time("village/kneel_down", "village/kneel_idle", 0.45)
+		_anim.set_blend_time("village/kneel_idle", "village/kneel_down", 0.35)
 	_play_character_pose(start_pose)
 	_anim.seek(fmod(absf(float(display_id.hash())) * 0.013, _anim.current_animation_length), true)
+
+
+func _seated_writing(seated: Animation) -> Animation:
+	var writing := seated.duplicate() as Animation
+	writing.length = 1.7
+	writing.loop_mode = Animation.LOOP_NONE
+	for i in writing.get_track_count():
+		if writing.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone := String(writing.track_get_path(i).get_subname(0))
+		if not (bone.ends_with("RightForeArm") or bone.ends_with("RightHand")):
+			continue
+		var axis := Vector3.RIGHT if bone.ends_with("RightForeArm") else Vector3.UP
+		for key in range(writing.track_get_key_count(i) - 1, -1, -1):
+			writing.track_remove_key(i, key)
+		for frame in 22:
+			var t := frame * writing.length / 21.0
+			var base := seated.rotation_track_interpolate(i, t)
+			var stroke := sin(t * 13.0) * sin(PI * frame / 21.0) * 0.17
+			writing.rotation_track_insert_key(i, t, base * Quaternion(axis, stroke))
+	return writing
 
 
 func _import_pose(source: PackedScene, target: Skeleton3D) -> Animation:
@@ -181,10 +232,18 @@ func _import_pose(source: PackedScene, target: Skeleton3D) -> Animation:
 	return clip
 
 
+func _character_pose_clip(pose: String) -> String:
+	if kind == "euphrosyne" and pose in ["walk", "kneel_idle", "talk_a", "talk_b"]:
+		return "village/" + pose
+	if display_id == "ivas" and pose == "kneel":
+		return "village/square_idle"
+	return "village/sit" if pose in ["sit", "kneel", "cower"] else "village/stand"
+
+
 func _play_character_pose(pose: String) -> void:
-	var clip := "village/sit" if pose in ["sit", "kneel", "cower"] else "village/stand"
+	var clip := _character_pose_clip(pose)
 	if _anim.current_animation != clip:
-		_anim.play(clip, 0.18)
+		_anim.play(clip, 0.18, 1.35 if clip == "village/walk" else 1.0)
 
 
 func _mat(c: Color, rough := 0.85) -> StandardMaterial3D:
@@ -319,6 +378,11 @@ func _build_puppet(visual: Node3D) -> void:
 
 # ---------------------------------------------------------------- idle
 func _process(delta: float) -> void:
+	if not Engine.is_editor_hint() and kind == "euphrosyne" and _anim and _pose == "stand":
+		if _walking:
+			_play_character_pose("walk")
+		elif _anim.current_animation == "village/walk":
+			_play_character_pose("stand")
 	if Engine.is_editor_hint() or idle_node == null or idle_node == get_node_or_null("Visual"):
 		return
 	_t += delta
@@ -391,10 +455,28 @@ func look_at_point(point: Variant, dur := 0.4) -> void:
 		create_tween().tween_property(head, "rotation", target, dur).set_trans(Tween.TRANS_SINE)
 
 
+func set_speaking(on: bool) -> void:
+	if not _anim or _pose != "stand":
+		return
+	if on:
+		_talk_variant = not _talk_variant
+		_play_character_pose("talk_a" if _talk_variant else "talk_b")
+	elif _anim.current_animation in ["village/talk_a", "village/talk_b"]:
+		_play_character_pose("stand")
+
+
 func set_pose(pose: String, dur := 0.45) -> void:
 	var previous := _pose
 	_pose = pose
 	if character_scene and _anim:
+		if kind == "euphrosyne" and pose == "kneel_idle" and previous != pose:
+			_anim.play("village/kneel_down", 0.18)
+			_anim.queue("village/kneel_idle")
+			return
+		if kind == "euphrosyne" and previous == "kneel_idle" and pose == "stand":
+			_anim.play_backwards("village/kneel_down", 0.18)
+			_anim.queue("village/stand")
+			return
 		if display_id == "ivas" and previous in ["kneel", "cower"] and pose == "stand":
 			_play_character_gesture("personal")
 		else:
@@ -472,11 +554,13 @@ func _play_character_gesture(clip: String) -> float:
 			_anim.get_animation_library("village").add_animation(clip + "_once", copy)
 		key = one_shot
 	_anim.play(key, 0.15)
-	_anim.queue("village/sit" if _pose in ["sit", "kneel", "cower"] else "village/stand")
+	_anim.queue(_character_pose_clip(_pose))
 	return anim.length
 
 
 func gesture(name_: String) -> float:
+	if display_id == "ulita" and name_ == "write" and _pose == "sit" and _anim:
+		return _play_character_gesture("write_seated")
 	if character_scene and _anim and name_ in ["raise_hand", "beckon", "hand_chest"] and _pose not in ["sit", "kneel", "cower"]:
 		_play_character_gesture("argue" if display_id == "zhdan" else "personal")
 		return 1.3
@@ -547,27 +631,23 @@ func gesture(name_: String) -> float:
 	return 0.3
 
 
-## Жители не ходят: персонаж сразу переносится в точку (телепорт),
-## повёрнутый по направлению «движения». speed оставлен для совместимости.
-func walk_to(target: Vector3, _speed := 1.3) -> void:
-	var from := global_position
-	var flat := Vector3(target.x, from.y, target.z)
-	var d := flat - from
-	if d.length() < 0.02:
+func walk_to(target: Vector3, speed := 1.3) -> void:
+	var destination := Vector3(target.x, global_position.y, target.z)
+	var distance := global_position.distance_to(destination)
+	if distance < 0.02:
 		return
-	rotation.y = atan2(-d.x, -d.z)
-	global_position = flat
+	face_toward(destination, 0.2)
+	_walking = true
+	if _anim and _anim.has_animation("village/walk"):
+		_anim.play("village/walk", 0.18)
+	await create_tween().tween_property(self, "global_position", destination, distance / speed).finished
 	_walking = false
 	set_pose(_pose, 0.0)
 
 
-## Перенестись в последнюю точку пути (промежуточные точки не нужны).
 func walk_path(points: Array, speed := 1.3) -> void:
-	if points.is_empty():
-		return
-	if points.size() > 1:
-		global_position = Vector3(points[-2].x, global_position.y, points[-2].z)
-	walk_to(points[-1], speed)
+	for point: Vector3 in points:
+		await walk_to(point, speed)
 
 
 func hold_prop(prop: Node3D, local_offset := Vector3.ZERO, local_rot := Vector3.ZERO) -> void:

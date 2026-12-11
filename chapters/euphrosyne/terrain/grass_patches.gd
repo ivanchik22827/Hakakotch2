@@ -38,8 +38,12 @@ func _ready() -> void:
 	quad.material = BLADES
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 471
+	var slice_start := Time.get_ticks_usec()
 	for row in ceili(area.size.y / TILE):
 		for col in ceili(area.size.x / TILE):
+			if not Engine.is_editor_hint() and Time.get_ticks_usec() - slice_start > 3500:
+				await get_tree().process_frame
+				slice_start = Time.get_ticks_usec()
 			var corner := area.position + Vector2(col, row) * TILE
 			var cell := Rect2(corner, Vector2(TILE, TILE)).intersection(area)
 			var nearby: Array[Rect2] = []

@@ -1,6 +1,6 @@
 [gd_resource type="Environment" format=3 uid="uid://cwuajh1jiivjs"]
 
-[ext_resource type="Material" path="res://chapters/euphrosyne/euphrosyne_sky.tres" id="1_sky"]
+[ext_resource type="Material" uid="uid://dwjh5402acxna" path="res://chapters/euphrosyne/euphrosyne_sky.tres" id="1_sky"]
 
 [sub_resource type="Sky" id="Sky_euphrosyne"]
 sky_material = ExtResource("1_sky")
@@ -30,7 +30,6 @@ ssao_detail = 1.0
 ssil_enabled = true
 ssil_radius = 2.0
 ssil_intensity = 0.7
-sdfgi_enabled = true
 sdfgi_use_occlusion = true
 sdfgi_cascades = 3
 sdfgi_min_cell_size = 0.15625

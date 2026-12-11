@@ -13,7 +13,7 @@ extends Node3D
 ## Реплики — lines_ru.gd. Сюжет главы и реплики — художественный вымысел.
 ##
 ## Ход главы: старт у входа в храм → утренний обход (в любом порядке: писчая
-## беседка, кросны, стройка) и разговор с каждым жителем → идти к храму: перед
+## беседка, кросны, стройка) и необязательные разговоры с жителями → идти к храму: перед
 ## ним уже стоят все с мальчиком → дощечка-образец → скачок во времени: школа
 ## под открытым небом на месте кельи (парты, аналой) → слово (QTE) → разрыв НИТИ.
 ##
@@ -23,11 +23,36 @@ extends Node3D
 signal chapter_finished
 
 const Lines := preload("res://chapters/euphrosyne/lines_ru.gd")
-const Bank := preload("res://chapters/euphrosyne/scripts/audio_bank.gd")
+const VILLAGE_SOUNDS := preload("res://chapters/euphrosyne/scripts/village_sounds.res")
+const SND_WALL_CRACK := preload("res://chapters/intro/sounds/503850__geoffaturax__glitch_0048.wav")
+const SND_WALL_SHATTER := preload("res://chapters/intro/sounds/592341__tieswijnen__glitch-5.wav")
+const SND_WALL_WIND := preload("res://chapters/intro/sounds/784341__newlocknew__winddsgn_before-the-stormwild-fielddist-treesstrong-windguststhunder-rollsbirds.mp3")
+const SND_WALL_BEEP := preload("res://chapters/intro/sounds/ekg_beep.wav")
 
 const ACTION_KEYS := [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
 const IDLE_HINT_TIME := 40.0
-const QTE_WINDOW := 2.6
+const QTE_WINDOWS := [3.8, 4.4, 5.2]
+const QTE_PULL_TARGET := 90.0
+const QTE_SEQUENCES := [
+	[
+		{"key": KEY_E, "label": "E", "mode": "tap"},
+		{"key": KEY_R, "label": "R", "mode": "tap"},
+		{"key": KEY_E, "label": "E", "mode": "tap"},
+	],
+	[
+		{"key": KEY_Q, "label": "Q", "mode": "tap"},
+		{"key": KEY_E, "label": "E ×2", "mode": "double"},
+		{"key": KEY_F, "label": "F", "mode": "tap"},
+	],
+	[
+		{"key": KEY_E, "label": "E", "mode": "tap"},
+		{"key": KEY_F, "label": "F ×2", "mode": "double"},
+		{"key": KEY_Q, "label": "Q", "mode": "tap"},
+		{"key": KEY_SPACE, "label": "SPACE + ↓ МЫШЬ", "mode": "hold_pull"},
+	],
+]
+const QTE_KEY_POOL := [KEY_Q, KEY_E, KEY_R, KEY_F, KEY_SPACE]
+const QTE_HINTS := ["договорить", "удержать слово", "разорвать нить"]
 const ARRIVE_DIST := 12.0
 ## Если Евфросиния ближе — сход у храма собирается под короткое затемнение.
 const GATHER_HIDE_DIST := 30.0
@@ -75,8 +100,18 @@ var _bark_cd := 0.0
 var _qte_state := ""
 var _qte_pressed := false
 var _qte_t := 0.0
+var _qte_hits := 0
+var _qte_sub_hits := 0
+var _qte_pull_px := 0.0
+var _qte_hold_ok := false
+var _qte_goal := 1
+var _qte_window := 3.0
+var _qte_hint := "договорить"
+var _qte_phrase_idx := 0
 var _glitch := 0.0
 var _rupture := 0.0
+var _break_lvl := 0.0
+var _pulse_tween: Tween
 var _waiting_who := ""   # "ulita" | "ksenya" | "ivas" — ждём, пока ребёнок сделает сам
 var _wait_left := 0.0
 var _talking_to := ""
@@ -114,7 +149,32 @@ func _ready() -> void:
 	npc("Stepan").arm_pose("r", "table", 0.0)
 	npc("Marylya").arm_pose("r", "table", 0.0)
 	npc("Marylya").arm_pose("l", "table", 0.0)
-	_run_intro()
+	var tree := get_tree()
+	var jump := int(tree.get_meta("euph_debug_jump", 0))
+	if jump != 0:
+		tree.remove_meta("euph_debug_jump")
+	if jump == 0:
+		_run_intro()
+		return
+	hud.fade_to(0.0, 0.0)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_play_loop("Ambience", "room", -22.0)
+	if jump == 1:
+		player.place(mpos("IvasCenter") + Vector3(-3, 0, 3), 0.0)
+		cam.snap()
+		flags["arrived"] = true
+		_run_arrive()
+	else:
+		_setup_school()
+		_run_speech()
+
+
+func _input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_1, KEY_2]:
+			get_viewport().set_input_as_handled()
+			get_tree().set_meta("euph_debug_jump", 1 if event.keycode == KEY_1 else 2)
+			get_tree().change_scene_to_file.call_deferred(scene_file_path)
 
 
 func _exit_tree() -> void:
@@ -182,6 +242,7 @@ func _seq_end() -> void:
 
 ## Одна реплика: печать по буквам + пауза по длине текста, клик/E/Space — дочитать быстрее.
 func _line(sp: String, text: String, extra := 0.0) -> void:
+	eu().set_speaking(sp == "eu")
 	_line_gen += 1
 	var gen := _line_gen
 	hud.show_line(sp, text)
@@ -197,6 +258,7 @@ func _line(sp: String, text: String, extra := 0.0) -> void:
 			break
 	_line_skip = false
 	if gen == _line_gen:
+		eu().set_speaking(false)
 		hud.hide_line()
 
 
@@ -239,13 +301,51 @@ func _met_count() -> int:
 	return n
 
 
-## Все три дела сделаны и с каждым жителем поговорили.
+## Для продолжения достаточно трёх основных дел.
 func _village_done() -> bool:
-	return _pois_done() == 3 and _met_count() == VILLAGERS_ALL.size()
+	return _pois_done() == 3
 
 
 # ================================================================ objective
+const QUEST_SPARKLE := preload("res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/effects/pickup_sparkle.tscn")
+
+func _refresh_quest_sparkles() -> void:
+	var active: Array[String] = []
+	match phase:
+		"village":
+			for row in [["Ulita", "poi_ulita", "talked_ulita", "SampleBoard"], ["Marylya", "poi_loom", "talked_marylya", "LoomCenter"], ["Ioann", "poi_build", "talked_ioann", "StakeB"]]:
+				if not flags.get(row[1], false):
+					active.append(row[3] if flags.get(row[2], false) else row[0])
+		"square":
+			for pair in [["Ivas", "heard_ivas"], ["Zhdan", "heard_zhdan"]]:
+				if not flags.get(pair[1], false):
+					active.append(pair[0])
+		"board":
+			active.append("Ivas" if flags.get("has_board", false) or flags.get("board_placed", false) else "Ulita")
+	var targets := actors.get_children()
+	targets.append_array([prop("SampleBoard"), mark("LoomCenter"), mark("StakeB")])
+	for actor in targets:
+		var marker := actor.get_node_or_null("QuestSparkle")
+		if String(actor.name) not in active:
+			if marker:
+				actor.remove_child(marker)
+				marker.queue_free()
+		elif not marker:
+			var fx := QUEST_SPARKLE.instantiate() as Node3D
+			fx.name = "QuestSparkle"
+			fx.scale = Vector3.ONE * 0.42
+			if actor.get_parent() == actors:
+				fx.position.y = float(actor.get("height")) - 0.07
+			elif actor == mark("StakeB"):
+				fx.position.y = 0.7
+			fx.get_node("Light").visible = false
+			fx.get_node("Twinkles").amount = 4
+			fx.get_node("Motes").amount = 3
+			actor.add_child(fx)
+
+
 func _update_objective() -> void:
+	_refresh_quest_sparkles()
 	if _finished:
 		hud.set_objective("")
 		return
@@ -258,7 +358,8 @@ func _update_objective() -> void:
 			var ok: String = "✓" if ThemeDB.fallback_font.has_char(0x2713) else "+"
 			t = O["village"]
 			for k in ["poi_ulita", "poi_loom", "poi_build"]:
-				t += "\n  %s  %s" % [ok if flags.get(k, false) else "·", O[k]]
+				if not flags.get(k, false):
+					t += "\n  ·  " + String(O[k])
 			var met := _met_count()
 			t += "\n  %s  %s (%d/%d)" % [ok if met == VILLAGERS_ALL.size() else "·", O["talk_all"], met, VILLAGERS_ALL.size()]
 		"temple":
@@ -298,7 +399,64 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.skip_title_card()
 			get_viewport().set_input_as_handled()
 		return
+	if _qte_state == "window" and not _qte_pressed:
+		var seq: Array = QTE_SEQUENCES[_qte_phrase_idx]
+		if _qte_hits < seq.size():
+			var step_cfg: Dictionary = seq[_qte_hits]
+			var mode := String(step_cfg.get("mode", "tap"))
+			var expected: int = int(step_cfg.get("key", KEY_E))
+			if mode == "hold_pull" and event is InputEventMouseMotion:
+				var m := event as InputEventMouseMotion
+				if _qte_hold_ok and m.relative.y > 0.0:
+					_qte_pull_px += m.relative.y
+					if _qte_pull_px >= QTE_PULL_TARGET:
+						get_viewport().set_input_as_handled()
+						_register_qte_hit()
+						return
+			if event is InputEventKey:
+				var k_qte := event as InputEventKey
+				if k_qte.pressed and not k_qte.echo:
+					var code := k_qte.physical_keycode
+					var matches := (code == expected or k_qte.keycode == expected)
+					if mode == "hold_pull":
+						if matches:
+							get_viewport().set_input_as_handled()
+							_qte_hold_ok = true
+							return
+						elif code in QTE_KEY_POOL or k_qte.keycode in QTE_KEY_POOL:
+							get_viewport().set_input_as_handled()
+							_register_qte_miss()
+							return
+					elif mode == "double":
+						if matches:
+							get_viewport().set_input_as_handled()
+							_qte_sub_hits += 1
+							if _qte_sub_hits >= 2:
+								_qte_sub_hits = 0
+								_register_qte_hit()
+							else:
+								hud.play_click()
+								hud.qte_hit()
+								cam.shake(0.18)
+								_play_one_shot(SND_WALL_CRACK, -11.0, 0.92)
+							return
+						elif code in QTE_KEY_POOL or k_qte.keycode in QTE_KEY_POOL:
+							get_viewport().set_input_as_handled()
+							_qte_sub_hits = 0
+							_register_qte_miss()
+							return
+					else:
+						if matches:
+							get_viewport().set_input_as_handled()
+							_register_qte_hit()
+							return
+						elif code in QTE_KEY_POOL or k_qte.keycode in QTE_KEY_POOL:
+							get_viewport().set_input_as_handled()
+							_register_qte_miss()
+							return
 	if not event.is_echo() and (event.is_action_pressed("ui_accept") or _is_action_key(event)):
+		if _qte_state == "window":
+			return
 		get_viewport().set_input_as_handled()
 		_on_action()
 		return
@@ -337,8 +495,7 @@ func _on_action() -> void:
 		return
 	if _qte_state != "":
 		if _qte_state == "window" and not _qte_pressed:
-			hud.play_click()
-			_qte_pressed = true
+			_register_qte_hit()
 		return
 	if hud.line_visible():
 		if hud.is_revealing():
@@ -367,7 +524,18 @@ func _process(delta: float) -> void:
 	_bark_cd = maxf(0.0, _bark_cd - delta)
 	if _qte_state == "window":
 		_qte_t += delta
-		hud.qte_show(clampf(_qte_t / QTE_WINDOW, 0, 1), Lines.PROMPTS["qte"])
+		var seq: Array = QTE_SEQUENCES[clampi(_qte_phrase_idx, 0, QTE_SEQUENCES.size() - 1)]
+		if _qte_hits < seq.size():
+			var st: Dictionary = seq[_qte_hits]
+			if String(st.get("mode", "tap")) == "hold_pull":
+				var exp_k: int = int(st.get("key", KEY_SPACE))
+				_qte_hold_ok = Input.is_physical_key_pressed(exp_k) or Input.is_key_pressed(exp_k)
+				if not _qte_hold_ok:
+					_qte_pull_px = maxf(0.0, _qte_pull_px - delta * 80.0)
+			else:
+				_qte_hold_ok = false
+		var charge := float(_qte_hits) / float(maxi(_qte_goal, 1))
+		hud.qte_show(clampf(_qte_t / _qte_window, 0.0, 1.0), _qte_hint, charge, _qte_ui_steps(_qte_phrase_idx), _qte_hits)
 	_update_audio(delta)
 	if _finished:
 		return
@@ -731,7 +899,6 @@ func _talk_lines(npc_name: String, lines: Array) -> void:
 	var n = npc(npc_name)
 	player.face_toward(n.global_position)
 	n.look_at_point(eu().head_top())
-	cam.focus_on(n.global_position + Vector3(0, 1.0, 0))
 	await say_lines(lines)
 	n.look_at_point(null)
 	_talking_to = ""
@@ -744,7 +911,6 @@ func _look(interact_id: String, key: String) -> void:
 	var it := get_node_or_null("Interact/I_" + interact_id) as Node3D
 	if it:
 		player.face_toward(it.global_position)
-		cam.focus_on(it.global_position, 0.35, 1.6)
 	await say(key)
 	_seq_end()
 
@@ -781,15 +947,17 @@ func _villager_talk(id: String) -> void:
 func _run_intro() -> void:
 	_seq_begin()
 	phase = "intro"
-	hud.fade_to(1.0, 0.0)
+	hud.fade_to(0.0, 0.0)
 	_play_loop("Ambience", "room", -22.0)
-	await hud.play_title_card()
-	hud.fade_to(0.0, 1.2)
-	await _wait(1.0)
-	await say("intro")
-	phase = "village"
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	phase = "village"
 	_seq_end()
+	if get_tree().root.has_node("ImmersionCut"):
+		await get_tree().root.get_node("ImmersionCut").tree_exited
+	hud.show_location_caption()
+	if phase != "village" or _busy:
+		return
+	await say("intro")
 
 
 # ======================================================= 1. писчая беседка
@@ -798,9 +966,7 @@ func _run_slide_board() -> void:
 	_progress()
 	flags["board_slid"] = true
 	var board := prop("SampleBoard")
-	await player.step_to(mpos("BoardPush"))
 	player.face_toward(board.global_position)
-	cam.focus_on(mpos("BoardSlid"), 0.4)
 	eu().arm_pose("r", "forward", 0.3)
 	await _wait(0.35)
 	_sfx("slide", -6.0)
@@ -812,7 +978,7 @@ func _run_slide_board() -> void:
 	eu().arm_pose("r", "down", 0.4)
 	var u = npc("Ulita")
 	u.look_at_point(target.global_position)
-	u.set_pose("bend", 0.5)
+	u.set_pose("sit", 0.5)
 	await _wait(0.6)
 	await say("wait_hint")
 	# Теперь игрок ждёт: ребёнок проведёт черту сам.
@@ -827,21 +993,18 @@ func _run_ulita_writes() -> void:
 	while _busy:
 		await _wait(0.2)
 	_seq_begin()
-	cam.focus_on(mpos("BoardSlid"), 0.4)
 	var u = npc("Ulita")
 	u.gesture("write")
 	_sfx("scratch", -8.0)
 	await _wait(0.6)
 	_sfx("scratch", -10.0)
-	var letter := prop("TabletLetter") as Label3D
-	create_tween().tween_property(letter, "modulate:a", 1.0, 1.0)
 	await _wait(1.1)
 	u.set_pose("sit", 0.5)
 	u.look_at_point(eu().head_top())
 	flags["poi_ulita"] = true
 	_progress()
 	await say("ulita_wrote")
-	u.look_at_point(prop("TabletLetter").global_position)
+	u.look_at_point(prop("SampleBoard").global_position)
 	u.set("idle_style", "fidget")
 	_seq_end()
 
@@ -853,7 +1016,6 @@ func _run_loom_call() -> void:
 	var m = npc("Marylya")
 	var k = npc("Ksenya")
 	player.face_toward(m.global_position)
-	cam.focus_on(mpos("LoomCenter"), 0.4)
 	m.look_at_point(eu().head_top())
 	var lines: Array = Lines.LINES["loom_call"]
 	await _line(lines[0][0], lines[0][1])
@@ -871,6 +1033,7 @@ func _run_loom_call() -> void:
 	await k.walk_to(mpos("LoomSeat"), 1.0)
 	k.face_toward(mpos("LoomCenter"), 0.3)
 	k.set_pose("sit", 0.4)
+	create_tween().tween_property(k, "global_position:y", mpos("LoomSeat").y, 0.4)
 	k.arm_pose("r", "table", 0.4)
 	k.look_at_point(mpos("LoomCenter") + Vector3(0, 0.8, 0))
 	await _wait(0.5)
@@ -886,7 +1049,6 @@ func _run_ksenya_weaves() -> void:
 	while _busy:
 		await _wait(0.2)
 	_seq_begin()
-	cam.focus_on(mpos("LoomCenter"), 0.4)
 	var k = npc("Ksenya")
 	var m = npc("Marylya")
 	k.gesture("write")
@@ -928,9 +1090,7 @@ func _run_ioann_asks() -> void:
 func _run_pull_rope() -> void:
 	_seq_begin()
 	_progress()
-	await player.step_to(mpos("StakeSpot"))
 	player.face_toward(mpos("StakeA"))
-	cam.focus_on(mpos("RopeMid"), 0.5)
 	eu().set_pose("crouch", 0.5)
 	eu().arm_pose("r", "forward", 0.4)
 	await _wait(0.6)
@@ -951,9 +1111,7 @@ func _run_pull_rope() -> void:
 	await say("rope_done")
 	io.look_at_point(null)
 	_seq_end()
-	# Возвращается к своим чертежам.
-	await io.walk_path([mpos("IoannPath"), _home["Ioann"][0]], 1.3)
-	io.rotation.y = _home["Ioann"][1]
+	io.face_toward(mpos("StakeB"))
 
 
 # ======================================================= 4. к храму
@@ -969,13 +1127,6 @@ func _delayed_to_temple() -> void:
 func _run_to_temple() -> void:
 	_seq_begin()
 	await say("all_done")
-	var near: bool = player.global_position.distance_to(mpos("IvasCenter")) < GATHER_HIDE_DIST
-	if near:
-		hud.fade_to(1.0, 0.35)
-		await _wait(0.4)
-	_gather_crowd()
-	if near:
-		hud.fade_to(0.0, 0.5)
 	phase = "temple"
 	_seq_end()
 
@@ -985,11 +1136,11 @@ func _run_arrive() -> void:
 	_seq_begin()
 	_progress()
 	phase = "square"
+	_gather_crowd()
 	var center := mpos("IvasCenter")
 	_sfx3d("shout", center + Vector3(0, 1.6, 0), 10.0)
 	_sfx("shout", -14.0)
 	player.face_toward(center)
-	cam.focus_on(center, 0.0, 1.5)
 	_play_loop("Crowd", "crowd", -30.0)
 	_fade_player("Crowd", -4.0, 3.0)
 	await _line("torg", Lines.LINES["shout"][0][1])
@@ -1027,20 +1178,13 @@ func _gather_crowd() -> void:
 
 # ================================================================ 5. торг
 func _run_beside() -> void:
+	var center := mpos("IvasCenter")
 	_seq_begin()
 	_progress()
 	flags["beside"] = true
-	var center := mpos("IvasCenter")
-	await player.step_to(mpos("BesideSpot"), 1.8)
 	player.face_toward(npc("Zhdan").global_position)
-	cam.focus_on(npc("Zhdan").global_position + Vector3(0, 1, 0), 0.5)
-	# Круг расступается: шаг назад, взгляды на Евфросинию.
 	for n in CIRCLE:
 		var p = npc(n)
-		var away: Vector3 = p.global_position - center
-		away.y = 0
-		var tw := create_tween()
-		tw.tween_property(p, "global_position", p.global_position + away.normalized() * 0.45, 0.6).set_trans(Tween.TRANS_SINE)
 		p.look_at_point(eu().head_top())
 	npc("Zhdan").arm_pose("r", "down", 0.5)
 	npc("Gordey").arm_pose("r", "forward", 0.6)
@@ -1059,10 +1203,8 @@ func _run_kneel() -> void:
 	_progress()
 	flags["heard_ivas"] = true
 	var b = npc("Ivas")
-	await player.step_to(mpos("KneelSpot"))
 	player.face_toward(b.global_position)
-	cam.focus_on(b.global_position + Vector3(0, 0.6, 0), 0.6)
-	eu().set_pose("crouch", 0.5)
+	eu().set_pose("kneel_idle", 0.5)
 	b.gesture("flinch")
 	await _wait(1.0)
 	b.look_at_point(eu().head_top())
@@ -1082,12 +1224,11 @@ func _run_kneel() -> void:
 
 
 func _run_convince() -> void:
+	var center := mpos("IvasCenter")
 	_seq_begin()
 	_progress()
-	var center := mpos("IvasCenter")
-	await player.step_to(mpos("BesideSpot"))
-	player.face_toward(npc("Zhdan").global_position)
-	cam.focus_on(center + Vector3(0, 1.0, 0), 0.6)
+	var toward_crowd: Vector3 = npc("Zhdan").global_position - player.global_position
+	player.face_toward(player.global_position + toward_crowd.rotated(Vector3.UP, deg_to_rad(30.0)))
 	var lines: Array = Lines.LINES["speak_people"]
 	var z = npc("Zhdan")
 	var g = npc("Gordey")
@@ -1097,7 +1238,6 @@ func _run_convince() -> void:
 		npc(n).look_at_point(eu().head_top())
 	await _line(lines[0][0], lines[0][1])
 	g.arm_pose("r", "down", 0.6)
-	g.walk_to(g.global_position + (g.global_position - center).normalized() * 0.6, 0.8)
 	await _line(lines[1][0], lines[1][1])
 	z.look_at_point(npc("Ivas").head_top())
 	await _line(lines[2][0], lines[2][1])
@@ -1111,8 +1251,6 @@ func _run_convince() -> void:
 	# Ждан берёт хлеб, ломает и отдаёт половину.
 	var ivas = npc("Ivas")
 	var bread := prop("Bread")
-	cam.focus_on(center + Vector3(0, 0.8, 0), 0.6)
-	z.walk_to(center + (z.global_position - center).normalized() * 0.75, 0.8)
 	await _wait(0.8)
 	z.hold_prop(bread, Vector3(0, 0.02, -0.05))
 	z.arm_pose("r", "forward", 0.3)
@@ -1130,7 +1268,6 @@ func _run_convince() -> void:
 	z.arm_pose("r", "down", 0.4)
 	ivas.gesture("nod")
 	flags["convinced"] = true
-	ivas.set_pose("stand", 0.5)
 	ivas.look_at_point(eu().head_top())
 	await _line(Lines.LINES["crowd_after"][1][0], Lines.LINES["crowd_after"][1][1])
 	eu().gesture("beckon")
@@ -1165,7 +1302,7 @@ func _ivas_to_bench() -> void:
 	b.set("idle_style", "still")
 	b.global_position = mpos("IvasBench")
 	b.rotation.y = mark("IvasBench").rotation.y
-	b.set_pose("sit", 0.0)
+	b.set_pose("kneel", 0.0)
 	flags["ivas_at_bench"] = true
 
 
@@ -1176,7 +1313,6 @@ func _run_take_board() -> void:
 	var u = npc("Ulita")
 	player.face_toward(u.global_position)
 	u.face_toward(player.global_position)
-	cam.focus_on(u.global_position + Vector3(0, 0.8, 0), 0.4)
 	u.look_at_point(eu().head_top())
 	u.arm_pose("r", "offer", 0.4)
 	await say("ulita_bring")
@@ -1193,9 +1329,7 @@ func _run_place_board() -> void:
 	_seq_begin()
 	_progress()
 	var b = npc("Ivas")
-	await player.step_to(mpos("IvasBenchSpot"))
 	player.face_toward(b.global_position)
-	cam.focus_on(b.global_position + Vector3(0, 0.5, 0), 0.5)
 	var board := prop("SampleBoard")
 	var top := mark("IvasBoardTop")
 	var gxf := board.global_transform
@@ -1228,7 +1362,6 @@ func _run_ivas_writes() -> void:
 		await _wait(0.2)
 	_seq_begin()
 	var b = npc("Ivas")
-	cam.focus_on(mpos("IvasBoardTop"), 0.5)
 	b.look_at_point(eu().head_top())
 	await _wait(0.8)
 	b.look_at_point(mpos("IvasBoardTop"))
@@ -1332,7 +1465,6 @@ func _run_works() -> void:
 	_progress()
 	flags["saw_works"] = true
 	player.face_toward(mpos("WorksBoard"))
-	cam.focus_on(mpos("WorksBoard"), 0.3, 1.8)
 	await _wait(0.6)
 	await say("works")
 	_seq_end()
@@ -1343,9 +1475,7 @@ func _run_speech() -> void:
 	_progress()
 	phase = "speech"
 	_update_objective()
-	await player.step_to(mpos("SpeechSpot"))
 	player.face_toward(mpos("S_Kid2"))
-	cam.focus_on(mpos("KidsCenter"), 0.5)
 	for n in ["Ulita", "Ivas", "Ksenya", "Zhdan", "Marylya", "Ioann", "Fekla", "Kid2", "Kid3"]:
 		npc(n).look_at_point(eu().head_top())
 	await say("speech_hush")
@@ -1372,7 +1502,6 @@ func _speech_phrase(i: int) -> void:
 		_:
 			target_pos = mpos("KidsCenter")
 	player.face_toward(target_pos, 0.5)
-	cam.focus_on(target_pos + Vector3(0, 0.9, 0), 0.55, 1.8)
 	await _wait(0.7)
 	var cue: Array = ph["cue"]
 	if addr == "ivas":
@@ -1386,13 +1515,15 @@ func _speech_phrase(i: int) -> void:
 		# Первая половина звучит сама.
 		_qte_state = "typing"
 		_line_gen += 1
-		hud.show_line("eu", first, "Договорить")
+		hud.show_line("eu", first, "")
 		hud.set_line_text(first, 0)
+		eu().set_speaking(true)
 		hud.start_typing_sound()
 		for c in first.length() + 1:
 			hud.set_line_text(first, c)
 			await _wait(0.045)
 		hud.stop_typing_sound()
+		eu().set_speaking(false)
 		_qte_state = "pre"
 		await _wait(0.55)
 		# Окно: пауза, знак, колокольчик, золотой цвет строки, гул стихает.
@@ -1400,21 +1531,37 @@ func _speech_phrase(i: int) -> void:
 		_sfx("bell", -10.0)
 		_fade_player("Hum", -34.0, 0.3)
 		_qte_t = 0.0
+		_qte_hits = 0
+		_qte_sub_hits = 0
+		_qte_pull_px = 0.0
+		_qte_hold_ok = false
+		_qte_phrase_idx = i
+		var seq: Array = QTE_SEQUENCES[i]
+		_qte_goal = seq.size()
+		_qte_window = float(QTE_WINDOWS[i])
+		_qte_hint = String(QTE_HINTS[i])
 		_qte_pressed = false
+		if DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		_qte_state = "window"
-		while _qte_t < QTE_WINDOW and not _qte_pressed:
+		hud.qte_show(0.0, _qte_hint, 0.0, _qte_ui_steps(i), 0)
+		var base_glitch: float = [0.12, 0.20, 0.31][i]
+		_set_glitch(base_glitch, 0.0, [0.12, 0.34, 0.58][i])
+		while _qte_t < _qte_window and not _qte_pressed:
 			await _wait(0.02)
 		if _qte_pressed:
 			_qte_state = "done"
 			hud.qte_hide(true)
-			_sfx("bell", -16.0, 1.5)
+			_sfx("bell", -16.0, 1.45 + i * 0.12)
 			var second := String(ph["second"])
 			var full := first + " " + second
+			eu().set_speaking(true)
 			hud.start_typing_sound()
 			for c in range(first.length() + 1, full.length() + 1):
 				hud.set_line_text(full, c)
 				await _wait(0.04)
 			hud.stop_typing_sound()
+			eu().set_speaking(false)
 			hud.set_line_text(full, -1)
 			_after_phrase(i)
 			await _wait(2.4 + second.length() * 0.03)
@@ -1423,6 +1570,7 @@ func _speech_phrase(i: int) -> void:
 			return
 		# Пропуск — мягкий повтор той же мысли.
 		_qte_state = "retry"
+		_set_glitch(i * 0.05, 0.0, i * 0.16)
 		hud.qte_hide(false)
 		hud.show_line("", Lines.SPEECH_RETRY_NOTE)
 		_fade_player("Hum", -26.0, 0.8)
@@ -1430,11 +1578,67 @@ func _speech_phrase(i: int) -> void:
 		attempt += 1
 
 
+func _qte_ui_steps(phrase_idx: int) -> Array:
+	var seq: Array = QTE_SEQUENCES[clampi(phrase_idx, 0, QTE_SEQUENCES.size() - 1)]
+	var steps: Array = []
+	for idx in seq.size():
+		var item: Dictionary = seq[idx]
+		var mode := String(item.get("mode", "tap"))
+		var sub := 0.0
+		var held := false
+		if idx == _qte_hits:
+			if mode == "double":
+				sub = float(_qte_sub_hits) * 0.5
+			elif mode == "hold_pull":
+				sub = clampf(_qte_pull_px / QTE_PULL_TARGET, 0.0, 1.0)
+				held = _qte_hold_ok
+		steps.append({
+			"label": String(item.get("label", "E")),
+			"mode": mode,
+			"sub": sub,
+			"held": held,
+		})
+	return steps
+
+
+func _register_qte_hit() -> void:
+	if _qte_hits >= _qte_goal:
+		return
+	_qte_hits += 1
+	_qte_sub_hits = 0
+	_qte_pull_px = 0.0
+	_qte_hold_ok = false
+	hud.play_click()
+	hud.qte_hit()
+	var step := float(_qte_hits) / float(maxi(_qte_goal, 1))
+	var base_break: float = [0.12, 0.34, 0.58][_qte_phrase_idx]
+	var gain: float = [0.14, 0.22, 0.26][_qte_phrase_idx]
+	var next_break := clampf(base_break + step * gain, 0.0, 0.90)
+	var base_int: float = [0.12, 0.20, 0.31][_qte_phrase_idx]
+	var next_intensity := clampf(base_int + step * 0.14, 0.0, 0.48)
+	_set_glitch(next_intensity, 0.0, next_break)
+	_pulse_glitch(0.82 + 0.18 * step, 0.30)
+	cam.shake(0.30 + float(_qte_hits) * 0.12)
+	_play_one_shot(SND_WALL_CRACK, -9.0 + float(_qte_hits) * 1.2, 0.95 + float(_qte_hits) * 0.08)
+	_sfx("bell", -18.0, 1.2 + float(_qte_hits) * 0.10)
+	if _qte_hits >= _qte_goal:
+		_qte_pressed = true
+
+
+func _register_qte_miss() -> void:
+	hud.qte_miss()
+	_qte_t += 0.22
+	cam.shake(0.22)
+	_play_one_shot(SND_WALL_CRACK, -10.0, 0.62)
+
+
 func _after_phrase(i: int) -> void:
-	_set_glitch([0.12, 0.24, 0.38][i], 0.0)
-	hud.set("nit_sync", [91.4, 83.7, 74.2][i])
-	_sfx("glitch", -18.0 + i * 3.0)
-	cam.shake(0.25 + i * 0.15)
+	_set_glitch([0.10, 0.18, 0.29][i], 0.0, [0.24, 0.52, 0.80][i])
+	_pulse_glitch(1.0, 0.42)
+	hud.set("nit_sync", [88.4, 69.2, 41.8][i])
+	_sfx("glitch", -16.0 + i * 2.5)
+	_play_one_shot(SND_WALL_CRACK, -6.0, 0.88)
+	cam.shake(0.45 + i * 0.2)
 	for wall in find_children("NitWall*", "", true, false):
 		if wall.has_method("set_strength"):
 			wall.call("set_strength", 0.62 + 0.15 * (i + 1))
@@ -1454,16 +1658,53 @@ func _run_rupture() -> void:
 	cam.set("input_enabled", false)
 	hud.clear_prompt()
 	hud.set_objective("")
-	await _wait(1.2)
-	_sfx("rupture", -4.0)
-	_fade_player("Hum", -12.0, 1.5)
+	hud.set("nit_alert", "НИТЬ ПАМЯТИ · СБОЙ МАТРИЦЫ")
+
+	# Фаза 1 (0..1.4с): напряжение, сбой синхронизации, фигуры начинают мигать в ASCII, камера ближе.
+	for wall in find_children("NitWall*", "", true, false):
+		if wall.has_method("set_strength"):
+			wall.call("set_strength", 1.15)
+	var cam_tw := create_tween().set_parallel(true)
+	cam_tw.tween_property(cam, "distance", 2.25, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	cam_tw.tween_property(cam, "fov", 63.0, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_fade_player("Hum", -14.0, 1.8)
+	var hum_p := audio.get_node_or_null("Hum") as AudioStreamPlayer
+	if hum_p:
+		create_tween().tween_property(hum_p, "pitch_scale", 1.38, 4.0)
+
+	for step_i in 3:
+		_play_one_shot(SND_WALL_BEEP, -12.0 + step_i * 2.0, 1.08 + step_i * 0.14)
+		_pulse_glitch(0.75 + step_i * 0.1, 0.28)
+		cam.shake(0.35 + step_i * 0.15)
+		hud.set("nit_sync", [31.5, 14.2, 0.0][step_i])
+		await _wait(0.45 - step_i * 0.08)
+
+	# Фаза 2 (1.4..4.0с): разрывы матрицы и силуэты распадаются в белорусский ASCII-поток и сандевистан.
+	hud.set("nit_alert", "РАЗРЫВ НИТИ · РАСПАД ПОТОКА")
+	_sfx("rupture", -5.0)
+	var shatter_p := _play_one_shot(SND_WALL_SHATTER, -7.0, 1.0)
+	var wind_p := _play_one_shot(SND_WALL_WIND, -10.0, 1.0, 35.0)
 	var tw := create_tween()
-	tw.tween_method(func(v: float) -> void: _set_glitch(maxf(_glitch, v), v), 0.0, 1.0, 2.4)
+	tw.tween_method(func(v: float) -> void: _set_glitch(lerpf(0.29, 0.88, v), v * 0.72, lerpf(0.80, 0.98, v)), 0.0, 1.0, 2.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	for hit_i in 5:
+		_pulse_glitch(0.95, 0.34)
+		_play_one_shot(SND_WALL_CRACK if hit_i % 2 == 0 else SND_WALL_BEEP, -9.0, 1.15 + hit_i * 0.08)
+		cam.shake(0.75 + hit_i * 0.16)
+		await _wait(0.50)
+
+	# Фаза 3 (4.0..5.2с): финальный пролом и вспышка в титр.
+	var tw_end := create_tween()
+	tw_end.tween_method(func(v: float) -> void: _set_glitch(lerpf(0.88, 1.0, v), lerpf(0.72, 1.0, v), 1.0), 0.0, 1.0, 1.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	cam.shake(1.5)
-	await _wait(2.5)
+	if shatter_p:
+		create_tween().tween_property(shatter_p, "volume_db", -38.0, 1.0)
+	if wind_p:
+		create_tween().tween_property(wind_p, "volume_db", -38.0, 1.0)
+	await _wait(1.25)
+
 	for p in _all_players():
 		p.stop()
-	_set_glitch(0.0, 0.0)
+	_set_glitch(1.0, 1.0, 1.0)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.show_final(Lines.CARDS["end_title"], Lines.CARDS["end_sub"])
@@ -1475,18 +1716,7 @@ func _run_rupture() -> void:
 
 # ==================================================================== audio
 func _make_sounds() -> void:
-	_streams["room"] = Bank.room_tone()
-	_streams["slide"] = Bank.wood_slide()
-	_streams["scratch"] = Bank.scratch()
-	_streams["crowd"] = Bank.murmur(false)
-	_streams["kids"] = Bank.murmur(true)
-	_streams["shout"] = Bank.shout()
-	_streams["bell"] = Bank.bell()
-	_streams["glitch"] = Bank.glitch()
-	_streams["rupture"] = Bank.rupture()
-	_streams["whoosh"] = Bank.whoosh()
-	_streams["hum"] = Bank.hum()
-	_streams["birds"] = [Bank.bird_chirp(1), Bank.bird_chirp(2), Bank.bird_chirp(3)]
+	_streams = VILLAGE_SOUNDS.get_meta("streams").duplicate()
 	for k in sound_overrides:
 		if sound_overrides[k] is AudioStream:
 			_streams[k] = sound_overrides[k]
@@ -1548,11 +1778,35 @@ func _update_audio(delta: float) -> void:
 			b.play()
 
 
+func _play_one_shot(stream: AudioStream, db := -8.0, pitch := 1.0, from_sec := 0.0) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = db
+	p.pitch_scale = pitch
+	audio.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play(from_sec)
+	return p
+
+
 # =================================================================== glitch
-func _set_glitch(intensity: float, rupture: float) -> void:
+func _set_glitch(intensity: float, rupture: float, break_lvl := -1.0) -> void:
 	_glitch = intensity
 	_rupture = rupture
+	if break_lvl >= 0.0:
+		_break_lvl = break_lvl
 	var m := glitch_rect.material as ShaderMaterial
 	m.set_shader_parameter("intensity", intensity)
 	m.set_shader_parameter("rupture", rupture)
-	glitch_rect.visible = intensity > 0.001 or rupture > 0.001
+	m.set_shader_parameter("break_lvl", _break_lvl)
+	glitch_rect.visible = intensity > 0.001 or rupture > 0.001 or _break_lvl > 0.001
+
+
+func _pulse_glitch(strength := 1.0, dur := 0.32) -> void:
+	var m := glitch_rect.material as ShaderMaterial
+	if _pulse_tween:
+		_pulse_tween.kill()
+	m.set_shader_parameter("pulse", strength)
+	glitch_rect.visible = true
+	_pulse_tween = create_tween()
+	_pulse_tween.tween_property(m, "shader_parameter/pulse", 0.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

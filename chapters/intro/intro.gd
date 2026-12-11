@@ -36,7 +36,7 @@ const LINES := [
 	["Учёный", "Показатели в норме. Погружение начинается."],
 	["НИТЬ", "Связь установлена. Точка входа неизвестна."],
 ]
-const NEXT_CHAPTER := "res://chapters/euphrosyne/euphrosyne.tscn"
+const NEXT_CHAPTER := preload("res://chapters/euphrosyne/euphrosyne.tscn")
 const POSE_SOURCES := [
 	preload("res://Artemiy/Doctor/animations/Male Standing Pose (1).fbx"),
 	preload("res://Artemiy/Doctor/animations/Male Standing Pose (2).fbx"),
@@ -137,6 +137,8 @@ var ekg_player: AudioStreamPlayer
 var type_player: AudioStreamPlayer
 var click_player: AudioStreamPlayer
 var glitch_tiny_player: AudioStreamPlayer
+
+@onready var immersion_cut: CanvasLayer = $ImmersionCut
 
 func _ready() -> void:
 	_setup_audio()
@@ -399,7 +401,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			title_tween.kill()
 		_finish_title_card()
 		get_viewport().set_input_as_handled()
-	elif not $HUD/Panel/Action.disabled and not $MemoryCut.visible and not $ImmersionCut.visible:
+	elif not $HUD/Panel/Action.disabled and not $MemoryCut.visible and not immersion_cut.visible:
 		_advance()
 		get_viewport().set_input_as_handled()
 
@@ -574,7 +576,7 @@ func _stop_typing_sound() -> void:
 
 
 func _update_audio(delta: float) -> void:
-	var in_cut: bool = $MemoryCut.visible or $ImmersionCut.visible
+	var in_cut: bool = $MemoryCut.visible or immersion_cut.visible
 	var room_target := 4.0 if (not in_cut and not title_playing and not $HUD/Broadcast.visible) else -45.0
 	var hum_target := -20.5 if (not in_cut and $HUD/Broadcast.visible) else (-31.5 if (not in_cut and title_playing) else -45.0)
 	room_player.volume_db = lerpf(room_player.volume_db, room_target, 1.0 - exp(-5.0 * delta))
@@ -627,7 +629,7 @@ func _update_vitals(delta: float) -> void:
 	if pulse_phase >= 1.0:
 		pulse_phase -= floorf(pulse_phase)
 		pulse_flash = 1.0
-		if not $MemoryCut.visible and not $ImmersionCut.visible:
+		if not $MemoryCut.visible and not immersion_cut.visible:
 			var is_alert: bool = _is_niti_beat()
 			ekg_player.pitch_scale = 1.14 if is_alert else 1.0
 			ekg_player.volume_db = -13.5 if is_alert else -18.5
@@ -651,7 +653,7 @@ func _update_broadcast(delta: float) -> void:
 		ticker_label.position.x = -ticker_scroll
 
 func _advance() -> void:
-	if $MemoryCut.visible or $ImmersionCut.visible:
+	if $MemoryCut.visible or immersion_cut.visible:
 		return
 	click_player.play()
 	if $HUD/Panel/Line.visible_ratio < 1.0:
@@ -679,9 +681,16 @@ func _advance() -> void:
 	_stop_typing_sound()
 	target_sedation = 1.45
 	target_warmth = 0.35
+	if get_tree().current_scene == self:
+		var cut = $ImmersionCut
+		var tree := get_tree()
+		cut.reparent(tree.root)
+		cut.layer = 120
+		cut.play_immersion(func():
+			chapter_finished.emit()
+			tree.change_scene_to_packed(NEXT_CHAPTER)
+		)
+		return
 	await $ImmersionCut.play_immersion()
 	chapter_finished.emit()
-	if get_tree().current_scene == self and ResourceLoader.exists(NEXT_CHAPTER):
-		get_tree().change_scene_to_file.call_deferred(NEXT_CHAPTER)
-		return
 	$HUD/Panel/Action.text = "Повторить сцену"
