@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dd7h38qevcha8"
+path="res://.godot/imported/Grass_Wispy_Tall.obj-5766a149a99b7880f2efec01e0295ecf.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Grass_Wispy_Tall.obj-5766a149a99b7880f2efec01e0295ecf.mesh"]
+
+source_file="res://Artemiy/Nature/OBJ/Grass_Wispy_Tall.obj"
+dest_files=["res://.godot/imported/Grass_Wispy_Tall.obj-5766a149a99b7880f2efec01e0295ecf.mesh", "res://.godot/imported/Grass_Wispy_Tall.obj-5766a149a99b7880f2efec01e0295ecf.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,6 +1,6 @@
 [gd_resource type="Environment" format=3 uid="uid://d4fh3dqjwl70a"]
 
-[ext_resource type="Material" path="res://addons/stylized_skies/presets/dawn_golden_sunrise.tres" id="1_preset"]
+[ext_resource type="Material" uid="uid://4b378c2c64if" path="res://addons/stylized_skies/presets/dawn_golden_sunrise.tres" id="1_preset"]
 
 [sub_resource type="Sky" id="Sky_1"]
 sky_material = ExtResource("1_preset")

@@ -1,0 +1,615 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.31, 0.29, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = SubResource("mat0")
+size = Vector3(30, 0.4, 35)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(30, 0.4, 35)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.48, 0.43, 0.38, 1)
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = SubResource("mat1")
+size = Vector3(0.3, 3.2, 8)
+
+[sub_resource type="BoxShape3D" id="shape1"]
+size = Vector3(0.3, 3.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.48, 0.43, 0.38, 1)
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = SubResource("mat2")
+size = Vector3(0.3, 3.2, 8)
+
+[sub_resource type="BoxShape3D" id="shape2"]
+size = Vector3(0.3, 3.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.48, 0.43, 0.38, 1)
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = SubResource("mat3")
+size = Vector3(6, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape3"]
+size = Vector3(6, 3.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.48, 0.43, 0.38, 1)
+
+[sub_resource type="BoxMesh" id="mesh4"]
+material = SubResource("mat4")
+size = Vector3(2, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape4"]
+size = Vector3(2, 3.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.48, 0.43, 0.38, 1)
+
+[sub_resource type="BoxMesh" id="mesh5"]
+material = SubResource("mat5")
+size = Vector3(2, 3.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape5"]
+size = Vector3(2, 3.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.48, 0.43, 0.38, 1)
+
+[sub_resource type="BoxMesh" id="mesh6"]
+material = SubResource("mat6")
+size = Vector3(2, 0.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape6"]
+size = Vector3(2, 0.8, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.3, 0.21, 0.14, 1)
+
+[sub_resource type="BoxMesh" id="mesh7"]
+material = SubResource("mat7")
+size = Vector3(2, 1, 1)
+
+[sub_resource type="BoxShape3D" id="shape7"]
+size = Vector3(2, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.87, 0.84, 0.72, 1)
+
+[sub_resource type="BoxMesh" id="mesh8"]
+material = SubResource("mat8")
+size = Vector3(0.7, 0.04, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.37, 0.36, 0.33, 1)
+
+[sub_resource type="BoxMesh" id="mesh9"]
+material = SubResource("mat9")
+size = Vector3(1, 4, 18)
+
+[sub_resource type="BoxShape3D" id="shape9"]
+size = Vector3(1, 4, 18)
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.39, 0.36, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="mesh10"]
+material = SubResource("mat10")
+size = Vector3(1, 4, 18)
+
+[sub_resource type="BoxShape3D" id="shape10"]
+size = Vector3(1, 4, 18)
+
+[sub_resource type="StandardMaterial3D" id="mat11"]
+albedo_color = Color(0.36, 0.34, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="mesh11"]
+material = SubResource("mat11")
+size = Vector3(7, 4, 1)
+
+[sub_resource type="BoxShape3D" id="shape11"]
+size = Vector3(7, 4, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat12"]
+albedo_color = Color(0.36, 0.34, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="mesh12"]
+material = SubResource("mat12")
+size = Vector3(7, 4, 1)
+
+[sub_resource type="BoxShape3D" id="shape12"]
+size = Vector3(7, 4, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat13"]
+albedo_color = Color(0.36, 0.34, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="mesh13"]
+material = SubResource("mat13")
+size = Vector3(4, 1.2, 1)
+
+[sub_resource type="BoxShape3D" id="shape13"]
+size = Vector3(4, 1.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat14"]
+albedo_color = Color(0.29, 0.28, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh14"]
+material = SubResource("mat14")
+size = Vector3(4, 1.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="shape14"]
+size = Vector3(4, 1.6, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="mat15"]
+albedo_color = Color(0.25, 0.23, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="mesh15"]
+material = SubResource("mat15")
+size = Vector3(2.8, 2, 2)
+
+[sub_resource type="BoxShape3D" id="shape15"]
+size = Vector3(2.8, 2, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat16"]
+albedo_color = Color(0.22, 0.22, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="mesh16"]
+material = SubResource("mat16")
+size = Vector3(6, 0.4, 6)
+
+[sub_resource type="BoxShape3D" id="shape16"]
+size = Vector3(6, 0.4, 6)
+
+[sub_resource type="StandardMaterial3D" id="mat17"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh17"]
+material = SubResource("mat17")
+size = Vector3(0.3, 3, 6)
+
+[sub_resource type="BoxShape3D" id="shape17"]
+size = Vector3(0.3, 3, 6)
+
+[sub_resource type="StandardMaterial3D" id="mat18"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh18"]
+material = SubResource("mat18")
+size = Vector3(0.3, 3, 6)
+
+[sub_resource type="BoxShape3D" id="shape18"]
+size = Vector3(0.3, 3, 6)
+
+[sub_resource type="StandardMaterial3D" id="mat19"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh19"]
+material = SubResource("mat19")
+size = Vector3(6, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape19"]
+size = Vector3(6, 3, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat20"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh20"]
+material = SubResource("mat20")
+size = Vector3(6, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape20"]
+size = Vector3(6, 3, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat21"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh21"]
+material = SubResource("mat21")
+size = Vector3(6, 0.2, 6)
+
+[sub_resource type="BoxShape3D" id="shape21"]
+size = Vector3(6, 0.2, 6)
+
+[sub_resource type="StandardMaterial3D" id="mat22"]
+albedo_color = Color(0.21, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh22"]
+material = SubResource("mat22")
+size = Vector3(3, 4, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat23"]
+albedo_color = Color(0.21, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh23"]
+material = SubResource("mat23")
+size = Vector3(3, 6, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat24"]
+albedo_color = Color(0.21, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh24"]
+material = SubResource("mat24")
+size = Vector3(3, 8, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat25"]
+albedo_color = Color(0.21, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh25"]
+material = SubResource("mat25")
+size = Vector3(3, 4, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat26"]
+albedo_color = Color(0.21, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh26"]
+material = SubResource("mat26")
+size = Vector3(3, 6, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat27"]
+albedo_color = Color(0.21, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh27"]
+material = SubResource("mat27")
+size = Vector3(3, 8, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat28"]
+albedo_color = Color(0.21, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh28"]
+material = SubResource("mat28")
+size = Vector3(3, 4, 2)
+
+[sub_resource type="StandardMaterial3D" id="matWestReturn"]
+albedo_color = Color(0.37, 0.35, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="meshWestReturn"]
+material = SubResource("matWestReturn")
+size = Vector3(1, 4, 5)
+
+[sub_resource type="BoxShape3D" id="shapeWestReturn"]
+size = Vector3(1, 4, 5)
+
+[sub_resource type="StandardMaterial3D" id="matEastReturn"]
+albedo_color = Color(0.37, 0.35, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="meshEastReturn"]
+material = SubResource("matEastReturn")
+size = Vector3(1, 4, 5)
+
+[sub_resource type="BoxShape3D" id="shapeEastReturn"]
+size = Vector3(1, 4, 5)
+
+[sub_resource type="StandardMaterial3D" id="matSouthWest"]
+albedo_color = Color(0.37, 0.35, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="meshSouthWest"]
+material = SubResource("matSouthWest")
+size = Vector3(6, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="shapeSouthWest"]
+size = Vector3(6, 4, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="matSouthEast"]
+albedo_color = Color(0.37, 0.35, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="meshSouthEast"]
+material = SubResource("matSouthEast")
+size = Vector3(6, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="shapeSouthEast"]
+size = Vector3(6, 4, 0.4)
+
+[node name="VeraEnvironment" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, 0)
+
+[node name="Visual" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("mesh0")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("shape0")
+
+[node name="ApartmentLeft" type="StaticBody3D" parent="."]
+position = Vector3(-3, 1.6, 5)
+
+[node name="Visual" type="MeshInstance3D" parent="ApartmentLeft"]
+mesh = SubResource("mesh1")
+
+[node name="Collision" type="CollisionShape3D" parent="ApartmentLeft"]
+shape = SubResource("shape1")
+
+[node name="ApartmentRight" type="StaticBody3D" parent="."]
+position = Vector3(3, 1.6, 5)
+
+[node name="Visual" type="MeshInstance3D" parent="ApartmentRight"]
+mesh = SubResource("mesh2")
+
+[node name="Collision" type="CollisionShape3D" parent="ApartmentRight"]
+shape = SubResource("shape2")
+
+[node name="ApartmentBack" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.6, 9)
+
+[node name="Visual" type="MeshInstance3D" parent="ApartmentBack"]
+mesh = SubResource("mesh3")
+
+[node name="Collision" type="CollisionShape3D" parent="ApartmentBack"]
+shape = SubResource("shape3")
+
+[node name="DoorLeft" type="StaticBody3D" parent="."]
+position = Vector3(-2, 1.6, 1)
+
+[node name="Visual" type="MeshInstance3D" parent="DoorLeft"]
+mesh = SubResource("mesh4")
+
+[node name="Collision" type="CollisionShape3D" parent="DoorLeft"]
+shape = SubResource("shape4")
+
+[node name="DoorRight" type="StaticBody3D" parent="."]
+position = Vector3(2, 1.6, 1)
+
+[node name="Visual" type="MeshInstance3D" parent="DoorRight"]
+mesh = SubResource("mesh5")
+
+[node name="Collision" type="CollisionShape3D" parent="DoorRight"]
+shape = SubResource("shape5")
+
+[node name="DoorLintel" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.8, 1)
+
+[node name="Visual" type="MeshInstance3D" parent="DoorLintel"]
+mesh = SubResource("mesh6")
+
+[node name="Collision" type="CollisionShape3D" parent="DoorLintel"]
+shape = SubResource("shape6")
+
+[node name="Desk" type="StaticBody3D" parent="."]
+position = Vector3(-1.5, 0.5, 7)
+
+[node name="Visual" type="MeshInstance3D" parent="Desk"]
+mesh = SubResource("mesh7")
+
+[node name="Collision" type="CollisionShape3D" parent="Desk"]
+shape = SubResource("shape7")
+
+[node name="Paper" type="Node3D" parent="."]
+position = Vector3(-1.5, 1.03, 7)
+
+[node name="Visual" type="MeshInstance3D" parent="Paper"]
+mesh = SubResource("mesh8")
+
+[node name="WestFacade" type="StaticBody3D" parent="."]
+position = Vector3(-9, 2, -5)
+
+[node name="Visual" type="MeshInstance3D" parent="WestFacade"]
+mesh = SubResource("mesh9")
+
+[node name="Collision" type="CollisionShape3D" parent="WestFacade"]
+shape = SubResource("shape9")
+
+[node name="EastFacade" type="StaticBody3D" parent="."]
+position = Vector3(9, 2, -5)
+
+[node name="Visual" type="MeshInstance3D" parent="EastFacade"]
+mesh = SubResource("mesh10")
+
+[node name="Collision" type="CollisionShape3D" parent="EastFacade"]
+shape = SubResource("shape10")
+
+[node name="ArchWest" type="StaticBody3D" parent="."]
+position = Vector3(-5.5, 2, -13)
+
+[node name="Visual" type="MeshInstance3D" parent="ArchWest"]
+mesh = SubResource("mesh11")
+
+[node name="Collision" type="CollisionShape3D" parent="ArchWest"]
+shape = SubResource("shape11")
+
+[node name="ArchEast" type="StaticBody3D" parent="."]
+position = Vector3(5.5, 2, -13)
+
+[node name="Visual" type="MeshInstance3D" parent="ArchEast"]
+mesh = SubResource("mesh12")
+
+[node name="Collision" type="CollisionShape3D" parent="ArchEast"]
+shape = SubResource("shape12")
+
+[node name="ArchTop" type="StaticBody3D" parent="."]
+position = Vector3(0, 3.4, -13)
+
+[node name="Visual" type="MeshInstance3D" parent="ArchTop"]
+mesh = SubResource("mesh13")
+
+[node name="Collision" type="CollisionShape3D" parent="ArchTop"]
+shape = SubResource("shape13")
+
+[node name="ArchBarrier" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.8, -14)
+
+[node name="Visual" type="MeshInstance3D" parent="ArchBarrier"]
+mesh = SubResource("mesh14")
+
+[node name="Collision" type="CollisionShape3D" parent="ArchBarrier"]
+shape = SubResource("shape14")
+
+[node name="Workshop" type="StaticBody3D" parent="."]
+position = Vector3(6, 1, -6)
+
+[node name="Visual" type="MeshInstance3D" parent="Workshop"]
+mesh = SubResource("mesh15")
+
+[node name="Collision" type="CollisionShape3D" parent="Workshop"]
+shape = SubResource("shape15")
+
+[node name="CellFloor" type="StaticBody3D" parent="."]
+position = Vector3(30, -0.2, 0)
+
+[node name="Visual" type="MeshInstance3D" parent="CellFloor"]
+mesh = SubResource("mesh16")
+
+[node name="Collision" type="CollisionShape3D" parent="CellFloor"]
+shape = SubResource("shape16")
+
+[node name="CellWest" type="StaticBody3D" parent="."]
+position = Vector3(27, 1.5, 0)
+
+[node name="Visual" type="MeshInstance3D" parent="CellWest"]
+mesh = SubResource("mesh17")
+
+[node name="Collision" type="CollisionShape3D" parent="CellWest"]
+shape = SubResource("shape17")
+
+[node name="CellEast" type="StaticBody3D" parent="."]
+position = Vector3(33, 1.5, 0)
+
+[node name="Visual" type="MeshInstance3D" parent="CellEast"]
+mesh = SubResource("mesh18")
+
+[node name="Collision" type="CollisionShape3D" parent="CellEast"]
+shape = SubResource("shape18")
+
+[node name="CellNorth" type="StaticBody3D" parent="."]
+position = Vector3(30, 1.5, -3)
+
+[node name="Visual" type="MeshInstance3D" parent="CellNorth"]
+mesh = SubResource("mesh19")
+
+[node name="Collision" type="CollisionShape3D" parent="CellNorth"]
+shape = SubResource("shape19")
+
+[node name="CellSouth" type="StaticBody3D" parent="."]
+position = Vector3(30, 1.5, 3)
+
+[node name="Visual" type="MeshInstance3D" parent="CellSouth"]
+mesh = SubResource("mesh20")
+
+[node name="Collision" type="CollisionShape3D" parent="CellSouth"]
+shape = SubResource("shape20")
+
+[node name="CellCeiling" type="StaticBody3D" parent="."]
+position = Vector3(30, 3.1, 0)
+
+[node name="Visual" type="MeshInstance3D" parent="CellCeiling"]
+mesh = SubResource("mesh21")
+
+[node name="Collision" type="CollisionShape3D" parent="CellCeiling"]
+shape = SubResource("shape21")
+
+[node name="Skyline0" type="Node3D" parent="."]
+position = Vector3(-12, 2, -18)
+
+[node name="Visual" type="MeshInstance3D" parent="Skyline0"]
+mesh = SubResource("mesh22")
+
+[node name="Skyline1" type="Node3D" parent="."]
+position = Vector3(-8, 3, -18)
+
+[node name="Visual" type="MeshInstance3D" parent="Skyline1"]
+mesh = SubResource("mesh23")
+
+[node name="Skyline2" type="Node3D" parent="."]
+position = Vector3(-4, 4, -18)
+
+[node name="Visual" type="MeshInstance3D" parent="Skyline2"]
+mesh = SubResource("mesh24")
+
+[node name="Skyline3" type="Node3D" parent="."]
+position = Vector3(0, 2, -18)
+
+[node name="Visual" type="MeshInstance3D" parent="Skyline3"]
+mesh = SubResource("mesh25")
+
+[node name="Skyline4" type="Node3D" parent="."]
+position = Vector3(4, 3, -18)
+
+[node name="Visual" type="MeshInstance3D" parent="Skyline4"]
+mesh = SubResource("mesh26")
+
+[node name="Skyline5" type="Node3D" parent="."]
+position = Vector3(8, 4, -18)
+
+[node name="Visual" type="MeshInstance3D" parent="Skyline5"]
+mesh = SubResource("mesh27")
+
+[node name="Skyline6" type="Node3D" parent="."]
+position = Vector3(12, 2, -18)
+
+[node name="Visual" type="MeshInstance3D" parent="Skyline6"]
+mesh = SubResource("mesh28")
+
+[node name="WorkshopSign" type="Label3D" parent="."]
+position = Vector3(6, 2.4, -5)
+billboard = 1
+text = "МАСТЕРСКАЯ"
+font_size = 32
+
+[node name="ArchSign" type="Label3D" parent="."]
+position = Vector3(0, 2.7, -12.4)
+billboard = 1
+text = "АРКА УЛИЦЫ"
+font_size = 32
+
+[node name="ApartmentSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 7)
+
+[node name="Doorway" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1)
+
+[node name="Witness" type="Marker3D" parent="."]
+position = Vector3(5, 0, -4)
+
+[node name="Patrol" type="Marker3D" parent="."]
+position = Vector3(-3, 0, -10)
+
+[node name="CourierStart" type="Marker3D" parent="."]
+position = Vector3(4, 0, -2)
+
+[node name="CourierDestination" type="Marker3D" parent="."]
+position = Vector3(-6, 0, -1)
+
+[node name="InterrogationSpawn" type="Marker3D" parent="."]
+position = Vector3(30, 0.1, 1)
+
+[node name="WestReturn" type="StaticBody3D" parent="."]
+position = Vector3(-9, 2, 6.5)
+
+[node name="Visual" type="MeshInstance3D" parent="WestReturn"]
+mesh = SubResource("meshWestReturn")
+
+[node name="Collision" type="CollisionShape3D" parent="WestReturn"]
+shape = SubResource("shapeWestReturn")
+
+[node name="EastReturn" type="StaticBody3D" parent="."]
+position = Vector3(9, 2, 6.5)
+
+[node name="Visual" type="MeshInstance3D" parent="EastReturn"]
+mesh = SubResource("meshEastReturn")
+
+[node name="Collision" type="CollisionShape3D" parent="EastReturn"]
+shape = SubResource("shapeEastReturn")
+
+[node name="SouthWest" type="StaticBody3D" parent="."]
+position = Vector3(-6, 2, 9)
+
+[node name="Visual" type="MeshInstance3D" parent="SouthWest"]
+mesh = SubResource("meshSouthWest")
+
+[node name="Collision" type="CollisionShape3D" parent="SouthWest"]
+shape = SubResource("shapeSouthWest")
+
+[node name="SouthEast" type="StaticBody3D" parent="."]
+position = Vector3(6, 2, 9)
+
+[node name="Visual" type="MeshInstance3D" parent="SouthEast"]
+mesh = SubResource("meshSouthEast")
+
+[node name="Collision" type="CollisionShape3D" parent="SouthEast"]
+shape = SubResource("shapeSouthEast")
