@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dwjh5402acxna"]
 
 [ext_resource type="Shader" uid="uid://bd6hrjx5l8vyv" path="res://addons/stylized_skies/shaders/stylized_sky.gdshader" id="1_l4wsq"]
 

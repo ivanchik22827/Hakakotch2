@@ -8,6 +8,13 @@ extends Node3D
 ## а позы/жесты пытаются играть анимации с теми же именами в AnimationPlayer
 ## внутри модели (см. ASSETS.md). Перед персонажа — локальная ось -Z.
 
+const TALKING := preload("res://Artemiy/Man_2/animations/Talking (1).fbx")
+const SEATED := preload("res://Artemiy/girl/animations/Sitting Idle.fbx")
+const THIEF_SITTING := preload("res://Artemiy/Thief/animations/Sitting.fbx")
+const ARGUING := preload("res://Artemiy/Man_1/animations/Standing Arguing.fbx")
+
+@export var character_scene: PackedScene
+@export var character_material: Material
 @export var display_id := ""
 ## euphrosyne | nun | adult_f | adult_m | child_f | child_m | elder
 @export var kind := "adult_f"
@@ -80,6 +87,9 @@ func _build_if_needed() -> void:
 		visual = Node3D.new()
 		visual.name = "Visual"
 		add_child(visual)
+	if character_scene:
+		_build_character(visual)
+		return
 	# Художественная модель внутри Visual отключает куклу.
 	for c in visual.get_children():
 		if c.owner != null and not c.name.begins_with("_"):
@@ -95,6 +105,86 @@ func _build_if_needed() -> void:
 				visual.add_child(hand_slot)
 			return
 	_build_puppet(visual)
+
+
+func _build_character(visual: Node3D) -> void:
+	# Imported animation FBXs contain the skinned mesh and its Mixamo skeleton.
+	var model := character_scene.instantiate() as Node3D
+	visual.add_child(model)
+	var mesh_node := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	mesh_node.material_override = character_material
+	model.scale *= height / mesh_node.mesh.get_aabb().size.y
+	model.rotation.y = PI
+	puppet = visual
+	idle_node = visual
+	_anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var bones := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if bones:
+		var hand := BoneAttachment3D.new()
+		bones.add_child(hand)
+		hand.bone_name = "mixamorig_RightHand"
+		hand_slot = Node3D.new()
+		hand.add_child(hand_slot)
+		hand_slot.scale = Vector3.ONE / model.scale.x
+	else:
+		hand_slot = Node3D.new()
+		hand_slot.position = Vector3(0.25, height * 0.5, -0.2)
+		visual.add_child(hand_slot)
+	if not _anim:
+		return
+	var library := AnimationLibrary.new()
+	var personal := _anim.get_animation("mixamo_com").duplicate() as Animation
+	personal.loop_mode = Animation.LOOP_LINEAR
+	library.add_animation("personal", personal)
+	var standing := personal
+	if kind.begins_with("child") or kind in ["adult_f", "nun", "elder"]:
+		standing = _import_pose(TALKING, bones)
+	library.add_animation("stand", standing)
+	var sitting := personal
+	if display_id == "ivas":
+		sitting = _import_pose(THIEF_SITTING, bones)
+	elif not kind.begins_with("child"):
+		sitting = _import_pose(SEATED, bones)
+	library.add_animation("sit", sitting)
+	if display_id == "zhdan":
+		var argue := _import_pose(ARGUING, bones)
+		argue.loop_mode = Animation.LOOP_NONE
+		library.add_animation("argue", argue)
+	_anim.add_animation_library("village", library)
+	_play_character_pose(start_pose)
+	_anim.seek(fmod(absf(float(display_id.hash())) * 0.013, _anim.current_animation_length), true)
+
+
+func _import_pose(source: PackedScene, target: Skeleton3D) -> Animation:
+	var donor := source.instantiate()
+	var player := donor.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var clip := player.get_animation("mixamo_com").duplicate() as Animation
+	var source_rig := donor.find_child("Skeleton3D", true, false) as Skeleton3D
+	for i in range(clip.get_track_count() - 1, -1, -1):
+		var path := clip.track_get_path(i)
+		if path.get_subname_count() == 0:
+			clip.remove_track(i)
+			continue
+		var bone := target.find_bone(path.get_subname(0))
+		if bone < 0:
+			clip.remove_track(i)
+			continue
+		if clip.track_get_type(i) == Animation.TYPE_POSITION_3D:
+			var src := source_rig.get_bone_rest(source_rig.find_bone(path.get_subname(0))).origin
+			var dst := target.get_bone_rest(bone).origin
+			var ratio := dst.length() / maxf(src.length(), 0.001)
+			for key in clip.track_get_key_count(i):
+				var position_key: Vector3 = clip.track_get_key_value(i, key)
+				clip.track_set_key_value(i, key, dst + (position_key - src) * ratio)
+	donor.free()
+	clip.loop_mode = Animation.LOOP_LINEAR
+	return clip
+
+
+func _play_character_pose(pose: String) -> void:
+	var clip := "village/sit" if pose in ["sit", "kneel", "cower"] else "village/stand"
+	if _anim.current_animation != clip:
+		_anim.play(clip, 0.18)
 
 
 func _mat(c: Color, rough := 0.85) -> StandardMaterial3D:
@@ -302,7 +392,14 @@ func look_at_point(point: Variant, dur := 0.4) -> void:
 
 
 func set_pose(pose: String, dur := 0.45) -> void:
+	var previous := _pose
 	_pose = pose
+	if character_scene and _anim:
+		if display_id == "ivas" and previous in ["kneel", "cower"] and pose == "stand":
+			_play_character_gesture("personal")
+		else:
+			_play_character_pose(pose)
+		return
 	if _anim_play(pose) or puppet == null or puppet == get_node_or_null("Visual"):
 		return
 	var s := height / 1.65
@@ -364,7 +461,25 @@ func arm_pose(which: String, pose: String, dur := 0.35) -> void:
 
 
 ## Короткий жест. Возвращает длительность.
+func _play_character_gesture(clip: String) -> float:
+	var key := "village/" + clip
+	var anim := _anim.get_animation(key)
+	if anim.loop_mode != Animation.LOOP_NONE:
+		var one_shot := key + "_once"
+		if not _anim.has_animation(one_shot):
+			var copy := anim.duplicate() as Animation
+			copy.loop_mode = Animation.LOOP_NONE
+			_anim.get_animation_library("village").add_animation(clip + "_once", copy)
+		key = one_shot
+	_anim.play(key, 0.15)
+	_anim.queue("village/sit" if _pose in ["sit", "kneel", "cower"] else "village/stand")
+	return anim.length
+
+
 func gesture(name_: String) -> float:
+	if character_scene and _anim and name_ in ["raise_hand", "beckon", "hand_chest"] and _pose not in ["sit", "kneel", "cower"]:
+		_play_character_gesture("argue" if display_id == "zhdan" else "personal")
+		return 1.3
 	if _anim_play(name_):
 		return _anim.current_animation_length if _anim else 0.8
 	if head == null:

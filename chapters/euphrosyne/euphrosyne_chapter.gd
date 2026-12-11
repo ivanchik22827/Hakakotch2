@@ -97,6 +97,7 @@ func _ready() -> void:
 	cam.set("follow", player)
 	cam.current = true
 	cam.snap()
+	hud.action_pressed.connect(_on_hud_action)
 	_make_sounds()
 	_set_glitch(0.0, 0.0)
 	for a in actors.get_children():
@@ -179,20 +180,20 @@ func _seq_end() -> void:
 	_update_objective()
 
 
-## Одна реплика: держится по длине текста, E — дочитать быстрее.
+## Одна реплика: печать по буквам + пауза по длине текста, клик/E/Space — дочитать быстрее.
 func _line(sp: String, text: String, extra := 0.0) -> void:
 	_line_gen += 1
 	var gen := _line_gen
 	hud.show_line(sp, text)
 	_line_skip = false
-	var dur := 1.5 + text.length() * 0.055 + extra
+	var dur := maxf(hud.get_reveal_duration(text) + 1.1, 1.5 + text.length() * 0.055 + extra)
 	var t := 0.0
 	while t < dur:
 		await _wait(0.05)
 		t += 0.05
 		if gen != _line_gen:
 			return
-		if _line_skip and t > 0.6:
+		if _line_skip and not hud.is_revealing():
 			break
 	_line_skip = false
 	if gen == _line_gen:
@@ -279,11 +280,27 @@ func _update_objective() -> void:
 
 
 # ==================================================================== input
+func _is_action_key(event: InputEvent) -> bool:
+	if not (event is InputEventKey):
+		return false
+	var k := event as InputEventKey
+	return k.pressed and not k.echo and (k.physical_keycode in ACTION_KEYS or k.keycode in ACTION_KEYS)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.pressed and not _finished and phase != "intro" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if mb.pressed and not _finished and phase != "intro" and not hud.is_title_playing() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	if hud.is_title_playing():
+		if not event.is_echo() and (event.is_action_pressed("ui_accept") or _is_action_key(event)):
+			hud.skip_title_card()
+			get_viewport().set_input_as_handled()
+		return
+	if not event.is_echo() and (event.is_action_pressed("ui_accept") or _is_action_key(event)):
+		get_viewport().set_input_as_handled()
+		_on_action()
 		return
 	if not (event is InputEventKey):
 		return
@@ -294,23 +311,48 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			get_viewport().set_input_as_handled()
+
+
+func _on_hud_action() -> void:
+	if hud.is_title_playing():
+		hud.skip_title_card()
 		return
-	if not (k.physical_keycode in ACTION_KEYS or k.keycode in ACTION_KEYS):
+	if _qte_state != "" or _busy:
+		_on_action()
 		return
-	get_viewport().set_input_as_handled()
-	_on_action()
+	if hud.line_visible():
+		hud.play_click()
+		if hud.is_revealing():
+			hud.complete_reveal()
+		else:
+			_line_gen += 1
+			hud.hide_line()
 
 
 func _on_action() -> void:
+	if hud.is_title_playing():
+		hud.skip_title_card()
+		return
 	if _finished:
 		return
 	if _qte_state != "":
 		if _qte_state == "window" and not _qte_pressed:
+			hud.play_click()
 			_qte_pressed = true
 		return
 	if hud.line_visible():
-		_line_skip = true
+		if hud.is_revealing():
+			hud.play_click()
+			hud.complete_reveal()
+			return
 		if _busy:
+			hud.play_click()
+			_line_skip = true
+			return
+		if _target == null:
+			hud.play_click()
+			_line_gen += 1
+			hud.hide_line()
 			return
 	if _busy or not bool(player.get("control_enabled")) or _cooldown > 0.0:
 		return
@@ -741,11 +783,9 @@ func _run_intro() -> void:
 	phase = "intro"
 	hud.fade_to(1.0, 0.0)
 	_play_loop("Ambience", "room", -22.0)
-	hud.show_card(Lines.CARDS["open_title"], Lines.CARDS["open_sub"], Lines.CARDS["open_note"], 0.8)
-	await _wait(3.6)
-	hud.hide_card(0.8)
-	hud.fade_to(0.0, 1.6)
-	await _wait(1.4)
+	await hud.play_title_card()
+	hud.fade_to(0.0, 1.2)
+	await _wait(1.0)
 	await say("intro")
 	phase = "village"
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1226,6 +1266,7 @@ func _run_timeskip() -> void:
 ## Школа при обители, годы спустя: под открытым небом, на месте кельи —
 ## парты, аналой и полка с работами (Level/Village/SchoolYard).
 func _setup_school() -> void:
+	hud.set_place_label("ПОЛОЦК · ШКОЛА ПРИ ОБИТЕЛИ")
 	for p in ["Crowd", "Birds"]:
 		var pl := audio.get_node_or_null(p)
 		if pl:
@@ -1345,15 +1386,17 @@ func _speech_phrase(i: int) -> void:
 		# Первая половина звучит сама.
 		_qte_state = "typing"
 		_line_gen += 1
-		hud.show_line("eu", first)
+		hud.show_line("eu", first, "Договорить")
 		hud.set_line_text(first, 0)
+		hud.start_typing_sound()
 		for c in first.length() + 1:
 			hud.set_line_text(first, c)
 			await _wait(0.045)
+		hud.stop_typing_sound()
 		_qte_state = "pre"
 		await _wait(0.55)
 		# Окно: пауза, знак, колокольчик, золотой цвет строки, гул стихает.
-		hud.set_line_text(first, -1, Color(0.98, 0.84, 0.45))
+		hud.set_line_text(first, -1, Color(0.88, 0.75, 0.45))
 		_sfx("bell", -10.0)
 		_fade_player("Hum", -34.0, 0.3)
 		_qte_t = 0.0
@@ -1367,9 +1410,11 @@ func _speech_phrase(i: int) -> void:
 			_sfx("bell", -16.0, 1.5)
 			var second := String(ph["second"])
 			var full := first + " " + second
+			hud.start_typing_sound()
 			for c in range(first.length() + 1, full.length() + 1):
 				hud.set_line_text(full, c)
 				await _wait(0.04)
+			hud.stop_typing_sound()
 			hud.set_line_text(full, -1)
 			_after_phrase(i)
 			await _wait(2.4 + second.length() * 0.03)

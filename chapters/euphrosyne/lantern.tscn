@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.19, 0.105, 0.058, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="light"]
+albedo_color = Color(1, 0.59, 0.19, 1)
+emission_enabled = true
+emission = Color(1, 0.43, 0.1, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="BoxMesh" id="post"]
+size = Vector3(0.12, 2.5, 0.12)
+
+[sub_resource type="BoxMesh" id="glass"]
+size = Vector3(0.22, 0.33, 0.22)
+
+[sub_resource type="BoxMesh" id="top"]
+size = Vector3(0.32, 0.07, 0.32)
+
+[node name="Lantern" type="Node3D"]
+
+[node name="Post" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("post")
+material_override = SubResource("wood")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.65, 0)
+mesh = SubResource("glass")
+material_override = SubResource("light")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.85, 0)
+mesh = SubResource("top")
+material_override = SubResource("wood")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.45, 0)
+mesh = SubResource("top")
+material_override = SubResource("wood")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.65, 0)
+light_color = Color(1, 0.6, 0.27, 1)
+light_energy = 0.7
+omni_range = 4.5
+shadow_enabled = false

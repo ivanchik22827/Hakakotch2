@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://h2yt1ni3xapq"]
+
+[ext_resource type="Texture2D" uid="uid://bc2y5yy23v83r" path="res://chapters/euphrosyne/terrain/meadow_diffuse.jpg" id="diffuse"]
+[ext_resource type="Texture2D" uid="uid://b3lims5bmdho5" path="res://chapters/euphrosyne/terrain/meadow_nor_gl.jpg" id="nor_gl"]
+[ext_resource type="Texture2D" uid="uid://cpyxcnaup5vhx" path="res://chapters/euphrosyne/terrain/meadow_rough.jpg" id="rough"]
+[ext_resource type="Shader" uid="uid://btinue6so84n6" path="res://chapters/euphrosyne/terrain/village_ground.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/albedo_texture = ExtResource("diffuse")
+shader_parameter/normal_texture = ExtResource("nor_gl")
+shader_parameter/roughness_texture = ExtResource("rough")
+shader_parameter/tile_metres = 2.4
+shader_parameter/normal_strength = 0.18
+shader_parameter/tint = Color(0.9, 0.96, 0.77, 1)
