@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db65jcdg2un2r"
-path.s3tc="res://.godot/imported/Bark_DeadTree_Normal.png-008a6265ef24306acd5d9470000e8111.s3tc.ctex"
+path.s3tc="res://.godot/imported/Bark_DeadTree_Normal.png-8ed58cd3b96df435ac67da6fe7b0ad60.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Artemiy/Nature/textures/Bark_DeadTree_Normal.png"
-dest_files=["res://.godot/imported/Bark_DeadTree_Normal.png-008a6265ef24306acd5d9470000e8111.s3tc.ctex"]
+source_file="res://Artemiy/Nature/Textures/Bark_DeadTree_Normal.png"
+dest_files=["res://.godot/imported/Bark_DeadTree_Normal.png-8ed58cd3b96df435ac67da6fe7b0ad60.s3tc.ctex"]
 
 [params]
 
