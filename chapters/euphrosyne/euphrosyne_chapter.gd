@@ -307,7 +307,7 @@ func _village_done() -> bool:
 
 
 # ================================================================ objective
-const QUEST_SPARKLE := preload("res://addons/vfx_pack_manager/packs/reeboo/addons/reeboo_vfx/effects/pickup_sparkle.tscn")
+const QUEST_SPARKLE := preload("res://vfx_baked/reeboo/addons/reeboo_vfx/effects/pickup_sparkle.tscn")
 
 func _refresh_quest_sparkles() -> void:
 	var active: Array[String] = []
