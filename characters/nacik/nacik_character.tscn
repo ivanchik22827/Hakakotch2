@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://bq0xl4653rv3s"]
+
+[ext_resource type="PackedScene" uid="uid://dch2yttkqy381" path="res://characters/nacik/automat/automat.glb" id="7_ynyeu"]
+[ext_resource type="Texture2D" uid="uid://do6s1iqm3g4fh" path="res://characters/nacik/textures/Image_0 (3).png" id="albedo"]
+[ext_resource type="AnimationLibrary" path="res://characters/nacik/nacik_animations.res" id="clips"]
+[ext_resource type="Script" uid="uid://frwhfqbnl0y5" path="res://characters/nacik/nacik_character.gd" id="controller"]
+[ext_resource type="Texture2D" uid="uid://dogv1mcid2ds4" path="res://characters/nacik/textures/Image_2 (3).png" id="normal"]
+[ext_resource type="PackedScene" uid="uid://dbkbdf5kmbvbd" path="res://characters/nacik/nacik_1.fbx" id="rig"]
+[ext_resource type="Texture2D" uid="uid://brcrdm37smnr1" path="res://characters/nacik/textures/Image_1 (3).png" id="surface"]
+[ext_resource type="AnimationNodeBlendTree" uid="uid://cwq1jm7goe7i6" path="res://characters/nacik/nacik_animation_tree.tres" id="tree"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.28
+height = 1.69
+
+[sub_resource type="StandardMaterial3D" id="costume"]
+albedo_texture = ExtResource("albedo")
+metallic = 1.0
+metallic_texture = ExtResource("surface")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("surface")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("normal")
+
+[node name="Nacik" type="CharacterBody3D" unique_id=1613947015]
+script = ExtResource("controller")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=2084488053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.845, 0)
+shape = SubResource("body")
+
+[node name="Facing" type="Node3D" parent="." unique_id=32759501]
+
+[node name="Model" parent="Facing" unique_id=475353076 instance=ExtResource("rig")]
+transform = Transform3D(-1.46, 0, 0, 0, 1.46, 0, 0, 0, -1.46, 0, 0, 0)
+
+[node name="Skeleton3D" parent="Facing/Model" index="0" unique_id=1532035408]
+bones/0/position = Vector3(-0.00056472747, 0.2780872, -0.0035572452)
+bones/0/rotation = Quaternion(-0.124852665, -0.34664336, -0.013262843, 0.92955595)
+bones/1/rotation = Quaternion(0.073885486, 0.03033233, -0.042147126, 0.995914)
+bones/2/rotation = Quaternion(0.15779686, 0.05357919, 0.010514678, 0.9859609)
+bones/3/rotation = Quaternion(0.18544284, 0.06297743, 0.007117644, 0.9806092)
+bones/4/rotation = Quaternion(0.02958477, 0.015835343, 0.0313669, 0.9989445)
+bones/5/rotation = Quaternion(-0.124903254, 0.16188003, 0.020641768, 0.9786563)
+bones/7/rotation = Quaternion(-0.5787219, -0.38712046, 0.5507429, -0.46032712)
+bones/8/rotation = Quaternion(0.3558333, -0.24251375, 0.4730124, 0.768654)
+bones/9/rotation = Quaternion(0.53350973, -0.6225509, 0.3628056, 0.44291076)
+bones/10/rotation = Quaternion(-0.1475938, -0.2090416, -0.017795008, 0.9665408)
+bones/11/rotation = Quaternion(0.12642439, 0.77583736, 0.12914217, 0.6044963)
+bones/12/rotation = Quaternion(0.16035348, 0.040632807, 0.0262214, 0.9858744)
+bones/13/rotation = Quaternion(-0.009828083, -0.02371841, -0.04082862, 0.9988363)
+bones/15/rotation = Quaternion(0.49218762, -0.42487064, 0.61805344, 0.4418669)
+bones/16/rotation = Quaternion(0.22650304, -0.18076767, -0.3762181, 0.8800452)
+bones/17/rotation = Quaternion(0.15160988, 0.19230913, -0.8600101, 0.44767672)
+bones/18/rotation = Quaternion(-0.17334087, -0.002503444, -0.01406254, 0.9847583)
+bones/19/rotation = Quaternion(-0.066122025, 0.8749246, 0.015641332, -0.4794687)
+bones/20/rotation = Quaternion(0.28880757, -0.01756939, 0.16892233, 0.94220316)
+bones/21/rotation = Quaternion(-0.040888958, -0.046598587, -0.070770755, 0.99556434)
+bones/23/rotation = Quaternion(0.12004413, 0.5577389, 0.75461847, -0.3241415)
+bones/24/rotation = Quaternion(-0.89371765, -0.05370589, 0.0032099797, 0.44539216)
+bones/25/rotation = Quaternion(0.6851509, -0.16611584, -0.036973335, 0.70824206)
+bones/26/rotation = Quaternion(0.3009198, -0.038987037, 0.013237805, 0.9527603)
+bones/28/rotation = Quaternion(0.28863418, -0.052439686, 0.9293316, 0.22423932)
+bones/29/rotation = Quaternion(-0.88447315, 0.021209514, -0.03395035, 0.46487093)
+bones/30/rotation = Quaternion(0.82184774, 0.15455699, -0.016262911, 0.5481004)
+bones/31/rotation = Quaternion(0.48798677, 0.367121, 0.026883697, 0.79143447)
+
+[node name="Mesh_0" parent="Facing/Model/Skeleton3D" index="0" unique_id=1292521581]
+material_override = SubResource("costume")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Facing/Model" unique_id=1506262505]
+libraries/ = ExtResource("clips")
+autoplay = &"idle"
+
+[node name="HandSocket" type="BoneAttachment3D" parent="Facing/Model" unique_id=1301748065]
+transform = Transform3D(-0.16083968, 0.05009919, 0.9857082, 0.9389773, 0.31544006, 0.13718195, -0.3040592, 0.94762194, -0.09777713, -0.13284577, 0.48360714, 0.089535326)
+bone_name = "mixamorig_RightHand"
+bone_idx = 18
+use_external_skeleton = true
+external_skeleton = NodePath("../Skeleton3D")
+
+[node name="Grip" type="Node3D" parent="Facing/Model/HandSocket" unique_id=38200340]
+
+[node name="automat" parent="Facing/Model/HandSocket/Grip" unique_id=121522454 instance=ExtResource("7_ynyeu")]
+transform = Transform3D(0.09945726, 0.32354143, -0.05803498, -0.34965876, 0.08728249, -0.04058864, -0.025019929, 0.06632049, 0.33653787, -0.10472548, 0.1597315, 0.01991345)
+
+[node name="Muzzle" type="Marker3D" parent="Facing/Model/HandSocket/Grip" unique_id=585981281]
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=678998853]
+root_node = NodePath("../Facing/Model")
+tree_root = ExtResource("tree")
+anim_player = NodePath("../Facing/Model/AnimationPlayer")
+parameters/locomotion/blend_position = Vector2(0, 0)
+parameters/crouch/blend_position = Vector2(0, 0)
+parameters/ground/blend_amount = 0.0
+parameters/aimed/blend_amount = 0.0
+parameters/base/blend_amount = 0.0
+parameters/turn_left/active = false
+parameters/turn_left/internal_active = false
+parameters/turn_left/request = 0
+parameters/turn_right/active = false
+parameters/turn_right/internal_active = false
+parameters/turn_right/request = 0
+parameters/crouch_turn_left/active = false
+parameters/crouch_turn_left/internal_active = false
+parameters/crouch_turn_left/request = 0
+parameters/crouch_turn_right/active = false
+parameters/crouch_turn_right/internal_active = false
+parameters/crouch_turn_right/request = 0
+parameters/jump_up/active = false
+parameters/jump_up/internal_active = false
+parameters/jump_up/request = 0
+parameters/jump_loop/active = false
+parameters/jump_loop/internal_active = false
+parameters/jump_loop/request = 0
+parameters/jump_down/active = false
+parameters/jump_down/internal_active = false
+parameters/jump_down/request = 0
+parameters/death_front/active = false
+parameters/death_front/internal_active = false
+parameters/death_front/request = 0
+parameters/death_back/active = false
+parameters/death_back/internal_active = false
+parameters/death_back/request = 0
+parameters/death_right/active = false
+parameters/death_right/internal_active = false
+parameters/death_right/request = 0
+parameters/death_front_headshot/active = false
+parameters/death_front_headshot/internal_active = false
+parameters/death_front_headshot/request = 0
+parameters/death_back_headshot/active = false
+parameters/death_back_headshot/internal_active = false
+parameters/death_back_headshot/request = 0
+parameters/death_crouch_headshot/active = false
+parameters/death_crouch_headshot/internal_active = false
+parameters/death_crouch_headshot/request = 0
+
+[editable path="Facing/Model"]

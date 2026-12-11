@@ -1,0 +1,369 @@
+[gd_scene format=3 uid="uid://bjn0tvqn6fb2x"]
+
+[ext_resource type="PackedScene" uid="uid://fu26xabdew41" path="res://characters/vera/pistol/pistol.glb" id="9_y6wns"]
+[ext_resource type="Texture2D" uid="uid://db3hsdqww0tbf" path="res://characters/vera/vera textures/Image_0 (2).png" id="albedo"]
+[ext_resource type="AnimationLibrary" path="res://characters/vera/vera_animations.res" id="clips"]
+[ext_resource type="Script" uid="uid://bmn0o2y1fcxp1" path="res://characters/vera/vera_character.gd" id="controller"]
+[ext_resource type="Texture2D" uid="uid://crhvrtc4rd7jp" path="res://characters/vera/muzzle_flash.png" id="muzzle_texture"]
+[ext_resource type="Texture2D" uid="uid://dwjwpwbu03o4g" path="res://characters/vera/vera textures/Image_2 (2).png" id="normal"]
+[ext_resource type="Script" uid="uid://ejaxqplsnlj0" path="res://characters/vera/aim_pitch.gd" id="pitch"]
+[ext_resource type="AnimationLibrary" uid="uid://bxh6qgg03wwft" path="res://characters/vera/recoil.tres" id="recoil"]
+[ext_resource type="Script" uid="uid://b3k3bh1rlxrx5" path="res://characters/vera/reticle.gd" id="reticle_script"]
+[ext_resource type="PackedScene" uid="uid://dbllydxaxmcac" path="res://characters/vera/animations/Idle.fbx" id="rig"]
+[ext_resource type="Texture2D" uid="uid://cshjx6ref7grq" path="res://characters/vera/vera textures/Image_1 (2).png" id="surface"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.28
+height = 1.69
+
+[sub_resource type="StandardMaterial3D" id="costume"]
+albedo_texture = ExtResource("albedo")
+metallic = 1.0
+metallic_texture = ExtResource("surface")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("surface")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("normal")
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lj82v"]
+animation = &"Crouched Walking"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pe4gy"]
+animation = &"Running"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y6wns"]
+animation = &"recoil/Pistol recoil"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4ecwc"]
+animation = &"pistol stand to kneel"
+use_custom_timeline = true
+timeline_length = 0.6
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 0
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4n2py"]
+animation = &"pistol kneeling idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m7ig1"]
+animation = &"pistol kneel to stand"
+use_custom_timeline = true
+timeline_length = 0.6
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 0
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ajqlb"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tws6g"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r717s"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_c8x6e"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_18gw1"]
+filter_enabled = true
+filters = ["Skeleton3D:mixamorig_LeftArm", "Skeleton3D:mixamorig_LeftForeArm", "Skeleton3D:mixamorig_LeftHand", "Skeleton3D:mixamorig_LeftHandIndex1", "Skeleton3D:mixamorig_LeftHandIndex2", "Skeleton3D:mixamorig_LeftHandIndex3", "Skeleton3D:mixamorig_LeftHandIndex4", "Skeleton3D:mixamorig_LeftHandMiddle1", "Skeleton3D:mixamorig_LeftHandMiddle2", "Skeleton3D:mixamorig_LeftHandMiddle3", "Skeleton3D:mixamorig_LeftHandMiddle4", "Skeleton3D:mixamorig_LeftHandRing1", "Skeleton3D:mixamorig_LeftHandRing2", "Skeleton3D:mixamorig_LeftHandRing3", "Skeleton3D:mixamorig_LeftHandRing4", "Skeleton3D:mixamorig_LeftHandThumb1", "Skeleton3D:mixamorig_LeftHandThumb2", "Skeleton3D:mixamorig_LeftHandThumb3", "Skeleton3D:mixamorig_LeftHandThumb4", "Skeleton3D:mixamorig_LeftShoulder", "Skeleton3D:mixamorig_RightArm", "Skeleton3D:mixamorig_RightForeArm", "Skeleton3D:mixamorig_RightHand", "Skeleton3D:mixamorig_RightHandIndex1", "Skeleton3D:mixamorig_RightHandIndex2", "Skeleton3D:mixamorig_RightHandIndex3", "Skeleton3D:mixamorig_RightHandIndex4", "Skeleton3D:mixamorig_RightHandMiddle1", "Skeleton3D:mixamorig_RightHandMiddle2", "Skeleton3D:mixamorig_RightHandMiddle3", "Skeleton3D:mixamorig_RightHandMiddle4", "Skeleton3D:mixamorig_RightHandRing1", "Skeleton3D:mixamorig_RightHandRing2", "Skeleton3D:mixamorig_RightHandRing3", "Skeleton3D:mixamorig_RightHandRing4", "Skeleton3D:mixamorig_RightHandThumb1", "Skeleton3D:mixamorig_RightHandThumb2", "Skeleton3D:mixamorig_RightHandThumb3", "Skeleton3D:mixamorig_RightHandThumb4", "Skeleton3D:mixamorig_RightShoulder"]
+fadeout_time = 0.06
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4ylmj"]
+animation = &"pistol idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vtpms"]
+animation = &"pistol run"
+use_custom_timeline = true
+timeline_length = 1.0
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nj0lf"]
+animation = &"pistol run backward"
+use_custom_timeline = true
+timeline_length = 1.0666667
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jjg7s"]
+animation = &"pistol strafe"
+use_custom_timeline = true
+timeline_length = 1.1333333
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_n553v"]
+animation = &"pistol strafe (2)"
+use_custom_timeline = true
+timeline_length = 1.2
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_i1sj4"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_4ylmj")
+blend_point_0/pos = Vector2(0, 0)
+blend_point_0/name = &"pistol idle"
+blend_point_1/node = SubResource("AnimationNodeAnimation_vtpms")
+blend_point_1/pos = Vector2(0, 1)
+blend_point_1/name = &"pistol run"
+blend_point_2/node = SubResource("AnimationNodeAnimation_nj0lf")
+blend_point_2/pos = Vector2(0, -1)
+blend_point_2/name = &"pistol run backward"
+blend_point_3/node = SubResource("AnimationNodeAnimation_jjg7s")
+blend_point_3/pos = Vector2(-1, 0)
+blend_point_3/name = &"pistol strafe"
+blend_point_4/node = SubResource("AnimationNodeAnimation_n553v")
+blend_point_4/pos = Vector2(1, 0)
+blend_point_4/name = &"pistol strafe (2)"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_pidp0"]
+xfade_time = 0.18
+input_0/name = "stand"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "stand_to_kneel"
+input_1/auto_advance = true
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "kneel"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "kneel_to_stand"
+input_3/auto_advance = true
+input_3/break_loop_at_end = false
+input_3/reset = true
+
+[sub_resource type="AnimationNodeBlend3" id="AnimationNodeBlend3_ctss6"]
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_pny7j"]
+input_0/name = "alive"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "dead"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_4jg38"]
+xfade_time = 0.12
+input_0/name = "exp_mode"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "aim_mode"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+
+[sub_resource type="AnimationNodeBlendTree" id="graph"]
+graph_offset = Vector2(-657.2164, -8.345752)
+nodes/output/position = Vector2(1616, -144)
+nodes/exp_mode_locomotion/node = SubResource("AnimationNodeBlend3_ctss6")
+nodes/exp_mode_locomotion/position = Vector2(-464, -112)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_r717s")
+nodes/Animation/position = Vector2(-800, -160)
+"nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_lj82v")
+"nodes/Animation 2/position" = Vector2(-800, 0)
+"nodes/Animation 3/node" = SubResource("AnimationNodeAnimation_pe4gy")
+"nodes/Animation 3/position" = Vector2(-800, 176)
+nodes/locomotion_mode/node = SubResource("AnimationNodeTransition_4jg38")
+nodes/locomotion_mode/position = Vector2(-64, 64)
+nodes/aim_mode_locomotion/node = SubResource("AnimationNodeBlendSpace2D_i1sj4")
+nodes/aim_mode_locomotion/position = Vector2(-800, 368)
+nodes/OneShot/node = SubResource("AnimationNodeOneShot_18gw1")
+nodes/OneShot/position = Vector2(480, -160)
+"nodes/Animation 4/node" = SubResource("AnimationNodeAnimation_y6wns")
+"nodes/Animation 4/position" = Vector2(224, 240)
+nodes/aim_stance/node = SubResource("AnimationNodeTransition_pidp0")
+nodes/aim_stance/position = Vector2(-368, 272)
+"nodes/Animation 5/node" = SubResource("AnimationNodeAnimation_4ecwc")
+"nodes/Animation 5/position" = Vector2(-752, 608)
+"nodes/Animation 6/node" = SubResource("AnimationNodeAnimation_4n2py")
+"nodes/Animation 6/position" = Vector2(-704, 768)
+"nodes/Animation 7/node" = SubResource("AnimationNodeAnimation_m7ig1")
+"nodes/Animation 7/position" = Vector2(-656, 928)
+"nodes/OneShot 2/node" = SubResource("AnimationNodeOneShot_c8x6e")
+"nodes/OneShot 2/position" = Vector2(992, -192)
+"nodes/Animation 8/node" = SubResource("AnimationNodeAnimation_ajqlb")
+"nodes/Animation 8/position" = Vector2(784, 160)
+nodes/isAlive/node = SubResource("AnimationNodeTransition_pny7j")
+nodes/isAlive/position = Vector2(1408, -176)
+"nodes/Animation 9/node" = SubResource("AnimationNodeAnimation_tws6g")
+"nodes/Animation 9/position" = Vector2(1200, 128)
+node_connections = [&"output", 0, &"isAlive", &"exp_mode_locomotion", 0, &"Animation", &"exp_mode_locomotion", 1, &"Animation 2", &"exp_mode_locomotion", 2, &"Animation 3", &"locomotion_mode", 0, &"exp_mode_locomotion", &"locomotion_mode", 1, &"aim_stance", &"OneShot", 0, &"locomotion_mode", &"OneShot", 1, &"Animation 4", &"aim_stance", 0, &"aim_mode_locomotion", &"aim_stance", 1, &"Animation 5", &"aim_stance", 2, &"Animation 6", &"aim_stance", 3, &"Animation 7", &"OneShot 2", 0, &"OneShot", &"OneShot 2", 1, &"Animation 8", &"isAlive", 0, &"OneShot 2", &"isAlive", 1, &"Animation 9"]
+
+[node name="Vera2" type="CharacterBody3D" unique_id=1284272691]
+script = ExtResource("controller")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=738951646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.845, 0)
+shape = SubResource("body")
+
+[node name="Facing" type="Node3D" parent="." unique_id=232083637]
+
+[node name="Model" parent="Facing" unique_id=2011088019 instance=ExtResource("rig")]
+transform = Transform3D(-1.46, 0, -4.757284e-07, 0, 1.46, 0, 4.757284e-07, 0, -1.46, 0, 0, 0)
+
+[node name="Skeleton3D" parent="Facing/Model" index="0" unique_id=1252390190]
+bones/0/position = Vector3(0.032678705, 0.5520804, -0.010843333)
+bones/0/rotation = Quaternion(0.16869956, -0.20385125, -0.0060353247, 0.9643385)
+bones/1/rotation = Quaternion(0.045272112, -0.0065652225, 0.008218436, 0.9989193)
+bones/2/rotation = Quaternion(0.1376115, -0.022740379, -0.0068067126, 0.99020183)
+bones/3/rotation = Quaternion(0.13764794, -0.022394478, -0.0070287064, 0.9902031)
+bones/4/rotation = Quaternion(0.047860764, 0.026765494, 0.009718676, 0.99844813)
+bones/5/rotation = Quaternion(-0.28237057, 0.15278734, -0.069803014, 0.94448423)
+bones/7/rotation = Quaternion(-0.5887409, -0.38304013, 0.61282283, -0.362095)
+bones/8/rotation = Quaternion(0.13197237, -0.100413755, 0.25984374, 0.9513052)
+bones/9/rotation = Quaternion(0.018262783, 0.005870291, 0.70322186, 0.71071166)
+bones/10/rotation = Quaternion(-0.041178677, 0.029780384, 0.029913504, 0.99825984)
+bones/11/rotation = Quaternion(0.07187175, 0.027318658, 0.23854747, 0.9680823)
+bones/12/rotation = Quaternion(0.0088702645, -0.00092777616, 0.04625173, 0.99889004)
+bones/13/rotation = Quaternion(-0.023621667, -0.011989981, 0.0448572, 0.9986422)
+bones/15/rotation = Quaternion(0.034205254, -0.10402092, -0.019115051, 0.993803)
+bones/16/rotation = Quaternion(0.05322864, 0.00018792078, 0.008244966, 0.9985484)
+bones/17/rotation = Quaternion(0.05318716, -0.0020596166, -0.029574215, 0.99814445)
+bones/19/rotation = Quaternion(0.05988221, -0.042218536, -0.007142986, 0.9972867)
+bones/20/rotation = Quaternion(0.096752554, -3.3088265e-05, -0.023614759, 0.9950283)
+bones/21/rotation = Quaternion(0.09945379, -0.00056961423, -0.008746836, 0.9950036)
+bones/23/rotation = Quaternion(0.106901504, -0.0017037038, 0.016070314, 0.99413836)
+bones/24/rotation = Quaternion(0.1527706, 0.00065272587, -0.057154935, 0.98660743)
+bones/25/rotation = Quaternion(0.15719199, 0.005180524, -0.012580981, 0.98747444)
+bones/27/rotation = Quaternion(0.58721346, -0.3800646, 0.6225796, 0.35089332)
+bones/28/rotation = Quaternion(0.31888235, -0.02876765, -0.17255193, 0.9315108)
+bones/29/rotation = Quaternion(0.026105816, -0.0065995473, -0.5449693, 0.8380235)
+bones/30/rotation = Quaternion(0.015648166, -0.056942556, -0.085891366, 0.99455285)
+bones/31/rotation = Quaternion(0.010814473, -0.08092717, -0.24784578, 0.965353)
+bones/32/rotation = Quaternion(0.014281029, 0.002165711, -0.032516703, 0.9993669)
+bones/33/rotation = Quaternion(-0.02281221, 0.009817703, -0.07667251, 0.996747)
+bones/35/rotation = Quaternion(0.032591995, 0.026962195, 0.048443485, 0.99792993)
+bones/36/rotation = Quaternion(0.063602924, 0.0011515501, 0.016739016, 0.9978342)
+bones/37/rotation = Quaternion(0.063418284, 0.004739409, -0.03341723, 0.9974162)
+bones/39/rotation = Quaternion(0.056438282, 0.0063731447, 0.009784715, 0.99833786)
+bones/40/rotation = Quaternion(0.10365356, -0.00070875045, 0.07189531, 0.99201137)
+bones/41/rotation = Quaternion(0.10657368, -0.006273564, 0.0018635103, 0.99428326)
+bones/43/rotation = Quaternion(0.10089084, 0.0043010507, -0.0023459326, 0.99488544)
+bones/44/rotation = Quaternion(0.1560474, -0.0018135626, 0.09691599, 0.9829818)
+bones/45/rotation = Quaternion(0.16035049, -0.010744238, 0.0031955454, 0.9869965)
+bones/47/rotation = Quaternion(0.027937572, 0.48664424, 0.8696456, -0.07818922)
+bones/48/rotation = Quaternion(-0.66211355, -0.033395667, 0.012260067, 0.7485587)
+bones/49/rotation = Quaternion(0.51023966, -0.19342242, -0.009710559, 0.8379433)
+bones/50/rotation = Quaternion(0.34953165, -0.025907414, 0.009669309, 0.93651646)
+bones/52/rotation = Quaternion(-0.0088896295, 0.393457, 0.9176569, -0.054941315)
+bones/53/rotation = Quaternion(-0.42930073, 0.02170581, 0.005588139, 0.9028835)
+bones/54/rotation = Quaternion(0.569516, 0.19625321, -0.07048, 0.79509044)
+bones/55/rotation = Quaternion(0.349697, 0.036482166, -0.010927443, 0.9360885)
+
+[node name="Mesh_0" parent="Facing/Model/Skeleton3D" index="0" unique_id=1369445300]
+material_override = SubResource("costume")
+
+[node name="AimPitch" type="SkeletonModifier3D" parent="Facing/Model/Skeleton3D" index="1" unique_id=898878822]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("pitch")
+
+[node name="AnimationPlayer" parent="Facing/Model" index="1" unique_id=792228524]
+libraries/ = ExtResource("clips")
+libraries/recoil = ExtResource("recoil")
+autoplay = &"Idle"
+
+[node name="HandSocket" type="BoneAttachment3D" parent="Facing/Model" unique_id=2036647840]
+transform = Transform3D(0.20128657, -0.17394075, 0.96396494, 0.44816622, -0.85870814, -0.24853007, 0.87099415, 0.48204225, -0.09489215, -0.17430182, 0.5609614, 0.030598786)
+bone_name = "mixamorig_RightHand"
+bone_idx = 30
+use_external_skeleton = true
+external_skeleton = NodePath("../Skeleton3D")
+
+[node name="Grip" type="Node3D" parent="Facing/Model/HandSocket" unique_id=277629695]
+transform = Transform3D(0.021684, 0.991116, -0.131217, -0.151448, 0.13299, 0.979478, 0.988227, -0.001366, 0.152987, 0, 0, 0)
+
+[node name="pistol" parent="Facing/Model/HandSocket/Grip" unique_id=1195542377 instance=ExtResource("9_y6wns")]
+transform = Transform3D(0.012177608, -0.010266185, 0.10884072, -0.009096234, 0.109039016, 0.011302617, -0.108944684, -0.010251636, 0.011222277, -0.0012369156, -0.005426109, 0.08132836)
+
+[node name="Muzzle" type="Marker3D" parent="Facing/Model/HandSocket/Grip" unique_id=1808537446]
+transform = Transform3D(1.0000001, 2.9802322e-08, 0, 0, 0.9999999, 0, -3.7252903e-09, -5.9604645e-08, 1, -0.01604633, 0.066817164, 0.15435883)
+
+[node name="Flash" type="OmniLight3D" parent="Facing/Model/HandSocket/Grip/Muzzle" unique_id=116682041]
+light_color = Color(1, 0.7, 0.32, 1)
+light_energy = 4.0
+omni_range = 2.8
+
+[node name="MuzzleFlash" type="Sprite3D" parent="Facing/Model/HandSocket/Grip/Muzzle" unique_id=1373959464]
+transform = Transform3D(-0.07348796, -0.010797799, 0.4995077, 0.09989731, -0.4950046, 0.0039965133, 0.48953554, 0.09939241, 0.07416941, 0.0014475349, -0.005585906, -0.0070068957)
+offset = Vector2(340, 0)
+pixel_size = 0.00016
+texture = ExtResource("muzzle_texture")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=376164916]
+active = false
+root_node = NodePath("../Facing/Model")
+tree_root = SubResource("graph")
+anim_player = NodePath("../Facing/Model/AnimationPlayer")
+parameters/exp_mode_locomotion/blend_amount = -1.0
+parameters/locomotion_mode/current_state = ""
+parameters/locomotion_mode/transition_request = ""
+parameters/locomotion_mode/current_index = -1
+parameters/aim_mode_locomotion/blend_position = Vector2(0, 0)
+parameters/OneShot/active = false
+parameters/OneShot/internal_active = false
+parameters/OneShot/request = 0
+parameters/aim_stance/current_state = ""
+parameters/aim_stance/transition_request = ""
+parameters/aim_stance/current_index = -1
+"parameters/OneShot 2/active" = false
+"parameters/OneShot 2/internal_active" = false
+"parameters/OneShot 2/request" = 0
+parameters/isAlive/current_state = ""
+parameters/isAlive/transition_request = ""
+parameters/isAlive/current_index = -1
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=849602124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, 0)
+
+[node name="Shoulder" type="Node3D" parent="CameraPivot" unique_id=1107024902]
+
+[node name="Boom" type="SpringArm3D" parent="CameraPivot/Shoulder" unique_id=659088784]
+spring_length = 1.5
+margin = 0.1
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/Shoulder/Boom" unique_id=261064405]
+current = true
+fov = 67.0
+near = 0.045
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=787893256]
+
+[node name="Reticle" type="Control" parent="HUD" unique_id=1226005904]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("reticle_script")
+
+[editable path="Facing/Model"]
