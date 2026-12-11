@@ -19426,10 +19426,10 @@ shape = SubResource("BoxShape3D_5ebbh")
 [node name="Marks" type="Node3D" parent="." unique_id=643230770]
 
 [node name="Partisan" type="Marker3D" parent="Marks" unique_id=955291676]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.5, 0, -2.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -4.4)
 
 [node name="PartisanHide" type="Marker3D" parent="Marks" unique_id=41417434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.2, 0, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -4.4)
 
 [node name="A1_Man" type="Marker3D" parent="Marks" unique_id=1579632760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127, 0, -8)
@@ -19839,9 +19839,10 @@ far = 500.0
 [node name="Allies" type="Node3D" parent="." unique_id=475164285]
 
 [node name="Partisan" type="CharacterBody3D" parent="Allies" unique_id=2031389804]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.5, 0, -2.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -4.4)
 script = ExtResource("7_ln1in")
 role = "partisan"
+always_crouch = true
 
 [node name="Col" type="CollisionShape3D" parent="Allies/Partisan" unique_id=1623416200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)

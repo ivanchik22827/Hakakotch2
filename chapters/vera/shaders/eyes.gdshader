@@ -5,6 +5,7 @@ render_mode unshaded;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform float open : hint_range(0.0, 1.0) = 0.0;
 uniform float blur : hint_range(0.0, 1.0) = 1.0;
+uniform float lids = 1.0; // 0 — без век: только расфокус («не до конца пришла в себя»)
 
 void fragment() {
 	vec3 col = textureLod(screen_tex, SCREEN_UV, blur * 4.5).rgb;
@@ -15,7 +16,7 @@ void fragment() {
 	p.x *= aspect;
 	float lid = open * 0.62 * (1.0 - p.x * p.x * 0.9);
 	float w = 0.06 + 0.08 * (1.0 - open);
-	float mask = 1.0 - smoothstep(lid - w, lid, abs(p.y));
+	float mask = mix(1.0, 1.0 - smoothstep(lid - w, lid, abs(p.y)), lids);
 	vec3 inner = vec3(0.09, 0.015, 0.01) * smoothstep(0.0, 0.3, open);
 	COLOR = vec4(mix(inner, col, mask), 1.0);
 }

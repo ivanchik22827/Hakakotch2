@@ -5,6 +5,8 @@ extends Node3D
 ## "salute" | "hands_up" | "dead" | "lamp" | "sit" | "throw").
 ## Замена на модель: удалить этот узел и положить сцену модели с именем
 ## Visual; скрипты персонажей проверяют has_method("pose").
+## Ходьба/бег: set_move(kind, speed) — процедурные шаги и мах руками
+## (у готовой модели вместо этого играют её анимации, см. locomotion.gd).
 
 @export var coat := Color(0.25, 0.27, 0.24)
 @export var trousers := Color(0.18, 0.18, 0.19)
@@ -24,6 +26,19 @@ var body: Node3D
 var hand_r: Node3D
 var head: Node3D
 var _pose := "stand"
+# Процедурная походка.
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _leg_base := {}
+var _move_kind := "idle"
+var _move_speed := 0.0
+var _phase := 0.0
+var _amp := 0.0
+var _run_amt := 0.0
+var _arm_base_l := Vector3.ZERO
+var _arm_base_r := Vector3.ZERO
+var _body_base_pos := Vector3.ZERO
+var _body_base_rot := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -35,7 +50,19 @@ func _ready() -> void:
 		body = get_node_or_null("Body")
 		head = get_node_or_null("Body/Head")
 		hand_r = get_node_or_null("Body/ArmR/Hand")
+	if body:
+		for n in ["LegL", "LegR"]:
+			var leg := body.get_node_or_null(n) as Node3D
+			if leg == null:
+				continue
+			var hh := 0.42
+			if leg is MeshInstance3D and (leg as MeshInstance3D).mesh is BoxMesh:
+				hh = ((leg as MeshInstance3D).mesh as BoxMesh).size.y * 0.5
+			_leg_base[n] = [leg.position, leg.position + Vector3(0, hh, 0)]
+		_leg_l = body.get_node_or_null("LegL")
+		_leg_r = body.get_node_or_null("LegR")
 	pose(_pose)
+	set_process(false)
 
 
 func _mat(c: Color) -> StandardMaterial3D:
@@ -184,3 +211,67 @@ func pose(p: String) -> void:
 		"hold_papers":
 			arm_r.rotation = Vector3(deg_to_rad(55), 0, 0)
 			arm_l.rotation = Vector3(deg_to_rad(50), 0, 0)
+		"crouch_throw":
+			body.position = Vector3(0, -0.5, 0)
+			body.rotation = Vector3(deg_to_rad(-6), 0, 0)
+			arm_r.rotation = Vector3(deg_to_rad(-150), 0, deg_to_rad(-10))
+			arm_l.rotation = Vector3(deg_to_rad(60), 0, 0)
+	_arm_base_l = arm_l.rotation
+	_arm_base_r = arm_r.rotation
+	_body_base_pos = body.position
+	_body_base_rot = body.rotation
+	if p == "dead":
+		_move_kind = "idle"
+		_move_speed = 0.0
+		_amp = 0.0
+		_apply_gait()
+
+
+## Походка: kind = idle | walk | run | crouch_idle | crouch_walk, speed — м/с.
+func set_move(kind: String, speed := 0.0) -> void:
+	if _pose == "dead":
+		return
+	_move_kind = kind
+	_move_speed = speed
+	if not is_processing() and (speed > 0.1 or _amp > 0.001):
+		set_process(true)
+
+
+func _process(delta: float) -> void:
+	var moving := _move_speed > 0.1 and _move_kind in ["walk", "run", "crouch_walk"]
+	var run := _move_kind == "run" and moving
+	var target := 0.0
+	if moving:
+		target = 0.85 if run else (0.32 if _move_kind == "crouch_walk" else 0.5)
+	_amp = lerpf(_amp, target, 1.0 - exp(-delta * 10.0))
+	_run_amt = lerpf(_run_amt, 1.0 if run else 0.0, 1.0 - exp(-delta * 8.0))
+	var stride := 1.9 if run else (0.75 if _move_kind == "crouch_walk" else 1.15)
+	if moving:
+		_phase = fmod(_phase + delta * PI * _move_speed / stride, TAU)
+	_apply_gait()
+	if not moving and _amp < 0.002:
+		_amp = 0.0
+		_apply_gait()
+		set_process(false)
+
+
+func _apply_gait() -> void:
+	if body == null:
+		return
+	var sw := sin(_phase) * _amp
+	for n in _leg_base:
+		var leg := _leg_l if n == "LegL" else _leg_r
+		var a := sw if n == "LegL" else -sw
+		var base: Vector3 = _leg_base[n][0]
+		var hip: Vector3 = _leg_base[n][1]
+		leg.rotation = Vector3(a, 0, 0)
+		leg.position = hip + (base - hip).rotated(Vector3.RIGHT, a)
+	if _pose == "dead":
+		return
+	# Руки машут только в свободных позах; с оружием наготове — едва.
+	var free := _pose in ["stand", "crouch"]
+	var k := 0.9 if free else 0.12
+	arm_l.rotation = _arm_base_l + Vector3(-sw * k, 0, 0)
+	arm_r.rotation = _arm_base_r + Vector3(sw * k * (0.5 if prop == "rifle" else 1.0), 0, 0)
+	body.position = _body_base_pos + Vector3(0, absf(cos(_phase)) * 0.05 * _amp, 0)
+	body.rotation = _body_base_rot + Vector3(-0.2 * _run_amt, 0, 0)

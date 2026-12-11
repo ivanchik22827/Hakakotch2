@@ -7,9 +7,13 @@ signal arrived
 
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 const Figure := preload("res://chapters/vera/scripts/figure.gd")
+const Loco := preload("res://chapters/vera/scripts/locomotion.gd")
 
 @export var role := "civilian"   ## partisan | man | woman | contact
 @export var speed := 3.0
+## Всегда пригнувшись: сидит в присяди и ходит гуськом (партизан у ж/д).
+@export var always_crouch := false
+@export var crouch_speed := 2.1
 
 var _path: Array = []
 var _face_target: Variant = null
@@ -69,7 +73,9 @@ func walk_path(points: Array, spd := -1.0) -> void:
 	_stuck_count = 0
 	if spd > 0.0:
 		speed = spd
-	if visual and visual.has_method("pose") and visual.get_pose() == "crouch":
+	if always_crouch:
+		pose("crouch")
+	elif visual and visual.has_method("pose") and visual.get_pose() == "crouch":
 		visual.pose("stand")
 
 
@@ -86,8 +92,20 @@ func face_point(p: Variant) -> void:
 
 
 func pose(p: String) -> void:
+	if always_crouch:
+		p = {"stand": "crouch", "throw": "crouch_throw", "aim": "crouch", "point": "crouch"}.get(p, p)
 	if visual and visual.has_method("pose"):
 		visual.pose(p)
+
+
+func set_always_crouch(on: bool) -> void:
+	always_crouch = on
+	var c := get_node_or_null("Col") as CollisionShape3D
+	if c and c.shape is CapsuleShape3D:
+		c.shape = c.shape.duplicate()
+		(c.shape as CapsuleShape3D).height = 1.15 if on else 1.75
+		c.position.y = (c.shape as CapsuleShape3D).height * 0.5
+	pose("crouch" if on else "stand")
 
 
 func teleport(p: Vector3) -> void:
@@ -118,16 +136,21 @@ func _physics_process(delta: float) -> void:
 				velocity.z = 0
 				arrived.emit()
 		else:
-			var v := d.normalized() * speed
+			var v := d.normalized() * (minf(speed, crouch_speed) if always_crouch else speed)
 			velocity.x = v.x
 			velocity.z = v.z
 			_face(global_position + d, delta)
 	move_and_slide()
+	var sp := Vector2(velocity.x, velocity.z).length()
+	if always_crouch:
+		Loco.drive(visual, "crouch_walk" if sp > 0.2 else "crouch_idle", sp)
+	else:
+		Loco.drive(visual, ("run" if sp > 3.8 else "walk") if sp > 0.2 else "idle", sp)
 	# Упёрлись в препятствие: шаг в сторону, после нескольких попыток — к цели.
 	if not _path.is_empty():
 		var hv := get_real_velocity()
 		hv.y = 0
-		if hv.length() < speed * 0.3:
+		if hv.length() < (minf(speed, crouch_speed) if always_crouch else speed) * 0.3:
 			_stuck_t += delta
 			if _stuck_t > 0.7:
 				_stuck_t = 0.0

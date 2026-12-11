@@ -4,3 +4,6 @@
 
 # Godot AI MCP plugin
 addons/godot_ai/
+
+# VFX Pack Manager: полные паки — локальный инструмент, в игру идут только vfx_baked/
+addons/vfx_pack_manager/packs/
