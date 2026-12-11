@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://d3ol7ybfu6xmo"]
 
-[ext_resource type="Script" uid="uid://bvcawbrsr7b2f" path="res://chapters/euphrosyne/euphrosyne_chapter.gd" id="1_mbyu3"]
+[ext_resource type="PackedScene" path="res://Artemiy/wood/wood.glb" id="art_wood"]
+[ext_resource type="PackedScene" path="res://Artemiy/karniz/karniz.glb" id="art_karniz"]
+[ext_resource type="PackedScene" path="res://vfx_baked/reeboo/addons/reeboo_vfx/effects/pickup_sparkle.tscn" id="door_sparkle"]
 [ext_resource type="Environment" uid="uid://cwuajh1jiivjs" path="res://chapters/euphrosyne/euphrosyne_environment.tres" id="2_02huj"]
 [ext_resource type="Script" uid="uid://bx5rhf538bp3x" path="res://chapters/euphrosyne/scripts/nit_wall.gd" id="2_2neng"]
 [ext_resource type="PackedScene" uid="uid://8wbm847dcyjk" path="res://Models/UsingTSCN/Flowers1.tscn" id="2_u10gg"]
@@ -181,8 +183,11 @@ normal_texture = ExtResource("22_cath_norm")
 [sub_resource type="BoxShape3D" id="BoxShape3D_u2ptn"]
 size = Vector3(14.321045, 7.5, 3.2718017)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_rw1xs"]
-size = Vector3(1.4122314, 0.8329468, 2.958252)
+[sub_resource type="ConvexPolygonShape3D" id="ChurchSideRamp"]
+points = PackedVector3Array(-1.544, -0.05, -6.94, -1.544, -0.05, -5.65, 1.544, -0.05, -6.94, 1.544, -0.05, -5.65, -1.544, 0, -6.94, -1.544, 0, -5.65, 1.544, 0, -6.94, 1.544, 0, -5.65, -1.032, 0.45, -6.26, -1.032, 0.45, -5.65, 1.032, 0.45, -6.26, 1.032, 0.45, -5.65)
+
+[sub_resource type="ConvexPolygonShape3D" id="ChurchEntryRamp"]
+points = PackedVector3Array(-8.41, -0.05, -0.446, -8.41, -0.05, 2.54, -7.03, -0.05, -0.446, -7.03, -0.05, 2.54, -8.41, 0, -0.446, -8.41, 0, 2.54, -7.03, 0, -0.446, -7.03, 0, 2.54, -7.75, 0.45, 0.104, -7.75, 0.45, 1.988, -7.03, 0.45, 0.104, -7.03, 0.45, 1.988)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7d75s"]
 size = Vector3(1.5, 1, 1.5)
@@ -364,7 +369,7 @@ size = Vector3(4.5, 0.1, 2.7)
 size = Vector3(2.4, 0.8, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_e2jfa"]
-size = Vector3(0.4, 0.4, 0.4)
+size = Vector3(0.379, 0.396, 1.346)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fmlf8"]
 size = Vector3(6, 2.8, 5)
@@ -1097,8 +1102,233 @@ variation_opentype = {
 }
 spacing_glyph = 4
 
+[sub_resource type="GDScript" id="SchoolPlayer"]
+script/source = "extends \"res://chapters/euphrosyne/scripts/player.gd\"
+
+var teaching_audience: Node3D
+
+func face_toward(point: Vector3, dur := 0.3) -> void:
+	if teaching_audience and control_enabled:
+		teaching_audience = null
+	super(teaching_audience.global_position if teaching_audience else point, dur)
+"
+
+[sub_resource type="GDScript" id="TempleDoorChapter"]
+script/source = "extends \"res://chapters/euphrosyne/euphrosyne_chapter.gd\"
+
+func _ready() -> void:
+	var site := $Level/Village/Street/BuildSite
+	var source := site.get_node(\"ImportedModel\").find_children(\"*\", \"MeshInstance3D\", true, false)[0] as MeshInstance3D
+	var surface := ConcavePolygonShape3D.new()
+	surface.set_faces((site.global_transform.affine_inverse() * source.global_transform) * source.mesh.get_faces())
+	$Level/Village/Street/BuildSite/Foundation/Shape.shape = surface
+	_prepare_school_tables()
+	super()
+	npc(\"Lukash\").arm_pose(\"r\", \"down\", 0.0)
+
+func _prepare_school_tables() -> void:
+	var yard := $Level/Village/SchoolYard
+	var first := yard.get_node(\"PupilTable0/ImportedModel/Mesh_0\") as MeshInstance3D
+	var arrays := first.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	# Границы предметов, запечённых в модель стола.
+	var tablet := AABB(Vector3(0.009, 0.578, -0.052), Vector3(0.211, 0.083, 0.184))
+	var bowl := AABB(Vector3(-0.170, 0.638, -0.284), Vector3(0.085, 0.071, 0.082))
+	for i in range(0, indices.size(), 3):
+		var a := vertices[indices[i]]
+		var b := vertices[indices[i+1]]
+		var c := vertices[indices[i+2]]
+		if tablet.has_point(a) and tablet.has_point(b) and tablet.has_point(c):
+			continue
+		if bowl.has_point(a) and bowl.has_point(b) and bowl.has_point(c):
+			continue
+		kept.append_array(indices.slice(i, i+3))
+	arrays[Mesh.ARRAY_INDEX] = kept
+	var clean := ArrayMesh.new()
+	clean.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	clean.surface_set_material(0, first.mesh.surface_get_material(0))
+	first.mesh = clean
+	yard.get_node(\"PupilTable1/ImportedModel/Mesh_0\").mesh = clean
+
+func _run_speech() -> void:
+	_seq_begin()
+	var desk := $Level/Village/SchoolYard/Analoy as Node3D
+	eu().set_pose(\"walk\", 0.0)
+	var start := desk.to_local(player.global_position)
+	var behind := mpos(\"SpeechSpot\")
+	if start.z > -0.65:
+		var side := 1.0 if start.x >= 0.0 else -1.0
+		if start.z > 0.0 and absf(start.x) < 0.85:
+			await player.step_to(desk.to_global(Vector3(side * 0.9, 0, maxf(start.z, 0.65))))
+		await player.step_to(desk.to_global(Vector3(side * 0.9, 0, -0.75)))
+	await player.step_to(behind)
+	eu().set_pose(\"stand\", 0.0)
+	player.teaching_audience = mark(\"KidsCenter\")
+	player.face_toward(mpos(\"KidsCenter\"), 0.0)
+	await super()
+	player.teaching_audience = null
+
+func _run_to_temple() -> void:
+	_seq_begin()
+	phase = \"temple_door\"
+	_update_objective()
+	await _line(\"\", \"Идите в храм.\")
+	_seq_end()
+
+func _update_objective() -> void:
+	super()
+	$Interact/I_beside/CrowdSparkle.visible = _ready_to_address_crowd()
+	if _ready_to_address_crowd():
+		hud.set_objective(Lines.PROMPTS[\"speak_people\"])
+	$Interact/TempleDoor/QuestSparkle.visible = phase == \"temple_door\"
+	$Interact/TempleSideDoor/QuestSparkle.visible = $Interact/TempleDoor/QuestSparkle.visible
+	npc(\"Ulita\").get_node(\"SchoolSparkle\").visible = phase == \"before_school\"
+	if phase == \"before_school\":
+		hud.set_objective(\"Поговорить с Улитой\")
+	if phase == \"temple_door\":
+		hud.set_objective(\"Идите в храм\")
+
+func _ready_to_address_crowd() -> bool:
+	return phase == \"square\" and flags.get(\"beside\", false) and flags.get(\"heard_zhdan\", false) and flags.get(\"heard_ivas\", false) and not flags.get(\"convinced\", false)
+
+func _istate(id: String) -> Array:
+	if _ready_to_address_crowd():
+		return [1, Lines.PROMPTS[\"speak_people\"]] if id == \"beside\" else [0, \"\"]
+	if phase == \"before_school\":
+		return [1, \"Поговорить с Улитой\"] if id == \"ulita\" else [0, \"\"]
+	if id == \"temple_door\":
+		return [1, \"Подойти к двери\"] if phase == \"temple_door\" else [0, \"\"]
+	return super(id)
+
+func _activate(id: String) -> void:
+	if phase == \"before_school\" and id == \"ulita\" and not _busy:
+		_seq_begin()
+		player.face_toward(npc(\"Ulita\").global_position)
+		npc(\"Ulita\").look_at_point(eu().head_top())
+		await _line(\"ulita\", \"Матушка, а Ивась тоже будет с нами учиться?\")
+		await _line(\"eu\", \"В Сельце будет школа. Для всех, кто захочет учиться.\")
+		await _run_timeskip()
+		return
+	if id != \"temple_door\":
+		await super(id)
+		return
+	if phase != \"temple_door\" or _busy:
+		return
+	_seq_begin()
+	phase = \"temple\"
+	_gather_crowd()
+	_update_objective()
+	await _line(\"\", \"На площади слышны голоса.\")
+	_seq_end()
+
+func _gather_crowd() -> void:
+	if not flags.get(\"ulita_arrived\", false):
+		super()
+		prop(\"SampleBoard\").hide()
+		npc(\"Ulita\").arm_pose(\"r\", \"down\", 0.0)
+
+func _run_slide_board() -> void:
+	_seq_begin()
+	_progress()
+	flags[\"board_slid\"] = true
+	var board := prop(\"SampleBoard\")
+	player.face_toward(board.global_position)
+	eu().arm_pose(\"r\", \"forward\", 0.3)
+	await _wait(0.35)
+	_sfx(\"slide\", -6.0)
+	var target := mark(\"BoardSlid\")
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(board, \"global_position\", target.global_position, 0.9)
+	tw.tween_property(board, \"global_rotation\", target.global_rotation, 0.9)
+	await _wait(0.5)
+	eu().arm_pose(\"r\", \"down\", 0.4)
+	var u = npc(\"Ulita\")
+	u.look_at_point(target.global_position)
+	u.set_pose(\"sit\", 0.5)
+	await tw.finished
+	u.gesture(\"write\")
+	_sfx(\"scratch\", -8.0)
+	await _wait(0.35)
+	u.look_at_point(eu().head_top())
+	flags[\"poi_ulita\"] = true
+	_progress()
+	await say(\"ulita_wrote\")
+	u.look_at_point(prop(\"SampleBoard\").global_position)
+	u.set(\"idle_style\", \"fidget\")
+	_seq_end()
+
+
+func _run_loom_call() -> void:
+	_seq_begin()
+	_progress()
+	var m = npc(\"Marylya\")
+	var k = npc(\"Ksenya\")
+	player.face_toward(m.global_position)
+	m.look_at_point(eu().head_top())
+	var lines: Array = Lines.LINES[\"loom_call\"]
+	await _line(lines[0][0], lines[0][1])
+	k.look_at_point(eu().head_top())
+	await _line(lines[1][0], lines[1][1])
+	await _line(lines[2][0], lines[2][1])
+	# Марыля уступает место дочери.
+	m.set_pose(\"stand\", 0.4)
+	m.arm_pose(\"r\", \"down\", 0.3)
+	m.arm_pose(\"l\", \"down\", 0.3)
+	await _wait(0.4)
+	await m.walk_to(mpos(\"MarylyaAside\"), 1.1)
+	m.face_toward(mpos(\"LoomCenter\"))
+	m.look_at_point(mpos(\"LoomCenter\") + Vector3(0, 0.9, 0))
+	var seat := mpos(\"LoomSeat\")
+	await k.walk_to(seat + Vector3(-0.88, 0, -0.30), 1.0)
+	await k.walk_to(seat + Vector3(0, 0, -0.30), 1.0)
+	k.face_toward(mpos(\"LoomCenter\"), 0.3)
+	k.set_pose(\"sit\", 0.4)
+	create_tween().tween_property(k, \"global_position\", seat, 0.4)
+	k.arm_pose(\"r\", \"table\", 0.4)
+	k.look_at_point(mpos(\"LoomCenter\") + Vector3(0, 0.8, 0))
+	await _wait(0.5)
+	await say(\"wait_hint\")
+	_waiting_who = \"ksenya\"
+	_wait_left = 5.0
+	_seq_end()
+
+func _run_convince() -> void:
+	var center := mpos(\"IvasCenter\")
+	_seq_begin()
+	_progress()
+	var toward_crowd: Vector3 = npc(\"Zhdan\").global_position - player.global_position
+	player.face_toward(player.global_position + toward_crowd.rotated(Vector3.UP, deg_to_rad(30.0)))
+	var lines: Array = Lines.LINES[\"speak_people\"]
+	var z = npc(\"Zhdan\")
+	var g = npc(\"Gordey\")
+	var u = npc(\"Ustinya\")
+	var e = npc(\"Evsey\")
+	for n in CIRCLE:
+		npc(n).look_at_point(eu().head_top())
+	await _line(lines[0][0], lines[0][1])
+	g.arm_pose(\"r\", \"down\", 0.6)
+	await _line(lines[1][0], lines[1][1])
+	z.look_at_point(npc(\"Ivas\").head_top())
+	await _line(lines[2][0], lines[2][1])
+	u.look_at_point(u.global_position + (center - u.global_position).normalized() * 1.0)
+	e.gesture(\"nod\")
+	await _line(lines[3][0], lines[3][1])
+	await _line(lines[4][0], lines[4][1])
+	flags[\"convinced\"] = true
+	phase = \"before_school\"
+	_seq_end()
+func _setup_school() -> void:
+	prop(\"Bread\").hide()
+	super()
+	prop(\"SampleBoard\").show()
+	prop(\"Basket\").hide()
+	npc(\"Zhdan\").arm_pose(\"r\", \"down\", 0.0)
+"
+
 [node name="Euphrosyne" type="Node3D" unique_id=876686932]
-script = ExtResource("1_mbyu3")
+script = SubResource("TempleDoorChapter")
 
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=1306925681]
 environment = ExtResource("2_02huj")
@@ -1984,9 +2214,13 @@ shape = SubResource("BoxShape3D_u2ptn")
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.07312012, 0, 0.36649418)
 shape = SubResource("BoxShape3D_u2ptn")
 
-[node name="Shape3" type="CollisionShape3D" parent="Level/Village/Monastery/Church/Col" unique_id=450830667]
-transform = Transform3D(-4.371139e-08, 0, 1, -0.3460375, 0.9382207, -1.5125778e-08, -0.9382207, -0.3460375, -4.1010928e-08, 0.038085938, -3.9211984, -7.2385206)
-shape = SubResource("BoxShape3D_rw1xs")
+[node name="EntrySteps" type="StaticBody3D" parent="Level/Village/Monastery/Church"]
+
+[node name="SideRamp" type="CollisionShape3D" parent="Level/Village/Monastery/Church/EntrySteps"]
+shape = SubResource("ChurchSideRamp")
+
+[node name="Ramp" type="CollisionShape3D" parent="Level/Village/Monastery/Church/EntrySteps"]
+shape = SubResource("ChurchEntryRamp")
 
 [node name="Well" type="Node3D" parent="Level/Village/Monastery" unique_id=1531194979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3)
@@ -2075,40 +2309,26 @@ mesh = SubResource("SphereMesh_v8qn6")
 [node name="MonWood" type="Node3D" parent="Level/Village/Monastery" unique_id=1773218077]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -17.5, 0, 3.5)
 
-[node name="Log0" type="MeshInstance3D" parent="Level/Village/Monastery/MonWood" unique_id=196792712]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, -0.5)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_3adql")
+[node name="Log0" parent="Level/Village/Monastery/MonWood" unique_id=196792712 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, -0.440000)
 
-[node name="Log1" type="MeshInstance3D" parent="Level/Village/Monastery/MonWood" unique_id=629265373]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, -0.22)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_vedbb")
+[node name="Log1" parent="Level/Village/Monastery/MonWood" unique_id=629265373 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, -0.180000)
 
-[node name="Log2" type="MeshInstance3D" parent="Level/Village/Monastery/MonWood" unique_id=445369188]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, 0.06)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_wj2ji")
+[node name="Log2" parent="Level/Village/Monastery/MonWood" unique_id=445369188 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, 0.080000)
 
-[node name="Log3" type="MeshInstance3D" parent="Level/Village/Monastery/MonWood" unique_id=713135966]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, -0.36)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_yj272")
+[node name="Log3" parent="Level/Village/Monastery/MonWood" unique_id=713135966 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, -0.440000)
 
-[node name="Log4" type="MeshInstance3D" parent="Level/Village/Monastery/MonWood" unique_id=409835420]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, -0.08)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_ojbc2")
+[node name="Log4" parent="Level/Village/Monastery/MonWood" unique_id=409835420 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, -0.180000)
 
-[node name="Log5" type="MeshInstance3D" parent="Level/Village/Monastery/MonWood" unique_id=1141564458]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, 0.2)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_ug82i")
+[node name="Log5" parent="Level/Village/Monastery/MonWood" unique_id=1141564458 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, 0.080000)
 
-[node name="Log6" type="MeshInstance3D" parent="Level/Village/Monastery/MonWood" unique_id=1451651658]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.64, -0.22)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_cqisk")
+[node name="Log6" parent="Level/Village/Monastery/MonWood" unique_id=1451651658 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.467207, -0.310000)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Monastery/MonWood" unique_id=360705346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -2119,21 +2339,11 @@ shape = SubResource("BoxShape3D_6cs4v")
 [node name="WritingNook" type="Node3D" parent="Level/Village/Monastery" unique_id=145771215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 5)
 
-[node name="Post00" type="MeshInstance3D" parent="Level/Village/Monastery/WritingNook" unique_id=1165310445]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.2, -1.05)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_eflm1")
-
 [node name="Post00Col" type="StaticBody3D" parent="Level/Village/Monastery/WritingNook" unique_id=1166335140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.2, -1.05)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Monastery/WritingNook/Post00Col" unique_id=529904820]
 shape = SubResource("BoxShape3D_ul4r6")
-
-[node name="Post01" type="MeshInstance3D" parent="Level/Village/Monastery/WritingNook" unique_id=742864503]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.2, 1.05)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_nn6pq")
 
 [node name="Post01Col" type="StaticBody3D" parent="Level/Village/Monastery/WritingNook" unique_id=587115915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.2, 1.05)
@@ -2141,21 +2351,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.2, 1.05)
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Monastery/WritingNook/Post01Col" unique_id=1838648838]
 shape = SubResource("BoxShape3D_d2quw")
 
-[node name="Post10" type="MeshInstance3D" parent="Level/Village/Monastery/WritingNook" unique_id=1380695912]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.2, -1.05)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_3di0t")
-
 [node name="Post10Col" type="StaticBody3D" parent="Level/Village/Monastery/WritingNook" unique_id=727357786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.2, -1.05)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Monastery/WritingNook/Post10Col" unique_id=6819501]
 shape = SubResource("BoxShape3D_ojooi")
-
-[node name="Post11" type="MeshInstance3D" parent="Level/Village/Monastery/WritingNook" unique_id=107004711]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.2, 1.05)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_rbjf6")
 
 [node name="Post11Col" type="StaticBody3D" parent="Level/Village/Monastery/WritingNook" unique_id=405059762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.2, 1.05)
@@ -2163,10 +2363,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.2, 1.05)
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Monastery/WritingNook/Post11Col" unique_id=138495532]
 shape = SubResource("BoxShape3D_odeiv")
 
-[node name="Canopy" type="MeshInstance3D" parent="Level/Village/Monastery/WritingNook" unique_id=754529083]
-transform = Transform3D(1, 0, 0, 0, 0.9975641, -0.06975647, 0, 0.06975647, 0.9975641, 0.4, 2.45, 0)
-material_override = SubResource("StandardMaterial3D_mg6gk")
-mesh = SubResource("BoxMesh_3hfvs")
+[node name="Canopy" parent="Level/Village/Monastery/WritingNook" unique_id=754529083 instance=ExtResource("art_karniz")]
+position = Vector3(0.419424, 0, -0.003839)
+scale = Vector3(5.101172, 5.1, 4.822597)
 
 [node name="Table" type="Node3D" parent="Level/Village/Monastery/WritingNook" unique_id=1914576008]
 
@@ -2186,7 +2385,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0, 0)
 transform = Transform3D(0, 0, 1, 0, 0.94, 0, -1.24, 0, 0, -0.019584417, 0, 0)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Monastery/WritingNook/Stool" unique_id=534364906]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+position = Vector3(-0.021, 0.198, 0.004)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Monastery/WritingNook/Stool/Col" unique_id=936300190]
 shape = SubResource("BoxShape3D_e2jfa")
@@ -2613,40 +2812,26 @@ shape = SubResource("BoxShape3D_xabk7")
 [node name="WoodE2" type="Node3D" parent="Level/Village/Street" unique_id=153776403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -24.6)
 
-[node name="Log0" type="MeshInstance3D" parent="Level/Village/Street/WoodE2" unique_id=51910737]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, -0.5)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_g0trh")
+[node name="Log0" parent="Level/Village/Street/WoodE2" unique_id=51910737 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, -0.440000)
 
-[node name="Log1" type="MeshInstance3D" parent="Level/Village/Street/WoodE2" unique_id=46259991]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, -0.22)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_rkp8s")
+[node name="Log1" parent="Level/Village/Street/WoodE2" unique_id=46259991 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, -0.180000)
 
-[node name="Log2" type="MeshInstance3D" parent="Level/Village/Street/WoodE2" unique_id=932131020]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, 0.06)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_6nt41")
+[node name="Log2" parent="Level/Village/Street/WoodE2" unique_id=932131020 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, 0.080000)
 
-[node name="Log3" type="MeshInstance3D" parent="Level/Village/Street/WoodE2" unique_id=1695747950]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, -0.36)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_a1lxo")
+[node name="Log3" parent="Level/Village/Street/WoodE2" unique_id=1695747950 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, -0.440000)
 
-[node name="Log4" type="MeshInstance3D" parent="Level/Village/Street/WoodE2" unique_id=1715480632]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, -0.08)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_12nap")
+[node name="Log4" parent="Level/Village/Street/WoodE2" unique_id=1715480632 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, -0.180000)
 
-[node name="Log5" type="MeshInstance3D" parent="Level/Village/Street/WoodE2" unique_id=652747618]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, 0.2)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_hnocp")
+[node name="Log5" parent="Level/Village/Street/WoodE2" unique_id=652747618 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, 0.080000)
 
-[node name="Log6" type="MeshInstance3D" parent="Level/Village/Street/WoodE2" unique_id=19785479]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.64, -0.22)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_5eyfa")
+[node name="Log6" parent="Level/Village/Street/WoodE2" unique_id=19785479 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.467207, -0.310000)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Street/WoodE2" unique_id=582134509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -2657,40 +2842,26 @@ shape = SubResource("BoxShape3D_wwtl1")
 [node name="WoodW3" type="Node3D" parent="Level/Village/Street" unique_id=1498012687]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, -34)
 
-[node name="Log0" type="MeshInstance3D" parent="Level/Village/Street/WoodW3" unique_id=289307185]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, -0.5)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_p8bg6")
+[node name="Log0" parent="Level/Village/Street/WoodW3" unique_id=289307185 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, -0.440000)
 
-[node name="Log1" type="MeshInstance3D" parent="Level/Village/Street/WoodW3" unique_id=445689318]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, -0.22)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_8ndp1")
+[node name="Log1" parent="Level/Village/Street/WoodW3" unique_id=445689318 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, -0.180000)
 
-[node name="Log2" type="MeshInstance3D" parent="Level/Village/Street/WoodW3" unique_id=794747471]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.14, 0.06)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_onx11")
+[node name="Log2" parent="Level/Village/Street/WoodW3" unique_id=794747471 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, -0.022002, 0.080000)
 
-[node name="Log3" type="MeshInstance3D" parent="Level/Village/Street/WoodW3" unique_id=1484614154]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, -0.36)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_ipk4h")
+[node name="Log3" parent="Level/Village/Street/WoodW3" unique_id=1484614154 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, -0.440000)
 
-[node name="Log4" type="MeshInstance3D" parent="Level/Village/Street/WoodW3" unique_id=1600687260]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, -0.08)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_mtovj")
+[node name="Log4" parent="Level/Village/Street/WoodW3" unique_id=1600687260 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, -0.180000)
 
-[node name="Log5" type="MeshInstance3D" parent="Level/Village/Street/WoodW3" unique_id=674855008]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.39, 0.2)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_4rfo6")
+[node name="Log5" parent="Level/Village/Street/WoodW3" unique_id=674855008 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.235191, 0.080000)
 
-[node name="Log6" type="MeshInstance3D" parent="Level/Village/Street/WoodW3" unique_id=2109230119]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.64, -0.22)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_8sl0a")
+[node name="Log6" parent="Level/Village/Street/WoodW3" unique_id=2109230119 instance=ExtResource("art_wood")]
+transform = Transform3D(1.35815241, 0, 0, 0, 1.16985377, 0, 0, 0, 1.07435351, -0.030108, 0.467207, -0.310000)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Street/WoodW3" unique_id=1917909002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -2767,11 +2938,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -10.6)
 [node name="ImportedModel" parent="Level/Village/Street/Loom" unique_id=1042789689 instance=ExtResource("art_machine")]
 transform = Transform3D(2.215, 0, -9.682072e-08, 0, 2.215, 0, 9.682072e-08, 0, 2.215, -0.04390812, -0.11276996, 0.06686306)
 
-[node name="NewRow" type="MeshInstance3D" parent="Level/Village/Street/Loom" unique_id=1652630067]
+[node name="NewRow" type="Node3D" parent="Level/Village/Street/Loom" unique_id=1652630067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, 0.07)
 visible = false
-material_override = SubResource("StandardMaterial3D_fpkvl")
-mesh = SubResource("BoxMesh_ohqyt")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Street/Loom" unique_id=156339775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -2785,32 +2954,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -20)
 [node name="ImportedModel" parent="Level/Village/Street/BuildSite" unique_id=1780064901 instance=ExtResource("art_foundation")]
 transform = Transform3D(6.725918, 0, 0, 0, 2.072134, 0, 0, 0, 7.880884, 0.5221495, -2.7755576e-17, -0.09698973)
 
-[node name="CurbNCol" type="StaticBody3D" parent="Level/Village/Street/BuildSite" unique_id=194325175]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 3)
+[node name="Foundation" type="StaticBody3D" parent="Level/Village/Street/BuildSite"]
 
-[node name="Shape" type="CollisionShape3D" parent="Level/Village/Street/BuildSite/CurbNCol" unique_id=1090242020]
-shape = SubResource("BoxShape3D_s24ow")
+[node name="Shape" type="CollisionShape3D" parent="Level/Village/Street/BuildSite/Foundation"]
 
-[node name="CurbECol" type="StaticBody3D" parent="Level/Village/Street/BuildSite" unique_id=106613810]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.175, 0)
+[node name="StakeA" parent="Level/Village/Street/BuildSite" unique_id=1160824877 instance=ExtResource("art_wood")]
+transform = Transform3D(0, -0.449943758, 0, 0.679076206, -0, 0, 0, -0, 0.413212889, -3.15, 0.384945888, 3.00048181)
 
-[node name="Shape" type="CollisionShape3D" parent="Level/Village/Street/BuildSite/CurbECol" unique_id=989957562]
-shape = SubResource("BoxShape3D_a76gm")
+[node name="StakeB" parent="Level/Village/Street/BuildSite" unique_id=1413036478 instance=ExtResource("art_wood")]
+transform = Transform3D(0, -0.449943758, 0, 0.679076206, -0, 0, 0, -0, 0.413212889, -3.15, 0.384945888, -2.99951819)
 
-[node name="StakeA" type="MeshInstance3D" parent="Level/Village/Street/BuildSite" unique_id=1160824877]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.4, 3)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_pjgy3")
-
-[node name="StakeB" type="MeshInstance3D" parent="Level/Village/Street/BuildSite" unique_id=1413036478]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.4, -3)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_o53wn")
-
-[node name="StakeC" type="MeshInstance3D" parent="Level/Village/Street/BuildSite" unique_id=1880003220]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.4, -3.2)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_omjhh")
+[node name="StakeC" parent="Level/Village/Street/BuildSite" unique_id=1880003220 instance=ExtResource("art_wood")]
+transform = Transform3D(0, -0.449943758, 0, 0.679076206, -0, 0, 0, -0, 0.413212889, 3.05, 0.384945888, -3.19951819)
 
 [node name="Plinth0" type="Node3D" parent="Level/Village/Street/BuildSite" unique_id=1190618058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -2.8)
@@ -3107,46 +3262,18 @@ shape = SubResource("BoxShape3D_yl0hc")
 [node name="CartSquare" type="Node3D" parent="Level/Village/Square" unique_id=1899388166]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 11.5, 0, -52)
 
-[node name="Bed" type="MeshInstance3D" parent="Level/Village/Square/CartSquare" unique_id=635087519]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("BoxMesh_syowj")
-
-[node name="Wheel00" type="MeshInstance3D" parent="Level/Village/Square/CartSquare" unique_id=1078134087]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.72, 0.42, -0.8)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_u6qo1")
-
-[node name="Wheel10" type="MeshInstance3D" parent="Level/Village/Square/CartSquare" unique_id=1534326525]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.72, 0.42, -0.8)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_r7qgq")
-
-[node name="Wheel01" type="MeshInstance3D" parent="Level/Village/Square/CartSquare" unique_id=906127490]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.72, 0.42, 0.8)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_wj6o8")
-
-[node name="Wheel11" type="MeshInstance3D" parent="Level/Village/Square/CartSquare" unique_id=239721925]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.72, 0.42, 0.8)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_me6an")
-
-[node name="Shaft" type="MeshInstance3D" parent="Level/Village/Square/CartSquare" unique_id=175762870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -2)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("BoxMesh_be6mr")
+[node name="telega" parent="Level/Village/Square/CartSquare" instance=ExtResource("32_j3fmy")]
+transform = Transform3D(0, 0, -1.95, 0, 1.95, 0, 1.95, 0, 0, 0, 0, 0)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Square/CartSquare" unique_id=1670002238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Square/CartSquare/Col" unique_id=1203736435]
-shape = SubResource("BoxShape3D_tojif")
+position = Vector3(-0.012390137, 0, 0.04472637)
+shape = SubResource("BoxShape3D_apdcu")
 
-[node name="Barrel_-477" type="MeshInstance3D" parent="Level/Village/Square" unique_id=2086761867]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 0.4, -47.8)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_ys2i5")
+[node name="Barrel_-477" parent="Level/Village/Square" unique_id=2086761867 instance=ExtResource("art_wood")]
+transform = Transform3D(0, -2.87964, 0, 0.67907621, 0, 0, 0, 0, 2.6445625, 13.12, 0.38494589, -47.796916)
 
 [node name="BarrelCol_-477" type="StaticBody3D" parent="Level/Village/Square" unique_id=238484499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 0.4, -47.8)
@@ -3154,10 +3281,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 0.4, -47.8)
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Square/BarrelCol_-477" unique_id=1867367327]
 shape = SubResource("BoxShape3D_22l6d")
 
-[node name="Barrel_-470" type="MeshInstance3D" parent="Level/Village/Square" unique_id=1798204280]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 0.4, -47)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_rc82a")
+[node name="Barrel_-470" parent="Level/Village/Square" unique_id=1798204280 instance=ExtResource("art_wood")]
+transform = Transform3D(0, -2.87964, 0, 0.67907621, 0, 0, 0, 0, 2.6445625, 13.62, 0.38494589, -46.996916)
 
 [node name="BarrelCol_-470" type="StaticBody3D" parent="Level/Village/Square" unique_id=1525748799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 0.4, -47)
@@ -3165,10 +3290,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 0.4, -47)
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Square/BarrelCol_-470" unique_id=1246269347]
 shape = SubResource("BoxShape3D_onrp3")
 
-[node name="Barrel_-405" type="MeshInstance3D" parent="Level/Village/Square" unique_id=1291591986]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0.4, -40.5)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("CylinderMesh_fthvi")
+[node name="Barrel_-405" parent="Level/Village/Square" unique_id=1291591986 instance=ExtResource("art_wood")]
+transform = Transform3D(0, -2.87964, 0, 0.67907621, 0, 0, 0, 0, 2.6445625, -12.48, 0.38494589, -40.496916)
 
 [node name="BarrelCol_-405" type="StaticBody3D" parent="Level/Village/Square" unique_id=913482432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0.4, -40.5)
@@ -3203,10 +3326,8 @@ shape = SubResource("BoxShape3D_f4au6")
 [node name="StepanLog" type="Node3D" parent="Level/Village/Square" unique_id=872883501]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.6, 0, -35.6)
 
-[node name="Log" type="MeshInstance3D" parent="Level/Village/Square/StepanLog" unique_id=2137883861]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.22, 0)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_k7a84")
+[node name="Log" parent="Level/Village/Square/StepanLog" unique_id=2137883861 instance=ExtResource("art_wood")]
+transform = Transform3D(-1.35815241, 8.65377351e-08, 0, -5.93667298e-08, -1.97975253, 0, 0, -0, 1.81813671, 0.0301082154, 0.418, 0.00211994916)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Square/StepanLog" unique_id=106807744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
@@ -3229,21 +3350,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -0.6)
 
 [node name="ImportedModel" parent="Level/Village/SchoolYard/PupilTable0" unique_id=1063815084 instance=ExtResource("art_table")]
 transform = Transform3D(9.2948605e-17, 0, 2.9964404, 0, 1.1297075, 0, -1.517966, 0, 1.8347906e-16, -0.039990544, 0, 0.012763842)
-
-[node name="Candle" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0" unique_id=1488636071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.88, -0.2)
-material_override = SubResource("StandardMaterial3D_8yrs3")
-mesh = SubResource("CylinderMesh_g0aca")
-
-[node name="Tablet0" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0" unique_id=1712129538]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.81, 0.1)
-material_override = SubResource("StandardMaterial3D_77t1k")
-mesh = SubResource("BoxMesh_suosy")
-
-[node name="Tablet1" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0" unique_id=698659038]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.81, 0.1)
-material_override = SubResource("StandardMaterial3D_77t1k")
-mesh = SubResource("BoxMesh_yctyl")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/SchoolYard/PupilTable0" unique_id=562723059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
@@ -3269,21 +3375,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -0.6)
 [node name="ImportedModel" parent="Level/Village/SchoolYard/PupilTable1" unique_id=788490569 instance=ExtResource("art_table")]
 transform = Transform3D(9.2948605e-17, 0, 2.9964404, 0, 1.1297075, 0, -1.517966, 0, 1.8347906e-16, -0.039990544, 0, 0.012763842)
 
-[node name="Candle" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1" unique_id=1953940670]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.88, -0.2)
-material_override = SubResource("StandardMaterial3D_8yrs3")
-mesh = SubResource("CylinderMesh_geqt6")
-
-[node name="Tablet0" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1" unique_id=1122256496]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.81, 0.1)
-material_override = SubResource("StandardMaterial3D_77t1k")
-mesh = SubResource("BoxMesh_1jgle")
-
-[node name="Tablet1" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1" unique_id=969442212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.81, 0.1)
-material_override = SubResource("StandardMaterial3D_77t1k")
-mesh = SubResource("BoxMesh_w0vfn")
-
 [node name="Col" type="StaticBody3D" parent="Level/Village/SchoolYard/PupilTable1" unique_id=305429238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 
@@ -3293,8 +3384,8 @@ shape = SubResource("BoxShape3D_42ygq")
 [node name="PupilBench1" type="Node3D" parent="Level/Village/SchoolYard" unique_id=798207927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 0.3)
 
-[node name="ImportedModel" parent="Level/Village/SchoolYard/PupilBench1" unique_id=1637221595 instance=ExtResource("art_Bench")]
-transform = Transform3D(2.6605978, 0, 0, 0, 0.6813934, 0, 0, 0, 0.7559486, -0.00041104967, 0, -0.013638834)
+[node name="ImportedModel" parent="Level/Village/SchoolYard/PupilBench1" unique_id=1637221595 instance=ExtResource("art_bench_2")]
+transform = Transform3D(2.5798843, 0, 0, 0, 0.99632776, 0, 0, 0, 0.8977514, 0.009192093, 2.7755576e-17, 0.0011311645)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/SchoolYard/PupilBench1" unique_id=302453199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
@@ -3320,50 +3411,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/SchoolYard/Analoy/Col" unique_id=640516557]
 shape = SubResource("BoxShape3D_r1i2l")
-
-[node name="BookShelf" type="Node3D" parent="Level/Village/SchoolYard" unique_id=1932194772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -4.7)
-
-[node name="Frame" type="MeshInstance3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=2070608894]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("BoxMesh_5pdtb")
-
-[node name="Book0" type="MeshInstance3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=582028666]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.5, 0.05)
-material_override = SubResource("StandardMaterial3D_xqmes")
-mesh = SubResource("BoxMesh_24pgd")
-
-[node name="Book1" type="MeshInstance3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=675446182]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.5, 0.05)
-material_override = SubResource("StandardMaterial3D_mrofw")
-mesh = SubResource("BoxMesh_2tfov")
-
-[node name="Book2" type="MeshInstance3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=315941328]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 1.5, 0.05)
-material_override = SubResource("StandardMaterial3D_4y5ql")
-mesh = SubResource("BoxMesh_8nome")
-
-[node name="Book3" type="MeshInstance3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=2070857848]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 1.5, 0.05)
-material_override = SubResource("StandardMaterial3D_xqmes")
-mesh = SubResource("BoxMesh_ujd0x")
-
-[node name="Book4" type="MeshInstance3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=57410339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.5, 0.05)
-material_override = SubResource("StandardMaterial3D_mrofw")
-mesh = SubResource("BoxMesh_v20cu")
-
-[node name="Book5" type="MeshInstance3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=281676779]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.5, 0.05)
-material_override = SubResource("StandardMaterial3D_4y5ql")
-mesh = SubResource("BoxMesh_mcf56")
-
-[node name="Col" type="StaticBody3D" parent="Level/Village/SchoolYard/BookShelf" unique_id=224331394]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Level/Village/SchoolYard/BookShelf/Col" unique_id=1931533847]
-shape = SubResource("BoxShape3D_jusne")
 
 [node name="WorksShelf" type="Node3D" parent="Level/Village/SchoolYard" unique_id=535418177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, -4.65)
@@ -3542,23 +3589,19 @@ mesh = SubResource("SphereMesh_hn6al")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 1, -18.4)
 
 [node name="Bark" type="MeshInstance3D" parent="Props/Plan" unique_id=1796348032]
+visible = false
 material_override = SubResource("StandardMaterial3D_63vvf")
 mesh = SubResource("BoxMesh_df1mn")
 
 [node name="CarryLog" type="Node3D" parent="Props" unique_id=682235349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1, -23.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/CarryLog" unique_id=1097586881]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("CylinderMesh_35jmx")
-
 [node name="Actors" type="Node3D" parent="." unique_id=1367353963]
 
 [node name="Player" type="CharacterBody3D" parent="Actors" unique_id=2057954149]
 transform = Transform3D(0.42261827, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261827, 1.3458214, 0, 10.616232)
 collision_mask = 3
-script = ExtResource("4_4v2o3")
+script = SubResource("SchoolPlayer")
 
 [node name="Collision" type="CollisionShape3D" parent="Actors/Player" unique_id=1199029582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
@@ -3606,8 +3649,13 @@ robe_color = Color(0.86, 0.83, 0.76, 1)
 accent_color = Color(0.75, 0.2, 0.18, 1)
 start_pose = "sit"
 
+[node name="SchoolSparkle" parent="Actors/Ulita" instance=ExtResource("door_sparkle")]
+position = Vector3(0, 1.1, 0)
+scale = Vector3(0.42, 0.42, 0.42)
+visible = false
+
 [node name="Ksenya" parent="Actors" unique_id=1590286812 instance=ExtResource("5_uprj4")]
-transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, 4.3, 0, -9.2)
+transform = Transform3D(0.72032021, 0, -0.69364169, 0, 1, 0, 0.69364169, 0, 0.72032021, 4.3, 0, -9.2)
 character_scene = ExtResource("actor_girl")
 character_material = ExtResource("skin_girl")
 display_id = "ksenya"
@@ -3751,6 +3799,30 @@ start_present = false
 
 [node name="Interact" type="Node3D" parent="." unique_id=932489170]
 
+[node name="TempleDoor" type="Node3D" parent="Interact"]
+position = Vector3(3.55, 0.475, 11.104)
+script = ExtResource("7_oxyr5")
+id = "temple_door"
+radius = 1.05
+prompt_height = 1.7
+
+[node name="QuestSparkle" parent="Interact/TempleDoor" instance=ExtResource("door_sparkle")]
+position = Vector3(-0.15, 2.2, 0)
+scale = Vector3(0.42, 0.42, 0.42)
+visible = false
+
+[node name="TempleSideDoor" type="Node3D" parent="Interact"]
+position = Vector3(11.0, 0.475, 4.0)
+script = ExtResource("7_oxyr5")
+id = "temple_door"
+radius = 1.05
+prompt_height = 1.7
+
+[node name="QuestSparkle" parent="Interact/TempleSideDoor" instance=ExtResource("door_sparkle")]
+position = Vector3(0, 2.2, -0.15)
+scale = Vector3(0.42, 0.42, 0.42)
+visible = false
+
 [node name="I_ulita" type="Node3D" parent="Interact" unique_id=75467919]
 script = ExtResource("7_oxyr5")
 id = "ulita"
@@ -3867,6 +3939,11 @@ id = "beside"
 radius = 2.0
 prompt_height = 1.1
 
+[node name="CrowdSparkle" parent="Interact/I_beside" instance=ExtResource("door_sparkle")]
+position = Vector3(0, 1.1, 0)
+scale = Vector3(0.42, 0.42, 0.42)
+visible = false
+
 [node name="I_ivas_bench" type="Node3D" parent="Interact" unique_id=1709035656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0, 4.65)
 script = ExtResource("7_oxyr5")
@@ -3894,7 +3971,7 @@ prompt_height = 1.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2478898, 0.7631624, 5.317991)
 
 [node name="BoardSlid" type="Marker3D" parent="Marks" unique_id=292898029]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.008078, 0.6806833, 4.935046)
+transform = Transform3D(0, 0, 1, -0.15172294, 0.98842306, 0, -0.98842306, -0.15172294, 0, -2.008078, 0.6975, 4.935046)
 
 [node name="BoardPush" type="Marker3D" parent="Marks" unique_id=989302211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3079476, 0, 5.85)
@@ -3954,7 +4031,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -48.65)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, -48.4)
 
 [node name="UlitaWait" type="Marker3D" parent="Marks" unique_id=573120547]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.1, 0, -48)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2, 0, -48)
 
 [node name="IvasBench" type="Marker3D" parent="Marks" unique_id=1868205985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, 5)
@@ -3969,7 +4046,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.05, 0, 3.9)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0, 13.3)
 
 [node name="SpeechSpot" type="Marker3D" parent="Marks" unique_id=1328751186]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -11, 0, 8.25)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -11, 0, 6.65)
 
 [node name="WorksBoard" type="Marker3D" parent="Marks" unique_id=1592390313]
 transform = Transform3D(1, 0, 0, 0, 0.258819, -0.965926, 0, 0.965926, 0.258819, -15.75, 1.23, 6.4)
@@ -3981,16 +4058,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.9, 11.3)
 transform = Transform3D(0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.34202, -16.6, 0, 9)
 
 [node name="S_Ivas" type="Marker3D" parent="Marks" unique_id=884574077]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.3, 0, 11.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.3, 0.164, 11.164)
 
 [node name="S_Kid1" type="Marker3D" parent="Marks" unique_id=350802246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 11.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.188, 11.333)
 
 [node name="S_Kid2" type="Marker3D" parent="Marks" unique_id=1754896323]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 11.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.16, 11.167)
 
 [node name="S_Kid3" type="Marker3D" parent="Marks" unique_id=894993951]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 0, 11.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 0.197, 11.331)
 
 [node name="S_Zhdan" type="Marker3D" parent="Marks" unique_id=685717611]
 transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -5.4, 0, 9.4)
@@ -4331,10 +4408,10 @@ transform = Transform3D(-0.24186632, 0, 0.941454, 0, 0.97202617, 0, -0.941454, 0
 transform = Transform3D(-0.8275766, 0, 0.73868144, 0, 1.109294, 0, -0.73868144, 0, -0.8275766, -19.765947, 0.22277156, -60.890285)
 
 [node name="CommonTreeA_009" parent="Trees" unique_id=900196879 instance=ExtResource("6_mca3o")]
-transform = Transform3D(0.6736369, 0, -0.16149002, 0, 0.5899597, 0, 0.25710374, 0, 0.42311963, -13.707031, 0.37400818, -62.481213)
+transform = Transform3D(0.6736369, 0, -0.16149002, 0, 0.5899597, 0, 0.25710374, 0, 0.42311963, -13.707031, 0.12024, -62.481213)
 
 [node name="CommonTreeA_072" parent="Trees" unique_id=817346115 instance=ExtResource("6_mca3o")]
-transform = Transform3D(-0.5000215, 0, 0.35435805, 0, 0.61681736, 0, -0.56416357, 0, -0.31406966, -7.171383, 0.37400913, -58.275597)
+transform = Transform3D(-0.5000215, 0, 0.35435805, 0, 0.61681736, 0, -0.56416357, 0, -0.31406966, -7.171383, 0.14476, -58.275597)
 
 [node name="CommonTreeA_010" parent="Trees" unique_id=130645772 instance=ExtResource("6_mca3o")]
 transform = Transform3D(0.69674194, 0, -0.9035227, 0, 1.1409656, 0, 0.9035227, 0, 0.69674194, 15.249401, 0.22277156, -58.670437)
