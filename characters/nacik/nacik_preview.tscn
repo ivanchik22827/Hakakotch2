@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://do7hi2g4xfbhp"]
+
+[ext_resource type="PackedScene" path="res://characters/nacik/nacik_character.tscn" id="npc"]
+[ext_resource type="Script" uid="uid://u008vms2ocy1" path="res://characters/nacik/nacik_preview.gd" id="preview"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.35, 0.43, 0.44, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.84, 0.88, 0.91, 1)
+ambient_light_energy = 0.85
+
+[sub_resource type="Shader" id="ground_shader"]
+code = "shader_type spatial;
+varying vec2 ground;
+void vertex() { ground = VERTEX.xz; }
+void fragment() {
+	vec2 width = max(fwidth(ground), vec2(0.001));
+	vec2 edge = abs(fract(ground - 0.5) - 0.5) / width;
+	float line = (1.0 - smoothstep(0.0, 1.15, min(edge.x, edge.y))) * (1.0 - smoothstep(0.02, 0.18, max(width.x, width.y)));
+	ALBEDO = mix(vec3(0.115, 0.14, 0.13), vec3(0.19, 0.215, 0.20), line);
+	ROUGHNESS = 1.0;
+}"
+
+[sub_resource type="ShaderMaterial" id="floor"]
+render_priority = 0
+shader = SubResource("ground_shader")
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+material = SubResource("floor")
+size = Vector2(160, 160)
+
+[sub_resource type="WorldBoundaryShape3D" id="ground_shape"]
+
+[node name="NacikPreview" type="Node3D" unique_id=1877497928]
+script = ExtResource("preview")
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1926965690]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1301106679]
+transform = Transform3D(0.8480481, 0.41758206, -0.32625088, 0, 0.6156615, 0.7880107, 0.52991927, -0.668271, 0.5221106, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=650173060]
+
+[node name="Ground" type="MeshInstance3D" parent="Floor" unique_id=1485564829]
+mesh = SubResource("ground_mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor" unique_id=2026859141]
+shape = SubResource("ground_shape")
+
+[node name="Nacik" parent="." unique_id=329803968 instance=ExtResource("npc")]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1063852800]
+transform = Transform3D(1, 0, 0, 0, 0.93, 0.37, 0, -0.37, 0.93, 3.2, 2.2, 4.2)
+current = true
+fov = 60.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1163471631]
+
+[node name="Title" type="Label" parent="HUD" unique_id=882608870]
+offset_left = 20.0
+offset_top = 16.0
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "Nacik — NPC animation preview"
+
+[node name="State" type="Label" parent="HUD" unique_id=1948623357]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -290.0
+offset_top = 18.0
+offset_right = -20.0
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "idle"
+horizontal_alignment = 2
+
+[node name="Controls" type="Label" parent="HUD" unique_id=213664708]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -122.0
+offset_right = 720.0
+offset_bottom = -16.0
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "WASD — движение    Shift — бег    C — присед    R — прицел
+Space — прыжок    Q / E — повороты    F — смерть    X — сброс
+1..5 — варианты смерти (в спину, вправо, хедшоты, в приседе)"

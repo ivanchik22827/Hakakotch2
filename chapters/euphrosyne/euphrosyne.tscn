@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://d3ol7ybfu6xmo"]
 
+[ext_resource type="PackedScene" path="res://vfx_baked/emberset/addons/emberset/effects/fire/campfire.tscn" id="square_campfire"]
 [ext_resource type="Script" uid="uid://bvcawbrsr7b2f" path="res://chapters/euphrosyne/euphrosyne_chapter.gd" id="1_mbyu3"]
 [ext_resource type="Environment" uid="uid://cwuajh1jiivjs" path="res://chapters/euphrosyne/euphrosyne_environment.tres" id="2_02huj"]
 [ext_resource type="Script" uid="uid://bx5rhf538bp3x" path="res://chapters/euphrosyne/scripts/nit_wall.gd" id="2_2neng"]
@@ -3198,6 +3199,38 @@ transform = Transform3D(1.7103842, 0, 0, 0, 0.74628794, 0, 0, 0, 0.8448837, -0.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Square/IvasBench/Col" unique_id=1972126175]
+shape = SubResource("BoxShape3D_f4au6")
+
+[node name="CampfireCircle" type="Node3D" parent="Level/Village/Square"]
+position = Vector3(-6, 0, -53.35)
+
+[node name="Fire" parent="Level/Village/Square/CampfireCircle" instance=ExtResource("square_campfire")]
+position = Vector3(0, 0.04, 0)
+
+[node name="WestBench" type="Node3D" parent="Level/Village/Square/CampfireCircle"]
+position = Vector3(-2.65, 0, 0)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="ImportedModel" parent="Level/Village/Square/CampfireCircle/WestBench" instance=ExtResource("art_Bench")]
+transform = Transform3D(1.7103842, 0, 0, 0, 0.74628794, 0, 0, 0, 0.8448837, -0.00026424622, 0, -0.015243403)
+
+[node name="Col" type="StaticBody3D" parent="Level/Village/Square/CampfireCircle/WestBench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Level/Village/Square/CampfireCircle/WestBench/Col"]
+shape = SubResource("BoxShape3D_f4au6")
+
+[node name="EastBench" type="Node3D" parent="Level/Village/Square/CampfireCircle"]
+position = Vector3(2.65, 0, 0)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="ImportedModel" parent="Level/Village/Square/CampfireCircle/EastBench" instance=ExtResource("art_Bench")]
+transform = Transform3D(1.7103842, 0, 0, 0, 0.74628794, 0, 0, 0, 0.8448837, -0.00026424622, 0, -0.015243403)
+
+[node name="Col" type="StaticBody3D" parent="Level/Village/Square/CampfireCircle/EastBench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Level/Village/Square/CampfireCircle/EastBench/Col"]
 shape = SubResource("BoxShape3D_f4au6")
 
 [node name="StepanLog" type="Node3D" parent="Level/Village/Square" unique_id=872883501]
