@@ -48,12 +48,44 @@ const NOM := {
 ## и гранаты — центр корпуса). Масштаб Visual уже подгоняет номинальный
 ## размер из NOM под место, поэтому модель лучше заранее привести к NOM.
 ## Для «Рельсы» берётся первый MeshInstance3D модели (звено 4,8 м вдоль Z).
+const A := "res://Artemiy/"
 const MODEL_SCENES := {
-	"Дом4": "", "Дом4_разрушен": "", "Руина2": "", "Изба": "",
-	"Мешки": "", "Ёж": "", "Бочка": "", "Завал": "", "Завал_стены": "",
-	"Фонарь_столб": "", "Машина": "", "Грузовик": "", "Танк_Т34": "", "Танк_PzIV": "",
-	"Паровоз": "", "Тендер": "", "Вагон": "", "Рельсы": "", "Бомба": "", "Граната": "",
+	"Дом4": A + "дом_нормальный_1/model/дом_нормальный_1.fbx",
+	"Дом4_разрушен": A + "дом разрушенный_2/model/дом_разрушенный_2.glb",
+	# дом_разрушенный_1.fbx в проекте пустой (4 КБ), поэтому руина — тоже разрушенный_2.
+	"Руина2": A + "дом разрушенный_2/model/дом_разрушенный_2.glb",
+	"Изба": A + "дом _нормальный_2/model/дом_нормальный_2.fbx",
+	"Мешки": A + "укрепление/model/укрепление.glb",
+	"Ёж": A + "ёж/model/ёж.fbx",
+	"Бочка": A + "бочка/model/бочка.glb",
+	"Завал": A + "ruins2/model/ruins2.glb",
+	"Завал_стены": A + "ruins1/model/ruins1.glb",
+	"Фонарь_столб": A + "fonar/model/fonar.glb",
+	"Машина": A + "auto/model/auto.fbx",
+	"Грузовик": A + "gruzovik/model/gruzovik.glb",
+	"Танк_Т34": A + "Т34/model/t34.fbx",
+	"Танк_PzIV": A + "panzer4/model/panzer4.fbx",
+	"Паровоз": "", "Тендер": "", "Вагон": "",   # моделей поезда пока нет
+	"Рельсы": A + "рельсы/model/рельсы (2).glb",
+	"Бомба": A + "bomb/model/bomb.glb",
+	"Граната": "",
 }
+const BOMBER_MODEL := A + "самолет/model/самолет (2).glb"
+
+## Как повернуть модель, чтобы её «лицо» смотрело в −Z. yaw — поворот модели
+## вокруг Y (градусы, подобран по виду сверху). uniform — единый масштаб по
+## высоте (не растягивать); center — пивот в центре (бомба); base — пивот в
+## центре основания (столб фонаря: у него кронштейн в сторону).
+const MODEL_OPTS := {
+	"Машина": {"yaw": 180.0}, "Грузовик": {"yaw": 180.0},
+	"Танк_Т34": {"yaw": -90.0}, "Танк_PzIV": {"yaw": 180.0},
+	"Бомба": {"yaw": -90.0, "center": true},
+	"Фонарь_столб": {"yaw": -90.0, "uniform": true, "base": true},
+	# Модель укрепления — угол с отдельной ветвью и мусором; для укрытий NPC нужна
+	# прямая стенка из мешков (с ящиками спереди), поэтому берётся только она.
+	"Мешки": {"crop": {"x": [0.0, 0.63], "z": [0.57, 1.0]}},
+}
+const ModelLib := preload("res://chapters/vera/tools/model_lib.gd")
 
 var lvl: Node3D
 var rng := RandomNumberGenerator.new()
@@ -240,15 +272,60 @@ func prop(parent: Node, nm: String, kind: String, pos: Vector3, yaw_deg := 0.0, 
 	return root
 
 
+## Поставить готовую модель в parent: повернуть на yaw, растянуть до размера
+## target (по осям; uniform — по высоте), пивот — центр основания (center —
+## центр объёма, base — центр нижнего слоя вершин).
+func _model(parent: Node3D, path: String, target: Vector3, yaw := 0.0, uniform := false, center := false, base := false, crop := {}) -> Node3D:
+	var inst := ModelLib.load_model(path, crop)
+	if inst == null:
+		push_error("не загрузилась модель " + path)
+		return null
+	var ab := ModelLib.model_aabb(inst)
+	var rb := Basis(Vector3.UP, deg_to_rad(yaw))
+	var mn := Vector3(INF, INF, INF)
+	var mx := Vector3(-INF, -INF, -INF)
+	for i in 8:
+		var c := rb * (ab.position + ab.size * Vector3(i & 1, (i >> 1) & 1, (i >> 2) & 1))
+		mn = mn.min(c)
+		mx = mx.max(c)
+	var sz := mx - mn
+	var sc := target / sz
+	if uniform:
+		sc = Vector3.ONE * (target.y / sz.y)
+	var pv := (mn + mx) * 0.5
+	if not center:
+		pv.y = mn.y
+	if base:
+		var acc := Vector2.ZERO
+		var cnt := 0
+		for mi in inst.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			if m.mesh == null:
+				continue
+			var faces := m.mesh.get_faces()
+			for f in faces:
+				if f.y < ab.position.y + ab.size.y * 0.04:
+					var r := rb * f
+					acc += Vector2(r.x, r.z)
+					cnt += 1
+		if cnt > 0:
+			acc /= cnt
+			pv.x = acc.x
+			pv.z = acc.y
+	inst.name = "Model"
+	inst.transform = Transform3D(Basis.from_scale(sc) * rb, -(Basis.from_scale(sc) * pv))
+	parent.add_child(inst, true)
+	inst.owner = lvl
+	return inst
+
+
 ## Временная геометрия модели в номинальном размере (внутри Visual).
 ## Если в MODEL_SCENES указан путь — вместо неё ставится готовая модель.
 func _proxy(v: Node3D, kind: String, n: Vector3, simple: bool) -> void:
 	var path: String = MODEL_SCENES.get(kind, "")
 	if path != "" and ResourceLoader.exists(path):
-		var inst: Node = (load(path) as PackedScene).instantiate()
-		inst.name = "Model"
-		v.add_child(inst, true)
-		inst.owner = lvl
+		var o: Dictionary = MODEL_OPTS.get(kind, {})
+		_model(v, path, n, o.get("yaw", 0.0), o.get("uniform", false), o.get("center", false), o.get("base", false), o.get("crop", {}))
 		return
 	match kind:
 		"Дом4":
@@ -518,7 +595,7 @@ func _world() -> void:
 	# Торцы проспекта и боковых улиц — поперечные ряды домов.
 	_fill_z(bld, "EndW", -26, -14, -39, 39, -90.0, "static")
 	_fill_z(bld, "EndE", 254, 266, -39, 39, 90.0, "static")
-	_backdrop(bld)
+	# _backdrop(bld)  # фон за картой убран: с улицы он не виден
 	# Двери-ориентиры (вход в подвал у аптеки — конец сопровождения).
 	var doors := node3d(world, "Doors")
 	mesh_box(doors, "DoorPharmacy", Vector3(194, 1.2, -8.97), Vector3(1.4, 2.4, 0.1), M["door"])
@@ -679,6 +756,37 @@ func _rail_segment_mesh() -> ArrayMesh:
 	return m
 
 
+## Звено рельсов из модели: длина вдоль Z (4,8 м), ширина 2,6 м, пивот —
+## центр основания. Модель лежит вдоль X, поэтому поворачиваем на 90°.
+func _rail_model_mesh(path: String) -> ArrayMesh:
+	var inst := ModelLib.load_model(path)
+	if inst == null:
+		return null
+	var found := inst.find_children("*", "MeshInstance3D", true, false)
+	if found.is_empty():
+		inst.free()
+		return null
+	var src := (found[0] as MeshInstance3D).mesh
+	var ab := src.get_aabb()
+	var rb := Basis(Vector3.UP, deg_to_rad(90.0))
+	var k := Vector3(4.8 / ab.size.x, 4.8 / ab.size.x, 2.6 / ab.size.z)   # в осях модели
+	var sm := Basis.from_scale(k)
+	# Сначала масштаб в осях модели, затем поворот.
+	var xf_basis := rb * sm
+	var cen := (ab.position + ab.size * 0.5)
+	var origin := -(xf_basis * Vector3(cen.x, ab.position.y, cen.z))
+	var out := ArrayMesh.new()
+	var st := SurfaceTool.new()
+	for i in src.get_surface_count():
+		st.clear()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.append_from(src, i, Transform3D(xf_basis, origin))
+		st.set_material(src.surface_get_material(i))
+		st.commit(out)
+	inst.free()
+	return out
+
+
 func _railway(world: Node3D) -> void:
 	var rw := node3d(world, "Railway")
 	var path := Path3D.new()
@@ -694,11 +802,9 @@ func _railway(world: Node3D) -> void:
 	mm.mesh = _rail_segment_mesh()
 	var rp: String = MODEL_SCENES["Рельсы"]
 	if rp != "" and ResourceLoader.exists(rp):
-		var ri: Node = (load(rp) as PackedScene).instantiate()
-		var found := ri.find_children("*", "MeshInstance3D", true, false)
-		if found.size() > 0:
-			mm.mesh = (found[0] as MeshInstance3D).mesh
-		ri.free()
+		var rm := _rail_model_mesh(rp)
+		if rm != null:
+			mm.mesh = rm
 	mm.instance_count = n
 	var bm := MultiMesh.new()
 	bm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1143,17 +1249,15 @@ func _actors() -> void:
 			"contact":
 				_figure(b, Color(0.2, 0.22, 0.27), "cap", Color(0.15, 0.15, 0.17), "papers")
 
-	# Самолёт-заглушка (перёд — −Z). Скрыт до бомбёжки. Модели пока нет.
+	# Бомбардировщик (перёд — −Z). Скрыт до бомбёжки.
 	var plane := node3d(lvl, "Bomber")
 	plane.visible = false
 	var pv := node3d(plane, "Visual")
-	mesh_box(pv, "Fuselage", Vector3.ZERO, Vector3(1.6, 1.6, 13), M["plane"])
-	mesh_box(pv, "Nose", Vector3(0, 0, -7.0), Vector3(1.3, 1.3, 1.4), M["glass"])
-	mesh_box(pv, "Wing", Vector3(0, 0.1, -1.0), Vector3(20, 0.3, 2.8), M["plane"])
-	mesh_box(pv, "Tail", Vector3(0, 0.2, 5.8), Vector3(6, 0.25, 1.6), M["plane"])
-	mesh_box(pv, "Fin", Vector3(0, 1.4, 5.9), Vector3(0.25, 2.4, 1.6), M["plane"])
-	mesh_cyl(pv, "EngineL", Vector3(-3.6, 0, -1.6), 0.55, 2.6, M["loco"], Vector3(PI / 2, 0, 0))
-	mesh_cyl(pv, "EngineR", Vector3(3.6, 0, -1.6), 0.55, 2.6, M["loco"], Vector3(PI / 2, 0, 0))
+	if ResourceLoader.exists(BOMBER_MODEL):
+		_model(pv, BOMBER_MODEL, Vector3(20, 4.2, 14), 0.0, false, true)
+	else:
+		mesh_box(pv, "Fuselage", Vector3.ZERO, Vector3(1.6, 1.6, 13), M["plane"])
+		mesh_box(pv, "Wing", Vector3(0, 0.1, -1.0), Vector3(20, 0.3, 2.8), M["plane"])
 
 
 ## Прототипы для эффектов: бомба и граната копируются из них в игре.

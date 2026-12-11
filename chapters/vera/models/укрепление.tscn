@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://chapters/vera/models/укрепление_0.res" id="1_rq6y1"]
+
+[node name="Model" type="Node3D" unique_id=748645130]
+
+[node name="Mesh_0" type="MeshInstance3D" parent="." unique_id=1533503777]
+mesh = ExtResource("1_rq6y1")
