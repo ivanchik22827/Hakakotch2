@@ -1,0 +1,42 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://dvvrwkbxvsngp"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hlwqf"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p2r6a"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l4nf7"]
+animation = &"salute"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_e77wx"]
+advance_mode = 2
+
+[sub_resource type="Curve" id="Curve_vnkxe"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hs2ie"]
+xfade_time = 0.56
+xfade_curve = SubResource("Curve_vnkxe")
+
+[sub_resource type="Curve" id="Curve_ya1u0"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1863a"]
+xfade_time = 0.38
+xfade_curve = SubResource("Curve_ya1u0")
+switch_mode = 2
+advance_mode = 2
+
+[resource]
+states/End/position = Vector2(760, 120)
+states/Start/position = Vector2(65, 120)
+states/idle/node = SubResource("AnimationNodeAnimation_hlwqf")
+states/idle/position = Vector2(220, 120)
+states/run/node = SubResource("AnimationNodeAnimation_p2r6a")
+states/run/position = Vector2(600, 120)
+states/salute/node = SubResource("AnimationNodeAnimation_l4nf7")
+states/salute/position = Vector2(410, 120)
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_e77wx"), "idle", "salute", SubResource("AnimationNodeStateMachineTransition_hs2ie"), "salute", "run", SubResource("AnimationNodeStateMachineTransition_1863a")]

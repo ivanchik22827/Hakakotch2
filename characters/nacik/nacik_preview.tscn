@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://do7hi2g4xfbhp"]
 
-[ext_resource type="PackedScene" path="res://characters/nacik/nacik_character.tscn" id="npc"]
+[ext_resource type="PackedScene" uid="uid://bq0xl4653rv3s" path="res://characters/nacik/nacik_character.tscn" id="npc"]
 [ext_resource type="Script" uid="uid://u008vms2ocy1" path="res://characters/nacik/nacik_preview.gd" id="preview"]
 
 [sub_resource type="Environment" id="environment"]
@@ -32,6 +32,47 @@ size = Vector2(160, 160)
 
 [sub_resource type="WorldBoundaryShape3D" id="ground_shape"]
 
+[sub_resource type="StandardMaterial3D" id="target_material"]
+resource_local_to_scene = true
+albedo_color = Color(0.76, 0.36, 0.14, 1)
+emission_enabled = true
+emission = Color(1, 0.48, 0.13, 1)
+emission_energy_multiplier = 0.12
+
+[sub_resource type="CylinderMesh" id="disc"]
+top_radius = 0.55
+bottom_radius = 0.55
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.16, 0.21, 0.2, 1)
+
+[sub_resource type="CylinderMesh" id="ring"]
+material = SubResource("paint")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.015
+
+[sub_resource type="CylinderMesh" id="center"]
+top_radius = 0.18
+bottom_radius = 0.18
+height = 0.018
+
+[sub_resource type="CylinderShape3D" id="target_shape"]
+height = 0.14
+radius = 0.55
+
+[sub_resource type="BoxMesh" id="post"]
+material = SubResource("paint")
+size = Vector3(0.1, 1.56, 0.12)
+
+[sub_resource type="BoxMesh" id="cover_mesh"]
+material = SubResource("paint")
+size = Vector3(2.1, 1.12, 0.55)
+
+[sub_resource type="BoxShape3D" id="cover_shape"]
+size = Vector3(2.1, 1.12, 0.55)
+
 [node name="NacikPreview" type="Node3D" unique_id=1877497928]
 script = ExtResource("preview")
 
@@ -52,6 +93,38 @@ shape = SubResource("ground_shape")
 
 [node name="Nacik" parent="." unique_id=329803968 instance=ExtResource("npc")]
 
+[node name="Cover" type="StaticBody3D" parent="."]
+position = Vector3(-2.05, 0.56, -1.05)
+
+[node name="Mesh" type="MeshInstance3D" parent="Cover"]
+mesh = SubResource("cover_mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Cover"]
+shape = SubResource("cover_shape")
+
+[node name="Target" type="StaticBody3D" parent="." unique_id=959094415 groups=["target"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.65, 1.53, -6)
+
+[node name="Disc" type="MeshInstance3D" parent="Target" unique_id=442529690]
+material_override = SubResource("target_material")
+mesh = SubResource("disc")
+
+[node name="Ring" type="MeshInstance3D" parent="Target" unique_id=322816084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, 0)
+mesh = SubResource("ring")
+
+[node name="Center" type="MeshInstance3D" parent="Target" unique_id=654576416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+material_override = SubResource("target_material")
+mesh = SubResource("center")
+
+[node name="Collision" type="CollisionShape3D" parent="Target" unique_id=1417717166]
+shape = SubResource("target_shape")
+
+[node name="Stand" type="MeshInstance3D" parent="." unique_id=718433877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.78, -6.12)
+mesh = SubResource("post")
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1063852800]
 transform = Transform3D(1, 0, 0, 0, 0.93, 0.37, 0, -0.37, 0.93, 3.2, 2.2, 4.2)
 current = true
@@ -64,13 +137,13 @@ offset_left = 20.0
 offset_top = 16.0
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 22
-text = "Nacik — NPC animation preview"
+text = "Проверка персонажа"
 
 [node name="State" type="Label" parent="HUD" unique_id=1948623357]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -290.0
+offset_left = -440.0
 offset_top = 18.0
 offset_right = -20.0
 theme_override_constants/outline_size = 5
@@ -88,6 +161,6 @@ offset_right = 720.0
 offset_bottom = -16.0
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
-text = "WASD — движение    Shift — бег    C — присед    R — прицел
-Space — прыжок    Q / E — повороты    F — смерть    X — сброс
-1..5 — варианты смерти (в спину, вправо, хедшоты, в приседе)"
+text = "T — ИИ / ручное управление    WASD — движение    Shift — спринт
+C — присед    R — прицел    Q / E — повороты
+F — смерть    1..5 — варианты смерти    X — сброс"

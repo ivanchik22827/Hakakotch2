@@ -71,7 +71,6 @@ material_override = SubResource("costume")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Facing/Model" unique_id=1506262505]
 libraries/ = ExtResource("clips")
-autoplay = &"idle"
 
 [node name="HandSocket" type="BoneAttachment3D" parent="Facing/Model" unique_id=1301748065]
 transform = Transform3D(-0.16083968, 0.05009919, 0.9857082, 0.9389773, 0.31544006, 0.13718195, -0.3040592, 0.94762194, -0.09777713, -0.13284577, 0.48360714, 0.089535326)
@@ -108,15 +107,6 @@ parameters/crouch_turn_left/request = 0
 parameters/crouch_turn_right/active = false
 parameters/crouch_turn_right/internal_active = false
 parameters/crouch_turn_right/request = 0
-parameters/jump_up/active = false
-parameters/jump_up/internal_active = false
-parameters/jump_up/request = 0
-parameters/jump_loop/active = false
-parameters/jump_loop/internal_active = false
-parameters/jump_loop/request = 0
-parameters/jump_down/active = false
-parameters/jump_down/internal_active = false
-parameters/jump_down/request = 0
 parameters/death_front/active = false
 parameters/death_front/internal_active = false
 parameters/death_front/request = 0

@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/partizan/partizan_character.tscn" id="npc"]
+[ext_resource type="Script" path="res://characters/partizan/partizan_preview.gd" id="script"]
+
+[sub_resource type="Environment" id="sky"]
+background_mode = 1
+background_color = Color(0.46, 0.56, 0.61, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.88, 0.9, 1, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.19, 0.23, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="floor"]
+material = SubResource("ground")
+size = Vector3(18, 0.2, 16)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(18, 0.2, 16)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.32, 0.18, 0.085, 1)
+
+[sub_resource type="BoxMesh" id="board"]
+material = SubResource("wood")
+size = Vector3(1.98, 0.24, 0.29)
+
+[sub_resource type="BoxShape3D" id="wall"]
+size = Vector3(6, 1.02, 0.3)
+
+[node name="PartizanPreview" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -145, 0)
+shadow_enabled = true
+light_energy = 1.4
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("floor_shape")
+
+[node name="Barricade" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, 0.89)
+
+[node name="Collision" type="CollisionShape3D" parent="Barricade"]
+position = Vector3(0, 0.51, 0)
+shape = SubResource("wall")
+
+[node name="Board0" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(-2, 0.12, 0)
+mesh = SubResource("board")
+
+[node name="Board1" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(-2, 0.38, 0)
+mesh = SubResource("board")
+
+[node name="Board2" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(-2, 0.64, 0)
+mesh = SubResource("board")
+
+[node name="Board3" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(-2, 0.90, 0)
+mesh = SubResource("board")
+
+[node name="Board4" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("board")
+
+[node name="Board5" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(0, 0.38, 0)
+mesh = SubResource("board")
+
+[node name="Board6" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(0, 0.64, 0)
+mesh = SubResource("board")
+
+[node name="Board7" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(0, 0.90, 0)
+mesh = SubResource("board")
+
+[node name="Board8" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(2, 0.12, 0)
+mesh = SubResource("board")
+
+[node name="Board9" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(2, 0.38, 0)
+mesh = SubResource("board")
+
+[node name="Board10" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(2, 0.64, 0)
+mesh = SubResource("board")
+
+[node name="Board11" type="MeshInstance3D" parent="Barricade"]
+position = Vector3(2, 0.90, 0)
+mesh = SubResource("board")
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(-10, 0, -1.5)
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 46.0
+
+[node name="Partizan" parent="." node_paths=PackedStringArray("exit_marker", "player") instance=ExtResource("npc")]
+exit_marker = NodePath("../Exit")
+player = NodePath("../Camera")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 20.0
+theme_override_font_sizes/font_size = 23
+theme_override_constants/outline_size = 5
+
+[node name="Help" type="Label" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -80.0
+offset_bottom = -12.0
+theme_override_constants/outline_size = 5
+text = "E   Разговор      1 / 2 / 3   Секция      G   Бросок      F   Победа      R   Сброс
+ЛКМ   Вращать камеру      Колесо   Масштаб"

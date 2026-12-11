@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/courier/courier_preview.gd" id="preview"]
+[ext_resource type="PackedScene" path="res://characters/courier/courier_character.tscn" id="courier"]
+[ext_resource type="PackedScene" path="res://characters/vera/vera_character.tscn" id="vera"]
+
+[sub_resource type="Environment" id="sky"]
+background_mode = 1
+background_color = Color(0.34, 0.43, 0.49, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.9, 0.94, 1, 1)
+ambient_light_energy = 0.72
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.18,0.21,0.175,1)
+
+[sub_resource type="BoxMesh" id="floor"]
+size = Vector3(18,0.16,18)
+material = SubResource("ground")
+
+[sub_resource type="BoxShape3D" id="bounds"]
+size = Vector3(18,0.16,18)
+
+[node name="CourierPreview" type="Node3D"]
+script = ExtResource("preview")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-39, -42, 0)
+light_color = Color(1,0.88,0.72,1)
+light_energy = 1.6
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0,-0.08,0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("bounds")
+
+[node name="Vera" parent="." instance=ExtResource("vera")]
+position = Vector3(-0.99,0,5)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(9.4,0,-4.6)
+
+[node name="Courier" parent="." node_paths=PackedStringArray("exit_marker") instance=ExtResource("courier")]
+exit_marker = NodePath("../Exit")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Prompt" type="Label" parent="HUD"]
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -88.0
+offset_bottom = -48.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 23
+theme_override_constants/outline_size = 6
+
+[node name="Help" type="Label" parent="HUD"]
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -12.0
+horizontal_alignment = 1
+theme_override_constants/outline_size = 4
+text = "WASD  Движение      R  Заново      Esc  Курсор"
