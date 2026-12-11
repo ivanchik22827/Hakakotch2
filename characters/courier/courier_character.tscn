@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/courier/courier_character.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://characters/courier/soldier_model.tscn" id="model"]
+[ext_resource type="AnimationLibrary" path="res://characters/courier/courier_clips.res" id="clips"]
+[ext_resource type="AnimationNodeStateMachine" path="res://characters/courier/courier_tree.tres" id="graph"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+height = 1.77
+radius = 0.3
+
+[node name="Courier" type="CharacterBody3D"]
+script = ExtResource("logic")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.885, 0)
+shape = SubResource("body")
+
+[node name="Facing" type="Node3D" parent="."]
+
+[node name="Model" parent="Facing" instance=ExtResource("model")]
+scale = Vector3(1.54, 1.54, 1.54)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Facing"]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("clips")
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Facing/Model")
+tree_root = ExtResource("graph")
+anim_player = NodePath("../Facing/AnimationPlayer")
+callback_mode_process = 0
+active = true

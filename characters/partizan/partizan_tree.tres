@@ -1,0 +1,72 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://7ug6udlq6ths"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8eict"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jrg6b"]
+animation = &"move"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_c6yni"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jqp4p"]
+animation = &"salute"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uc4ek"]
+animation = &"stand"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tvvrf"]
+animation = &"throw"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_yhati"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pdd8u"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ej6eb"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ketdo"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ks243"]
+xfade_time = 0.2
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_sympj"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_h2d7c"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_gubv2"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_3wavs"]
+xfade_time = 0.2
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hkljx"]
+xfade_time = 0.2
+switch_mode = 2
+advance_mode = 2
+
+[resource]
+states/End/position = Vector2(1000, 215)
+states/Start/position = Vector2(65, 215)
+states/idle/node = SubResource("AnimationNodeAnimation_8eict")
+states/idle/position = Vector2(225, 215)
+states/move/node = SubResource("AnimationNodeAnimation_jrg6b")
+states/move/position = Vector2(365, 70)
+states/run/node = SubResource("AnimationNodeAnimation_c6yni")
+states/run/position = Vector2(840, 215)
+states/salute/node = SubResource("AnimationNodeAnimation_jqp4p")
+states/salute/position = Vector2(680, 215)
+states/stand/node = SubResource("AnimationNodeAnimation_uc4ek")
+states/stand/position = Vector2(505, 215)
+states/throw/node = SubResource("AnimationNodeAnimation_tvvrf")
+states/throw/position = Vector2(365, 360)
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_yhati"), "idle", "move", SubResource("AnimationNodeStateMachineTransition_pdd8u"), "move", "idle", SubResource("AnimationNodeStateMachineTransition_ej6eb"), "idle", "throw", SubResource("AnimationNodeStateMachineTransition_ketdo"), "throw", "idle", SubResource("AnimationNodeStateMachineTransition_ks243"), "move", "stand", SubResource("AnimationNodeStateMachineTransition_sympj"), "idle", "stand", SubResource("AnimationNodeStateMachineTransition_h2d7c"), "throw", "stand", SubResource("AnimationNodeStateMachineTransition_gubv2"), "stand", "salute", SubResource("AnimationNodeStateMachineTransition_3wavs"), "salute", "run", SubResource("AnimationNodeStateMachineTransition_hkljx")]

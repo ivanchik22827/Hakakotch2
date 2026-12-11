@@ -3,10 +3,13 @@ extends CharacterBody3D
 signal fired(hit: Dictionary)
 
 const Bullet = preload("res://characters/vera/bullet.gd")
+const MOVE_ACCELERATION := 15.0
+const FLASH_DURATION := 0.055
 
 @export var walk_speed := 2.0
 @export var run_speed := 4.2
 @export var aim_speed := 1.45
+@export_range(0.0, 12.0, 0.5) var movement_lean_degrees := 6.0
 @export var bullet_speed := 180.0
 @export var moving_spread_pixels := 17.0
 @export var look_sensitivity := 0.0024
@@ -32,13 +35,21 @@ var aim_weight := 0.0
 var shot_queued := false
 var shot_lock := 0.0
 var exploration_blend := -1.0
+var aim_blend := Vector2.ZERO
+var previous_motion := Vector3.ZERO
+var breath_phase := 0.0
 var cooldown := 0.0
+var flash_time := 0.0
+var flash_scale := 1.0
+var flash_random := RandomNumberGenerator.new()
+@onready var base_flash_size := muzzle_flash.pixel_size
+@onready var base_flash_energy := flash.light_energy
 var standing_camera_height := 0.0
 var spread_radius := 0.0
 
 func _ready() -> void:
-	muzzle_flash.modulate = Color(0.7, 0.7, 0.7, 0.65)
-	flash.light_energy = 1.4
+	flash.visible = false
+	muzzle_flash.visible = false
 	standing_camera_height = pivot.position.y
 	tree.active = true
 	tree.set("parameters/isAlive/transition_request", "alive")
@@ -83,9 +94,6 @@ func _physics_process(delta: float) -> void:
 		tree.set("parameters/aim_stance/transition_request", "stand")
 		stance = "stand"
 	var planted := stance in ["stand_to_kneel", "kneel", "kneel_to_stand"]
-	if not aim_held and shot_lock <= 0.00001:
-		if tree.get("parameters/OneShot/active"):
-			tree.set("parameters/OneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
 	var crouch_held := aim_held and not dead and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_SPACE)
 	if crouch_held and stance == "stand":
 		tree.set("parameters/aim_stance/transition_request", "stand_to_kneel")
@@ -94,26 +102,35 @@ func _physics_process(delta: float) -> void:
 	var wants_aim := not dead and (aim_held or shot_lock > 0.00001 or (aiming and planted))
 	if wants_aim != aiming:
 		aiming = wants_aim
+		if not aiming and tree.get("parameters/OneShot/active"):
+			tree.set("parameters/OneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 		tree.set("parameters/locomotion_mode/transition_request", "aim_mode" if aiming else "exp_mode")
 	var axes := Vector2.ZERO if planted else movement_input
 	var direction := pivot.basis * Vector3(axes.x, 0, axes.y)
 	var speed := aim_speed if aiming else (run_speed if Input.is_physical_key_pressed(KEY_SHIFT) else walk_speed)
-	var horizontal := Vector2(velocity.x, velocity.z).move_toward(Vector2(direction.x, direction.z) * speed, 15 * delta)
+	var horizontal := Vector2(velocity.x, velocity.z).move_toward(Vector2(direction.x, direction.z) * speed, MOVE_ACCELERATION * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
 	move_and_slide()
+	var turn := 0.0
 	if aiming or direction.length_squared() > 0.01:
-		var heading := pivot.rotation.y if aiming else atan2(-direction.x, -direction.z)
-		facing.rotation.y = lerp_angle(facing.rotation.y, heading, 1.0 - exp(-16 * delta))
+		var turn_direction := direction * speed + Vector3(velocity.x, 0, velocity.z) * 0.7
+		var heading := pivot.rotation.y if aiming else atan2(-turn_direction.x, -turn_direction.z)
+		turn = angle_difference(facing.rotation.y, heading)
+		facing.rotation.y += turn * (1.0 - exp(-16 * delta))
 	var motion := get_real_velocity()
+	motion.y = 0.0
 	var planar_speed := Vector2(motion.x, motion.z).length()
 	var blend := planar_speed / walk_speed - 1.0 if planar_speed <= walk_speed else inverse_lerp(walk_speed, run_speed, planar_speed)
-	exploration_blend = lerpf(exploration_blend, clampf(blend, -1, 1), 1.0 - exp(-7.0 * delta))
+	exploration_blend = lerpf(exploration_blend, clampf(blend, -1, 1), 1.0 - exp(-13.0 * delta))
 	tree.set("parameters/exp_mode_locomotion/blend_amount", exploration_blend)
 	aim_weight = move_toward(aim_weight, float(aiming), delta * 5)
 	var local_motion := pivot.basis.inverse() * motion
-	tree.set("parameters/aim_mode_locomotion/blend_position", Vector2(local_motion.x, -local_motion.z).limit_length(aim_speed) / aim_speed)
+	var aim_target := Vector2(local_motion.x, -local_motion.z).limit_length(aim_speed) / aim_speed
+	aim_blend = aim_blend.lerp(aim_target, 1.0 - exp(-20.0 * delta))
+	tree.set("parameters/aim_mode_locomotion/blend_position", aim_blend)
+	_update_body_motion(motion, turn, delta)
 	var target_camera_height := standing_camera_height - (kneel_camera_drop if stance in ["stand_to_kneel", "kneel"] else 0.0)
 	pivot.position.y = lerpf(pivot.position.y, target_camera_height, 1.0 - exp(-kneel_camera_smoothing * delta))
 	spine.pitch = boom.rotation.x * aim_weight
@@ -129,12 +146,28 @@ func _physics_process(delta: float) -> void:
 	boom.spring_length = lerpf(2.3, 1.3, aim_weight)
 	camera.fov = lerpf(67.0, 49.0, aim_weight)
 	cooldown = maxf(0, cooldown - delta)
-	flash.visible = cooldown > 0.17
-	muzzle_flash.visible = cooldown > 0.17
+	if flash_time > 0.0:
+		flash_time = maxf(0.0, flash_time - delta)
+		_update_flash()
 	
 	if shot_queued and aim_held and aiming and stance in ["stand", "kneel"] and cooldown == 0 and aim_weight > 0.9:
 		_fire()
 	shot_queued = shot_queued and aiming and aim_weight <= 0.9
+
+func _update_body_motion(motion: Vector3, turn: float, delta: float) -> void:
+	# Use the actual change in velocity so braking and cornering shift her weight.
+	var acceleration := facing.basis.inverse() * (motion - previous_motion) / delta
+	previous_motion = motion
+	var lean := Vector2(acceleration.x, -acceleration.z).limit_length(MOVE_ACCELERATION) / MOVE_ACCELERATION
+	lean.y += 0.38 * maxf(0.0, exploration_blend)
+	lean *= deg_to_rad(movement_lean_degrees) * (1.0 - 0.85 * aim_weight)
+	spine.lean = spine.lean.lerp(Vector2.ZERO if dead else lean, 1.0 - exp(-10.0 * delta))
+	var look_ahead := clampf(turn * 0.55, -0.45, 0.45) * (1.0 - aim_weight)
+	spine.head_turn = lerpf(spine.head_turn, 0.0 if dead else look_ahead, 1.0 - exp(-18.0 * delta))
+	breath_phase = fmod(breath_phase + delta * TAU / 3.6, TAU)
+	var rest_weight := 1.0 - smoothstep(0.0, walk_speed, motion.length())
+	spine.breath = 0.0 if dead else sin(breath_phase) * rest_weight * 0.003
+
 
 func _fire() -> void:
 	shot_lock = 0.15
@@ -156,9 +189,19 @@ func _fire() -> void:
 	bullet.impact.connect(_on_bullet_impact)
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = muzzle.global_position
-	muzzle_flash.visible = true
 	cooldown = 0.20
-	flash.visible = true
+	flash_time = FLASH_DURATION
+	flash_scale = flash_random.randf_range(0.91, 1.09)
+	_update_flash()
+
+
+func _update_flash() -> void:
+	var t := 1.0 - flash_time / FLASH_DURATION
+	flash.visible = flash_time > 0.0
+	muzzle_flash.visible = flash.visible
+	flash.light_energy = base_flash_energy * (1.0 - t) * (1.0 - t)
+	muzzle_flash.modulate = Color(1.25, 1.12, 1.0, 1.0 - smoothstep(0.22, 1.0, t))
+	muzzle_flash.pixel_size = base_flash_size * flash_scale * (1.0 - 0.45 * t)
 
 
 func _on_bullet_impact(hit: Dictionary) -> void:

@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://dknouj7l3b4pc"]
+
+[ext_resource type="AnimationLibrary" path="res://characters/partizan/partizan_animations.res" id="clips"]
+[ext_resource type="Texture2D" uid="uid://cg6w6t8bd4ms2" path="res://characters/partizan/textures/Image_0 (4).png" id="color"]
+[ext_resource type="PackedScene" uid="uid://c6ffnfx6c58u0" path="res://characters/partizan/Grenade Throw.fbx" id="model"]
+[ext_resource type="Texture2D" uid="uid://chaox7qf7m16c" path="res://characters/partizan/textures/Image_2 (4).png" id="normal"]
+[ext_resource type="Script" uid="uid://bqc5q77s3gfyp" path="res://characters/partizan/partizan_character.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://cn4b042bktktr" path="res://characters/partizan/textures/Image_1 (4).png" id="surface"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://7ug6udlq6ths" path="res://characters/partizan/partizan_tree.tres" id="tree"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+resource_local_to_scene = true
+radius = 0.29
+height = 1.1
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_texture = ExtResource("color")
+metallic = 1.0
+metallic_texture = ExtResource("surface")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("surface")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("normal")
+
+[sub_resource type="StandardMaterial3D" id="olive"]
+albedo_color = Color(0.21, 0.24, 0.08, 1)
+
+[sub_resource type="SphereMesh" id="placeholder"]
+material = SubResource("olive")
+radius = 0.034
+height = 0.08
+
+[node name="Partizan" type="CharacterBody3D" unique_id=696011985]
+script = ExtResource("script")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1155293577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("capsule")
+
+[node name="Facing" type="Node3D" parent="." unique_id=1117453119]
+
+[node name="Model" parent="Facing" unique_id=1834865945 instance=ExtResource("model")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="Skeleton3D" parent="Facing/Model" index="0" unique_id=104586446]
+bones/0/position = Vector3(-0.0054491963, 0.3520098, 0.002989674)
+bones/0/rotation = Quaternion(0.024411306, -0.42179164, -0.046041507, 0.90519404)
+bones/1/rotation = Quaternion(0.10377858, 0.0216658, -0.018483154, 0.99419266)
+bones/2/rotation = Quaternion(0.1473425, 0.044968862, -0.039945424, 0.987255)
+bones/3/rotation = Quaternion(0.044673458, 0.048895087, -0.035265237, 0.99718106)
+bones/4/rotation = Quaternion(-0.09146456, 0.09267819, 0.08822136, 0.98755354)
+bones/5/rotation = Quaternion(-0.099034294, 0.21959831, -0.07246254, 0.967842)
+bones/7/rotation = Quaternion(-0.6406232, -0.35531738, 0.50929254, -0.45163321)
+bones/8/rotation = Quaternion(0.30108443, -0.26058677, -0.14072575, 0.9064431)
+bones/9/rotation = Quaternion(0.069681026, -0.103412844, 0.5125834, 0.8495344)
+bones/10/rotation = Quaternion(0.017926607, 0.0142408, 0.071348235, 0.99718875)
+bones/11/rotation = Quaternion(0.010539254, -0.013911955, 0.03666243, 0.99917537)
+bones/12/rotation = Quaternion(-0.21293119, -0.0018033861, 0.05824391, 0.975328)
+bones/13/rotation = Quaternion(0.038808692, -0.0052275704, 0.0020936732, 0.99923086)
+bones/15/rotation = Quaternion(0.66747755, -0.30295235, 0.46065173, 0.5004934)
+bones/16/rotation = Quaternion(0.35441682, 0.12417771, 0.2871514, 0.8811996)
+bones/17/rotation = Quaternion(0.087219514, 0.04220615, -0.39640236, 0.91294944)
+bones/18/rotation = Quaternion(0.037869226, -0.09011451, -0.29975536, 0.94899523)
+bones/19/rotation = Quaternion(0.3182324, -0.06641907, -0.034877557, 0.9450398)
+bones/20/rotation = Quaternion(0.307451, 0.011157674, -0.071442656, 0.9488126)
+bones/21/rotation = Quaternion(0.45427945, 0.020562597, 0.008394673, 0.8905823)
+bones/23/rotation = Quaternion(0.23310892, 0.580647, 0.6841783, -0.3747124)
+bones/24/rotation = Quaternion(-0.752524, 0.1663913, -0.12479905, 0.62485754)
+bones/25/rotation = Quaternion(0.5909842, -0.17559649, 0.015069384, 0.78719544)
+bones/26/rotation = Quaternion(0.32681042, -0.059900254, -0.02304114, 0.9429083)
+bones/28/rotation = Quaternion(0.017500965, 0.32596993, 0.92737895, 0.18277217)
+bones/29/rotation = Quaternion(-0.7844247, -0.063996725, -0.017201599, 0.6166738)
+bones/30/rotation = Quaternion(0.79934394, 0.217532, 0.22123648, 0.51457137)
+bones/31/rotation = Quaternion(0.31561315, 0.06440102, -0.0046183593, 0.94668883)
+
+[node name="Mesh_0" parent="Facing/Model/Skeleton3D" index="0" unique_id=1660014560]
+material_override = SubResource("cloth")
+
+[node name="Hand" type="BoneAttachment3D" parent="Facing/Model/Skeleton3D" index="1" unique_id=1741132758]
+transform = Transform3D(-0.044048093, -0.5464828, 0.8363109, 0.41706634, -0.7707446, -0.4816721, 0.9078078, 0.32758027, 0.26186955, -0.22911707, 0.4054855, -0.11279835)
+bone_name = "mixamorig_RightHand"
+bone_idx = 18
+
+[node name="Placeholder" type="MeshInstance3D" parent="Facing/Model/Skeleton3D/Hand" unique_id=421943836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("placeholder")
+
+[node name="AnimationPlayer" parent="Facing/Model" index="1" unique_id=1775614751]
+libraries/ = ExtResource("clips")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1436719417]
+root_node = NodePath("../Facing/Model")
+callback_mode_process = 0
+tree_root = ExtResource("tree")
+anim_player = NodePath("../Facing/Model/AnimationPlayer")
+
+[editable path="Facing/Model"]

@@ -12,6 +12,33 @@
 [ext_resource type="PackedScene" uid="uid://dbllydxaxmcac" path="res://characters/vera/animations/Idle.fbx" id="rig"]
 [ext_resource type="Texture2D" uid="uid://cshjx6ref7grq" path="res://characters/vera/vera textures/Image_1 (2).png" id="surface"]
 
+[sub_resource type="Shader" id="flash_shader"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
+uniform sampler2D burst : source_color, filter_linear_mipmap;
+
+void vertex() {
+	// Face the viewer while preserving the projected direction of the animated sprite.
+	vec2 axis = MODELVIEW_MATRIX[0].xy;
+	vec2 x = length(axis) > 0.001 ? normalize(axis) : vec2(1.0, 0.0);
+	vec2 y = vec2(-x.y, x.x);
+	vec3 center = MODELVIEW_MATRIX[3].xyz;
+	center.xy += mat2(x, y) * VERTEX.xy * length(MODELVIEW_MATRIX[0].xyz);
+	POSITION = PROJECTION_MATRIX * vec4(center, 1.0);
+}
+
+void fragment() {
+	vec4 fire = texture(burst, UV);
+	float glow = exp(-38.0 * dot(UV - vec2(0.29, 0.5), UV - vec2(0.29, 0.5)));
+	ALBEDO = fire.rgb * COLOR.rgb + vec3(1.0, 0.36, 0.04) * glow;
+	ALPHA = COLOR.a * max(fire.a * smoothstep(0.0, 0.26, fire.r), 0.48 * glow);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="flash_material"]
+shader = SubResource("flash_shader")
+shader_parameter/burst = ExtResource("muzzle_texture")
+
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.28
 height = 1.69
@@ -28,9 +55,17 @@ normal_texture = ExtResource("normal")
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lj82v"]
 animation = &"Crouched Walking"
+use_custom_timeline = true
+timeline_length = 0.62
+stretch_time_scale = true
+loop_mode = 1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pe4gy"]
 animation = &"Running"
+use_custom_timeline = true
+timeline_length = 0.62
+stretch_time_scale = true
+loop_mode = 1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y6wns"]
 animation = &"recoil/Pistol recoil"
@@ -67,16 +102,17 @@ animation = &"Idle"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_18gw1"]
 filter_enabled = true
-filters = ["Skeleton3D:mixamorig_LeftArm", "Skeleton3D:mixamorig_LeftForeArm", "Skeleton3D:mixamorig_LeftHand", "Skeleton3D:mixamorig_LeftHandIndex1", "Skeleton3D:mixamorig_LeftHandIndex2", "Skeleton3D:mixamorig_LeftHandIndex3", "Skeleton3D:mixamorig_LeftHandIndex4", "Skeleton3D:mixamorig_LeftHandMiddle1", "Skeleton3D:mixamorig_LeftHandMiddle2", "Skeleton3D:mixamorig_LeftHandMiddle3", "Skeleton3D:mixamorig_LeftHandMiddle4", "Skeleton3D:mixamorig_LeftHandRing1", "Skeleton3D:mixamorig_LeftHandRing2", "Skeleton3D:mixamorig_LeftHandRing3", "Skeleton3D:mixamorig_LeftHandRing4", "Skeleton3D:mixamorig_LeftHandThumb1", "Skeleton3D:mixamorig_LeftHandThumb2", "Skeleton3D:mixamorig_LeftHandThumb3", "Skeleton3D:mixamorig_LeftHandThumb4", "Skeleton3D:mixamorig_LeftShoulder", "Skeleton3D:mixamorig_RightArm", "Skeleton3D:mixamorig_RightForeArm", "Skeleton3D:mixamorig_RightHand", "Skeleton3D:mixamorig_RightHandIndex1", "Skeleton3D:mixamorig_RightHandIndex2", "Skeleton3D:mixamorig_RightHandIndex3", "Skeleton3D:mixamorig_RightHandIndex4", "Skeleton3D:mixamorig_RightHandMiddle1", "Skeleton3D:mixamorig_RightHandMiddle2", "Skeleton3D:mixamorig_RightHandMiddle3", "Skeleton3D:mixamorig_RightHandMiddle4", "Skeleton3D:mixamorig_RightHandRing1", "Skeleton3D:mixamorig_RightHandRing2", "Skeleton3D:mixamorig_RightHandRing3", "Skeleton3D:mixamorig_RightHandRing4", "Skeleton3D:mixamorig_RightHandThumb1", "Skeleton3D:mixamorig_RightHandThumb2", "Skeleton3D:mixamorig_RightHandThumb3", "Skeleton3D:mixamorig_RightHandThumb4", "Skeleton3D:mixamorig_RightShoulder"]
-fadeout_time = 0.06
+filters = ["Skeleton3D:mixamorig_Spine", "Skeleton3D:mixamorig_Spine1", "Skeleton3D:mixamorig_Spine2", "Skeleton3D:mixamorig_Neck", "Skeleton3D:mixamorig_Head", "Skeleton3D:mixamorig_LeftShoulder", "Skeleton3D:mixamorig_RightShoulder", "Skeleton3D:mixamorig_LeftArm", "Skeleton3D:mixamorig_RightArm", "Skeleton3D:mixamorig_LeftForeArm", "Skeleton3D:mixamorig_RightForeArm", "Skeleton3D:mixamorig_LeftHand", "Skeleton3D:mixamorig_RightHand"]
+fadeout_time = 0.065
+mix_mode = 1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4ylmj"]
 animation = &"pistol idle"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vtpms"]
-animation = &"pistol run"
+animation = &"pistol walk"
 use_custom_timeline = true
-timeline_length = 1.0
+timeline_length = 1.0666667
 stretch_time_scale = true
 start_offset = 0.0
 loop_mode = 1
@@ -111,7 +147,7 @@ blend_point_0/pos = Vector2(0, 0)
 blend_point_0/name = &"pistol idle"
 blend_point_1/node = SubResource("AnimationNodeAnimation_vtpms")
 blend_point_1/pos = Vector2(0, 1)
-blend_point_1/name = &"pistol run"
+blend_point_1/name = &"pistol walk"
 blend_point_2/node = SubResource("AnimationNodeAnimation_nj0lf")
 blend_point_2/pos = Vector2(0, -1)
 blend_point_2/name = &"pistol run backward"
@@ -121,6 +157,7 @@ blend_point_3/name = &"pistol strafe"
 blend_point_4/node = SubResource("AnimationNodeAnimation_n553v")
 blend_point_4/pos = Vector2(1, 0)
 blend_point_4/name = &"pistol strafe (2)"
+sync = true
 
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_pidp0"]
 xfade_time = 0.18
@@ -142,6 +179,7 @@ input_3/break_loop_at_end = false
 input_3/reset = true
 
 [sub_resource type="AnimationNodeBlend3" id="AnimationNodeBlend3_ctss6"]
+sync = true
 
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_pny7j"]
 input_0/name = "alive"
@@ -154,7 +192,7 @@ input_1/break_loop_at_end = false
 input_1/reset = true
 
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_4jg38"]
-xfade_time = 0.12
+xfade_time = 0.18
 input_0/name = "exp_mode"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -287,7 +325,6 @@ script = ExtResource("pitch")
 [node name="AnimationPlayer" parent="Facing/Model" index="1" unique_id=792228524]
 libraries/ = ExtResource("clips")
 libraries/recoil = ExtResource("recoil")
-autoplay = &"Idle"
 
 [node name="HandSocket" type="BoneAttachment3D" parent="Facing/Model" unique_id=2036647840]
 transform = Transform3D(0.20128657, -0.17394075, 0.96396494, 0.44816622, -0.85870814, -0.24853007, 0.87099415, 0.48204225, -0.09489215, -0.17430182, 0.5609614, 0.030598786)
@@ -306,19 +343,23 @@ transform = Transform3D(0.012177608, -0.010266185, 0.10884072, -0.009096234, 0.1
 transform = Transform3D(1.0000001, 2.9802322e-08, 0, 0, 0.9999999, 0, -3.7252903e-09, -5.9604645e-08, 1, -0.01604633, 0.066817164, 0.15435883)
 
 [node name="Flash" type="OmniLight3D" parent="Facing/Model/HandSocket/Grip/Muzzle" unique_id=116682041]
+visible = false
 light_color = Color(1, 0.7, 0.32, 1)
-light_energy = 4.0
-omni_range = 2.8
+light_energy = 2.35
+omni_range = 1.35
 
 [node name="MuzzleFlash" type="Sprite3D" parent="Facing/Model/HandSocket/Grip/Muzzle" unique_id=1373959464]
+visible = false
+material_override = SubResource("flash_material")
 transform = Transform3D(-0.07348796, -0.010797799, 0.4995077, 0.09989731, -0.4950046, 0.0039965133, 0.48953554, 0.09939241, 0.07416941, 0.0014475349, -0.005585906, -0.0070068957)
 offset = Vector2(340, 0)
-pixel_size = 0.00016
+pixel_size = 0.00025
 texture = ExtResource("muzzle_texture")
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=376164916]
 active = false
 root_node = NodePath("../Facing/Model")
+deterministic = true
 tree_root = SubResource("graph")
 anim_player = NodePath("../Facing/Model/AnimationPlayer")
 parameters/exp_mode_locomotion/blend_amount = -1.0

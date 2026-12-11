@@ -1,4 +1,4 @@
-[gd_resource type="AnimationNodeBlendTree" format=3 uid="uid://cwq1jm7goe7i6"]
+[gd_resource type="AnimationNodeBlendTree" format=3 uid="uid://dloaba1q4uw3q"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_44rho"]
 animation = &"idle crouching aiming"
@@ -16,26 +16,14 @@ animation = &"idle crouching"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tg51i"]
 animation = &"walk crouching forward"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bw7hf"]
-animation = &"walk crouching forward right"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xmu3f"]
 animation = &"walk crouching right"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_h4g5i"]
-animation = &"walk crouching backward right"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_eonua"]
 animation = &"walk crouching backward"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_amyle"]
-animation = &"walk crouching backward left"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0j6y3"]
 animation = &"walk crouching left"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_eh4xi"]
-animation = &"walk crouching forward left"
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_6rbua"]
 min_space = Vector2(-1.7, -1.7)
@@ -46,38 +34,24 @@ blend_point_0/name = &"idle crouching"
 blend_point_1/node = SubResource("AnimationNodeAnimation_tg51i")
 blend_point_1/pos = Vector2(0, 1)
 blend_point_1/name = &"walk crouching forward"
-blend_point_2/node = SubResource("AnimationNodeAnimation_bw7hf")
-blend_point_2/pos = Vector2(0.70710677, 0.70710677)
-blend_point_2/name = &"walk crouching forward right"
-blend_point_3/node = SubResource("AnimationNodeAnimation_xmu3f")
-blend_point_3/pos = Vector2(1, 0)
-blend_point_3/name = &"walk crouching right"
-blend_point_4/node = SubResource("AnimationNodeAnimation_h4g5i")
-blend_point_4/pos = Vector2(0.70710677, -0.70710677)
-blend_point_4/name = &"walk crouching backward right"
-blend_point_5/node = SubResource("AnimationNodeAnimation_eonua")
-blend_point_5/pos = Vector2(0, -1)
-blend_point_5/name = &"walk crouching backward"
-blend_point_6/node = SubResource("AnimationNodeAnimation_amyle")
-blend_point_6/pos = Vector2(-0.70710677, -0.70710677)
-blend_point_6/name = &"walk crouching backward left"
-blend_point_7/node = SubResource("AnimationNodeAnimation_0j6y3")
-blend_point_7/pos = Vector2(-1, 0)
-blend_point_7/name = &"walk crouching left"
-blend_point_8/node = SubResource("AnimationNodeAnimation_eh4xi")
-blend_point_8/pos = Vector2(-0.70710677, 0.70710677)
-blend_point_8/name = &"walk crouching forward left"
+blend_point_2/node = SubResource("AnimationNodeAnimation_xmu3f")
+blend_point_2/pos = Vector2(1, 0)
+blend_point_2/name = &"walk crouching right"
+blend_point_3/node = SubResource("AnimationNodeAnimation_eonua")
+blend_point_3/pos = Vector2(0, -1)
+blend_point_3/name = &"walk crouching backward"
+blend_point_4/node = SubResource("AnimationNodeAnimation_0j6y3")
+blend_point_4/pos = Vector2(-1, 0)
+blend_point_4/name = &"walk crouching left"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_kntni"]
 fadein_time = 0.1
-fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_arry3"]
 animation = &"crouching turn 90 left"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_8imab"]
 fadein_time = 0.1
-fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1u4bv"]
 animation = &"crouching turn 90 right"
@@ -104,7 +78,7 @@ animation = &"death crouching headshot front"
 fadein_time = 0.1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_45eao"]
-animation = &"death from front"
+animation = &"death from the front"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_c0trd"]
 fadein_time = 0.1
@@ -120,101 +94,44 @@ animation = &"death from right"
 
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_7jof4"]
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_1me2w"]
-fadein_time = 0.1
-fadeout_time = 0.1
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bb8ho"]
-animation = &"jump down"
-
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_jhndc"]
-fadein_time = 0.1
-fadeout_time = 0.1
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xqpil"]
-animation = &"jump loop"
-
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_e2qaw"]
-fadein_time = 0.1
-fadeout_time = 0.1
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x6jjo"]
-animation = &"jump up"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4xm3f"]
 animation = &"idle"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2byew"]
 animation = &"walk forward"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wro8y"]
-animation = &"run forward right"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1sxkw"]
-animation = &"run right"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yvgjw"]
-animation = &"run backward right"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yacj2"]
-animation = &"run backward"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nfl61"]
-animation = &"run backward left"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uue8k"]
-animation = &"run left"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xt14e"]
-animation = &"run forward left"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_10vn8"]
-animation = &"sprint forward"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wsovv"]
-animation = &"sprint forward right"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f4rkb"]
 animation = &"sprint right"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fn0us"]
-animation = &"walk forward right"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ytpm2"]
-animation = &"sprint backward right"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ra204"]
 animation = &"sprint backward"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fkxo4"]
-animation = &"sprint backward left"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_itppp"]
 animation = &"sprint left"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_birq1"]
-animation = &"sprint forward left"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_43vii"]
 animation = &"walk right"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y5pk1"]
-animation = &"walk backward right"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pwquw"]
 animation = &"walk backward"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5485p"]
-animation = &"walk backward left"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_no8by"]
 animation = &"walk left"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nyhfj"]
-animation = &"walk forward left"
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vico1"]
 animation = &"run forward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1sxkw"]
+animation = &"run right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yacj2"]
+animation = &"run backward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uue8k"]
+animation = &"run left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_10vn8"]
+animation = &"sprint forward"
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_1yx4g"]
 min_space = Vector2(-1.7, -1.7)
@@ -223,88 +140,50 @@ blend_point_0/node = SubResource("AnimationNodeAnimation_4xm3f")
 blend_point_0/pos = Vector2(0, 0)
 blend_point_0/name = &"idle"
 blend_point_1/node = SubResource("AnimationNodeAnimation_2byew")
-blend_point_1/pos = Vector2(0, 0.5)
+blend_point_1/pos = Vector2(0, 0.4)
 blend_point_1/name = &"walk forward"
-blend_point_2/node = SubResource("AnimationNodeAnimation_fn0us")
-blend_point_2/pos = Vector2(0.35355338, 0.35355338)
-blend_point_2/name = &"walk forward right"
-blend_point_3/node = SubResource("AnimationNodeAnimation_43vii")
-blend_point_3/pos = Vector2(0.5, 0)
-blend_point_3/name = &"walk right"
-blend_point_4/node = SubResource("AnimationNodeAnimation_y5pk1")
-blend_point_4/pos = Vector2(0.35355338, -0.35355338)
-blend_point_4/name = &"walk backward right"
-blend_point_5/node = SubResource("AnimationNodeAnimation_pwquw")
-blend_point_5/pos = Vector2(0, -0.5)
-blend_point_5/name = &"walk backward"
-blend_point_6/node = SubResource("AnimationNodeAnimation_5485p")
-blend_point_6/pos = Vector2(-0.35355338, -0.35355338)
-blend_point_6/name = &"walk backward left"
-blend_point_7/node = SubResource("AnimationNodeAnimation_no8by")
-blend_point_7/pos = Vector2(-0.5, 0)
-blend_point_7/name = &"walk left"
-blend_point_8/node = SubResource("AnimationNodeAnimation_nyhfj")
-blend_point_8/pos = Vector2(-0.35355338, 0.35355338)
-blend_point_8/name = &"walk forward left"
-blend_point_9/node = SubResource("AnimationNodeAnimation_vico1")
-blend_point_9/pos = Vector2(0, 1)
-blend_point_9/name = &"run forward"
-blend_point_10/node = SubResource("AnimationNodeAnimation_wro8y")
-blend_point_10/pos = Vector2(0.70710677, 0.70710677)
-blend_point_10/name = &"run forward right"
-blend_point_11/node = SubResource("AnimationNodeAnimation_1sxkw")
-blend_point_11/pos = Vector2(1, 0)
-blend_point_11/name = &"run right"
-blend_point_12/node = SubResource("AnimationNodeAnimation_yvgjw")
-blend_point_12/pos = Vector2(0.70710677, -0.70710677)
-blend_point_12/name = &"run backward right"
-blend_point_13/node = SubResource("AnimationNodeAnimation_yacj2")
-blend_point_13/pos = Vector2(0, -1)
-blend_point_13/name = &"run backward"
-blend_point_14/node = SubResource("AnimationNodeAnimation_nfl61")
-blend_point_14/pos = Vector2(-0.70710677, -0.70710677)
-blend_point_14/name = &"run backward left"
-blend_point_15/node = SubResource("AnimationNodeAnimation_uue8k")
-blend_point_15/pos = Vector2(-1, 0)
-blend_point_15/name = &"run left"
-blend_point_16/node = SubResource("AnimationNodeAnimation_xt14e")
-blend_point_16/pos = Vector2(-0.70710677, 0.70710677)
-blend_point_16/name = &"run forward left"
-blend_point_17/node = SubResource("AnimationNodeAnimation_10vn8")
-blend_point_17/pos = Vector2(0, 1.5)
-blend_point_17/name = &"sprint forward"
-blend_point_18/node = SubResource("AnimationNodeAnimation_wsovv")
-blend_point_18/pos = Vector2(1.0606601, 1.0606601)
-blend_point_18/name = &"sprint forward right"
-blend_point_19/node = SubResource("AnimationNodeAnimation_f4rkb")
-blend_point_19/pos = Vector2(1.5, 0)
-blend_point_19/name = &"sprint right"
-blend_point_20/node = SubResource("AnimationNodeAnimation_ytpm2")
-blend_point_20/pos = Vector2(1.0606601, -1.0606601)
-blend_point_20/name = &"sprint backward right"
-blend_point_21/node = SubResource("AnimationNodeAnimation_ra204")
-blend_point_21/pos = Vector2(0, -1.5)
-blend_point_21/name = &"sprint backward"
-blend_point_22/node = SubResource("AnimationNodeAnimation_fkxo4")
-blend_point_22/pos = Vector2(-1.0606601, -1.0606601)
-blend_point_22/name = &"sprint backward left"
-blend_point_23/node = SubResource("AnimationNodeAnimation_itppp")
-blend_point_23/pos = Vector2(-1.5, 0)
-blend_point_23/name = &"sprint left"
-blend_point_24/node = SubResource("AnimationNodeAnimation_birq1")
-blend_point_24/pos = Vector2(-1.0606601, 1.0606601)
-blend_point_24/name = &"sprint forward left"
+blend_point_2/node = SubResource("AnimationNodeAnimation_43vii")
+blend_point_2/pos = Vector2(0.4, 0)
+blend_point_2/name = &"walk right"
+blend_point_3/node = SubResource("AnimationNodeAnimation_pwquw")
+blend_point_3/pos = Vector2(0, -0.4)
+blend_point_3/name = &"walk backward"
+blend_point_4/node = SubResource("AnimationNodeAnimation_no8by")
+blend_point_4/pos = Vector2(-0.4, 0)
+blend_point_4/name = &"walk left"
+blend_point_5/node = SubResource("AnimationNodeAnimation_vico1")
+blend_point_5/pos = Vector2(0, 1)
+blend_point_5/name = &"run forward"
+blend_point_6/node = SubResource("AnimationNodeAnimation_1sxkw")
+blend_point_6/pos = Vector2(1, 0)
+blend_point_6/name = &"run right"
+blend_point_7/node = SubResource("AnimationNodeAnimation_yacj2")
+blend_point_7/pos = Vector2(0, -1)
+blend_point_7/name = &"run backward"
+blend_point_8/node = SubResource("AnimationNodeAnimation_uue8k")
+blend_point_8/pos = Vector2(-1, 0)
+blend_point_8/name = &"run left"
+blend_point_9/node = SubResource("AnimationNodeAnimation_10vn8")
+blend_point_9/pos = Vector2(0, 1.5)
+blend_point_9/name = &"sprint forward"
+blend_point_10/node = SubResource("AnimationNodeAnimation_f4rkb")
+blend_point_10/pos = Vector2(1.5, 0)
+blend_point_10/name = &"sprint right"
+blend_point_11/node = SubResource("AnimationNodeAnimation_ra204")
+blend_point_11/pos = Vector2(0, -1.5)
+blend_point_11/name = &"sprint backward"
+blend_point_12/node = SubResource("AnimationNodeAnimation_itppp")
+blend_point_12/pos = Vector2(-1.5, 0)
+blend_point_12/name = &"sprint left"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_vrj8a"]
 fadein_time = 0.1
-fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ed861"]
 animation = &"turn 90 left"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_vcu6g"]
 fadein_time = 0.1
-fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_h5ode"]
 animation = &"turn 90 right"
@@ -342,18 +221,18 @@ nodes/crouch_turn_right/node = SubResource("AnimationNodeOneShot_8imab")
 nodes/crouch_turn_right/position = Vector2(1200, -288)
 nodes/crouch_turn_right_clip/node = SubResource("AnimationNodeAnimation_1u4bv")
 nodes/crouch_turn_right_clip/position = Vector2(576, 480)
-nodes/jump_up/node = SubResource("AnimationNodeOneShot_e2qaw")
-nodes/jump_up/position = Vector2(1488, -288)
-nodes/jump_up_clip/node = SubResource("AnimationNodeAnimation_x6jjo")
-nodes/jump_up_clip/position = Vector2(752, 480)
-nodes/jump_loop/node = SubResource("AnimationNodeOneShot_jhndc")
-nodes/jump_loop/position = Vector2(1808, -272)
-nodes/jump_loop_clip/node = SubResource("AnimationNodeAnimation_xqpil")
-nodes/jump_loop_clip/position = Vector2(944, 480)
-nodes/jump_down/node = SubResource("AnimationNodeOneShot_1me2w")
-nodes/jump_down/position = Vector2(2160, -272)
-nodes/jump_down_clip/node = SubResource("AnimationNodeAnimation_bb8ho")
-nodes/jump_down_clip/position = Vector2(1120, 480)
+nodes/death_crouch_headshot_clip/node = SubResource("AnimationNodeAnimation_hvfky")
+nodes/death_crouch_headshot_clip/position = Vector2(2192, 480)
+nodes/death_crouch_headshot/node = SubResource("AnimationNodeOneShot_e4ftk")
+nodes/death_crouch_headshot/position = Vector2(4288, 160)
+nodes/death_back_headshot_clip/node = SubResource("AnimationNodeAnimation_0k8ko")
+nodes/death_back_headshot_clip/position = Vector2(2016, 480)
+nodes/death_back_headshot/node = SubResource("AnimationNodeOneShot_nm4v0")
+nodes/death_back_headshot/position = Vector2(3808, 128)
+nodes/death_front_headshot_clip/node = SubResource("AnimationNodeAnimation_emowu")
+nodes/death_front_headshot_clip/position = Vector2(1840, 480)
+nodes/death_front_headshot/node = SubResource("AnimationNodeOneShot_c0trd")
+nodes/death_front_headshot/position = Vector2(3424, 64)
 nodes/death_front/node = SubResource("AnimationNodeOneShot_g86t4")
 nodes/death_front/position = Vector2(2528, -256)
 nodes/death_front_clip/node = SubResource("AnimationNodeAnimation_45eao")
@@ -366,16 +245,4 @@ nodes/death_right/node = SubResource("AnimationNodeOneShot_dx3po")
 nodes/death_right/position = Vector2(3056, 32)
 nodes/death_right_clip/node = SubResource("AnimationNodeAnimation_rdgf1")
 nodes/death_right_clip/position = Vector2(1664, 480)
-nodes/death_front_headshot/node = SubResource("AnimationNodeOneShot_c0trd")
-nodes/death_front_headshot/position = Vector2(3424, 64)
-nodes/death_front_headshot_clip/node = SubResource("AnimationNodeAnimation_emowu")
-nodes/death_front_headshot_clip/position = Vector2(1840, 480)
-nodes/death_back_headshot/node = SubResource("AnimationNodeOneShot_nm4v0")
-nodes/death_back_headshot/position = Vector2(3808, 128)
-nodes/death_back_headshot_clip/node = SubResource("AnimationNodeAnimation_0k8ko")
-nodes/death_back_headshot_clip/position = Vector2(2016, 480)
-nodes/death_crouch_headshot/node = SubResource("AnimationNodeOneShot_e4ftk")
-nodes/death_crouch_headshot/position = Vector2(4288, 160)
-nodes/death_crouch_headshot_clip/node = SubResource("AnimationNodeAnimation_hvfky")
-nodes/death_crouch_headshot_clip/position = Vector2(2192, 480)
-node_connections = [&"output", 0, &"death_crouch_headshot", &"ground", 0, &"locomotion", &"ground", 1, &"crouch", &"aimed", 0, &"aim_stand", &"aimed", 1, &"aim_crouch", &"base", 0, &"ground", &"base", 1, &"aimed", &"turn_left", 0, &"base", &"turn_left", 1, &"turn_left_clip", &"turn_right", 0, &"turn_left", &"turn_right", 1, &"turn_right_clip", &"crouch_turn_left", 0, &"turn_right", &"crouch_turn_left", 1, &"crouch_turn_left_clip", &"crouch_turn_right", 0, &"crouch_turn_left", &"crouch_turn_right", 1, &"crouch_turn_right_clip", &"jump_up", 0, &"crouch_turn_right", &"jump_up", 1, &"jump_up_clip", &"jump_loop", 0, &"jump_up", &"jump_loop", 1, &"jump_loop_clip", &"jump_down", 0, &"jump_loop", &"jump_down", 1, &"jump_down_clip", &"death_front", 0, &"jump_down", &"death_front", 1, &"death_front_clip", &"death_back", 0, &"death_front", &"death_back", 1, &"death_back_clip", &"death_right", 0, &"death_back", &"death_right", 1, &"death_right_clip", &"death_front_headshot", 0, &"death_right", &"death_front_headshot", 1, &"death_front_headshot_clip", &"death_back_headshot", 0, &"death_front_headshot", &"death_back_headshot", 1, &"death_back_headshot_clip", &"death_crouch_headshot", 0, &"death_back_headshot", &"death_crouch_headshot", 1, &"death_crouch_headshot_clip"]
+node_connections = [&"output", 0, &"death_crouch_headshot", &"ground", 0, &"locomotion", &"ground", 1, &"crouch", &"aimed", 0, &"aim_stand", &"aimed", 1, &"aim_crouch", &"base", 0, &"ground", &"base", 1, &"aimed", &"turn_left", 0, &"base", &"turn_left", 1, &"turn_left_clip", &"turn_right", 0, &"turn_left", &"turn_right", 1, &"turn_right_clip", &"crouch_turn_left", 0, &"turn_right", &"crouch_turn_left", 1, &"crouch_turn_left_clip", &"crouch_turn_right", 0, &"crouch_turn_left", &"crouch_turn_right", 1, &"crouch_turn_right_clip", &"death_crouch_headshot", 0, &"death_back_headshot", &"death_crouch_headshot", 1, &"death_crouch_headshot_clip", &"death_back_headshot", 0, &"death_front_headshot", &"death_back_headshot", 1, &"death_back_headshot_clip", &"death_front_headshot", 0, &"death_right", &"death_front_headshot", 1, &"death_front_headshot_clip", &"death_front", 0, &"crouch_turn_right", &"death_front", 1, &"death_front_clip", &"death_back", 0, &"death_front", &"death_back", 1, &"death_back_clip", &"death_right", 0, &"death_back", &"death_right", 1, &"death_right_clip"]
