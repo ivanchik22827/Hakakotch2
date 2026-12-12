@@ -34,7 +34,6 @@ func _ready() -> void:
 			exclusions.append(footprint(local_frame * blade_mesh.global_transform * blade_mesh.get_aabb()).grow(0.24))
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.59, 0.23)
-	quad.subdivide_depth = 1
 	quad.material = BLADES
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 471
