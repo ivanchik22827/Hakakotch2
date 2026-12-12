@@ -1,8 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded, blend_add;
 
-// Each trace is a four-lobed polar wave viewed through a tilted plane.
-// Inverting the projection per pixel keeps the phosphor threads sharp at any scale.
 uniform vec3 tuning[3];
 uniform vec3 tint[3];
 uniform float lock_in;
@@ -14,33 +12,21 @@ float glow(float d, float width) {
 }
 
 vec3 trace(vec2 p, vec3 pose, vec3 ink, float phase) {
-	float c = cos(pose.x);
-	float s = sin(pose.x);
-	vec2 q = p;
-	float tilt = pose.y * 0.85;
-	float depth = 1.0 - pose.z * 0.155;
-	float denom = max(0.13, cos(tilt) - q.y * sin(tilt) / 1710.0);
-	q.y *= depth / denom;
-	float z = depth + q.y * sin(tilt) / 1710.0;
-	q.x *= z;
-	q = mat2(vec2(c,-s), vec2(s,c)) * q;
-	float a = atan(q.x, -q.y + 0.0001);
-	float r = length(q);
-	float ripple = sin(4.0*a + phase + clock*1.6);
-	float radius = R * (0.68 + 0.32*cos(4.0*a));
-	float d = r - radius;
-	float aa = max(0.9, length(vec2(dFdx(d),dFdy(d))) * 0.82);
-	float head = pow(max(0.0,cos(a - clock*1.28 - phase)), 42.0);
-	float brightness = clamp(1.13 - (z - 0.93)*1.3, 0.5, 1.55);
-	float line = glow(d, aa * 1.15);
-	float sheath = glow(d,7.0) * 0.26 + glow(d,19.0) * 0.14;
-	float width = (0.5+0.5*ripple) * 13.0 + 5.0;
-	float wire = glow(d+width,aa*0.58) + 0.45*glow(d-width*.46,aa*.52);
-	float filaments = glow(d + width*0.55, width*.38) *
-			(0.14+0.055*cos(2.4*d + a*12.0 - clock*3.0));
-	vec3 light = ink*(line + wire*0.66 + sheath + filaments);
-	light += vec3(.44,.49,.52)*line*line + head*(ink + 0.3)*glow(d,4.0);
-	return light * brightness * (0.92+lock_in*.23);
+	float a = 2.0*pose.x - 0.55;
+	float c = cos(a), s = sin(a);
+	vec2 q = mat2(vec2(c,-s),vec2(s,c))*p;
+	float ratio = clamp(.34+.22*sin(pose.y*1.7),.12,.58);
+	q.y /= ratio;
+	float theta = atan(q.y,q.x+.0001);
+	float radius = 247.0 + pose.z*48.0;
+	float d = (length(q)-radius)/length(vec2(cos(theta),sin(theta)/ratio));
+	float front = smoothstep(-.5,.5,sin(theta));
+	float beam = glow(d,1.15+front*.65);
+	float ticks = 1.-smoothstep(.06,.25,abs(sin(48.*theta)));
+	float divs = ticks*smoothstep(-11.,-9.,d)*(1.-smoothstep(-2.,0.,d));
+	float spot = length((vec2(abs(q.x),q.y)-vec2(radius,0.))*vec2(1.,ratio));
+	float marker = 1.-smoothstep(7.,9.,spot);
+	return ink*((beam+.22*glow(d,6.)+.64*divs)*(.54+.49*front)+marker+.25*glow(spot,14.));
 }
 
 void fragment() {
@@ -51,9 +37,9 @@ void fragment() {
 		rgb += trace(p,tuning[i],tint[i],float(i)*2.0944);
 	}
 	float pulse = 0.85 + 0.15*sin(clock*3.0);
-	rgb += vec3(.42,.81,1.)*(glow(r,6.)*1.7 + glow(r,30.)*.28 +
+	rgb += vec3(1.,.73,.25)*(glow(r,6.)*1.7 + glow(r,30.)*.28 +
 			glow(p.y,1.1)*glow(p.x,32.)*.55)*pulse;
-	rgb += vec3(.56,.91,1.) * glow(r-lock_in*365.,5.) * lock_in * (1.-smoothstep(.72,1.,lock_in));
+	rgb += vec3(1.,.78,.31) * glow(r-lock_in*365.,5.) * lock_in * (1.-smoothstep(.72,1.,lock_in));
 	COLOR = vec4(rgb * (1.-smoothstep(290.,304.,r)),1.);
 }
 

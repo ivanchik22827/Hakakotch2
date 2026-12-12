@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/standalone/switch_study.gdshader" id="1"]
+[ext_resource type="Script" path="res://chapters/marina/standalone/switch_study.gd" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Switch"]
+resource_local_to_scene = true
+shader = ExtResource("1")
+shader_parameter/travel = 0.0
+shader_parameter/light = 0.0
+
+[node name="SwitchStudy" type="ColorRect"]
+material = SubResource("Switch")
+offset_right = 424.0
+offset_bottom = 532.0
+mouse_default_cursor_shape = 2
+script = ExtResource("2")

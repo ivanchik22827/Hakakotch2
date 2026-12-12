@@ -10,7 +10,7 @@ const OPTICS := preload("optics.gdshader")
 const CENTER := Vector2(82,125)
 const BUTTON := Vector2(604,125)
 const TRACK := Vector2(348,125)
-const MUTED := Color("9bb9cd")
+const MUTED := Color("e4b565")
 var glass := ShaderMaterial.new()
 var legend := Control.new()
 var fine_drag := false
@@ -118,14 +118,16 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# Open scales, with a pointer and a separate marker for each target axis.
-	draw_string(heading,Vector2(4,36),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,27,ink)
+	for i in 3:
+		var x: float = [82,348,604][i]
+		draw_string(heading,Vector2(x-82,32),["ПОВОРОТ","НАКЛОН","ГЛУБИНА"][i],HORIZONTAL_ALIGNMENT_CENTER,164,23,ink)
 	for j in 48:
 		var arm := Vector2.UP.rotated(j*TAU/48.)
 		var major := j%6==0
 		draw_line(CENTER+arm*60,CENTER+arm*(69 if major else 64),
 				ink if major else Color(ink,.52),2.6 if major else 1.4,true)
 	var theta := deg_to_rad(displayed.x + phase)
-	draw_arc(CENTER,72,theta-.34,theta+.34,32,ink,3.,true)
+	draw_arc(CENTER,72,theta-PI*.5-.34,theta-PI*.5+.34,32,ink,3.,true)
 	for j in range(-12,13):
 		var pos := TRACK + Vector2(j*11.5,-11)
 		draw_line(pos,pos-Vector2(0,14 if j%3==0 else 6),Color(MUTED,.85),1.6,true)
@@ -143,7 +145,7 @@ func _legend() -> void:
 	var values := ["%d°" % roundi(wrapf(displayed.x + phase, -180.,180.)), "%d°" % roundi(displayed.y),["I","II","III"][plane]]
 	for j in 3:
 		var p: Vector2 = [CENTER,TRACK+Vector2(0,50),BUTTON+Vector2(0,pressure*5)][j]
-		var color := Color.WHITE.lerp(ink, contacts[j]*.25)
+		var color := ink.lerp(Color.WHITE, contacts[j]*.65)
 		legend.draw_string(face,p+Vector2(-50,7),values[j],HORIZONTAL_ALIGNMENT_CENTER,100,24,color)
 	legend.draw_string(face,Vector2(191,182),"−60",HORIZONTAL_ALIGNMENT_LEFT,-1,19,MUTED)
 	legend.draw_string(face,Vector2(466,182),"+60",HORIZONTAL_ALIGNMENT_LEFT,-1,19,MUTED)

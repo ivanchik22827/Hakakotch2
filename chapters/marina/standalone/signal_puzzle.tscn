@@ -1,21 +1,20 @@
 [gd_scene format=3 uid="uid://l4pawhpl346m"]
 
-[ext_resource type="Script" uid="uid://i8tn341vvdgr" path="res://chapters/marina/standalone/signal/receiver.gd" id="1"]
-[ext_resource type="Script" uid="uid://m82vjc32jva2" path="res://chapters/marina/standalone/signal/rings.gd" id="2"]
+[ext_resource type="Script" path="res://chapters/marina/standalone/signal/receiver.gd" id="1"]
+[ext_resource type="Script" path="res://chapters/marina/standalone/signal/rings.gd" id="2"]
 [ext_resource type="Script" uid="uid://jstaui3ia63s" path="res://chapters/marina/puzzles/signal/radio.gd" id="3"]
-[ext_resource type="Shader" uid="uid://bew42h4yvlvjj" path="res://chapters/marina/standalone/signal/phosphor.gdshader" id="4"]
-[ext_resource type="Shader" uid="uid://c3pvgig6rscqn" path="res://chapters/marina/standalone/signal/finish.gdshader" id="5"]
-[ext_resource type="Shader" uid="uid://cusnroo2ql4sh" path="res://chapters/marina/standalone/signal/analog_screen.gdshader" id="6"]
+[ext_resource type="Shader" path="res://chapters/marina/standalone/signal/phosphor.gdshader" id="4"]
+[ext_resource type="Shader" path="res://chapters/marina/standalone/signal/analog_screen.gdshader" id="6"]
 
 [sub_resource type="ShaderMaterial" id="Analog"]
 shader = ExtResource("6")
 shader_parameter/strength = 0.999999977648
 shader_parameter/animate = true
-shader_parameter/scanlines = 0.23
+shader_parameter/scanlines = 0.145
 shader_parameter/line_count = 265.0
-shader_parameter/rgb_mask = 0.095
+shader_parameter/rgb_mask = 0.055
 shader_parameter/triads = 380.0
-shader_parameter/glow = 0.36
+shader_parameter/glow = 0.26
 shader_parameter/spread = 2.4
 shader_parameter/convergence = 0.55
 shader_parameter/echo = 0.065
@@ -29,16 +28,6 @@ shader_parameter/brightness = 1.06
 shader_parameter/contrast = 1.025
 shader_parameter/saturation = 1.04
 shader_parameter/tint = Color(1, 1, 1, 1)
-
-[sub_resource type="ShaderMaterial" id="Finish"]
-resource_local_to_scene = true
-shader = ExtResource("5")
-shader_parameter/aspect = 1.7778
-shader_parameter/clock = 0.0
-shader_parameter/origin = Vector2(0, 0)
-shader_parameter/radius = 0.0
-shader_parameter/bank_origin = Vector2(0, 0)
-shader_parameter/unit = 0.0
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
@@ -75,7 +64,7 @@ size = Vector2i(1152, 648)
 render_target_update_mode = 4
 
 [node name="Sky" type="ColorRect" parent="AnalogScreen/Display" unique_id=1799123325]
-material = SubResource("Finish")
+color = Color(0.105, 0.098, 0.129, 1)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -92,7 +81,7 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_right = 688.0
 offset_bottom = 676.0
-scale = Vector2(1.2, 1.2)
+scale = Vector2(0.89, 0.89)
 mouse_default_cursor_shape = 6
 theme_override_styles/panel = SubResource("Empty")
 
@@ -107,7 +96,7 @@ script = ExtResource("2")
 
 [node name="Bank" type="Control" parent="AnalogScreen/Display/Deck" unique_id=579574637]
 anchors_preset = 0
-offset_right = 680.0
+offset_right = 1600.0
 offset_bottom = 900.0
 mouse_filter = 2
 
@@ -127,10 +116,10 @@ mouse_filter = 2
 
 [node name="Leave" type="Button" parent="AnalogScreen/Display/Deck/Bank" unique_id=558123614]
 layout_mode = 0
-offset_left = 520.0
-offset_top = 830.0
-offset_right = 670.0
-offset_bottom = 884.0
+offset_left = 1350.0
+offset_top = 15.0
+offset_right = 1570.0
+offset_bottom = 65.0
 mouse_default_cursor_shape = 2
 theme_override_styles/pressed = SubResource("Empty")
 theme_override_styles/hover = SubResource("Empty")
