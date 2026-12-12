@@ -1,13 +1,65 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://chapters/marina/standalone/separator.gd" id="1"]
-[ext_resource type="Script" path="res://chapters/marina/standalone/separator_audio.gd" id="2"]
+[ext_resource type="Shader" path="res://chapters/marina/standalone/signal/analog_screen.gdshader" id="2"]
+[ext_resource type="Shader" path="res://chapters/marina/standalone/separator/field.gdshader" id="3"]
+[ext_resource type="Script" path="res://chapters/marina/standalone/separator_audio.gd" id="4"]
+[ext_resource type="Theme" path="res://chapters/marina/puzzles/puzzle_theme.tres" id="5"]
+[ext_resource type="Script" path="res://chapters/marina/standalone/separator/display.gd" id="6"]
+
+[sub_resource type="ShaderMaterial" id="Tube"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/strength = 0.88
+shader_parameter/scanlines = 0.2
+shader_parameter/line_count = 282.0
+shader_parameter/rgb_mask = 0.07
+shader_parameter/glow = 0.32
+shader_parameter/spread = 2.0
+shader_parameter/convergence = 0.65
+shader_parameter/noise_level = 0.024
+shader_parameter/rolling_band = 0.09
+shader_parameter/vignette = 0.29
+shader_parameter/brightness = 1.07
+
+[sub_resource type="ShaderMaterial" id="Field"]
+resource_local_to_scene = true
+shader = ExtResource("3")
 
 [node name="Separator" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme = ExtResource("5")
 script = ExtResource("1")
 
+[node name="AnalogScreen" type="SubViewportContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+texture_filter = 2
+texture_repeat = 1
+material = SubResource("Tube")
+
+[node name="Display" type="SubViewport" parent="AnalogScreen"]
+disable_3d = true
+handle_input_locally = false
+size = Vector2i(1152,648)
+render_target_update_mode = 4
+
+[node name="Optics" type="ColorRect" parent="AnalogScreen/Display"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+material = SubResource("Field")
+mouse_filter = 2
+
+[node name="Telemetry" type="Control" parent="AnalogScreen/Display"]
+unique_name_in_owner = true
+offset_right = 1200.0
+offset_bottom = 670.0
+mouse_filter = 2
+script = ExtResource("6")
+
 [node name="Audio" type="Node" parent="."]
-script = ExtResource("2")
+script = ExtResource("4")

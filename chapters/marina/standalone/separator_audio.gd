@@ -1,6 +1,6 @@
 extends Node
 
-enum { FLOW, VALVE, HIT, WASH, TICK, BREAK }
+enum { FLOW, VALVE, HIT, ERROR, TICK, BREAK }
 const RATE := 22050
 var players: Array[AudioStreamPlayer] = []
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 				FLOW: value = (noise * 1250 + sin(phase*95)*110) * (0.8 + 0.2*sin(phase*2))
 				VALVE: value = (noise*9000 + sin(phase*235)*2800) * exp(-42*t)
 				HIT: value = (sin(phase*660) + 0.55*sin(phase*990)) * 2800 * exp(-10*t)
-				WASH: value = (noise*5200 + 1800*sin(phase*(230-140*t))) * sin(PI*n/count)
+				ERROR: value = (sin(phase*132)*5200 + sin(phase*198)*2800 + noise*1100)*exp(-9*t)
 				BREAK: value = (noise*11000 + 3200*sin(phase*1540)) * exp(-20*t)
 				TICK: value = 2500 * sin(phase*880) * exp(-45*t)
 			data.encode_s16(n*2, int(value))
