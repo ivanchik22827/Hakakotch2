@@ -180,6 +180,7 @@ func _show_line() -> void:
 	fade = create_tween().set_trans(Tween.TRANS_SINE)
 	fade.tween_method(_set_letters, current, amount, 0.7)
 	if cue == "listen":
+		$Report/ReportStudio.start_studio()
 		$Report.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if cue == "listen" or cue == "invite":
 		var target := forward_pose
@@ -198,7 +199,12 @@ func _turn_head(rotation: Quaternion) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept"):
+	var next_key: bool = event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_E or event.keycode == KEY_E)
+	if next_key or event.is_action_pressed("ui_accept"):
+		if watching:
+			$Report/ReportStudio.advance()
+			get_viewport().set_input_as_handled()
+			return
 		get_viewport().set_input_as_handled()
 		_advance()
 
@@ -212,6 +218,7 @@ func _watch_report() -> void:
 	turn.tween_method(_approach_screen.bind(camera.global_position), 0.0, 1.0, 2.45)
 	await turn.finished
 	$HUD/Lens.hide()
+	$Report/ReportStudio.play_report($HUD)
 	set_process(false)
 
 

@@ -1,0 +1,387 @@
+[gd_scene format=3 uid="uid://dsyr26lx1pjuu"]
+
+[ext_resource type="PackedScene" uid="uid://b6gk7a8qsrchi" path="res://chapters/outro/репортеры/20261213054550_824ca31f.glb" id="10_oq4uc"]
+[ext_resource type="PackedScene" uid="uid://vafku4xog8t4" path="res://chapters/outro/репортеры/Sitting Talking.fbx" id="A"]
+[ext_resource type="PackedScene" uid="uid://diidpvuhhu588" path="res://chapters/outro/репортеры/Sitting Idle (3).fbx" id="B"]
+[ext_resource type="Shader" uid="uid://c80t5wn2m80gb" path="res://chapters/intro/broadcast_scan.gdshader" id="BroadcastScan"]
+[ext_resource type="FontFile" uid="uid://xmevchwugriu" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="FontBody"]
+[ext_resource type="Script" uid="uid://bjr6uvg1i1fk6" path="res://chapters/outro/report.gd" id="Script"]
+[ext_resource type="Texture2D" uid="uid://b1oeubxxygxqs" path="res://chapters/outro/репортеры/Image_0.001.png" id="T10"]
+[ext_resource type="Texture2D" uid="uid://b5rmvx00af756" path="res://chapters/outro/репортеры/Image_2.001.png" id="T12"]
+[ext_resource type="Texture2D" uid="uid://debp04c263xjk" path="res://chapters/outro/репортеры/Image_0.003.png" id="T30"]
+[ext_resource type="Texture2D" uid="uid://73d13uasqcda" path="res://chapters/outro/репортеры/Image_1.003.png" id="T31"]
+[ext_resource type="Texture2D" uid="uid://cwo24cig7bsq1" path="res://chapters/outro/репортеры/Image_2.003.png" id="T32"]
+[ext_resource type="Shader" uid="uid://bk78s52bw5dn6" path="res://chapters/outro/studio_wall.gdshader" id="Wall"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.008, 0.02, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.85, 1, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="Map"]
+render_priority = 0
+shader = ExtResource("Wall")
+
+[sub_resource type="QuadMesh" id="WallMesh"]
+size = Vector2(3.6, 2)
+
+[sub_resource type="StandardMaterial3D" id="Host1"]
+albedo_texture = ExtResource("T10")
+roughness = 0.83
+normal_enabled = true
+normal_texture = ExtResource("T12")
+
+[sub_resource type="StandardMaterial3D" id="Host3"]
+albedo_texture = ExtResource("T30")
+metallic = 1.0
+metallic_texture = ExtResource("T31")
+metallic_texture_channel = 2
+roughness = 0.83
+roughness_texture = ExtResource("T31")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("T32")
+
+[sub_resource type="ShaderMaterial" id="ScanMaterial"]
+shader = ExtResource("BroadcastScan")
+shader_parameter/curvature = 0.025
+shader_parameter/chroma_shift = 0.0012
+shader_parameter/scan_strength = 0.24
+shader_parameter/grille_strength = 0.4
+shader_parameter/bloom_strength = 0.24
+shader_parameter/grain_alpha = 0.045
+shader_parameter/bracket_alpha = 1.4
+shader_parameter/bracket_inset_px = 26.0
+shader_parameter/bracket_len_px = 34.0
+shader_parameter/bracket_width_px = 1.5
+shader_parameter/vignette_alpha = 1.1
+shader_parameter/tracking_alpha = 0.02
+shader_parameter/glitch = 0.0
+shader_parameter/reveal_scan = 1.0
+
+[sub_resource type="FontVariation" id="MonoTrackedWide"]
+base_font = ExtResource("FontBody")
+variation_opentype = {
+&"wght": 600
+}
+spacing_glyph = 4
+
+[sub_resource type="FontVariation" id="MonoSmall"]
+base_font = ExtResource("FontBody")
+variation_opentype = {
+&"wght": 500
+}
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="MonoTracked"]
+base_font = ExtResource("FontBody")
+variation_opentype = {
+&"wght": 600
+}
+spacing_glyph = 2
+
+[sub_resource type="FontVariation" id="BodyLine"]
+base_font = ExtResource("FontBody")
+variation_opentype = {
+&"wght": 500
+}
+
+[sub_resource type="FontVariation" id="BodyTag"]
+base_font = ExtResource("FontBody")
+variation_opentype = {
+&"wght": 600
+}
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxFlat" id="PanelSkin"]
+bg_color = Color(0.055, 0.06, 0.062, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.8, 0.74, 0.17)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.105, 0.105, 0.5)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.8, 0.74, 0.22)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.17, 0.175, 0.17, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.9, 0.84, 0.5)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="ButtonFocus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.9, 0.84, 0.75)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="ButtonPressed"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.86, 0.84, 0.79, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.84, 0.79, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="ReportStudio" type="Node3D" unique_id=1599488668]
+script = ExtResource("Script")
+
+[node name="Studio" type="Node3D" parent="." unique_id=155636651]
+
+[node name="Environment" type="WorldEnvironment" parent="Studio" unique_id=193559949]
+environment = SubResource("Env")
+
+[node name="Camera" type="Camera3D" parent="Studio" unique_id=717875705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 2.1699018)
+current = true
+fov = 25.0
+
+[node name="Backdrop" type="MeshInstance3D" parent="Studio" unique_id=674675905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.005200982, 0.6300001, -0.68030876)
+material_override = SubResource("Map")
+mesh = SubResource("WallMesh")
+
+[node name="Key" type="DirectionalLight3D" parent="Studio" unique_id=1052280496]
+transform = Transform3D(0.89879405, 0.23230132, -0.37175983, 0, 0.8480481, 0.52991927, 0.43837115, -0.4762883, 0.76222056, 0, 0, 0)
+light_energy = 1.15
+
+[node name="Rim" type="OmniLight3D" parent="Studio" unique_id=2145474548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, -0.31)
+light_color = Color(0.39, 0.82, 1, 1)
+light_energy = 0.55
+omni_range = 1.25
+
+[node name="Anchor" parent="Studio" unique_id=1086317317 instance=ExtResource("A")]
+transform = Transform3D(0.97686946, 0, -0.21383661, 0, 1, 0, 0.21383661, 0, 0.97686946, 0.45561278, 0, 0)
+
+[node name="Mesh_0_001" parent="Studio/Anchor/Skeleton3D" parent_id_path=PackedInt32Array(1086317317, 722825124) index="0" unique_id=1114772456]
+material_override = SubResource("Host1")
+
+[node name="CoAnchor" parent="Studio" unique_id=1735390226 instance=ExtResource("B")]
+transform = Transform3D(0.9774346, 0, 0.21123847, 0, 1, 0, -0.21123847, 0, 0.9774346, -0.4555786, 0, 0)
+
+[node name="Mesh_0_003" parent="Studio/CoAnchor/Skeleton3D" parent_id_path=PackedInt32Array(1735390226, 182760121) index="0" unique_id=1758782696]
+material_override = SubResource("Host3")
+
+[node name="NewsDesk" type="Node3D" parent="Studio" unique_id=1963887222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0.205)
+
+[node name="20261213054550_824ca31f" parent="Studio/NewsDesk" unique_id=1776781040 instance=ExtResource("10_oq4uc")]
+transform = Transform3D(1.505, 0, 0, 0, 1.505, 0, 0, 0, 1.505, 0, -0.078216255, 0.38396567)
+
+[node name="Broadcast" type="Control" parent="." unique_id=51145534]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Photo" type="TextureRect" parent="Broadcast" unique_id=1007126937]
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ScanCopy" type="BackBufferCopy" parent="Broadcast" unique_id=2028393730]
+copy_mode = 2
+
+[node name="Frame" type="ColorRect" parent="Broadcast" unique_id=1154285875]
+material = SubResource("ScanMaterial")
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="LiveDot" type="ColorRect" parent="Broadcast" unique_id=1483623174]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 43.0
+offset_right = 71.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(1, 0.35, 0.3, 1)
+
+[node name="Title" type="Label" parent="Broadcast" unique_id=1552544593]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 30.0
+offset_right = 460.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(0.93, 0.98, 0.96, 1)
+theme_override_fonts/font = SubResource("MonoTrackedWide")
+theme_override_font_sizes/font_size = 16
+text = "ПРЯМОЙ ЭФИР"
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Broadcast" unique_id=1711911254]
+layout_mode = 0
+offset_left = 81.0
+offset_top = 55.0
+offset_right = 620.0
+offset_bottom = 73.0
+theme_override_colors/font_color = Color(0.58, 0.78, 0.74, 0.55)
+theme_override_fonts/font = SubResource("MonoSmall")
+theme_override_font_sizes/font_size = 15
+text = "РЕПОРТАЖ"
+vertical_alignment = 1
+
+[node name="Channel" type="Label" parent="Broadcast" unique_id=603679638]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -372.0
+offset_top = 33.0
+offset_right = -64.0
+offset_bottom = 51.0
+theme_override_colors/font_color = Color(0.78, 0.93, 0.89, 0.8)
+theme_override_fonts/font = SubResource("MonoTracked")
+theme_override_font_sizes/font_size = 19
+text = "КАНАЛ 01"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Timecode" type="Label" parent="Broadcast" unique_id=55413618]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -372.0
+offset_top = 54.0
+offset_right = -64.0
+offset_bottom = 71.0
+theme_override_colors/font_color = Color(0.58, 0.78, 0.74, 0.52)
+theme_override_fonts/font = SubResource("MonoSmall")
+theme_override_font_sizes/font_size = 15
+text = "00:00:00"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Caption" type="Panel" parent="Broadcast"]
+visible = false
+anchors_preset = -1
+anchor_left = 0.055
+anchor_top = 1.0
+anchor_right = 0.945
+anchor_bottom = 1.0
+offset_top = -102.0
+offset_bottom = -22.0
+theme_override_styles/panel = SubResource("PanelSkin")
+
+[node name="Divider" type="ColorRect" parent="Broadcast/Caption"]
+layout_mode = 0
+anchor_bottom = 1.0
+offset_left = 124.0
+offset_top = 12.0
+offset_right = 125.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.82, 0.8, 0.74, 0.12)
+
+[node name="Speaker" type="Label" parent="Broadcast/Caption"]
+layout_mode = 0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 116.0
+offset_bottom = -8.0
+theme_override_colors/font_color = Color(0.56, 0.86, 0.82, 1)
+theme_override_fonts/font = SubResource("BodyTag")
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line" type="Label" parent="Broadcast/Caption"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = 8.0
+offset_right = -147.0
+offset_bottom = -8.0
+theme_override_colors/font_color = Color(0.9, 0.88, 0.83, 1)
+theme_override_constants/line_spacing = 2
+theme_override_fonts/font = SubResource("BodyLine")
+theme_override_font_sizes/font_size = 19
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Action" type="Button" parent="Broadcast/Caption"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -130.0
+offset_top = -56.0
+offset_right = -18.0
+offset_bottom = -24.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.8, 0.78, 0.73, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.09, 0.09, 0.09, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = SubResource("BodyLine")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("ButtonNormal")
+theme_override_styles/pressed = SubResource("ButtonPressed")
+theme_override_styles/hover = SubResource("ButtonHover")
+theme_override_styles/focus = SubResource("ButtonFocus")
+text = "Далее  [E]"
+
+[editable path="Studio/Anchor"]
+[editable path="Studio/CoAnchor"]

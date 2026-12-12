@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://u7bceu8wgc0i"]
 
+[ext_resource type="PackedScene" path="res://chapters/outro/report.tscn" id="StudioScene"]
 [ext_resource type="Script" uid="uid://d1omddu85fhoj" path="res://chapters/outro/outro.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://dt8jxhm7xqi4f" path="res://chapters/outro/модели/20261213032122_d549f3d1.glb" id="19_m34a6"]
 [ext_resource type="PackedScene" uid="uid://b6sl7uqc10qjw" path="res://chapters/outro/модели/20261213032509_271a47dd.glb" id="20_axue5"]
@@ -17,7 +18,6 @@
 [ext_resource type="PackedScene" uid="uid://dkvol2cnxdf2n" path="res://Artemiy/Lighter/model/lighter.fbx" id="Lamp"]
 [ext_resource type="Shader" uid="uid://q22mywhqy2yl" path="res://chapters/intro/clinical_lens.gdshader" id="LensShader"]
 [ext_resource type="PackedScene" path="res://chapters/transitions/memory_cut.tscn" id="MemoryCut"]
-[ext_resource type="Shader" uid="uid://b6kf08vwaicx" path="res://chapters/intro/photo_reveal.gdshader" id="PhotoReveal"]
 [ext_resource type="PackedScene" uid="uid://cl3wattay1r3b" path="res://Artemiy/Chair/model/20261211042827_5aadd5cd.glb" id="Table"]
 [ext_resource type="PackedScene" uid="uid://b1nrsu7c465b6" path="res://Artemiy/Floor/model/20261211043335_84af417f.glb" id="Tiles"]
 [ext_resource type="Shader" uid="uid://cquiyk6vciv8" path="res://chapters/outro/clinical_wall.gdshader" id="WallShader"]
@@ -227,32 +227,6 @@ spacing_glyph = 4
 
 [sub_resource type="ViewportTexture" id="LiveFeed"]
 viewport_path = NodePath("Report")
-
-[sub_resource type="ShaderMaterial" id="Air"]
-shader = ExtResource("BroadcastHaze")
-shader_parameter/glyph_atlas = ExtResource("Glyphs")
-
-[sub_resource type="ShaderMaterial" id="PhotoRevealMaterial"]
-shader = ExtResource("PhotoReveal")
-shader_parameter/reveal = 1.0
-shader_parameter/signal_color = Vector3(0.38, 0.82, 0.74)
-
-[sub_resource type="ShaderMaterial" id="ScanMaterial"]
-shader = ExtResource("BroadcastScan")
-shader_parameter/curvature = 0.065
-shader_parameter/chroma_shift = 0.006
-shader_parameter/scan_strength = 0.55
-shader_parameter/grille_strength = 0.4
-shader_parameter/bloom_strength = 0.55
-shader_parameter/grain_alpha = 0.1375
-shader_parameter/bracket_alpha = 1.4
-shader_parameter/bracket_inset_px = 26.0
-shader_parameter/bracket_len_px = 34.0
-shader_parameter/bracket_width_px = 1.5
-shader_parameter/vignette_alpha = 1.1
-shader_parameter/tracking_alpha = 0.02
-shader_parameter/glitch = 0.0
-shader_parameter/reveal_scan = 1.0
 
 [sub_resource type="StandardMaterial3D" id="Display"]
 resource_local_to_scene = true
@@ -643,150 +617,11 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Report" type="SubViewport" parent="." unique_id=1303617396]
-disable_3d = true
+own_world_3d = true
 size = Vector2i(1600, 900)
 render_target_update_mode = 0
 
-[node name="Broadcast" type="ColorRect" parent="Report" unique_id=435993214]
-material = SubResource("Air")
-clip_contents = true
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.035, 0.13, 0.15, 1)
-
-[node name="PhotoLayer" type="Control" parent="Report/Broadcast" unique_id=106505513]
-visible = false
-clip_contents = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Photo" type="TextureRect" parent="Report/Broadcast/PhotoLayer" unique_id=745396725]
-material = SubResource("PhotoRevealMaterial")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Standby" type="Label" parent="Report/Broadcast" unique_id=1135477438]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.78, 0.92, 0.89, 1)
-theme_override_fonts/font = SubResource("MonoTrackedWide")
-theme_override_font_sizes/font_size = 55
-text = "РЕПОРТАЖ"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ScanCopy" type="BackBufferCopy" parent="Report/Broadcast" unique_id=2028393730]
-copy_mode = 2
-
-[node name="Frame" type="ColorRect" parent="Report/Broadcast" unique_id=1154285875]
-material = SubResource("ScanMaterial")
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="LiveDot" type="ColorRect" parent="Report/Broadcast" unique_id=1483623174]
-layout_mode = 0
-offset_left = 64.0
-offset_top = 43.0
-offset_right = 71.0
-offset_bottom = 50.0
-mouse_filter = 2
-color = Color(1, 0.35, 0.3, 1)
-
-[node name="Title" type="Label" parent="Report/Broadcast" unique_id=1552544593]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 30.0
-offset_right = 460.0
-offset_bottom = 56.0
-theme_override_colors/font_color = Color(0.93, 0.98, 0.96, 1)
-theme_override_fonts/font = SubResource("MonoTrackedWide")
-theme_override_font_sizes/font_size = 16
-text = "ПРЯМОЙ ЭФИР"
-vertical_alignment = 1
-
-[node name="Subtitle" type="Label" parent="Report/Broadcast" unique_id=1711911254]
-layout_mode = 0
-offset_left = 81.0
-offset_top = 55.0
-offset_right = 620.0
-offset_bottom = 73.0
-theme_override_colors/font_color = Color(0.58, 0.78, 0.74, 0.55)
-theme_override_fonts/font = SubResource("MonoSmall")
-theme_override_font_sizes/font_size = 9
-text = "РЕПОРТАЖ"
-vertical_alignment = 1
-
-[node name="Channel" type="Label" parent="Report/Broadcast" unique_id=603679638]
-layout_mode = 0
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -372.0
-offset_top = 33.0
-offset_right = -64.0
-offset_bottom = 51.0
-theme_override_colors/font_color = Color(0.78, 0.93, 0.89, 0.8)
-theme_override_fonts/font = SubResource("MonoTracked")
-theme_override_font_sizes/font_size = 11
-text = "КАНАЛ 01"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Timecode" type="Label" parent="Report/Broadcast" unique_id=55413618]
-layout_mode = 0
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -372.0
-offset_top = 54.0
-offset_right = -64.0
-offset_bottom = 71.0
-theme_override_colors/font_color = Color(0.58, 0.78, 0.74, 0.52)
-theme_override_fonts/font = SubResource("MonoSmall")
-theme_override_font_sizes/font_size = 9
-text = "00:00:00"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="TickerClip" type="Control" parent="Report/Broadcast" unique_id=1909699311]
-visible = false
-clip_contents = true
-anchors_preset = 0
-anchor_left = 0.055
-anchor_top = 1.0
-anchor_right = 0.945
-anchor_bottom = 1.0
-offset_top = -106.0
-offset_bottom = -90.0
-mouse_filter = 2
-
-[node name="Ticker" type="Label" parent="Report/Broadcast/TickerClip" unique_id=1320496440]
-layout_mode = 0
-offset_right = 2400.0
-offset_bottom = 16.0
-theme_override_colors/font_color = Color(0.62, 0.82, 0.78, 0.55)
-theme_override_fonts/font = SubResource("MonoSmall")
-theme_override_font_sizes/font_size = 9
-text = "ИНДИВИДУАЛЬНЫЙ ГРАФИК · ДОМАШНИЕ РАЗВЛЕЧЕНИЯ · АРХИВ ДОСТУПЕН ПО ЗАПРОСУ"
-vertical_alignment = 1
+[node name="ReportStudio" parent="Report" instance=ExtResource("StudioScene")]
 
 [node name="20261213032122_d549f3d1" parent="." unique_id=1808449892 instance=ExtResource("19_m34a6")]
 transform = Transform3D(-1.95, 0, 2.9444183e-07, 0, 1.95, 0, -2.9444183e-07, 0, -1.95, -0.38, 0, 3.529305)
