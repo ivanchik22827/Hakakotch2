@@ -163,6 +163,9 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, cam_rig.yaw, 1.0 - exp(-delta * 18.0))
 	elif dir.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-delta * 12.0))
+	if visual and visual.has_method("update_state"):
+		visual.update_state(aiming or _aim_hold > 0.0, crouching, cam_rig.pitch if cam_rig else 0.0,
+			angle_difference(rotation.y, cam_rig.yaw) if cam_rig and control else 0.0)
 	if visual and visual.has_method("pose") and not dead:
 		var p := "crouch" if crouching else ("aim" if (aiming or _aim_hold > 0.0) else "stand")
 		if visual.get_pose() != p:
@@ -220,10 +223,16 @@ func try_fire() -> void:
 				level.hit_marker(head)
 		elif level:
 			level.spawn_impact(end, hit["normal"])
+	# Ствол модели, если пистолет уже поднят; выстрел навскидку — из точки Muzzle.
+	var tip := muzzle.global_position
+	if visual and visual.has_method("fire"):
+		if visual.muzzle_ready():
+			tip = visual.muzzle_position()
+		visual.fire()
 	if level:
-		level.spawn_tracer(muzzle.global_position, end)
+		level.spawn_tracer(tip, end)
 		level.play_3d("pistol", global_position, 0.0)
-		level.muzzle_flash(muzzle.global_position)
+		level.muzzle_flash(tip)
 	if cam_rig:
 		cam_rig.pitch += deg_to_rad(0.9)
 		cam_rig.shake(0.15)
@@ -236,6 +245,8 @@ func start_reload() -> void:
 	if reloading or mag == mag_size or dead:
 		return
 	reloading = true
+	if visual and visual.has_method("reload"):
+		visual.reload(reload_time)
 	if level:
 		level.play_2d("reload", -4.0)
 	var tw := create_tween()
@@ -261,6 +272,8 @@ func take_damage(amount: float, _from: Node = null) -> void:
 			level.spawn_blood(global_position + Vector3(0, 1.1 if not crouching else 0.7, 0), false)
 		if cam_rig:
 			cam_rig.shake(0.35)
+	if health > 0.0 and visual and visual.has_method("hit"):
+		visual.hit()
 	if health <= 0.0:
 		health = 0.0
 		dead = true

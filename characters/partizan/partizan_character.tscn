@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://bqc5q77s3gfyp" path="res://characters/partizan/partizan_character.gd" id="script"]
 [ext_resource type="Texture2D" uid="uid://cn4b042bktktr" path="res://characters/partizan/textures/Image_1 (4).png" id="surface"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://7ug6udlq6ths" path="res://characters/partizan/partizan_tree.tres" id="tree"]
+[ext_resource type="PackedScene" path="res://Artemiy/grenade/greande.glb" id="grenade"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 resource_local_to_scene = true
@@ -22,14 +23,6 @@ roughness_texture = ExtResource("surface")
 roughness_texture_channel = 1
 normal_enabled = true
 normal_texture = ExtResource("normal")
-
-[sub_resource type="StandardMaterial3D" id="olive"]
-albedo_color = Color(0.21, 0.24, 0.08, 1)
-
-[sub_resource type="SphereMesh" id="placeholder"]
-material = SubResource("olive")
-radius = 0.034
-height = 0.08
 
 [node name="Partizan" type="CharacterBody3D" unique_id=696011985]
 script = ExtResource("script")
@@ -84,7 +77,9 @@ bone_idx = 18
 
 [node name="Placeholder" type="MeshInstance3D" parent="Facing/Model/Skeleton3D/Hand" unique_id=421943836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
-mesh = SubResource("placeholder")
+
+[node name="Grenade" parent="Facing/Model/Skeleton3D/Hand/Placeholder" instance=ExtResource("grenade")]
+transform = Transform3D(0.152665, -0.11527, 0, 0, 0, 0.191295, -0.11527, -0.152665, 0, 0.0785774, 0.015, 0.0314921)
 
 [node name="AnimationPlayer" parent="Facing/Model" index="1" unique_id=1775614751]
 libraries/ = ExtResource("clips")

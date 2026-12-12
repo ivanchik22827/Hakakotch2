@@ -6,6 +6,7 @@
 [ext_resource type="ArrayMesh" path="res://characters/civilians/mujik_mesh.res" id="4_67xig"]
 
 [ext_resource type="AnimationLibrary" path="res://characters/civilians/locomotion.res" id="clips"]
+[ext_resource type="AnimationLibrary" path="res://characters/civilians/civil_extra.res" id="extra"]
 [ext_resource type="AnimationNodeStateMachine" path="res://characters/civilians/locomotion.tres" id="tree"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
@@ -363,6 +364,7 @@ skeleton = NodePath("..")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = ExtResource("clips")
+libraries/extra = ExtResource("extra")
 
 [node name="AnimationTree" type="AnimationTree" parent="."]
 tree_root = ExtResource("tree")

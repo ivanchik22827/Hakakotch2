@@ -31,6 +31,7 @@ var level: Node
 var player: Node3D
 var covers: Array = []
 var cover_i := 0
+var exits: Array = []        ## точки выхода из переулка: пробегает их до первого укрытия
 var health := 70.0
 var state := IDLE
 var group_id := ""
@@ -48,7 +49,13 @@ var _detours := 0
 var _no_los_t := 0.0
 var _stuck_t := 0.0
 var _first_shot := true
+var _leaving := false        ## бежит из переулка
+var _crouch_fire := false
 var _move_speed := 5.6
+var _facing_player := false  ## перемещение боком или спиной, не отворачиваясь от Веры
+var _hit_from: Variant = null ## откуда прилетело последнее попадание (для клипа смерти)
+var _hit_head := false
+var _dodge_t := 0.0
 var _col: CollisionShape3D
 var _head_col: CollisionShape3D
 var _head_ref: Variant = null
@@ -98,7 +105,11 @@ func activate() -> void:
 	if state != IDLE:
 		return
 	_advance_t = randf_range(5.0, 8.0)
-	_go_next_cover(true)
+	if exits.is_empty():
+		_go_next_cover(true)
+	else:
+		_run_to(exits.pop_front())
+		_leaving = true
 
 
 func _go_next_cover(first: bool) -> void:
@@ -113,6 +124,7 @@ func _go_next_cover(first: bool) -> void:
 
 
 func _run_to(p: Vector3, run_speed := -1.0) -> void:
+	_facing_player = false
 	_target = p
 	_move_speed = speed if run_speed < 0.0 else run_speed
 	state = MOVE
@@ -137,6 +149,28 @@ func _relocate() -> bool:
 		return false
 	_run_to(spot)
 	return true
+
+
+## Короткое перемещение лицом к Вере: шаг вбок, отскок, отход спиной.
+## crouched — гуськом, не поднимаясь из-за укрытия. false — там не пройти.
+func _side_step(offset: Vector3, spd: float, crouched: bool) -> bool:
+	offset.y = 0.0
+	var from := global_position + Vector3(0, 0.5, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + offset + offset.normalized() * 0.45, Detect.L_WORLD)
+	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return false
+	_run_to(global_position + offset, spd)
+	_facing_player = true
+	if crouched:
+		_set_crouch(true)
+	return true
+
+
+## Вбок относительно направления на Веру (side: −1 или 1), м.
+func _side_of_player(side: float, dist: float) -> Vector3:
+	var d := player.global_position - global_position
+	d.y = 0.0
+	return d.normalized().cross(Vector3.UP) * side * dist
 
 
 func _set_crouch(c: bool) -> void:
@@ -164,7 +198,14 @@ func _physics_process(delta: float) -> void:
 		MOVE:
 			var d := _target - global_position
 			d.y = 0
-			if d.length() < 0.45:
+			if _leaving and d.length() < 0.8:
+				# Ещё в переулке: к следующей точке выхода, потом к укрытию.
+				if exits.is_empty():
+					_leaving = false
+					_go_next_cover(true)
+				else:
+					_run_to(exits.pop_front())
+			elif d.length() < 0.45:
 				state = COVER
 				_cycle_t = randf_range(0.3, 1.0)
 				_set_crouch(true)
@@ -179,7 +220,7 @@ func _physics_process(delta: float) -> void:
 				var v := dir * _move_speed
 				velocity.x = v.x
 				velocity.z = v.z
-				_face(global_position + dir, delta)
+				_face(player.global_position if _facing_player and player else global_position + dir, delta)
 				if get_real_velocity().length() < _move_speed * 0.35:
 					_stuck_t += delta
 					if _stuck_t > 0.35:
@@ -201,6 +242,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _animate() -> void:
+	_dodge_t = maxf(0.0, _dodge_t - get_physics_process_delta_time())
+	if visual and visual.has_method("set_pitch") and player and is_instance_valid(player):
+		var to := _player_point() - _head()
+		visual.set_pitch(atan2(to.y, maxf(0.5, Vector2(to.x, to.z).length())))
 	var hv := Vector2(velocity.x, velocity.z).length()
 	var kind := "idle"
 	if state == MOVE and hv > 0.2:
@@ -218,19 +263,36 @@ func _cover_logic(delta: float) -> void:
 	_cycle_t -= delta
 	_advance_t -= delta
 	_reloc_t -= delta
-	if _crouched:
+	if _crouched and not _crouch_fire:
 		if _cycle_t <= 0.0:
 			# Иногда вместо выстрела из-за того же укрытия — перебежка.
 			if _reloc_t <= 0.0 and _relocate():
 				return
-			_set_crouch(false)
+			# Вера вплотную — отходит спиной, не опуская автомат.
+			if dist < 6.0 and _dodge_t <= 0.0:
+				_dodge_t = 4.0
+				var away := global_position - player.global_position
+				away.y = 0.0
+				if _side_step(away.normalized() * randf_range(2.0, 3.0), 2.9, false):
+					return
+			# Чуть сместиться за укрытием гуськом, чтобы высунуться в другом месте.
+			if _dodge_t <= 0.0 and randf() < 0.25:
+				_dodge_t = 5.0
+				if _side_step(_side_of_player(1.0 if randf() < 0.5 else -1.0, randf_range(0.7, 1.2)), 1.5, true):
+					return
+			# Укрытие не мешает — очередь прямо с колена, иначе встаёт.
+			if _has_los() and randf() < 0.45:
+				_crouch_fire = true
+				_pose("crouch_aim")
+			else:
+				_set_crouch(false)
 			_shots_left = randi_range(shots_per_burst.x, shots_per_burst.y)
 			_shot_t = randf_range(0.15, 0.3)
 			_cycle_t = randf_range(2.2, 3.2)
 		return
 	# Стоит и стреляет.
 	var los := _has_los()
-	if los and dist < engage_range:
+	if los and dist < engage_range and not _turning() and _gun_up():
 		_no_los_t = 0.0
 		_shot_t -= delta
 		if _shot_t <= 0.0 and _shots_left > 0:
@@ -240,6 +302,7 @@ func _cover_logic(delta: float) -> void:
 	else:
 		_no_los_t += delta
 	if _cycle_t <= 0.0:
+		_crouch_fire = false
 		_set_crouch(true)
 		_cycle_t = randf_range(hide_time.x, hide_time.y)
 	if _advance_t <= 0.0 or _no_los_t > 3.0:
@@ -261,7 +324,26 @@ func _face(p: Vector3, delta: float) -> void:
 	var d := p - global_position
 	d.y = 0
 	if d.length() > 0.05:
-		rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 8.0))
+		var yaw := atan2(-d.x, -d.z)
+		# Стоя на месте, к цели за плечом разворачивается клипом поворота.
+		if state == COVER and visual and visual.has_method("try_turn") \
+				and visual.try_turn(angle_difference(rotation.y, yaw)):
+			return
+		rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-delta * 8.0))
+
+
+func _turning() -> bool:
+	return visual != null and visual.has_method("turning") and visual.turning()
+
+
+## Автомат уже вскинут (у фигуры-заглушки — всегда).
+func _gun_up() -> bool:
+	return visual == null or not visual.has_method("aimed") or visual.aimed()
+
+
+func _pose(p: String) -> void:
+	if visual and visual.has_method("pose"):
+		visual.pose(p)
 
 
 func _head() -> Vector3:
@@ -298,6 +380,9 @@ func _shoot(dist: float) -> void:
 	if not hit:
 		aim += Vector3(randf_range(-1.2, 1.2), randf_range(-0.6, 1.0), randf_range(-1.2, 1.2))
 	var from := _head() + (-global_basis.z) * 0.6
+	if visual and visual.has_method("fire"):
+		visual.fire()
+		from = visual.muzzle_position()
 	if level:
 		level.spawn_tracer(from, aim, Color(1.0, 0.75, 0.4))
 		level.play_3d("rifle", global_position, -4.0)
@@ -312,6 +397,7 @@ func take_shot(head: bool, from: Node = null) -> void:
 		return
 	if level and level.has_method("spawn_blood"):
 		level.spawn_blood(_head_col.global_position if head else global_position + Vector3(0, 1.1, 0), head)
+	_hit_head = head
 	take_damage(max_health * 10.0 if head else max_health / float(maxi(body_shots, 1)) + 0.01, from)
 
 
@@ -319,16 +405,25 @@ func is_head_hit(hit: Dictionary) -> bool:
 	return Hitbox.is_head_hit(self, hit)
 
 
-func take_damage(amount: float, _from: Node = null) -> void:
+func take_damage(amount: float, from: Node = null, at: Variant = null) -> void:
 	if state == DEAD:
 		return
+	_hit_from = at if at != null else ((from as Node3D).global_position if from is Node3D else null)
 	health -= amount
 	if health <= 0.0:
 		_die()
 		return
 	if state == IDLE:
 		activate()
-	elif state == COVER and not _crouched:
+	_hit_head = false
+	if state == COVER and (not _crouched or _crouch_fire):
+		_crouch_fire = false
+		# Ранен на открытом месте: иногда отскакивает вбок, иначе садится.
+		if _dodge_t <= 0.0 and randf() < 0.5:
+			_dodge_t = 3.0
+			var side := 1.0 if randf() < 0.5 else -1.0
+			if _side_step(_side_of_player(side, randf_range(1.6, 2.6)), 4.3, false):
+				return
 		_set_crouch(true)
 		_cycle_t = randf_range(0.8, 1.4)
 
@@ -339,7 +434,9 @@ func _die() -> void:
 	collision_mask = Detect.L_WORLD
 	_col.disabled = true
 	_head_col.disabled = true
-	if visual and visual.has_method("pose"):
+	if visual and visual.has_method("die"):
+		visual.die(_hit_from, _hit_head)
+	elif visual and visual.has_method("pose"):
 		visual.pose("dead")
 	Loco.drive(visual, "dead")
 	if level:

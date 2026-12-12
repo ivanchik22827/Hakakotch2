@@ -102,6 +102,8 @@ var _running := false
 var _def := {}
 var _def_enemies: Array = []
 var _partisan_t := 0.0
+var _partisan_side := false
+var _grenade_at := Vector3.ZERO
 var _grenades: Array = []
 var grenades_thrown := 0
 var grenade_kills := 0
@@ -146,9 +148,12 @@ func _ready() -> void:
 	# ОТЛАДКА: клавиши 1–9 и 0 — удалить эти 3 строки перед финальной сборкой.
 	var dbg: Node = load("res://chapters/vera/scripts/debug_keys.gd").new()
 	dbg.set("level", self); add_child(dbg)
-	# Партизан с самого начала стоит за мешками у блокпоста — там, откуда
-	# потом кидает гранаты. Пригибается он, когда начинается оборона.
+	# Партизан с самого начала сидит с гранатой за мешками у блокпоста —
+	# там, откуда потом кидает.
 	_add_player_cover()
+	partisan.crouch_speed = 1.6
+	partisan.set_always_crouch(true)
+	partisan.visual.throw_released.connect(_on_grenade_released)
 	partisan.face_point(Vector3(40, 0, -4))
 	searchlight.level = self
 	searchlight.player = player
@@ -269,7 +274,19 @@ func _s_blockpost() -> void:
 	_depart_train()
 	hud.set_objective(Lines.OBJ_AFTER_TRAIN)
 	await _say_lines(Lines.L_TRAIN_GO)
-	partisan.walk_path([Vector3(72, 0, -4), Vector3(80, 0, -12), Vector3(80, 0, -36)], 3.4)
+	_partisan_leave()
+
+
+## Прощание: партизан встаёт, отдаёт честь и убегает за дома.
+func _partisan_leave() -> void:
+	partisan.stop()
+	partisan.face_point(player.global_position)
+	partisan.pose("farewell")
+	await partisan.visual.farewell_done
+	partisan.set_always_crouch(false)
+	partisan.walk_path([Vector3(72, 0, -4), Vector3(80, 0, -12), Vector3(80, 0, -36)], 3.7)
+	await partisan.arrived
+	_set_active.call_deferred(partisan, false)
 
 
 func _s_after_train() -> void:
@@ -317,10 +334,12 @@ func _s_contact() -> void:
 	hud.set_marker(null)
 	contact.face_point(player.global_position)
 	await _say_lines(Lines.L_CONTACT)
+	# Отдаёт честь и убегает (когда бежать, решает клип модели).
 	contact.pose("salute")
-	await wait(1.6)
-	contact.pose("stand")
-	contact.walk_to($Marks/ContactExit.global_position, 2.6)
+	await contact.visual.farewell_done
+	contact.arrived.connect(_set_active.bind(contact, false), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	# За угол, в проход между домами: на глазах у Веры он не исчезает.
+	contact.walk_path([$Marks/ContactExit.global_position, Vector3(254, 0, 7), Vector3(254, 0, 13.5)], 3.75)
 	hud.set_objective(Lines.OBJ_RETURN)
 	player.control = true
 	await wait(2.5)
@@ -628,7 +647,7 @@ func _on_player_died() -> void:
 	_respawning = true
 	deaths += 1
 	hud.notice(Lines.DEAD, 1.8, Color(0.86, 0.3, 0.22))
-	await wait(1.3)
+	await wait(1.8)
 	await hud.fade_to(1.0, 0.5)
 	_rollback()
 	await wait(0.4)
@@ -691,10 +710,8 @@ func _spawn_encounter(nm: String, activate := true) -> void:
 	_free_enemies(nm)
 	var list: Array = []
 	for s in get_node("Encounters/" + nm).get_children():
-		var covers: Array = []
-		for c in s.get_children():
-			covers.append((c as Node3D).global_position)
-		list.append(_make_enemy((s as Node3D).global_position, covers, nm, activate))
+		list.append(_make_enemy((s as Node3D).global_position, _spawn_points(s, "C"), nm, activate,
+			_spawn_points(s, "V")))
 	_encounters[nm] = {"enemies": list, "active": true, "cleared": false, "auto": activate,
 		"waves": int(REINFORCE.get(nm, 0)), "reinforced": 0}
 
@@ -726,28 +743,36 @@ func _reinforce_tick() -> void:
 		var n := mini(spawns.size(), 3 if spawns.size() >= 3 else 2)
 		for i in n:
 			var sp := spawns[i] as Node3D
-			var covers: Array = []
-			for c in sp.get_children():
-				covers.append((c as Node3D).global_position + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)))
-			# Подкрепление выбегает чуть дальше точки появления — из-за угла.
-			var back := sp.global_position
-			if not covers.is_empty():
-				back += (sp.global_position - (covers[0] as Vector3)).normalized() * 4.0
-			e["enemies"].append(_make_enemy(back, covers, nm, true))
+			# Подкрепление появляется глубже в том же переулке.
+			var exits := _spawn_points(sp, "V")
+			var back := sp.global_position + Vector3(0, 0, signf(sp.global_position.z) * 3.0)
+			e["enemies"].append(_make_enemy(back, _spawn_points(sp, "C", 0.4), nm, true, exits))
 		if nm.begins_with("EA") or randf() < 0.6:
 			_say_lines([Lines.L_REINFORCE.pick_random()])
 
 
-func _make_enemy(pos: Vector3, covers: Array, group: String, activate: bool) -> Node:
+## Немцы появляются только в переулках. У точки S* дети V* — выход на проспект
+## (по порядку), C* — укрытия от дальнего к ближнему. spread — разброс, м.
+func _spawn_points(spawn: Node, kind: String, spread := 0.0) -> Array:
+	var out: Array = []
+	for c in spawn.get_children():
+		if c.name.begins_with(kind):
+			out.append((c as Node3D).global_position
+				+ Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread)))
+	return out
+
+
+func _make_enemy(pos: Vector3, covers: Array, group: String, activate: bool, exits: Array = []) -> Node:
 	var en := Enemy.new()
 	en.level = self
 	en.player = player
 	en.group_id = group
 	en.covers = covers
+	en.exits = exits
 	_runtime.add_child(en)
 	en.global_position = pos
-	if not covers.is_empty():
-		var d: Vector3 = covers[0] - pos
+	if not (exits + covers).is_empty():
+		var d: Vector3 = (exits + covers)[0] - pos
 		en.rotation.y = atan2(-d.x, -d.z)
 	if activate:
 		en.activate()
@@ -799,13 +824,17 @@ func _r1_tick() -> void:
 	for e in _encounters["R1"]["enemies"]:
 		if not is_instance_valid(e) or e.is_dead():
 			continue
-		if not _r1_active and e.global_position.distance_to(player.global_position) < 24.0:
+		if not _r1_active and e.global_position.distance_to(player.global_position) < 20.0:
 			_r1_active = true
 		if _r1_active and e.state == Enemy.IDLE:
 			e.activate()
 
 
 # ---------------- оборона блокпоста ----------------
+
+## Второе место партизана за мешками относительно PartisanHide.
+const PARTISAN_SHIFT := Vector3(0, 0, -2.4)
+
 
 func _start_defense() -> void:
 	if defense_runs > 0:
@@ -817,7 +846,7 @@ func _start_defense() -> void:
 	partisan.face_point(Vector3(40, 0, 0))
 	partisan.set_always_crouch(true)
 	partisan.pose("crouch")
-	_partisan_t = 4.0
+	_partisan_t = 2.5
 
 
 func _reset_defense() -> void:
@@ -830,6 +859,9 @@ func _reset_defense() -> void:
 			g.queue_free()
 	_grenades.clear()
 	_partisan_t = 3.0
+	_partisan_side = false
+	partisan.teleport($Marks/PartisanHide.global_position)
+	partisan.pose("crouch")
 	_def["t"] = 0.0
 	_def["wave_t"] = 2.0
 	_def["time_up"] = false
@@ -872,130 +904,112 @@ func _defense_tick(delta: float) -> void:
 		if alive == 0:
 			_def["active"] = false
 			_def["done"] = true
-			partisan.pose("stand")
 	# Партизан помогает гранатами: кидает в противников за укрытиями.
 	_partisan_t -= delta
-	if _partisan_t <= 0.0:
+	if _partisan_t <= 0.0 and not partisan.visual.busy():
 		_partisan_t = randf_range(grenade_interval.x, grenade_interval.y)
-		var best: Node3D = null
-		var best_n := 0
-		for e in _def_enemies:
-			if not is_instance_valid(e) or e.is_dead():
-				continue
-			var d: float = (e as Node3D).global_position.distance_to(partisan.global_position)
-			if d < 8.0 or d > 34.0 or (e as Node3D).global_position.distance_to(player.global_position) < 7.0:
-				continue
-			# Цель — где рядом больше противников.
-			var n := 0
-			for o in _def_enemies:
-				if is_instance_valid(o) and not o.is_dead() and (o as Node3D).global_position.distance_to((e as Node3D).global_position) < 5.0:
-					n += 1
-			if n > best_n:
-				best_n = n
-				best = e
+		var best := _grenade_target()
 		if best:
 			_throw_grenade(best.global_position)
 
 
-## Партизан бросает гранату: замах, полёт по дуге, падение, взрыв.
+## Противник, рядом с которым больше всего своих, — туда и граната.
+func _grenade_target() -> Node3D:
+	var best: Node3D = null
+	var best_n := 0
+	for e in _def_enemies:
+		if not is_instance_valid(e) or e.is_dead():
+			continue
+		var d: float = (e as Node3D).global_position.distance_to(partisan.global_position)
+		if d < 8.0 or d > 34.0 or (e as Node3D).global_position.distance_to(player.global_position) < 7.0:
+			continue
+		var n := 0
+		for o in _def_enemies:
+			if is_instance_valid(o) and not o.is_dead() and (o as Node3D).global_position.distance_to((e as Node3D).global_position) < 5.0:
+				n += 1
+		if n > best_n:
+			best_n = n
+			best = e
+	return best
+
+
+## Партизан замахивается; граната вылетит, когда клип броска дойдёт до
+## момента отпускания (сигнал throw_released модели).
 func _throw_grenade(target: Vector3) -> void:
-	grenades_thrown += 1
+	_grenade_at = target
+	partisan.stop()
 	partisan.face_point(target)
 	partisan.pose("throw")
-	await wait(0.35)
-	if not _def.get("active", false):
-		partisan.pose("stand")
+
+
+## Граната покинула руку: полёт по дуге из кисти, падение, взрыв.
+## Цель за время замаха могла уйти или погибнуть — выбирается заново.
+func _on_grenade_released(at: Transform3D) -> void:
+	if not _def.get("active", false) or _respawning:
 		return
+	var best := _grenade_target()
+	var target := best.global_position if best else _grenade_at
+	if target.distance_to(player.global_position) < 5.0:
+		return
+	grenades_thrown += 1
 	var g: Node3D = ($Protos/Grenade as Node3D).duplicate()
 	g.visible = true
 	_sfx_root.add_child(g)
 	_grenades.append(g)
-	var from := partisan.global_position + Vector3(0, 1.5, 0)
+	var from := at.origin
+	var held := at.basis.orthonormalized()
 	var to := target + Vector3(randf_range(-1.0, 1.0), 0.05, randf_range(-1.0, 1.0))
 	var dist := from.distance_to(to)
 	var flight := clampf(dist / 14.0, 0.7, 1.6)
 	var peak := 2.0 + dist * 0.22
+	# Кувыркается через голову вдоль полёта и ложится на землю плашмя.
+	var axis := Vector3(to.x - from.x, 0, to.z - from.z).normalized().cross(Vector3.UP)
 	var arc := func(t: float) -> void:
 		if not is_instance_valid(g):
 			return
 		var p := from.lerp(to, t)
 		p.y += sin(t * PI) * peak
-		g.global_position = p
-		g.rotation = Vector3(t * 9.0, 0, t * 3.0)
+		g.global_transform = Transform3D(Basis(axis, -t * 13.0) * held, p)
 	var tw := create_tween()
 	tw.tween_method(arc, 0.0, 1.0, flight)
-	partisan.pose("crouch")
+	_partisan_shift()
 	await tw.finished
+	if is_instance_valid(g):
+		var flat := Basis(Vector3.UP, randf() * TAU) * Basis(Vector3.RIGHT, PI * 0.5)
+		g.global_transform = Transform3D(flat, to)
 	await wait(0.7)
 	if not is_instance_valid(g):
 		return
-	var at := g.global_position
+	var pos := g.global_position
 	g.queue_free()
 	_grenades.erase(g)
-	_grenade_blast(at)
+	_grenade_blast(pos)
 
 
+## После броска партизан гуськом меняет место за теми же мешками.
+func _partisan_shift() -> void:
+	await wait(3.2)
+	if not _def.get("active", false) or _respawning or partisan.visual.busy():
+		return
+	var home: Vector3 = $Marks/PartisanHide.global_position
+	_partisan_side = not _partisan_side
+	partisan.walk_to(home + (PARTISAN_SHIFT if _partisan_side else Vector3.ZERO))
+
+
+## Взрыв гранаты из VFX Forge: огонь, дым, осколки и небольшая волна по земле.
 func _grenade_blast(pos: Vector3) -> void:
 	play_3d("explosion", pos, -2.0, 140.0)
-	var flash := OmniLight3D.new()
-	flash.light_color = Color(1.0, 0.65, 0.3)
-	flash.light_energy = 14.0
-	flash.omni_range = 14.0
-	_sfx_root.add_child(flash)
-	flash.global_position = pos + Vector3(0, 1, 0)
-	var tw := create_tween()
-	tw.tween_property(flash, "light_energy", 0.0, 0.4)
-	tw.tween_callback(flash.queue_free)
-	var dust := _dust_puff(pos)
-	var tc := create_tween()
-	tc.tween_interval(4.0)
-	tc.tween_callback(dust.queue_free)
+	_forge_explosion(Vector3(pos.x, 0.02, pos.z), 1.1, 1.5, 0.75)
 	for e in _def_enemies:
 		if is_instance_valid(e) and not e.is_dead():
 			var d: float = (e as Node3D).global_position.distance_to(pos)
 			if d < 5.5:
-				e.take_damage(150.0 * (1.0 - d / 6.0), partisan)
+				e.take_damage(150.0 * (1.0 - d / 6.0), partisan, pos)
 				if e.is_dead():
 					grenade_kills += 1
-	if player.global_position.distance_to(pos) < 26.0:
-		cam_rig.shake(0.5)
-
-
-func _dust_puff(pos: Vector3) -> CPUParticles3D:
-	var p := CPUParticles3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.8
-	sm.height = 1.6
-	sm.radial_segments = 6
-	sm.rings = 3
-	var smat := StandardMaterial3D.new()
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smat.vertex_color_use_as_albedo = true
-	sm.material = smat
-	p.mesh = sm
-	p.amount = 18
-	p.lifetime = 2.5
-	p.one_shot = true
-	p.explosiveness = 0.9
-	p.direction = Vector3.UP
-	p.spread = 70.0
-	p.initial_velocity_min = 2.0
-	p.initial_velocity_max = 6.0
-	p.gravity = Vector3(0, 0.6, 0)
-	p.damping_min = 2.0
-	p.damping_max = 3.0
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.9, 0.55, 0.25, 0.7))
-	ramp.set_color(1, Color(0.22, 0.21, 0.2, 0.0))
-	ramp.add_point(0.12, Color(0.3, 0.28, 0.26, 0.55))
-	p.color_ramp = ramp
-	# Выпуск только после постановки на место: иначе вспышка в начале координат.
-	p.emitting = false
-	p.position = pos
-	_sfx_root.add_child(p)
-	p.restart()
-	return p
+	var far := player.global_position.distance_to(pos)
+	if far < 30.0:
+		cam_rig.shake(lerpf(0.65, 0.15, far / 30.0))
 
 
 ## Свободное укрытие для перебежки врага: за мешками/машинами/танком со стороны,
@@ -1050,10 +1064,8 @@ func _spawn_wave() -> void:
 	_def["wave"] += 1
 	for i in mini(n, spawns.size()):
 		var s: Node3D = spawns[i]
-		var covers: Array = []
-		for c in s.get_children():
-			covers.append((c as Node3D).global_position + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.3, 0.3)))
-		_def_enemies.append(_make_enemy(s.global_position, covers, "Defense", true))
+		_def_enemies.append(_make_enemy(s.global_position, _spawn_points(s, "C", 0.25), "Defense", true,
+			_spawn_points(s, "V")))
 
 
 # ---------------- поезд ----------------
@@ -1103,12 +1115,21 @@ func _train_gone() -> void:
 # ---------------- сопровождение ----------------
 
 ## Сопровождение: пара прячется у дверей, пока Вера не перебьёт всех
-## (две группы: EA2 сразу, EA3 — когда от EA2 остаётся один), потом сама
-## идёт по точкам A2 → A3 → A4 и заходит в подвал у аптеки.
+## (две группы: EA2 сразу, EA3 — когда от EA2 остаётся один), потом идёт
+## по точкам A2 → A3 → A4 и заходит в подвал у аптеки. Идёт, только пока
+## Вера рядом; отошла — оба останавливаются, смотрят на неё и зовут.
 const ESC_STOPS := ["A2", "A3", "A4"]
 ## Полоса тротуара, по которой идёт пара (проверена: препятствий нет).
 const ESC_LANE_Z := -8.15
 const ESC_SPEED := 3.6
+const ESC_SLOW := 1.7        ## шаг, когда Вера поодаль
+const ESC_NEAR := 5.0        ## ближе — бегут, м
+const ESC_STOP := 10.0       ## дальше — останавливаются
+const ESC_RESUME := 7.0      ## подошла на столько — идут дальше
+const ESC_CALL_GAP := 6.5    ## пауза между призывами, с
+var _esc_waiting := false
+var _esc_call_t := 0.0
+var _esc_call_i := 0
 var _esc_ea3 := false
 
 
@@ -1130,6 +1151,10 @@ var _esc_hide_face := Vector3.ZERO
 func _esc_hide() -> void:
 	_esc_hide_pos = [$Marks/H1_Man.global_position, $Marks/H1_Woman.global_position]
 	_esc_hide_face = _esc_hide_pos[0] + Vector3(10, 0, 0)
+	for a in [man, woman]:
+		a.crouch_speed = 1.6
+		a.slow_end = 0.0
+		a.sneak_end = 1.5
 	man.walk_path([_esc_hide_pos[0]], 4.2)
 	woman.walk_path([Vector3(127.5, 0, -7.6), _esc_hide_pos[1]], 4.2)
 	_crouch_on_arrival(man)
@@ -1167,7 +1192,11 @@ func _escort_tick(delta: float) -> void:
 				hud.set_objective(Lines.OBJ_ESCORT)
 				hud.set_marker($Marks/A4.global_position + Vector3(0, 1.8, 0))
 				_esc_stage = "walk"
+				_esc_waiting = false
+				# Первый призыв — не поверх реплики Веры.
+				_esc_call_t = 2.8
 		"walk":
+			_esc_follow(delta)
 			var target: Vector3 = $Marks/A4.global_position
 			var flat := Vector2(target.x - man.global_position.x, target.z - man.global_position.z)
 			if flat.length() < 0.7 and not woman.is_moving():
@@ -1178,8 +1207,47 @@ func _escort_tick(delta: float) -> void:
 				_esc_enter()
 
 
-## Оба идут по одним и тем же точкам гуськом: мужчина впереди, женщина следом.
+func _flat_dist(a: Node3D, b: Node3D) -> float:
+	return Vector2(a.global_position.x - b.global_position.x, a.global_position.z - b.global_position.z).length()
+
+
+## Пара держится Веры: рядом — идёт, поодаль — сбавляет шаг, далеко — ждёт.
+func _esc_follow(delta: float) -> void:
+	var dist := minf(_flat_dist(man, player), _flat_dist(woman, player))
+	_esc_call_t = maxf(0.0, _esc_call_t - delta)
+	if _esc_waiting and dist < ESC_RESUME:
+		_esc_waiting = false
+		hud.set_objective(Lines.OBJ_ESCORT)
+		hud.set_marker($Marks/A4.global_position + Vector3(0, 1.8, 0))
+		_say_lines([Lines.L_ESCORT_GO.pick_random()])
+		_esc_call_t = 2.5
+	elif not _esc_waiting and dist > ESC_STOP:
+		_esc_waiting = true
+		hud.set_objective(Lines.OBJ_ESCORT_BACK)
+	if _esc_waiting:
+		hud.set_marker(man.global_position + Vector3(0, 1.8, 0))
+		if _esc_call_t <= 0.0:
+			_esc_call_t = ESC_CALL_GAP
+			_say_lines([Lines.L_ESCORT_CALL[_esc_call_i % Lines.L_ESCORT_CALL.size()]])
+			_esc_call_i += 1
+	# У самого темпа тоже есть запас, чтобы не дёргались между шагом и бегом.
+	var pace: float = man.speed
+	if dist < ESC_NEAR:
+		pace = ESC_SPEED
+	elif dist > ESC_NEAR + 1.5:
+		pace = ESC_SLOW
+	for a in [man, woman]:
+		a.paused = _esc_waiting
+		a.speed = pace
+		a.face_point(player.global_position)
+
+
+## Оба бегут по одним и тем же точкам: мужчина впереди, женщина следом;
+## последние метры до двери — шагом.
 func _esc_walk() -> void:
+	for a in [man, woman]:
+		a.sneak_end = 0.0
+		a.slow_end = 3.5
 	var pts: Array = [Vector3(man.global_position.x, 0, ESC_LANE_Z)]
 	for nm in ESC_STOPS:
 		pts.append(get_node("Marks/" + nm).global_position)
@@ -1204,8 +1272,8 @@ func _crouch_on_arrival(a: CharacterBody3D) -> void:
 func _esc_enter() -> void:
 	var door: Vector3 = $Marks/A4_Door.global_position
 	await _say_lines(Lines.L_ESCORT_DONE)
-	man.walk_to(door, 3.0)
-	woman.walk_to(door + Vector3(-0.4, 0, 0), 3.0)
+	man.walk_to(door, 1.5)
+	woman.walk_to(door + Vector3(-0.4, 0, 0), 1.5)
 	await wait(1.6)
 	_set_active(man, false)
 	_set_active(woman, false)
@@ -1495,15 +1563,17 @@ func _explode(pos: Vector3) -> void:
 	_forge_explosion(pos, 2.0 if _light_blast else 3.0, 1.6)
 
 
-func _forge_explosion(pos: Vector3, size: float, duration: float) -> void:
+## wave — радиус волны по земле (в единицах эффекта), 0 — без неё.
+func _forge_explosion(pos: Vector3, size: float, duration: float, wave := 0.0) -> void:
 	var fx := Node3D.new()
 	fx.set_script(ForgeExplosion)
 	fx.position = pos
 	_sfx_root.add_child(fx)
-	fx.setup({"params": {"scale": size, "duration": duration, "shockwave_radius": 0.1}})
+	fx.setup({"params": {"scale": size, "duration": duration, "shockwave_radius": maxf(0.1, wave)}})
 	fx.play()
-	# Нулевая взрывная волна: кольцо на земле не рисуется вовсе.
-	fx._wave_mesh.layers = 0
+	if wave <= 0.0:
+		# Нулевая взрывная волна: кольцо на земле не рисуется вовсе.
+		fx._wave_mesh.layers = 0
 	fx.finished.connect(fx.queue_free)
 
 

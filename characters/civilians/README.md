@@ -20,6 +20,7 @@ func set_pose(moving: bool, crouched: bool) -> void:
 | `walk` | Crouched Walking Веры |
 | `crouch_idle` | idle партизана |
 | `crouch_walk` | move партизана |
+| `run` | run партизана (`civil_extra.res`, 3,7 м/с) |
 
 Переходы занимают 0,22 с, смена стойки — 0,35 с. Дерево меняет высоту и положение капсулы Collision. Перед подъёмом проверь свободное место над головой.
 

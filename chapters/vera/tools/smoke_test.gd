@@ -148,6 +148,12 @@ func _run() -> void:
 	await until(func() -> bool: return L.section == "e1", 3.0, "e1")
 	await secs(0.5)
 	ok(alive("E1") == 2, "E1: 2 противника")
+	var street := []
+	for enc in L.get_node("Encounters").get_children():
+		for s in enc.get_children():
+			if absf((s as Node3D).global_position.z) < 11.0:
+				street.append("%s/%s" % [enc.name, s.name])
+	ok(street.is_empty(), "все точки появления немцев — в переулках %s" % [street])
 	print("[2] Смерть и откат в бою E1")
 	L.player.take_damage(999.0)
 	await secs(3.5)
@@ -194,7 +200,7 @@ func _run() -> void:
 	print("[3] Блокпост, оборона, поезд")
 	var par: Node3D = L.partisan
 	ok(par.global_position.distance_to(marker("Marks/PartisanHide")) < 1.0, "партизан с начала стоит за мешками")
-	ok(par.visual.get_pose() != "crouch", "партизан стоя встречает Веру (%s)" % par.visual.get_pose())
+	ok(par.visual.get_pose() == "crouch" and par.visual.grenade.visible, "партизан ждёт за мешками с гранатой в руке")
 	await tp(Vector3(68, 0, 0))
 	await until(func() -> bool: return L._def.get("active", false), 25.0, "оборона")
 	ok(L.defense_runs == 1, "оборона запущена один раз")
@@ -205,7 +211,7 @@ func _run() -> void:
 		if is_instance_valid(e) and not e.is_dead() and e.speed >= 5.0:
 			runner = true
 	ok(runner, "враги бегают (speed ≥ 5)")
-	ok(par.visual.get_pose() in ["crouch", "crouch_throw"], "партизан в обороне пригнувшись")
+	ok(par.visual.get_pose() in ["crouch", "throw"], "партизан в обороне пригнувшись")
 	await until(func() -> bool: return L.grenades_thrown > 0, 25.0, "граната партизана")
 	ok(L.grenades_thrown > 0, "партизан бросает гранаты (%d)" % L.grenades_thrown)
 	L.player.take_damage(999.0)
@@ -227,7 +233,7 @@ func _run() -> void:
 	ok(loco.global_position.distance_to(Vector3(80, 0, 26.5)) > 1.0, "поезд едет по кривой пути")
 	await until(func() -> bool: return not L.train.visible, 30.0, "поезд ушёл")
 	ok(not L.train.visible, "поезд ушёл с путей за поворот")
-	ok(par.visual.get_pose() == "crouch" and par.visual._move_kind in ["crouch_walk", "crouch_idle"], "партизан уходит гуськом (%s)" % par.visual._move_kind)
+	ok(par.visual.get_pose() == "farewell" and par.global_position.distance_to(marker("Marks/PartisanHide")) > 4.0, "партизан попрощался и убегает (%s)" % par.visual.clip())
 
 	print("[4] Переход и сопровождение")
 	await tp(Vector3(96, 0, 0))
@@ -269,10 +275,20 @@ func _run() -> void:
 	ok(L._esc_ea3 and alive("EA3") >= 2 and L._esc_stage == "wait", "вторая группа (EA3), пара всё ещё ждёт")
 	L.debug_kill_all()
 	await until(func() -> bool: return L._esc_stage == "walk", 3.0, "после зачистки")
-	ok(L._esc_stage == "walk", "все перебиты — пара идёт сама")
-	# Игрок стоит на месте — пара доходит сама.
-	await until(func() -> bool: return L._esc_stage == "done", 70.0, "A4")
-	ok(L._esc_stage == "done" and not L.man.visible, "пара сама дошла до подвала у аптеки")
+	ok(L._esc_stage == "walk", "все перебиты — пара готова идти")
+	# Вера далеко — пара стоит и зовёт, рядом — идёт.
+	await tp(L.man.global_position + Vector3(-16, 0, 4))
+	await secs(1.0)
+	var wp: Vector3 = L.man.global_position
+	await secs(4.0)
+	ok(L._esc_waiting and L.man.global_position.distance_to(wp) < 0.2 and L._esc_call_i > 0, "Вера отошла — пара стоит и зовёт её")
+	var t_end := 90.0
+	while L._esc_stage == "walk" and t_end > 0.0:
+		await tp(L.man.global_position + Vector3(-1.5, 0, 2.5))
+		await secs(0.5)
+		t_end -= 0.5
+	await until(func() -> bool: return L._esc_stage == "done", 15.0, "A4")
+	ok(L._esc_stage == "done" and not L.man.visible, "Вера рядом — пара дошла до подвала у аптеки")
 
 	print("[5] Связной и первая бомбёжка")
 	await until(func() -> bool: return L.section == "e3", 5.0, "e3")

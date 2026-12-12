@@ -143,6 +143,7 @@ func _ready() -> void:
 	_cross.set_anchors_preset(Control.PRESET_CENTER)
 	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cross.draw.connect(_draw_cross)
+	_cross.visible = false
 	_combat.add_child(_cross)
 
 	# --- Подсказка взаимодействия ---
@@ -373,18 +374,20 @@ func set_combat_visible(v: bool) -> void:
 var aim_amount := 0.0
 
 
+## Прицел виден, только пока Вера целится (ПКМ); проявляется вместе с камерой.
 func set_aim(a: float) -> void:
 	if absf(a - aim_amount) > 0.01:
 		aim_amount = a
+		_cross.visible = a > 0.05
 		_cross.queue_redraw()
 
 
 func _draw_cross() -> void:
 	var gap := lerpf(9.0, 4.0, aim_amount)
 	var ln := 7.0
-	var c := Color(1, 1, 1, lerpf(0.55, 0.95, aim_amount))
+	var c := Color(1, 1, 1, 0.95 * aim_amount)
 	for d in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
-		_cross.draw_line(d * gap, d * (gap + ln), Color(0, 0, 0, 0.6), 4.0)
+		_cross.draw_line(d * gap, d * (gap + ln), Color(0, 0, 0, 0.6 * aim_amount), 4.0)
 		_cross.draw_line(d * gap, d * (gap + ln), c, 2.0)
 	_cross.draw_circle(Vector2.ZERO, 1.5, c)
 
