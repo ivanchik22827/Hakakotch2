@@ -193,8 +193,8 @@ func _run() -> void:
 
 	print("[3] Блокпост, оборона, поезд")
 	var par: Node3D = L.partisan
-	ok(par.global_position.distance_to(marker("Marks/PartisanHide")) < 1.0, "партизан с начала сидит за мешками")
-	ok(par.visual.get_pose() == "crouch", "партизан в присяди (%s)" % par.visual.get_pose())
+	ok(par.global_position.distance_to(marker("Marks/PartisanHide")) < 1.0, "партизан с начала стоит за мешками")
+	ok(par.visual.get_pose() != "crouch", "партизан стоя встречает Веру (%s)" % par.visual.get_pose())
 	await tp(Vector3(68, 0, 0))
 	await until(func() -> bool: return L._def.get("active", false), 25.0, "оборона")
 	ok(L.defense_runs == 1, "оборона запущена один раз")
@@ -236,18 +236,18 @@ func _run() -> void:
 	var r0: int = L.reinforcements
 	var k2 := 0
 	for e in L._encounters["E2"]["enemies"]:
-		if k2 < 2 and is_instance_valid(e) and not e.is_dead():
+		if k2 < 1 and is_instance_valid(e) and not e.is_dead():
 			e.take_damage(999.0)
 			k2 += 1
 	await secs(0.4)
-	ok(L.reinforcements == r0 + 1 and alive("E2") >= 3 and not L._enc_cleared("E2"), "остался один — подбежало подкрепление (%d живых)" % alive("E2"))
+	ok(L.reinforcements == r0 + 1 and alive("E2") >= 2 and not L._enc_cleared("E2"), "остался один — подбежало подкрепление (%d живых)" % alive("E2"))
 	L.debug_kill_all()
 	await secs(0.3)
 	await tp(marker("Marks/A1_Man") + Vector3(0, 0, 1.4))
 	await until(func() -> bool: return L._interact_current == "escort", 3.0, "подсказка сопровождения")
 	await tap(KEY_E)
 	await until(func() -> bool: return L._esc_stage == "wait", 20.0, "сопровождение")
-	ok(L._esc_stage == "wait" and alive("EA2") == 3, "встреча: засада EA2 из 3 противников, пара ждёт")
+	ok(L._esc_stage == "wait" and alive("EA2") == 2, "встреча: засада EA2 из 2 противников, пара ждёт")
 	await secs(4.0)
 	ok(L.man.visual.get_pose() == "crouch" and L.woman.visual.get_pose() == "crouch", "гражданские прячутся в укрытии")
 	ok(L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.6, "пара сидит за ближайшим укрытием")
@@ -257,7 +257,7 @@ func _run() -> void:
 	# Смерть во время боя.
 	L.player.take_damage(999.0)
 	await secs(3.5)
-	ok(L._esc_stage == "wait" and alive("EA2") == 3 and L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.5,
+	ok(L._esc_stage == "wait" and alive("EA2") == 2 and L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.5,
 		"смерть в бою сопровождения: засада и пара восстановлены")
 	# Остаётся один из EA2 — появляется вторая группа.
 	var killed := 0
@@ -298,7 +298,7 @@ func _run() -> void:
 	var p1: Node3D = L._patrols[0]
 	# Короткое попадание в луч — шкала растёт и спадает, тревоги нет.
 	var a0: int = L.alarms
-	await tp(p1.global_position + (-p1.global_basis.z) * 8.0)
+	await tp(p1.global_position + (-p1.global_basis.z) * 5.0)
 	await secs(0.25)
 	var s1: float = p1.suspicion
 	await tp(Vector3(222, 0, -12))

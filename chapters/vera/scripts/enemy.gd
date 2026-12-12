@@ -41,6 +41,10 @@ var _crouched := false
 var _shots_left := 0
 var _shot_t := 0.0
 var _advance_t := 8.0
+var _reloc_t := 5.0          ## до следующей перебежки в другое укрытие
+var _detour_t := 0.0         ## обход препятствия вбок
+var _detour_side := 1.0
+var _detours := 0
 var _no_los_t := 0.0
 var _stuck_t := 0.0
 var _first_shot := true
@@ -102,13 +106,37 @@ func _go_next_cover(first: bool) -> void:
 		cover_i += 1
 	if cover_i < covers.size():
 		_target = covers[cover_i]
-		_move_speed = speed
-		state = MOVE
-		_stuck_t = 0.0
-		_set_crouch(false)
+		_run_to(_target)
 	else:
 		state = COVER
 		_cycle_t = 0.0
+
+
+func _run_to(p: Vector3, run_speed := -1.0) -> void:
+	_target = p
+	_move_speed = speed if run_speed < 0.0 else run_speed
+	state = MOVE
+	_stuck_t = 0.0
+	_detour_t = 0.0
+	_detours = 0
+	_set_crouch(false)
+
+
+## Куда враг сейчас бежит или где сидит — чтобы двое не заняли одно укрытие.
+func claimed_spot() -> Vector3:
+	return _target if state == MOVE else global_position
+
+
+## Перебежка в другое свободное укрытие поблизости.
+func _relocate() -> bool:
+	_reloc_t = randf_range(3.5, 7.0)
+	if level == null or not level.has_method("cover_spot_for"):
+		return false
+	var spot: Variant = level.cover_spot_for(self)
+	if spot == null:
+		return false
+	_run_to(spot)
+	return true
 
 
 func _set_crouch(c: bool) -> void:
@@ -143,15 +171,25 @@ func _physics_process(delta: float) -> void:
 				velocity.x = 0
 				velocity.z = 0
 			else:
-				var v := d.normalized() * _move_speed
+				var dir := d.normalized()
+				if _detour_t > 0.0:
+					# Упёрся в преграду — несколько шагов наискось.
+					_detour_t -= delta
+					dir = dir.rotated(Vector3.UP, _detour_side * 1.4)
+				var v := dir * _move_speed
 				velocity.x = v.x
 				velocity.z = v.z
-				_face(global_position + d, delta)
-				if get_real_velocity().length() < 0.4:
+				_face(global_position + dir, delta)
+				if get_real_velocity().length() < _move_speed * 0.35:
 					_stuck_t += delta
-					if _stuck_t > 2.5:
-						state = COVER
-						_set_crouch(false)
+					if _stuck_t > 0.35:
+						_stuck_t = 0.0
+						_detours += 1
+						_detour_side = -_detour_side if _detours > 1 else (1.0 if randf() < 0.5 else -1.0)
+						_detour_t = 0.45 + 0.15 * _detours
+						if _detours > 4:
+							state = COVER
+							_cycle_t = 0.3
 				else:
 					_stuck_t = 0.0
 		COVER:
@@ -179,8 +217,12 @@ func _cover_logic(delta: float) -> void:
 	var dist := global_position.distance_to(player.global_position)
 	_cycle_t -= delta
 	_advance_t -= delta
+	_reloc_t -= delta
 	if _crouched:
 		if _cycle_t <= 0.0:
+			# Иногда вместо выстрела из-за того же укрытия — перебежка.
+			if _reloc_t <= 0.0 and _relocate():
+				return
 			_set_crouch(false)
 			_shots_left = randi_range(shots_per_burst.x, shots_per_burst.y)
 			_shot_t = randf_range(0.15, 0.3)
@@ -205,14 +247,14 @@ func _cover_logic(delta: float) -> void:
 		_no_los_t = 0.0
 		if cover_i + 1 < covers.size():
 			_go_next_cover(false)
+		elif _relocate():
+			return
 		elif dist > 12.0:
 			# Укрытия кончились — подойти ближе к игроку.
 			var to_p := player.global_position - global_position
 			to_p.y = 0
-			_target = global_position + to_p.normalized() * minf(8.0, dist - 9.0)
-			_move_speed = walk_speed if dist < 18.0 else speed
-			state = MOVE
-			_set_crouch(false)
+			_run_to(global_position + to_p.normalized() * minf(8.0, dist - 9.0),
+				walk_speed if dist < 18.0 else speed)
 
 
 func _face(p: Vector3, delta: float) -> void:

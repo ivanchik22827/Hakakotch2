@@ -17,6 +17,10 @@ const Enemy := preload("res://chapters/vera/scripts/enemy.gd")
 const Patrol := preload("res://chapters/vera/scripts/patrol.gd")
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 const AsciiBarrier := preload("res://chapters/vera/scripts/ascii_barrier.gd")
+const MeshCollision := preload("res://chapters/vera/scripts/mesh_collision.gd")
+## Огонь в бочках — костёр из набора Emberset, взрыв бомб — VFX Forge.
+const BarrelFireFX := preload("res://vfx_baked/emberset/addons/emberset/effects/fire/campfire.tscn")
+const ForgeExplosion := preload("res://addons/vfx_forge/effects/explosion/effect.gd")
 
 ## Длительность обороны блокпоста (сек), 30–60.
 @export_range(30.0, 60.0, 1.0) var defense_duration := 45.0
@@ -103,7 +107,6 @@ var grenades_thrown := 0
 var grenade_kills := 0
 
 var _esc_stage := ""
-var _esc_follow_t := 0.0
 
 var _engine_snd: AudioStreamPlayer3D
 var _amb: AudioStreamPlayer
@@ -137,9 +140,14 @@ func _ready() -> void:
 	# Невидимые стены → ASCII-барьеры, как граница «НИТЬ» у Евфросинии.
 	# Барьер второй бомбёжки больше не используется (стена посреди проспекта).
 	AsciiBarrier.dress_all($World/Boundary.get_children())
-	# Партизан у ж/д всё время пригнувшись: сидит за мешками у блокпоста,
-	# там же с ним и разговор.
-	partisan.set_always_crouch(true)
+	MeshCollision.apply($World)
+	MeshCollision.apply(train)
+	_light_barrels()
+	# ОТЛАДКА: клавиши 1–9 и 0 — удалить эти 3 строки перед финальной сборкой.
+	var dbg: Node = load("res://chapters/vera/scripts/debug_keys.gd").new()
+	dbg.set("level", self); add_child(dbg)
+	# Партизан с самого начала стоит за мешками у блокпоста — там, откуда
+	# потом кидает гранаты. Пригибается он, когда начинается оборона.
 	_add_player_cover()
 	partisan.face_point(Vector3(40, 0, -4))
 	searchlight.level = self
@@ -338,11 +346,16 @@ func _s_bomb1() -> void:
 	_say_lines(Lines.L_BOMB_1)
 	_fly_plane(from, to, 15.0)
 	await wait(6.0)
+	_light_blast = true
 	await _drop_bomb(bomber.global_position, $Marks/Bomb1Target.global_position, cutscene_cam)
-	_collapse($World/Buildings/Target1, 17.0, 2.6)
-	await wait(0.5)
+	_light_blast = false
+	# Дом не падает на глазах: пыль на миг закрывает его целиком (и завал перед
+	# ним), и под ней дом сразу меняется на развалины.
+	_dust(BOMB1_DUST)
+	await wait(0.45)
+	_set_active($World/Buildings/Target1, false)
 	_set_city_state(2)
-	await wait(3.6)
+	await wait(3.75)
 	_drone_fade(4.5)
 	await wait(2.5)
 	if contact.visible:
@@ -402,9 +415,10 @@ func _s_bomb2() -> void:
 	_say_lines([Lines.L_BOMB_2])
 	await wait(2.6)
 	await _drop_bomb(bomber.global_position, $Marks/Bomb2Target.global_position, null)
-	_collapse($World/Buildings/Target2, 15.0, 2.4)
+	_dust(BOMB2_DUST)
 	_knock_fence()
 	await wait(0.45)
+	_set_active($World/Buildings/Target2, false)
 	_show_rubble_safely()
 	play_loop_3d("fire", $World/Rubble2Group/Fire2, -6.0, 25.0)
 	player.invulnerable = false
@@ -687,7 +701,7 @@ func _spawn_encounter(nm: String, activate := true) -> void:
 
 ## Подкрепления: когда в стычке остаётся один живой, из тех же точек
 ## подбегает ещё волна (столько раз, сколько указано). Стычки дольше.
-const REINFORCE := {"E1": 1, "E2": 2, "E3": 1, "EA2": 2, "EA3": 1}
+const REINFORCE := {"E1": 1, "E2": 1, "E3": 1, "EA2": 1, "EA3": 1}
 var reinforcements := 0
 
 
@@ -801,6 +815,7 @@ func _start_defense() -> void:
 		"said_mid": false, "said_end": false, "wave": 0}
 	partisan.teleport($Marks/PartisanHide.global_position)
 	partisan.face_point(Vector3(40, 0, 0))
+	partisan.set_always_crouch(true)
 	partisan.pose("crouch")
 	_partisan_t = 4.0
 
@@ -838,9 +853,9 @@ func _defense_tick(delta: float) -> void:
 	var alive := _defense_alive()
 	if not _def["time_up"]:
 		_def["wave_t"] -= delta
-		if _def["wave_t"] <= 0.0 and alive < 5:
+		if _def["wave_t"] <= 0.0 and alive < 7:
 			_spawn_wave()
-			_def["wave_t"] = 8.0
+			_def["wave_t"] = 7.0
 		if _def["t"] >= defense_duration * 0.5 and not _def["said_mid"]:
 			_def["said_mid"] = true
 			_say_lines([Lines.L_DEFEND_MID])
@@ -975,16 +990,63 @@ func _dust_puff(pos: Vector3) -> CPUParticles3D:
 	ramp.set_color(1, Color(0.22, 0.21, 0.2, 0.0))
 	ramp.add_point(0.12, Color(0.3, 0.28, 0.26, 0.55))
 	p.color_ramp = ramp
+	# Выпуск только после постановки на место: иначе вспышка в начале координат.
+	p.emitting = false
+	p.position = pos
 	_sfx_root.add_child(p)
-	p.global_position = pos
-	p.emitting = true
+	p.restart()
 	return p
+
+
+## Свободное укрытие для перебежки врага: за мешками/машинами/танком со стороны,
+## противоположной Вере. null — подходящего рядом нет.
+func cover_spot_for(who: Node3D) -> Variant:
+	var me := who.global_position
+	var pp := player.global_position
+	var taken: Array = []
+	for e in _runtime.get_children():
+		if e != who and e.get_script() == Enemy and not e.is_dead():
+			taken.append(e.global_position)
+			taken.append(e.claimed_spot())
+	var space := get_world_3d().direct_space_state
+	var found: Array = []
+	for b in $World.find_children("*", "StaticBody3D", true, false):
+		if not String(b.get_meta("model", "")) in COVER_MODELS or not b.has_meta("col_size") \
+				or not (b as Node3D).is_visible_in_tree():
+			continue
+		var c: Vector3 = (b as Node3D).global_position
+		c.y = me.y
+		if c.distance_to(me) > 18.0:
+			continue
+		var away := Vector3(c.x - pp.x, 0, c.z - pp.z).normalized()
+		var sz: Vector3 = b.get_meta("col_size")
+		var bx: Basis = (b as Node3D).global_basis
+		var ext := absf(away.dot(bx.x.normalized())) * sz.x * 0.5 + absf(away.dot(bx.z.normalized())) * sz.z * 0.5
+		var spot := c + away * (ext + 0.55)
+		var d := spot.distance_to(me)
+		var dp := spot.distance_to(pp)
+		if d < 2.5 or d > 15.0 or dp < 8.0 or dp > 40.0 or absf(spot.z) > 27.0:
+			continue
+		var busy := false
+		for t in taken:
+			if (t as Vector3).distance_to(spot) < 1.8:
+				busy = true
+				break
+		if busy:
+			continue
+		# Дорога туда свободна на уровне груди (стены и дома не обойти напрямик).
+		var q := PhysicsRayQueryParameters3D.create(me + Vector3(0, 1.3, 0), spot + Vector3(0, 1.3, 0), Detect.L_WORLD)
+		if space.intersect_ray(q).is_empty():
+			found.append(spot)
+	if found.is_empty():
+		return null
+	return found[randi() % found.size()]
 
 
 func _spawn_wave() -> void:
 	var spawns := get_node("Encounters/Defense").get_children()
 	spawns.shuffle()
-	var n := 2 + (1 if _def["wave"] % 2 == 1 else 0)
+	var n := 3 + (1 if _def["wave"] % 2 == 1 else 0)
 	_def["wave"] += 1
 	for i in mini(n, spawns.size()):
 		var s: Node3D = spawns[i]
@@ -1044,6 +1106,9 @@ func _train_gone() -> void:
 ## (две группы: EA2 сразу, EA3 — когда от EA2 остаётся один), потом сама
 ## идёт по точкам A2 → A3 → A4 и заходит в подвал у аптеки.
 const ESC_STOPS := ["A2", "A3", "A4"]
+## Полоса тротуара, по которой идёт пара (проверена: препятствий нет).
+const ESC_LANE_Z := -8.15
+const ESC_SPEED := 3.6
 var _esc_ea3 := false
 
 
@@ -1058,71 +1123,20 @@ func _esc_begin() -> void:
 
 var _esc_hide_pos: Array = []   # [мужчина, женщина]
 var _esc_hide_face := Vector3.ZERO
-var _esc_hide_via: Array = []    # обходная точка вокруг укрытия (или пусто)
 
 
-## Пара бежит к ближайшему укрытию (мешки, бочки, завалы, техника) — на ту
-## его сторону, что дальше от засады, — садится и ждёт.
+## Пара садится за своё укрытие (Мешки_Esc_Pair) — точки заданы метками,
+## путь туда — фиксированный.
 func _esc_hide() -> void:
-	_esc_pick_cover()
-	man.walk_path(_esc_hide_via + [_esc_hide_pos[0]], 4.6)
-	woman.walk_path(_esc_hide_via + [_esc_hide_pos[1]], 4.6)
+	_esc_hide_pos = [$Marks/H1_Man.global_position, $Marks/H1_Woman.global_position]
+	_esc_hide_face = _esc_hide_pos[0] + Vector3(10, 0, 0)
+	man.walk_path([_esc_hide_pos[0]], 4.2)
+	woman.walk_path([Vector3(127.5, 0, -7.6), _esc_hide_pos[1]], 4.2)
 	_crouch_on_arrival(man)
 	_crouch_on_arrival(woman)
 
 
 const COVER_MODELS := ["Мешки", "Завал", "Грузовик", "Машина", "Танк_PzIV", "Танк_Т34"]
-
-
-func _esc_pick_cover() -> void:
-	var threat := Vector3.ZERO
-	var nsp := 0
-	for sp in get_node("Encounters/EA2").get_children():
-		threat += (sp as Node3D).global_position
-		nsp += 1
-	threat /= maxf(1.0, nsp)
-	var from := man.global_position
-	var best_d := 1e9
-	_esc_hide_pos = [$Marks/H1_Man.global_position, $Marks/H1_Woman.global_position]
-	_esc_hide_face = threat
-	_esc_hide_via = []
-	for b in $World.find_children("*", "StaticBody3D", true, false):
-		if not String(b.get_meta("model", "")) in COVER_MODELS or not (b as Node3D).is_visible_in_tree():
-			continue
-		var col: CollisionShape3D = null
-		for c in b.get_children():
-			if c is CollisionShape3D and not (c as CollisionShape3D).disabled and (c as CollisionShape3D).shape is BoxShape3D:
-				col = c
-				break
-		if col == null:
-			continue
-		var c3 := col.global_position
-		c3.y = 0.0
-		var away := Vector3(c3.x - threat.x, 0, c3.z - threat.z)
-		if away.length() < 8.0:
-			continue
-		away = away.normalized()
-		var sz: Vector3 = (col.shape as BoxShape3D).size
-		var bx := col.global_basis
-		var ext := absf(away.dot(bx.x.normalized())) * sz.x * 0.5 + absf(away.dot(bx.z.normalized())) * sz.z * 0.5
-		var hide := c3 + away * (ext + 0.55)
-		var side := away.cross(Vector3.UP).normalized()
-		var side_ext := absf(side.dot(bx.x.normalized())) * sz.x * 0.5 + absf(side.dot(bx.z.normalized())) * sz.z * 0.5
-		# Пара со стороны засады — обходит укрытие сбоку, а не ломится сквозь.
-		var via: Array = []
-		var d := from.distance_to(hide)
-		var f0 := Vector3(from.x, 0, from.z)
-		if (f0 - c3).dot(away) < ext + 0.3:
-			var sgn := 1.0 if (f0 - c3).dot(side) >= 0.0 else -1.0
-			var w := c3 + side * sgn * (side_ext + 0.9) + away * (ext + 0.3)
-			via = [w]
-			d = f0.distance_to(w) + w.distance_to(hide)
-		if d < best_d and d < 26.0:
-			best_d = d
-			var spread := clampf(side_ext, 0.3, 0.6)
-			_esc_hide_pos = [hide + side * spread, hide - side * spread]
-			_esc_hide_via = via
-			_esc_hide_face = c3
 
 
 func _esc_alive(nm: String) -> int:
@@ -1149,28 +1163,35 @@ func _escort_tick(delta: float) -> void:
 				_say_lines([Lines.L_ESCORT_CLEAR])
 				man.pose("stand")
 				woman.pose("stand")
-				var pts: Array = []
-				for nm in ESC_STOPS:
-					pts.append(get_node("Marks/" + nm).global_position)
-				man.walk_path(pts, 3.7)
+				_esc_walk()
 				hud.set_objective(Lines.OBJ_ESCORT)
 				hud.set_marker($Marks/A4.global_position + Vector3(0, 1.8, 0))
 				_esc_stage = "walk"
 		"walk":
-			_esc_follow_t -= delta
-			if _esc_follow_t <= 0.0:
-				_esc_follow_t = 0.4
-				var back := man.global_position + man.global_basis.z * 1.3 + man.global_basis.x * 0.5
-				if woman.global_position.distance_to(back) > 0.8:
-					woman.walk_to(back, 4.1)
 			var target: Vector3 = $Marks/A4.global_position
 			var flat := Vector2(target.x - man.global_position.x, target.z - man.global_position.z)
-			if flat.length() < 0.7:
+			if flat.length() < 0.7 and not woman.is_moving():
 				man.stop()
 				woman.stop()
 				hud.set_marker(null)
 				_esc_stage = "enter"
 				_esc_enter()
+
+
+## Оба идут по одним и тем же точкам гуськом: мужчина впереди, женщина следом.
+func _esc_walk() -> void:
+	var pts: Array = [Vector3(man.global_position.x, 0, ESC_LANE_Z)]
+	for nm in ESC_STOPS:
+		pts.append(get_node("Marks/" + nm).global_position)
+	man.walk_path(pts, ESC_SPEED)
+	# Женщина выходит на ту же полосу левее и трогается чуть позже.
+	await wait(0.7)
+	if _esc_stage != "walk":
+		return
+	var wpts: Array = [Vector3(127.6, 0, -6.6), Vector3(127.6, 0, ESC_LANE_Z)]
+	wpts.append_array(pts.slice(1, pts.size() - 1))
+	wpts.append(($Marks/A4 as Node3D).global_position + Vector3(-1.3, 0, 0))
+	woman.walk_path(wpts, ESC_SPEED)
 
 
 func _crouch_on_arrival(a: CharacterBody3D) -> void:
@@ -1183,9 +1204,9 @@ func _crouch_on_arrival(a: CharacterBody3D) -> void:
 func _esc_enter() -> void:
 	var door: Vector3 = $Marks/A4_Door.global_position
 	await _say_lines(Lines.L_ESCORT_DONE)
-	man.walk_to(door, 3.2)
-	woman.walk_to(door + Vector3(0.6, 0, 0), 3.2)
-	await wait(1.5)
+	man.walk_to(door, 3.0)
+	woman.walk_to(door + Vector3(-0.4, 0, 0), 3.0)
+	await wait(1.6)
 	_set_active(man, false)
 	_set_active(woman, false)
 	_esc_stage = "done"
@@ -1258,6 +1279,7 @@ func _set_city_state(s: int) -> void:
 		return
 	city_state = 2
 	city_state_switches += 1
+	_clear_corpses()
 	_set_active(state2, true)
 	for c in player_covers:
 		if is_instance_valid(c):
@@ -1276,55 +1298,25 @@ func _set_city_state(s: int) -> void:
 	_add_night_lights()
 
 
-## Ночью — небольшие тёплые огни вдоль пути Веры (фонари, свечи в окнах,
-## костерки), чтобы было не так темно. Обнаружение от них не зависит.
-const NIGHT_LIGHTS := [
-	# [позиция, цвет: 0 — тёплый фонарь, 1 — свеча/окно, 2 — костерок]
-	[Vector3(244, 3.2, -2), 0], [Vector3(232, 3.0, 7), 1], [Vector3(226, 3.2, -6), 0],
-	[Vector3(220, 2.8, -18), 1], [Vector3(206, 3.0, -21), 0], [Vector3(194, 2.6, -27), 1],
-	[Vector3(184, 3.0, -21), 0], [Vector3(170, 2.6, -27), 1], [Vector3(150, 3.0, -21), 0],
-	[Vector3(132, 2.6, -27), 1], [Vector3(116, 3.0, -21), 0], [Vector3(108, 2.6, -8), 1],
-	[Vector3(101, 3.0, -17), 0], [Vector3(90, 1.0, -27), 2], [Vector3(86, 3.0, -20), 0],
-	[Vector3(74, 3.0, -6), 0], [Vector3(60, 2.8, 6), 1], [Vector3(48, 3.2, -5), 0],
-	[Vector3(34, 2.8, 6), 1], [Vector3(22, 3.2, -5), 0], [Vector3(10, 2.8, 6), 1],
-]
+## Убитые дневных боёв к ночи убраны.
+func _clear_corpses() -> void:
+	for e in _runtime.get_children():
+		if e.has_method("is_dead") and e.is_dead():
+			e.queue_free()
+
+
 var night_lights: Array = []
 
 
+## Ночные фонари (модель fonar со светящейся лампой) стоят в State2/NightLamps
+## и включаются вместе с ним; здесь только собираем их источники света.
 func _add_night_lights() -> void:
 	if not night_lights.is_empty():
 		return
-	var root := Node3D.new()
-	root.name = "NightLights"
-	state2.add_child(root)
-	for e in NIGHT_LIGHTS:
-		var kind: int = e[1]
-		var col: Color = [Color(1.0, 0.78, 0.45), Color(1.0, 0.7, 0.38), Color(1.0, 0.55, 0.25)][kind]
-		var l := OmniLight3D.new()
-		l.light_color = col
-		l.light_energy = [1.5, 1.0, 1.8][kind]
-		l.omni_range = [8.5, 6.0, 7.0][kind]
-		l.omni_attenuation = 1.4
-		l.shadow_enabled = false
-		root.add_child(l)
-		l.global_position = e[0]
-		# Сам источник — маленькая светящаяся точка.
-		var mi := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = [0.09, 0.05, 0.14][kind]
-		sm.height = sm.radius * 2.0
-		mi.mesh = sm
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = col
-		m.emission_enabled = true
-		m.emission = col
-		m.emission_energy_multiplier = 3.0
-		mi.material_override = m
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		l.add_child(mi)
-		if kind != 0:
-			_flicker(l)
+	var root := state2.get_node_or_null("NightLamps")
+	if root == null:
+		return
+	for l in root.find_children("Light", "OmniLight3D", true, false):
 		night_lights.append(l)
 
 
@@ -1335,19 +1327,83 @@ func _flicker(l: OmniLight3D) -> void:
 		tw.tween_property(l, "light_energy", base * randf_range(0.7, 1.15), randf_range(0.12, 0.3))
 
 
+## Небо и свет берутся из плагина Stylized Skies: сначала «закат» (Golden Hour),
+## к ночи — «Anime Night»; промежуточные значения смешивает StylizedSky.blend.
+const StylizedSkyLib := preload("res://addons/stylized_skies/stylized_sky.gd")
+const SKY_SUNSET := "res://addons/stylized_skies/presets/sunset_golden_hour.tres"
+const SKY_NIGHT := "res://addons/stylized_skies/presets/night_anime_night.tres"
+## Закат чуть приглушён (свет и рассеянный свет), ночь — чуть светлее пресета.
+const SUNSET_LIGHT_SCALE := 0.78
+const SUNSET_AMBIENT_SCALE := 0.85
+const NIGHT_LIGHT_BOOST := 1.35
+const NIGHT_AMBIENT_BOOST := 1.35
+
+var _sky_a: ShaderMaterial
+var _sky_b: ShaderMaterial
+var _sky_mix: ShaderMaterial
+
+
+## Параметры облаков, умножаемые на время или задающие их форму: если их
+## смешивать, облака прыгают и перемешиваются.
+const SKY_CLOUD_PREFIXES := ["cloud_", "bank_", "cumulus_", "cirrus_"]
+## Насколько «проматывается» ветер за переход — облака один раз отплывают.
+const SKY_DRIFT := 30.0
+
+
+func _blend_sky(t: float) -> void:
+	var skip: Array = ["time_offset", "time_scale", "moon_direction", "moon_size", "moon_phase"]
+	for u in _sky_a.shader.get_shader_uniform_list():
+		var n := String(u["name"])
+		for pre in SKY_CLOUD_PREFIXES:
+			if n.begins_with(pre) and not n.ends_with("color"):
+				skip.append(u["name"])
+	StylizedSkyLib.blend(_sky_mix, _sky_a, _sky_b, t, skip)
+	# Луна и облака берутся целиком: луна — ночная, форма облаков — закатная.
+	for u in _sky_a.shader.get_shader_uniform_list():
+		var n: StringName = u["name"]
+		if n in skip:
+			var src := _sky_b if String(n).begins_with("moon_") else _sky_a
+			var v: Variant = StylizedSkyLib.get_param(src, n)
+			if v != null:
+				_sky_mix.set_shader_parameter(n, v)
+	var gone := smoothstep(0.0, 0.75, t)
+	for n in [&"cloud_coverage", &"bank_coverage", &"cirrus_coverage"]:
+		var v: Variant = StylizedSkyLib.get_param(_sky_a, n)
+		if v != null:
+			_sky_mix.set_shader_parameter(n, lerpf(float(v), 0.0, gone))
+	_sky_mix.set_shader_parameter("bank_height", lerpf(float(StylizedSkyLib.get_param(_sky_a, &"bank_height")), 0.2, gone))
+	_sky_mix.set_shader_parameter("time_offset", smoothstep(0.0, 1.0, t) * SKY_DRIFT)
+
+
+## k = 1 — закат (первая часть), 0 — ночь.
 func _apply_daylight(k: float) -> void:
-	var sky := env.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = Color(0.015, 0.02, 0.04).lerp(Color(0.42, 0.47, 0.52), k)
-	sky.sky_horizon_color = Color(0.05, 0.06, 0.09).lerp(Color(0.68, 0.64, 0.58), k)
-	sky.ground_horizon_color = Color(0.03, 0.03, 0.04).lerp(Color(0.5, 0.47, 0.43), k)
-	sky.ground_bottom_color = Color(0.01, 0.01, 0.01).lerp(Color(0.2, 0.19, 0.18), k)
-	sun.light_energy = lerpf(0.07, 1.1, k)
-	sun.light_color = Color(0.55, 0.65, 0.95).lerp(Color(1.0, 0.86, 0.7), k)
-	env.ambient_light_energy = lerpf(0.16, 0.7, k)
-	env.fog_light_color = Color(0.03, 0.035, 0.05).lerp(Color(0.6, 0.6, 0.6), k)
-	env.fog_density = lerpf(0.016, 0.006, k)
+	if _sky_mix == null:
+		_sky_a = load(SKY_SUNSET)
+		_sky_b = load(SKY_NIGHT)
+		_sky_mix = ShaderMaterial.new()
+		_sky_mix.shader = _sky_a.shader
+		if env.sky == null:
+			env.sky = Sky.new()
+		env.sky.sky_material = _sky_mix
+		env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		env.background_mode = Environment.BG_SKY
+		env.fog_sky_affect = 0.0
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	var t := 1.0 - clampf(k, 0.0, 1.0)
+	_blend_sky(t)
+	var da: Vector3 = _sky_a.get_meta("light_direction")
+	var db: Vector3 = _sky_b.get_meta("light_direction")
+	StylizedSkyLib.orient_light(sun, da.lerp(db, t).normalized())
+	sun.light_color = (_sky_a.get_meta("light_color") as Color).lerp(_sky_b.get_meta("light_color"), t)
+	sun.light_energy = lerpf(float(_sky_a.get_meta("light_energy")) * SUNSET_LIGHT_SCALE,
+		float(_sky_b.get_meta("light_energy")) * NIGHT_LIGHT_BOOST, t)
+	env.ambient_light_energy = lerpf(float(_sky_a.get_meta("ambient_energy")) * SUNSET_AMBIENT_SCALE,
+		float(_sky_b.get_meta("ambient_energy")) * NIGHT_AMBIENT_BOOST, t)
+	env.fog_light_color = (_sky_a.get_meta("fog_color") as Color).lerp(_sky_b.get_meta("fog_color"), t)
+	env.fog_density = lerpf(0.006, 0.007, t)
 	for m in _facade_mats:
-		(m as ShaderMaterial).set_shader_parameter("night", 1.0 - k)
+		(m as ShaderMaterial).set_shader_parameter("night", t)
 
 
 func _collect_facades(n: Node) -> void:
@@ -1419,6 +1475,10 @@ func _drop_bomb(from: Vector3, target: Vector3, cam: Camera3D) -> void:
 		cam_rig.shake(1.6)
 
 
+## Первая бомбёжка смотрится камерой катсцены: взрыв в ней ещё меньше.
+var _light_blast := false
+
+
 func _explode(pos: Vector3) -> void:
 	play_3d("explosion", pos, 8.0, 400.0)
 	play_3d("collapse", pos, 4.0, 200.0)
@@ -1431,72 +1491,42 @@ func _explode(pos: Vector3) -> void:
 	var tw := create_tween()
 	tw.tween_property(flash, "light_energy", 0.0, 0.9)
 	tw.tween_callback(flash.queue_free)
-	# Обломки.
-	var deb := CPUParticles3D.new()
-	var dm := BoxMesh.new()
-	dm.size = Vector3(0.6, 0.4, 0.5)
-	var dmat := StandardMaterial3D.new()
-	dmat.albedo_color = Color(0.35, 0.3, 0.27)
-	dm.material = dmat
-	deb.mesh = dm
-	deb.amount = 70
-	deb.lifetime = 3.0
-	deb.one_shot = true
-	deb.explosiveness = 0.95
-	deb.direction = Vector3.UP
-	deb.spread = 75.0
-	deb.initial_velocity_min = 8.0
-	deb.initial_velocity_max = 22.0
-	deb.gravity = Vector3(0, -18, 0)
-	deb.angular_velocity_min = -360.0
-	deb.angular_velocity_max = 360.0
-	deb.scale_amount_min = 0.5
-	deb.scale_amount_max = 2.2
-	_sfx_root.add_child(deb)
-	deb.global_position = pos
-	deb.emitting = true
-	# Дым и пыль.
-	var smoke := CPUParticles3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 2.0
-	sm.height = 4.0
-	sm.radial_segments = 8
-	sm.rings = 4
-	var smat := StandardMaterial3D.new()
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smat.vertex_color_use_as_albedo = true
-	smat.albedo_color = Color(0.45, 0.4, 0.36, 0.55)
-	sm.material = smat
-	smoke.mesh = sm
-	smoke.amount = 40
-	smoke.lifetime = 7.0
-	smoke.one_shot = true
-	smoke.explosiveness = 0.8
-	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	smoke.emission_sphere_radius = 5.0
-	smoke.direction = Vector3.UP
-	smoke.spread = 60.0
-	smoke.initial_velocity_min = 2.0
-	smoke.initial_velocity_max = 6.0
-	smoke.gravity = Vector3(0, 0.4, 0)
-	smoke.damping_min = 1.0
-	smoke.damping_max = 2.0
-	smoke.scale_amount_min = 1.0
-	smoke.scale_amount_max = 2.6
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.7, 0.4, 0.9))
-	ramp.set_color(1, Color(0.4, 0.38, 0.36, 0.0))
-	ramp.add_point(0.15, Color(0.5, 0.45, 0.4, 0.8))
-	smoke.color_ramp = ramp
-	_sfx_root.add_child(smoke)
-	smoke.global_position = pos
-	smoke.emitting = true
-	var tc := create_tween()
-	tc.tween_interval(9.0)
-	tc.tween_callback(func() -> void:
-		deb.queue_free()
-		smoke.queue_free())
+	# Огненный взрыв с дымом и обломками из плагина VFX Forge, без ударной волны.
+	_forge_explosion(pos, 2.0 if _light_blast else 3.0, 1.6)
+
+
+func _forge_explosion(pos: Vector3, size: float, duration: float) -> void:
+	var fx := Node3D.new()
+	fx.set_script(ForgeExplosion)
+	fx.position = pos
+	_sfx_root.add_child(fx)
+	fx.setup({"params": {"scale": size, "duration": duration, "shockwave_radius": 0.1}})
+	fx.play()
+	# Нулевая взрывная волна: кольцо на земле не рисуется вовсе.
+	fx._wave_mesh.layers = 0
+	fx.finished.connect(fx.queue_free)
+
+
+## Все бочки горят: пламя из горловины и тёплый мерцающий свет.
+func _light_barrels() -> void:
+	for b in $World.find_children("*", "Node3D", true, false):
+		if String(b.get_meta("model", "")) != "Бочка":
+			continue
+		var fire := BarrelFireFX.instantiate() as Node3D
+		fire.name = "Flame"
+		fire.position = Vector3(0, 0.78, 0)
+		fire.scale = Vector3.ONE * 0.6
+		b.add_child(fire)
+		var l := OmniLight3D.new()
+		l.name = "FireGlow"
+		l.position = Vector3(0, 1.25, 0)
+		l.light_color = Color(1.0, 0.52, 0.18)
+		l.light_energy = 2.2
+		l.omni_range = 8.0
+		b.add_child(l)
+		var tw := l.create_tween().set_loops()
+		for i in 6:
+			tw.tween_property(l, "light_energy", randf_range(1.6, 2.9), randf_range(0.07, 0.18))
 
 
 func _smoke_emitter(at: Node3D) -> CPUParticles3D:
@@ -1529,15 +1559,114 @@ func _smoke_emitter(at: Node3D) -> CPUParticles3D:
 	p.emitting = true
 	return p
 
+## Где встают клубы первой бомбёжки: две стены дома, которые видит камера
+## катсцены (уличная z=9 и восточная x=226), в два яруса, и низ — над завалом.
+const BOMB1_DUST := [
+	Vector3(206.5, 3.5, 8.6), Vector3(211, 3.5, 8.6), Vector3(215.5, 3.5, 8.6), Vector3(220, 3.5, 8.6), Vector3(224.5, 3.5, 8.6),
+	Vector3(206.5, 9.8, 8.6), Vector3(211, 9.8, 8.6), Vector3(215.5, 9.8, 8.6), Vector3(220, 9.8, 8.6), Vector3(224.5, 9.8, 8.6),
+	Vector3(226.6, 3.5, 13), Vector3(226.6, 9.8, 13), Vector3(226.6, 3.5, 18.5), Vector3(226.6, 9.8, 18.5),
+	Vector3(221, 1.4, -6), Vector3(221, 1.4, -2), Vector3(221, 1.4, 2), Vector3(221, 1.4, 6),
+]
+## Вторая: Вера смотрит из переулка — стены дома z=9 и x=99 и низ у выхода на проспект.
+const BOMB2_DUST := [
+	Vector3(89.5, 3.5, 8.6), Vector3(94, 3.5, 8.6), Vector3(98, 3.5, 8.6),
+	Vector3(89.5, 9.8, 8.6), Vector3(94, 9.8, 8.6), Vector3(98, 9.8, 8.6),
+	Vector3(99.6, 3.5, 13), Vector3(99.6, 9.8, 13), Vector3(99.6, 3.5, 18.5), Vector3(99.6, 9.8, 18.5),
+	Vector3(93, 1.4, -8.5), Vector3(97, 1.4, -8.5), Vector3(101, 1.4, -8.5), Vector3(104, 1.4, -8.5),
+]
 
-## Обрушение здания: проседает и кренится, затем узел выключается
-## (место занимает завал). Коллизия здания уходит вместе с ним.
-func _collapse(b: Node3D, depth: float, dur: float) -> void:
+
+## Клубы пыли по точкам; низкие (над завалом) вдвое меньше — стена там не нужна.
+func _dust(points: Array) -> void:
+	for at: Vector3 in points:
+		_smoke_cover(at, Vector3(0.8, 0.6, 0.8), 4.5, 3, 0.55 if at.y < 2.0 else 1.0)
+
+
+func _smoke_cover(center: Vector3, half: Vector3, life := 14.0, amount := 110, puff := 1.0) -> void:
+	var p := CPUParticles3D.new()
+	# Мягкие клубы: плоскости к камере с рваной круглой текстурой.
+	var sm := QuadMesh.new()
+	sm.size = Vector2(8.0, 7.0) * puff
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = _puff_texture()
+	mat.albedo_color = Color(0.82, 0.76, 0.69)
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true
+	mat.particles_anim_h_frames = 1
+	mat.particles_anim_v_frames = 1
+	sm.material = mat
+	p.mesh = sm
+	p.amount = amount
+	p.lifetime = life
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.randomness = 0.3
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = half
+	p.direction = Vector3.UP
+	p.spread = 85.0
+	p.initial_velocity_min = 0.2
+	p.initial_velocity_max = 0.8
+	p.damping_min = 0.1
+	p.damping_max = 0.3
+	p.gravity = Vector3(0, 0.02, 0)
+	p.scale_amount_min = 0.8
+	p.scale_amount_max = 1.45
+	p.angle_min = -180.0
+	p.angle_max = 180.0
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.62, 0.54, 0.46, 0.0))
+	ramp.set_color(1, Color(0.4, 0.38, 0.36, 0.0))
+	ramp.add_point(0.025, Color(0.56, 0.5, 0.44, 0.98))
+	ramp.add_point(0.55, Color(0.45, 0.42, 0.39, 0.92))
+	p.color_ramp = ramp
+	# Выпуск только после постановки на место: иначе вспышка в начале координат.
+	p.emitting = false
+	p.position = center
+	_sfx_root.add_child(p)
+	p.restart()
+	var tc := create_tween()
+	tc.tween_interval(life + 1.0)
+	tc.tween_callback(p.queue_free)
+
+
+var _puff_tex: ImageTexture
+
+
+## Круглый рваный клуб: белый, плотный в середине, с шумом по краю.
+func _puff_texture() -> ImageTexture:
+	if _puff_tex:
+		return _puff_tex
+	var n := FastNoiseLite.new()
+	n.seed = 5
+	n.frequency = 0.035
+	n.fractal_octaves = 4
+	var img := Image.create(128, 128, true, Image.FORMAT_RGBA8)
+	for y in 128:
+		for x in 128:
+			var d := Vector2(x - 63.5, y - 63.5).length() / 64.0
+			var k := n.get_noise_2d(x, y)
+			var a := 1.0 - smoothstep(0.45, 1.0, d + k * 0.35)
+			var v := 0.88 + n.get_noise_2d(x + 300, y) * 0.3 - (y / 128.0 - 0.5) * 0.25
+			img.set_pixel(x, y, Color(v, v, v, a))
+	img.generate_mipmaps()
+	_puff_tex = ImageTexture.create_from_image(img)
+	return _puff_tex
+
+
+## Дом проседает строго вниз (без поворота), целиком уходит под землю в дыму
+## и только там выключается.
+func _sink(b: Node3D, dur: float) -> void:
+	var y := b.position.y
 	var tw := create_tween()
-	tw.tween_property(b, "position:y", b.position.y - depth, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(b, "rotation:z", deg_to_rad(randf_range(-6, 6)), dur)
-	tw.parallel().tween_property(b, "rotation:x", deg_to_rad(randf_range(-4, 4)), dur)
-	tw.tween_callback(func() -> void: _set_active(b, false))
+	tw.tween_property(b, "position:y", y - 24.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		_set_active(b, false)
+		b.position.y = y)
 
 
 func _knock_fence() -> void:
@@ -1765,35 +1894,9 @@ var _blood_scenes: Array = []
 
 func spawn_blood(pos: Vector3, big := false) -> void:
 	blood_spawned += 1
-	# Брызги.
-	var pr := CPUParticles3D.new()
-	pr.one_shot = true
-	pr.explosiveness = 0.95
-	pr.amount = 26 if big else 14
-	pr.lifetime = 0.55
-	pr.direction = Vector3(0, 0.6, 0)
-	pr.spread = 70.0
-	pr.initial_velocity_min = 1.2
-	pr.initial_velocity_max = 3.4 if big else 2.6
-	pr.gravity = Vector3(0, -9.8, 0)
-	pr.scale_amount_min = 0.5
-	pr.scale_amount_max = 1.3
-	var dm := SphereMesh.new()
-	dm.radius = 0.025
-	dm.height = 0.05
-	dm.radial_segments = 6
-	dm.rings = 3
-	var mm := StandardMaterial3D.new()
-	mm.albedo_color = Color(0.38, 0.02, 0.03)
-	mm.roughness = 0.3
-	dm.material = mm
-	pr.mesh = dm
-	_sfx_root.add_child(pr)
-	pr.global_position = pos
-	pr.emitting = true
-	var tw := pr.create_tween()
-	tw.tween_interval(1.4)
-	tw.tween_callback(pr.queue_free)
+	# Крупные брызги и облачко кровавой пыли — видно и издалека.
+	_blood_drops(pos, 60 if big else 36, 0.055, 4.8 if big else 3.8)
+	_blood_mist(pos, 1.3 if big else 0.9)
 	# Пятно на земле под точкой попадания.
 	if _blood_scenes.is_empty():
 		for path in BLOOD_SPLATS:
@@ -1809,12 +1912,75 @@ func spawn_blood(pos: Vector3, big := false) -> void:
 	_sfx_root.add_child(fx)
 	fx.global_position = (hit["position"] as Vector3) + Vector3(0, 0.02, 0)
 	fx.rotation.y = randf() * TAU
-	fx.scale = Vector3.ONE * (0.85 if big else 0.6)
+	fx.scale = Vector3.ONE * (1.5 if big else 1.1)
 	for gp in fx.find_children("*", "GPUParticles3D", true, false):
 		(gp as GPUParticles3D).restart()
 	var tf := fx.create_tween()
-	tf.tween_interval(2.6)
+	tf.tween_interval(6.0)
 	tf.tween_callback(fx.queue_free)
+
+
+func _blood_drops(pos: Vector3, amount: int, radius: float, speed: float) -> void:
+	var pr := CPUParticles3D.new()
+	pr.one_shot = true
+	pr.explosiveness = 0.95
+	pr.amount = amount
+	pr.lifetime = 0.8
+	pr.direction = Vector3(0, 0.6, 0)
+	pr.spread = 75.0
+	pr.initial_velocity_min = 1.2
+	pr.initial_velocity_max = speed
+	pr.gravity = Vector3(0, -9.8, 0)
+	pr.scale_amount_min = 0.5
+	pr.scale_amount_max = 1.5
+	var dm := SphereMesh.new()
+	dm.radius = radius
+	dm.height = radius * 2.6
+	dm.radial_segments = 6
+	dm.rings = 3
+	var mm := StandardMaterial3D.new()
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mm.albedo_color = Color(0.55, 0.0, 0.01)
+	dm.material = mm
+	pr.mesh = dm
+	# Выпуск только после постановки на место: иначе вспышка в начале координат.
+	pr.emitting = false
+	pr.position = pos
+	_sfx_root.add_child(pr)
+	pr.restart()
+	var tw := pr.create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_callback(pr.queue_free)
+
+
+var _mist_tex: GradientTexture2D
+
+
+func _blood_mist(pos: Vector3, size: float) -> void:
+	if _mist_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.45, Color(1, 1, 1, 0.8))
+		_mist_tex = GradientTexture2D.new()
+		_mist_tex.gradient = g
+		_mist_tex.fill = GradientTexture2D.FILL_RADIAL
+		_mist_tex.fill_from = Vector2(0.5, 0.5)
+		_mist_tex.fill_to = Vector2(1.0, 0.5)
+	var spr := Sprite3D.new()
+	spr.texture = _mist_tex
+	spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	spr.shaded = false
+	spr.no_depth_test = false
+	spr.pixel_size = size / 64.0
+	spr.modulate = Color(0.6, 0.0, 0.02, 0.95)
+	spr.scale = Vector3.ONE * 0.4
+	_sfx_root.add_child(spr)
+	spr.global_position = pos
+	var tw := spr.create_tween().set_parallel(true)
+	tw.tween_property(spr, "scale", Vector3.ONE * 1.4, 0.35).set_ease(Tween.EASE_OUT)
+	tw.tween_property(spr, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(spr.queue_free)
 
 
 func hit_marker(_head: bool) -> void:
