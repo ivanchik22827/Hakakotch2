@@ -10,6 +10,8 @@ uniform sampler2D scene : repeat_disable, filter_linear;              // 2D-сц
 uniform sampler2D glyph_atlas : repeat_disable, filter_linear;
 uniform vec4 rect = vec4(0.0, 1.0, 1.0, 1.0);  // место сцены на экране, доли: x, y, w, h
 uniform float feather = 30.0;                  // растушёвка края, пиксели экрана
+uniform float creep_reach = 0.0;                // как далеко символы заползают на рамку прибора, пиксели экрана
+uniform float creep_alpha : hint_range(0.0, 1.0) = 0.6;  // их прозрачность на рамке
 uniform float progress : hint_range(0.0, 1.0) = 0.0;  // 0 — станция, 1 — только символы
 uniform float storm : hint_range(0.0, 1.0) = 0.0;     // сила помех: в движении 1, в покое 0
 uniform float columns = 250.0;
@@ -47,11 +49,11 @@ float letter(vec2 cell, vec2 local, float weight, float tick) {
 }
 
 // Расстояние внутрь сцены от ближайшего края, пиксели; снаружи отрицательное.
+// У рамки прибора углы круглые, чтобы тающий край не выдавал прямоугольник.
 float inside(vec2 uv, vec2 res) {
-	vec2 a = (uv - rect.xy) * res;
-	vec2 b = (rect.xy + rect.zw - uv) * res;
-	vec2 d = min(a, b);
-	return min(d.x, d.y) < 0.0 ? -length(min(d, vec2(0.0))) : min(d.x, d.y);
+	float corner = creep_reach * 1.6;
+	vec2 d = min(uv - rect.xy, rect.xy + rect.zw - uv) * res - corner;
+	return min(min(d.x, d.y), 0.0) < 0.0 ? corner - length(min(d, vec2(0.0))) : corner + min(d.x, d.y);
 }
 
 // За своим краем сцена отражается: символы продолжают её рисунок наружу.
@@ -197,7 +199,8 @@ void fragment() {
 	float body = smoothstep(0.0, 1.0, depth * 0.95 + ragged * (1.0 - smoothstep(0.6, 1.3, depth)));
 	body *= smoothstep(0.0, 0.25, depth);
 	// Текст и мелкие детали у края остаются читаемыми: растушёвка их обходит.
-	float keep = depth > 0.0 && depth < 4.0 ? detail(at, vec2(0.13, 0.25) * feather / res) : 0.0;
+	// Корпусу прибора это не нужно: его фаски и винты тают вместе с краем.
+	float keep = creep_reach <= 0.0 && depth > 0.0 && depth < 4.0 ? detail(at, vec2(0.13, 0.25) * feather / res) : 0.0;
 	body = max(body, keep * smoothstep(0.12, 0.40, depth));
 	float wave = storm * 0.6;
 	vec2 scene_uv = uv + shear * wave;
@@ -213,7 +216,23 @@ void fragment() {
 	float creep = 1.0 - smoothstep(-0.2, 2.8, depth + (cloud(drift * 0.45 - t * 0.06) - 0.5) * 4.0);
 	creep *= creep * step(hash(cell + 11.0), 0.25 + creep) * smoothstep(0.0, 0.5, depth);
 	creep *= 1.0 - keep;
+	if (creep_reach > 0.0) {   // до экрана прибора символы не доходят
+		creep *= 1.0 - smoothstep(0.75, 1.15, inside(uv, res) / creep_reach);
+	}
 	col = max(col, ascii * creep * 0.95 * smoothstep(0.14, 0.42, stage));
+	// Полупрозрачная вуаль символов на рамке прибора: сама рамка сквозь неё видна.
+	if (creep_reach > 0.0) {
+		float into = inside(uv, res) / creep_reach;
+		float film = 1.0 - smoothstep(0.0, 1.25, into + (cloud(uv * res / creep_reach * 0.7 + vec2(t * 0.09, -t * 0.07)) - 0.5) * 1.7);
+		film *= step(0.0, into) * (1.0 - smoothstep(0.75, 1.15, into));
+		film *= creep_alpha * shot.a * smoothstep(0.14, 0.42, stage);
+		float sign_over = letter(cell, local, 0.30 + 0.6 * hash(cell + 3.0), tick) * step(hash(cell + 23.0), 0.35 + film * 1.4);
+		// На светлом корпусе символы тёмные, на тёмном — светлые.
+		float light = smoothstep(0.30, 0.55, dot(shot.rgb, LUMA));
+		vec3 tint = mix(ink * 1.2 + 0.10, vec3(0.03, 0.10, 0.17) + ink * 0.18, light);
+		col = mix(col, vec3(0.03, 0.06, 0.09) + station * 0.2, film * 0.38);
+		col = mix(col, tint, min(film * 1.35, 0.8) * sign_over);
+	}
 	// Символы сцены выходят за её край и там, где станция ещё живая.
 	float halo = from_scene * (1.0 - body) * smoothstep(-2.0, -0.2, depth) * (1.0 - smoothstep(0.14, 0.42, stage));
 	col = mix(col, picture_ascii, halo * 0.9);

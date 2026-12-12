@@ -25,8 +25,8 @@ const BODY_HIDE_DISTANCE := 0.75
 const BODY_AXIS_DISTANCE := 0.45
 ## Паузы между переключениями света при сбое и при восстановлении, с.
 const FLICKER := [0.07, 0.11, 0.05, 0.22, 0.06, 0.09, 0.04]
-## Сила глитча после 1-го, 2-го и 3-го этапа финального сеанса.
-const FINAL_GLITCH := [0.12, 0.26, 0.45]
+## Последняя часть финального сеанса: дальше он идёт на весь экран.
+const FINAL_CUT := 3
 
 @onready var player: CharacterBody3D = $Actors/Player
 @onready var camera: Camera3D = $Camera
@@ -35,7 +35,6 @@ const FINAL_GLITCH := [0.12, 0.26, 0.45]
 @onready var host: CanvasLayer = $PuzzleHost
 @onready var window: CanvasLayer = $PuzzleWindow
 @onready var progress: Progress = $Progress
-@onready var _glitch: ColorRect = $Glitch/Overlay
 @onready var _environment: Environment = $WorldEnvironment.environment.duplicate()
 @onready var _ambient := _environment.ambient_light_energy
 
@@ -68,7 +67,6 @@ func _ready() -> void:
 	camera.snap()
 	camera.current = true
 
-	_set_glitch(0.0)
 	_refresh()
 	_set_control(true)
 	hud.fade_to(0.0, 1.2)
@@ -206,10 +204,8 @@ func _on_puzzle_opened(_task: StringName, puzzle: Control) -> void:
 func _on_puzzle_closed(task: StringName, completed: bool) -> void:
 	if task == Progress.FINAL and completed:
 		progress.complete(task)
-		await _close_window()
 		_run_finale()
 		return
-	_set_glitch(0.0)
 	await _leave_terminal()
 	if not completed:
 		return
@@ -285,28 +281,19 @@ func _flicker(tween: Tween, emergency: bool) -> void:
 
 
 # ==================================================================== финал
-func _set_glitch(intensity: float, rupture := 0.0) -> void:
-	var material: ShaderMaterial = _glitch.material
-	material.set_shader_parameter("intensity", intensity)
-	material.set_shader_parameter("rupture", rupture)
-	material.set_shader_parameter("break_lvl", intensity)
-	_glitch.visible = intensity > 0.001
-
-
+## Помехи, разрыв симуляции и обратный переход рисует сама сцена сеанса (standalone/earth_contact.tscn).
+## Уровень только убирает рамку, когда начинается её концовка.
 func _on_final_stage(stage: int) -> void:
-	_set_glitch(FINAL_GLITCH[stage - 1])
+	if stage == FINAL_CUT:
+		window.fill_screen()
 
 
-## Последний глитч: симуляция рвётся, экран гаснет, глава закончена.
+## Концовка сеанса уже ушла в чёрное: гасим экран и заканчиваем главу, станцию больше не показываем.
 func _run_finale() -> void:
 	_finished = true
 	_set_control(false)
-	var tween := create_tween()
-	tween.tween_method(func(t: float) -> void: _set_glitch(lerpf(FINAL_GLITCH[-1], 1.0, t), t), 0.0, 1.0, 2.6) \
-			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	await tween.finished
 	await hud.fade_to(1.0, 0.5).finished
-	_set_glitch(0.0)
 	hud.show_end(Lines.END_TITLE, Lines.END_NOTE)
+	await _close_window()   # под чёрным экраном
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	chapter_finished.emit()

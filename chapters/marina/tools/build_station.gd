@@ -920,22 +920,12 @@ func _level() -> void:
 	var progress := Node.new()
 	progress.set_script(load(DIR + "scripts/station_progress.gd"))
 	k.add(root, progress, "Progress")
+	_instance(root, "PuzzleWindow", "scripts/puzzle_window.tscn")
+	root.get_node("PuzzleWindow").set("scene_camera", camera)
 	var host := CanvasLayer.new()
 	host.layer = 40
 	host.set_script(load(DIR + "scripts/puzzle_host.gd"))
 	k.add(root, host, "PuzzleHost")
-	var glitch := CanvasLayer.new()
-	glitch.layer = 50
-	k.add(root, glitch, "Glitch")
-	var effect := ShaderMaterial.new()
-	effect.shader = load("res://chapters/euphrosyne/shaders/glitch.gdshader")
-	effect.set_shader_parameter("glyph_atlas", load("res://chapters/intro/belarusian_glyphs.png"))
-	var overlay := ColorRect.new()
-	overlay.material = effect
-	overlay.visible = false
-	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	k.add(glitch, overlay, "Overlay")
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_instance(root, "HUD", "scripts/hud.tscn")
 	k.save("marina.tscn")
 

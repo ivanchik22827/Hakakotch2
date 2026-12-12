@@ -17,22 +17,12 @@
 [ext_resource type="Script" uid="uid://cu5toiv2dcm0e" path="res://chapters/marina/scripts/float_camera.gd" id="15_tyu8p"]
 [ext_resource type="Script" uid="uid://b6wjky4uvhedy" path="res://chapters/marina/scripts/station_progress.gd" id="18_x0lxk"]
 [ext_resource type="Script" uid="uid://by8ee7xc8ht2h" path="res://chapters/marina/scripts/puzzle_host.gd" id="19_jrd5p"]
-[ext_resource type="Shader" uid="uid://bp7no4q625dkf" path="res://chapters/euphrosyne/shaders/glitch.gdshader" id="20_evn3d"]
-[ext_resource type="Texture2D" uid="uid://bec1y2mr147pm" path="res://chapters/intro/belarusian_glyphs.png" id="21_2ffyp"]
 [ext_resource type="PackedScene" path="res://chapters/marina/scripts/hud.tscn" id="22_7jiky"]
 [ext_resource type="PackedScene" path="res://chapters/marina/scripts/puzzle_window.tscn" id="23_pwin"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_c3508"]
 radius = 0.28
 height = 1.68
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_t0p3w"]
-shader = ExtResource("20_evn3d")
-shader_parameter/glyph_atlas = ExtResource("21_2ffyp")
-shader_parameter/intensity = 0.0
-shader_parameter/rupture = 0.0
-shader_parameter/pulse = 0.0
-shader_parameter/break_lvl = 0.0
 
 [node name="Marina" type="Node3D" unique_id=1982530887]
 script = ExtResource("1_vh8eh")
@@ -114,16 +104,5 @@ scene_camera = NodePath("../Camera")
 [node name="PuzzleHost" type="CanvasLayer" parent="." unique_id=166319254]
 layer = 40
 script = ExtResource("19_jrd5p")
-
-[node name="Glitch" type="CanvasLayer" parent="." unique_id=1227343054]
-layer = 50
-
-[node name="Overlay" type="ColorRect" parent="Glitch" unique_id=1823363467]
-visible = false
-material = SubResource("ShaderMaterial_t0p3w")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
 
 [node name="HUD" parent="." unique_id=1960486777 instance=ExtResource("22_7jiky")]

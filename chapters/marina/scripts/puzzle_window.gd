@@ -71,6 +71,15 @@ func close() -> void:
 	active = false
 
 
+## Сцена плавно занимает весь экран: тающий край уходит.
+func fill_screen(seconds := 0.6) -> void:
+	_puzzle.frame_margin = 0.0
+	var tween := _puzzle.create_tween()
+	tween.tween_method(func(feather: float) -> void:
+		_puzzle.frame_feather = feather
+		_layout(), _puzzle.frame_feather, 0.5, seconds)
+
+
 func _play(to: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "phase", to, duration)
@@ -112,6 +121,7 @@ func _layout() -> void:
 	_frame.size = screen.size
 	_frame.scale = Vector2.ONE / pixel
 	_effect.set_shader_parameter("feather", _puzzle.frame_feather * zoom * pixel.y)
+	_effect.set_shader_parameter("creep_reach", _puzzle.frame_creep * zoom * pixel.y)
 	_set_phase(phase)
 
 

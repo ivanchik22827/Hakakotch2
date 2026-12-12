@@ -9,10 +9,10 @@ extends SceneTree
 
 const DIR := "res://chapters/marina/"
 const PUZZLES := {
-	&"signal": "standalone/signal_puzzle.tscn",
-	&"biology": "standalone/biology_puzzle.tscn",
-	&"microbiology": "standalone/separator.tscn",
-	&"electricity": "standalone/electricity.tscn",
+	&"signal": "framed/signal_framed.tscn",
+	&"biology": "framed/biology_framed.tscn",
+	&"microbiology": "framed/separator_framed.tscn",
+	&"electricity": "framed/electricity_framed.tscn",
 	&"final": "standalone/earth_contact.tscn",
 }
 ## Терминал: [переход, грань узла, точка взаимодействия]. Грани — как в build_station.gd.
@@ -518,21 +518,16 @@ func _lighting(emergency: bool) -> bool:
 	return true
 
 
-func _glitch() -> float:
-	return level.get_node("Glitch/Overlay").material.get_shader_parameter("intensity")
-
-
 func _finale(by_stages: bool) -> void:
 	await use_terminal()
 	ok(level.host.is_open() and level.host.current.puzzle_id == &"final", "открылся финальный сеанс")
 	if by_stages:
-		level.host.current.stage_completed.emit(1)
-		var one := _glitch()
-		level.host.current.stage_completed.emit(2)
-		var two := _glitch()
-		ok(0.0 < one and one < two, "глитчи усиливаются с каждым этапом")
+		ok(level.host.current.scene_file_path.ends_with("standalone/earth_contact.tscn"), "играет сеанс с Землёй из standalone")
+		level.host.current.stage_completed.emit(3)
+		await seconds(0.8)
+		ok(level.host.current.frame_feather < 1.0 and level.window.active, "концовка сеанса занимает весь экран")
 		await click("ExitButton")
-		ok(_glitch() == 0.0 and not level.progress.is_done(&"final"), "выход из сеанса сбрасывает глитчи")
+		ok(not level.progress.is_done(&"final"), "выход из сеанса не засчитывает финал")
 		await seconds(0.4)
 		await use_terminal()
 		await click("CompleteButton")
