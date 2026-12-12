@@ -1,0 +1,95 @@
+[gd_resource type="AnimatedTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/001.png" id="1_s1nxa"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/002.png" id="2_3noef"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/011.png" id="3_jbwdy"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/012.png" id="4_nar1r"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/013.png" id="5_5w0ao"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/014.png" id="6_1hii7"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/015.png" id="7_cib0t"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/016.png" id="8_fnxln"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/017.png" id="9_415iv"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/018.png" id="10_o557g"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/019.png" id="11_8bmeg"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/020.png" id="12_arwyk"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/003.png" id="13_lbe4j"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/021.png" id="14_vxqp0"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/022.png" id="15_xmbte"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/023.png" id="16_u1nof"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/024.png" id="17_4j6dm"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/025.png" id="18_wtn0x"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/026.png" id="19_32i27"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/027.png" id="20_pxy0j"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/028.png" id="21_oujsb"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/029.png" id="22_fhtle"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/030.png" id="23_x6fkk"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/004.png" id="24_bfsv0"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/005.png" id="25_77ylf"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/006.png" id="26_gop77"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/007.png" id="27_08mql"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/008.png" id="28_65q4v"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/009.png" id="29_eux1e"]
+[ext_resource type="Texture2D" path="res://chapters/intro/broadcast/gif3/010.png" id="30_mtjcx"]
+
+[resource]
+frames = 30
+frame_0/texture = ExtResource("1_s1nxa")
+frame_0/duration = 0.3
+frame_1/texture = ExtResource("2_3noef")
+frame_1/duration = 0.3
+frame_2/texture = ExtResource("13_lbe4j")
+frame_2/duration = 0.3
+frame_3/texture = ExtResource("24_bfsv0")
+frame_3/duration = 0.3
+frame_4/texture = ExtResource("25_77ylf")
+frame_4/duration = 0.3
+frame_5/texture = ExtResource("26_gop77")
+frame_5/duration = 0.3
+frame_6/texture = ExtResource("27_08mql")
+frame_6/duration = 0.3
+frame_7/texture = ExtResource("28_65q4v")
+frame_7/duration = 0.3
+frame_8/texture = ExtResource("29_eux1e")
+frame_8/duration = 0.3
+frame_9/texture = ExtResource("30_mtjcx")
+frame_9/duration = 0.3
+frame_10/texture = ExtResource("3_jbwdy")
+frame_10/duration = 0.3
+frame_11/texture = ExtResource("4_nar1r")
+frame_11/duration = 0.3
+frame_12/texture = ExtResource("5_5w0ao")
+frame_12/duration = 0.3
+frame_13/texture = ExtResource("6_1hii7")
+frame_13/duration = 0.3
+frame_14/texture = ExtResource("7_cib0t")
+frame_14/duration = 0.3
+frame_15/texture = ExtResource("8_fnxln")
+frame_15/duration = 0.3
+frame_16/texture = ExtResource("9_415iv")
+frame_16/duration = 0.3
+frame_17/texture = ExtResource("10_o557g")
+frame_17/duration = 0.3
+frame_18/texture = ExtResource("11_8bmeg")
+frame_18/duration = 0.3
+frame_19/texture = ExtResource("12_arwyk")
+frame_19/duration = 0.3
+frame_20/texture = ExtResource("14_vxqp0")
+frame_20/duration = 0.3
+frame_21/texture = ExtResource("15_xmbte")
+frame_21/duration = 0.3
+frame_22/texture = ExtResource("16_u1nof")
+frame_22/duration = 0.3
+frame_23/texture = ExtResource("17_4j6dm")
+frame_23/duration = 0.3
+frame_24/texture = ExtResource("18_wtn0x")
+frame_24/duration = 0.3
+frame_25/texture = ExtResource("19_32i27")
+frame_25/duration = 0.3
+frame_26/texture = ExtResource("20_pxy0j")
+frame_26/duration = 0.3
+frame_27/texture = ExtResource("21_oujsb")
+frame_27/duration = 0.3
+frame_28/texture = ExtResource("22_fhtle")
+frame_28/duration = 0.3
+frame_29/texture = ExtResource("23_x6fkk")
+frame_29/duration = 0.3

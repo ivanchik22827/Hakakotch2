@@ -53,9 +53,9 @@ const POSE_AT_CUT := {5: "mixamo_com", 16: "poses/second", 28: "poses/fourth"}
 const SMOOTH_POSE_AT := {19: "poses/third"}
 # Картинки для эфира (ИИ): beat: [Texture2D, target_scale, drift_duration_sec]
 const BROADCAST_IMAGES := {
-	0: [preload("res://chapters/intro/broadcast/route.jpg"), 1.025, 16.0],
-	11: [preload("res://chapters/intro/broadcast/family.jpg"), 1.030, 18.0],
-	23: [preload("res://chapters/intro/broadcast/square.jpg"), 1.030, 20.0],
+	0: [preload("res://chapters/intro/broadcast/gif1.tres"), 1.025, 16.0],
+	11: [preload("res://chapters/intro/broadcast/gif2.tres"), 1.030, 18.0],
+	23: [preload("res://chapters/intro/broadcast/gif3.tres"), 1.030, 20.0],
 }
 const BROADCAST_COPY := {
 	0: {
