@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/spacesuit_booth.scn" id="1_7x1vx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vowna"]
+size = Vector3(1.3, 2.35, 0.75)
+
+[node name="SpacesuitBooth" type="Node3D" unique_id=1426310144]
+
+[node name="Blockout" parent="." unique_id=2084230133 instance=ExtResource("1_7x1vx")]
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1342953361]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=254658765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0.04)
+shape = SubResource("BoxShape3D_vowna")

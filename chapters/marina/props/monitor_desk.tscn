@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/monitor_desk.scn" id="1_cptja"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xyxwg"]
+size = Vector3(2.4, 1, 0.88)
+
+[node name="MonitorDesk" type="Node3D" unique_id=1237079905]
+
+[node name="Blockout" parent="." unique_id=2075934751 instance=ExtResource("1_cptja")]
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=720837475]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=301819745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.02)
+shape = SubResource("BoxShape3D_xyxwg")

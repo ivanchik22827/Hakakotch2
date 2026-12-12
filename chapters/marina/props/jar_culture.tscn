@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/jar_culture.scn" id="1_cg37t"]
+
+[node name="JarCulture" type="Node3D" unique_id=834741222]
+
+[node name="Blockout" parent="." unique_id=1422845962 instance=ExtResource("1_cg37t")]
