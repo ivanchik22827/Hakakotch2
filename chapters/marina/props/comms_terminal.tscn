@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/comms_terminal.scn" id="1_drvai"]
+[ext_resource type="PackedScene" path="res://chapters/marina/models/comms_terminal.scn" id="1_drvai"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hk65w"]
 size = Vector3(1, 1.16, 0.74)
@@ -13,7 +13,7 @@ size = Vector3(1, 1.16, 0.74)
 
 [node name="CommsTerminal" type="Node3D" unique_id=1590132402]
 
-[node name="Blockout" parent="." unique_id=1983320668 instance=ExtResource("1_drvai")]
+[node name="Model" parent="." unique_id=1983320668 instance=ExtResource("1_drvai")]
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=1572172299]
 collision_layer = 2

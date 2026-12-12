@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/сервер/model/сервер_0.png" id="1_w5e0d"]
+[ext_resource type="Texture2D" path="res://Artemiy/сервер/model/сервер_1.png" id="2_a4gu1"]
+[ext_resource type="Texture2D" path="res://Artemiy/сервер/model/сервер_2.png" id="3_4ndng"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_w5e0d")
+metallic = 1.0
+metallic_texture = ExtResource("2_a4gu1")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_a4gu1")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_4ndng")

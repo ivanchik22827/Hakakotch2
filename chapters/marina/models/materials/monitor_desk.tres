@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/компы/textures/Image_0.001.png" id="1_nhh55"]
+[ext_resource type="Texture2D" path="res://Artemiy/компы/textures/Image_1.001.png" id="2_d8vkl"]
+[ext_resource type="Texture2D" path="res://Artemiy/компы/textures/Image_2.001.png" id="3_vent4"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_nhh55")
+metallic = 1.0
+metallic_texture = ExtResource("2_d8vkl")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_d8vkl")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_vent4")

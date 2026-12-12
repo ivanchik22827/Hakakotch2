@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/терминал_зеленый/textures/Image_0.png" id="1_2l8cc"]
+[ext_resource type="Texture2D" path="res://Artemiy/терминал_зеленый/textures/Image_1.png" id="2_2jjkq"]
+[ext_resource type="Texture2D" path="res://Artemiy/терминал_зеленый/textures/Image_2.png" id="3_y4b4l"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_2l8cc")
+metallic = 1.0
+metallic_texture = ExtResource("2_2jjkq")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_2jjkq")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_y4b4l")

@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/пульт урпавления/model/пульт управления (2)_0.png" id="1_oeu4u"]
+[ext_resource type="Texture2D" path="res://Artemiy/пульт урпавления/model/пульт управления (2)_1.png" id="2_h0crc"]
+[ext_resource type="Texture2D" path="res://Artemiy/пульт урпавления/model/пульт управления (2)_2.png" id="3_c4xjt"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_oeu4u")
+metallic = 1.0
+metallic_texture = ExtResource("2_h0crc")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_h0crc")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_c4xjt")

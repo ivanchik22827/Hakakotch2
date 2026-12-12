@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/капсула с краном/textures/Image_0.png" id="1_3dp85"]
+[ext_resource type="Texture2D" path="res://Artemiy/капсула с краном/textures/Image_1.png" id="2_nmpju"]
+[ext_resource type="Texture2D" path="res://Artemiy/капсула с краном/textures/Image_2.png" id="3_me12r"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_3dp85")
+metallic = 1.0
+metallic_texture = ExtResource("2_nmpju")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_nmpju")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_me12r")

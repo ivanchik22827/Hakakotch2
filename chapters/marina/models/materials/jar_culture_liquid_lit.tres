@@ -1,0 +1,24 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/marina/models/materials/jar_culture_glow.res" id="1_4ymiw"]
+[ext_resource type="Texture2D" path="res://Artemiy/банка средняя/model/банка средняя_1.png" id="2_3qrg5"]
+[ext_resource type="Texture2D" path="res://Artemiy/банка средняя/model/банка средняя_2.png" id="3_go8c8"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_texture = ExtResource("1_4ymiw")
+metallic = 1.0
+metallic_texture = ExtResource("2_3qrg5")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_3qrg5")
+roughness_texture_channel = 1
+emission_enabled = true
+emission = Color(0.45, 1, 0.45, 1)
+emission_energy_multiplier = 0.8
+emission_operator = 1
+emission_texture = ExtResource("1_4ymiw")
+normal_enabled = true
+normal_texture = ExtResource("3_go8c8")

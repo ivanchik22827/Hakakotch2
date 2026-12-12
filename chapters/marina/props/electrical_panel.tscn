@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/electrical_panel.scn" id="1_mevoe"]
+[ext_resource type="PackedScene" path="res://chapters/marina/models/electrical_panel.scn" id="1_mevoe"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5fg03"]
-size = Vector3(1.18, 2.1, 0.64)
+size = Vector3(1.21, 2.1, 0.74)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_web16"]
 size = Vector3(0.06, 1.62, 0.54)
@@ -13,7 +13,7 @@ size = Vector3(0.06, 1.62, 0.54)
 
 [node name="ElectricalPanel" type="Node3D" unique_id=1483309574]
 
-[node name="Blockout" parent="." unique_id=1067308159 instance=ExtResource("1_mevoe")]
+[node name="Model" parent="." unique_id=1067308159 instance=ExtResource("1_mevoe")]
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=433302798]
 collision_mask = 0
