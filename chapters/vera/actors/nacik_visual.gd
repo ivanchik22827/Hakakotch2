@@ -137,8 +137,12 @@ func muzzle_position() -> Vector3:
 	return (body.muzzle as Node3D).global_position
 
 
+## Автомат у плеча и солдат уже стоит в полный рост (или для позы с колена —
+## уже сел). Пока модель встаёт из-за мешков, стрелять рано.
 func aimed() -> bool:
-	return _aim_w > 0.85
+	if _aim_w < 0.95 or turning():
+		return false
+	return _crouch_w > 0.95 if _pose == "crouch_aim" else _crouch_w < 0.05
 
 
 func fire() -> void:

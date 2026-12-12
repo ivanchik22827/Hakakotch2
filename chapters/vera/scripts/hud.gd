@@ -13,6 +13,9 @@ const C_GOLD := Color(0.95, 0.78, 0.38)
 const FONT_JURA := preload("res://chapters/intro/fonts/Jura-Variable.ttf")
 const SND_TYPE := preload("res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav")
 const REVEAL_CPS := 52.0
+const Voice := preload("res://chapters/vera/scripts/voice.gd")
+const VOICE_DB := -7.0
+const THOUGHT_DB := -15.0        ## мысли Веры (реплика в скобках) — почти про себя
 const D_BG := Color(0.052, 0.056, 0.044, 0.93)        # тёмная олива
 const D_BORDER := Color(0.56, 0.55, 0.38, 0.32)       # хаки
 const D_LINE := Color(0.90, 0.88, 0.80)               # текст
@@ -44,6 +47,9 @@ var _dlg_speaker: Label
 var _dlg_line: RichTextLabel
 var _dlg_tw: Tween
 var _type_player: AudioStreamPlayer
+var _voice_player: AudioStreamPlayer
+var _bark: RichTextLabel
+var _bark_tw: Tween
 var _font_body: FontVariation
 var _font_tag: FontVariation
 var _notice: Label
@@ -474,8 +480,28 @@ func _build_dialogue() -> void:
 	_font_tag.spacing_glyph = 1
 	_type_player = AudioStreamPlayer.new()
 	_type_player.stream = SND_TYPE
-	_type_player.volume_db = -9.0
+	_type_player.volume_db = -20.0        # печать — под голосом, не поверх него
 	add_child(_type_player)
+	_voice_player = AudioStreamPlayer.new()
+	_voice_player.name = "Voice"
+	add_child(_voice_player)
+	# Выкрики немцев: строка над панелью реплик, диалог не перебивает.
+	_bark = RichTextLabel.new()
+	_bark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bark.bbcode_enabled = true
+	_bark.scroll_active = false
+	_bark.anchor_right = 1.0
+	_bark.anchor_top = 1.0
+	_bark.anchor_bottom = 1.0
+	_bark.offset_top = -138.0
+	_bark.offset_bottom = -102.0
+	_bark.add_theme_font_override("normal_font", _font_body)
+	_bark.add_theme_font_size_override("normal_font_size", 19)
+	_bark.add_theme_color_override("default_color", D_LINE)
+	_bark.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_bark.add_theme_constant_override("outline_size", 6)
+	_bark.modulate.a = 0.0
+	_root.add_child(_bark)
 
 	_dlg = Panel.new()
 	_dlg.name = "Dialogue"
@@ -567,7 +593,7 @@ func say(speaker: String, text: String, dur: float) -> void:
 	_sub_id += 1
 	var my := _sub_id
 	_sub.text = format_line(speaker, text)
-	_show_dialogue(speaker, text)
+	_show_dialogue(speaker, text, dur)
 	var tw := create_tween()
 	tw.tween_interval(dur)
 	await tw.finished
@@ -576,7 +602,7 @@ func say(speaker: String, text: String, dur: float) -> void:
 		_hide_dialogue()
 
 
-func _show_dialogue(speaker: String, text: String) -> void:
+func _show_dialogue(speaker: String, text: String, hold := 4.0) -> void:
 	var de := speaker.ends_with("|de")
 	var sp := speaker.trim_suffix("|de")
 	var col := speaker_color(sp)
@@ -613,6 +639,7 @@ func _show_dialogue(speaker: String, text: String) -> void:
 	if _type_player:
 		_type_player.pitch_scale = randf_range(0.96, 1.04)
 		_type_player.play()
+	_mumble(sp, (text.split("|")[0] if de else text).substr(keep), hold, inner)
 	_dlg_tw = create_tween()
 	_dlg_tw.tween_property(_dlg_line, "visible_characters", plain_len, dur)
 	_dlg_tw.tween_callback(func() -> void:
@@ -621,7 +648,32 @@ func _show_dialogue(speaker: String, text: String) -> void:
 			_type_player.stop())
 
 
+## Говорящий бормочет реплику своим голосом (scripts/voice.gd).
+func _mumble(speaker: String, text: String, hold: float, thought: bool) -> void:
+	var snd := Voice.utterance(Voice.for_speaker(speaker), text, maxf(0.4, hold - 0.4))
+	if snd == null:
+		return
+	_voice_player.stream = snd
+	_voice_player.volume_db = THOUGHT_DB if thought else VOICE_DB
+	_voice_player.pitch_scale = randf_range(0.98, 1.02)
+	_voice_player.play()
+
+
+## Выкрик врага: «немецкий» — перевод. Новый сменяет старый.
+func bark(de: String, ru: String, dur := 2.6) -> void:
+	_bark.text = "[center][color=#%s]Солдат:[/color] «%s» [color=#%s]— %s[/color][/center]" % [
+		D_ENEMY.to_html(false), de, D_TRANSL.to_html(false), ru]
+	if _bark_tw:
+		_bark_tw.kill()
+	_bark_tw = create_tween()
+	_bark_tw.tween_property(_bark, "modulate:a", 1.0, 0.12)
+	_bark_tw.tween_interval(dur)
+	_bark_tw.tween_property(_bark, "modulate:a", 0.0, 0.5)
+
+
 func _hide_dialogue() -> void:
+	if _voice_player:
+		_voice_player.stop()
 	if _dlg_tw:
 		_dlg_tw.kill()
 		_dlg_tw = null

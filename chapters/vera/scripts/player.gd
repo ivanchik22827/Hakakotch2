@@ -9,13 +9,13 @@ signal fired(pos: Vector3)
 
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 
-@export var walk_speed := 4.4
-@export var sprint_speed := 7.8
-@export var aim_speed := 2.6
-@export var crouch_speed := 2.3
+@export var walk_speed := 2.6          ## шаг (клип ходьбы)
+@export var sprint_speed := 5.2        ## бег с Shift (клип бега)
+@export var aim_speed := 1.8
+@export var crouch_speed := 1.8
 @export var stand_height := 1.7
 @export var crouch_height := 1.1
-@export var sprint_seconds := 3.6        ## полный запас стамины в секундах бега
+@export var sprint_seconds := 6.0        ## полный запас стамины в секундах бега
 @export var regen_seconds := 2.6         ## полное восстановление
 @export var regen_delay := 0.9           ## пауза перед восстановлением
 @export var max_health := 100.0
@@ -257,7 +257,8 @@ func start_reload() -> void:
 
 
 func take_damage(amount: float, _from: Node = null) -> void:
-	if dead or invulnerable:
+	# Пока идёт возврат к точке, урона нет: иначе вторую смерть не засчитать и глава встанет.
+	if dead or invulnerable or (level and level.get("_respawning")):
 		return
 	amount *= damage_taken_mult
 	health -= amount

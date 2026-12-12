@@ -18,6 +18,9 @@ const Patrol := preload("res://chapters/vera/scripts/patrol.gd")
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 const AsciiBarrier := preload("res://chapters/vera/scripts/ascii_barrier.gd")
 const MeshCollision := preload("res://chapters/vera/scripts/mesh_collision.gd")
+const TwoSided := preload("res://chapters/vera/scripts/two_sided.gd")
+const WarFX := preload("res://chapters/vera/scripts/war_fx.gd")
+const Voice := preload("res://chapters/vera/scripts/voice.gd")
 ## Огонь в бочках — костёр из набора Emberset, взрыв бомб — VFX Forge.
 const BarrelFireFX := preload("res://vfx_baked/emberset/addons/emberset/effects/fire/campfire.tscn")
 const ForgeExplosion := preload("res://addons/vfx_forge/effects/explosion/effect.gd")
@@ -37,6 +40,8 @@ const ForgeExplosion := preload("res://addons/vfx_forge/effects/explosion/effect
 ## Внезапные обстрелы (только звук и тряска): пауза между сериями, сек.
 @export var shelling_interval := Vector2(35.0, 70.0)
 @export var shelling_enabled := true
+## Пауза между сиренами воздушной тревоги за кварталами, сек.
+@export var siren_interval := Vector2(55.0, 95.0)
 
 const ORDER := ["start", "e1", "blockpost", "after_train", "escort", "e3", "contact", "bomb1",
 	"return", "patrol1", "lane", "bomb2", "crossing", "final", "car", "interro"]
@@ -51,6 +56,7 @@ const JUMP_CP := {
 @onready var cam_rig: Node3D = $CamRig
 @onready var hud: CanvasLayer = $HUD
 @onready var post: CanvasLayer = $Post
+var war_fx: WarFX            ## дым, пепел, пожары, зарницы (scripts/war_fx.gd)
 @onready var env: Environment = ($WorldEnvironment as WorldEnvironment).environment
 @onready var sun: DirectionalLight3D = $Sun
 @onready var train: Node3D = $Train
@@ -144,6 +150,12 @@ func _ready() -> void:
 	AsciiBarrier.dress_all($World/Boundary.get_children())
 	MeshCollision.apply($World)
 	MeshCollision.apply(train)
+	MeshCollision.add_lamp_posts($World)
+	war_fx = WarFX.new()
+	war_fx.name = "WarFX"
+	war_fx.level = self
+	add_child(war_fx)
+	TwoSided.watch(self)
 	_light_barrels()
 	# ОТЛАДКА: клавиши 1–9 и 0 — удалить эти 3 строки перед финальной сборкой.
 	var dbg: Node = load("res://chapters/vera/scripts/debug_keys.gd").new()
@@ -222,7 +234,7 @@ func _prepare_from(idx: int) -> void:
 	if idx > ORDER.find("bomb2"):
 		_set_active($World/Buildings/Target2, false)
 		_set_active(rubble2, true)
-		_set_active($World/State2/Fence104, false)
+		_truck_wrecked()
 	_set_checkpoint(JUMP_CP[nm], false)
 	player.respawn(_checkpoint.global_transform)
 	if idx > 0:
@@ -358,6 +370,7 @@ func _s_bomb1() -> void:
 	# Нарастающий гул.
 	var from := Vector3(340, 50, -80)
 	var to := Vector3(80, 50, 95)
+	_sound_siren()
 	_drone_start(from)
 	var tn := create_tween()
 	tn.tween_method(_apply_daylight, 1.0, 0.0, 9.0)
@@ -429,13 +442,14 @@ func _s_bomb2() -> void:
 	player.invulnerable = true
 	var from := Vector3(30, 38, 24)
 	var to := Vector3(250, 38, -10)
+	_sound_siren()
 	_drone_start(from)
 	_fly_plane(from, to, 11.0)
 	_say_lines([Lines.L_BOMB_2])
 	await wait(2.6)
 	await _drop_bomb(bomber.global_position, $Marks/Bomb2Target.global_position, null)
 	_dust(BOMB2_DUST)
-	_knock_fence()
+	_flip_truck()
 	await wait(0.45)
 	_set_active($World/Buildings/Target2, false)
 	_show_rubble_safely()
@@ -617,6 +631,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_shelling_tick(delta)
+	_siren_tick(delta)
 	_defense_tick(delta)
 	_escort_tick(delta)
 	_r1_tick()
@@ -662,6 +677,7 @@ func _on_detected(src: Node) -> void:
 	alarms += 1
 	hud.set_suspicion(1.0, true)
 	play_3d("alarm", (src as Node3D).global_position, 2.0, 80.0)
+	voice_3d(src as Node3D, "soldier_b", "Halt! Stehen bleiben!")
 	hud.notice(Lines.DETECTED + "\n" + Lines.DETECTED_NOTE, 2.2, Color(0.86, 0.3, 0.22))
 	player.control = false
 	await wait(1.5)
@@ -714,6 +730,36 @@ func _spawn_encounter(nm: String, activate := true) -> void:
 			_spawn_points(s, "V")))
 	_encounters[nm] = {"enemies": list, "active": true, "cleared": false, "auto": activate,
 		"waves": int(REINFORCE.get(nm, 0)), "reinforced": 0}
+	if activate:
+		_taunt(list, Lines.L_TAUNTS)
+
+
+## Выбегая из переулков, немцы выкрикивают гадости: один-два из группы,
+## с паузой. Фразы не повторяются, пока не прозвучат все.
+const TAUNT_FIRST := Vector2(0.4, 1.0)
+const TAUNT_NEXT := Vector2(2.8, 3.8)
+var taunts := 0
+var _taunt_bags := {}
+
+
+func _taunt(squad: Array, lines: Array) -> void:
+	var men := squad.duplicate()
+	for i in mini(men.size(), 2):
+		var gap := TAUNT_FIRST if i == 0 else TAUNT_NEXT
+		await wait(randf_range(gap.x, gap.y))
+		while _respawning:
+			await _tick
+		var alive := men.filter(func(e) -> bool: return is_instance_valid(e) and not e.is_dead())
+		if alive.is_empty() or story_done:
+			return
+		var bag: Array = _taunt_bags.get_or_add(lines, [])
+		if bag.is_empty():
+			bag.append_array(lines)
+			bag.shuffle()
+		var line: Array = bag.pop_back()
+		taunts += 1
+		alive.pick_random().shout(line[0])
+		hud.bark(line[0], line[1], 2.2 + String(line[1]).length() * 0.02)
 
 
 ## Подкрепления: когда в стычке остаётся один живой, из тех же точек
@@ -741,12 +787,15 @@ func _reinforce_tick() -> void:
 		var spawns := get_node("Encounters/" + nm).get_children()
 		spawns.shuffle()
 		var n := mini(spawns.size(), 3 if spawns.size() >= 3 else 2)
+		var squad: Array = []
 		for i in n:
 			var sp := spawns[i] as Node3D
 			# Подкрепление появляется глубже в том же переулке.
 			var exits := _spawn_points(sp, "V")
 			var back := sp.global_position + Vector3(0, 0, signf(sp.global_position.z) * 3.0)
-			e["enemies"].append(_make_enemy(back, _spawn_points(sp, "C", 0.4), nm, true, exits))
+			squad.append(_make_enemy(back, _spawn_points(sp, "C", 0.4), nm, true, exits))
+		e["enemies"].append_array(squad)
+		_taunt(squad, Lines.L_TAUNTS)
 		if nm.begins_with("EA") or randf() < 0.6:
 			_say_lines([Lines.L_REINFORCE.pick_random()])
 
@@ -821,6 +870,7 @@ func _despawn_alive_enemies() -> void:
 func _r1_tick() -> void:
 	if not _encounters.has("R1") or not _encounters["R1"]["active"]:
 		return
+	var woken: Array = []
 	for e in _encounters["R1"]["enemies"]:
 		if not is_instance_valid(e) or e.is_dead():
 			continue
@@ -828,6 +878,9 @@ func _r1_tick() -> void:
 			_r1_active = true
 		if _r1_active and e.state == Enemy.IDLE:
 			e.activate()
+			woken.append(e)
+	if not woken.is_empty():
+		_taunt(woken, Lines.L_TAUNTS)
 
 
 # ---------------- оборона блокпоста ----------------
@@ -1012,6 +1065,10 @@ func _grenade_blast(pos: Vector3) -> void:
 		cam_rig.shake(lerpf(0.65, 0.15, far / 30.0))
 
 
+const COVER_INSIDE := 1.15     ## от середины стенки до бойца внутри угла
+const COVER_OUTSIDE := 1.55    ## то же с лицевой стороны, за ящиками
+
+
 ## Свободное укрытие для перебежки врага: за мешками/машинами/танком со стороны,
 ## противоположной Вере. null — подходящего рядом нет.
 func cover_spot_for(who: Node3D) -> Variant:
@@ -1035,8 +1092,17 @@ func cover_spot_for(who: Node3D) -> Variant:
 		var away := Vector3(c.x - pp.x, 0, c.z - pp.z).normalized()
 		var sz: Vector3 = b.get_meta("col_size")
 		var bx: Basis = (b as Node3D).global_basis
-		var ext := absf(away.dot(bx.x.normalized())) * sz.x * 0.5 + absf(away.dot(bx.z.normalized())) * sz.z * 0.5
-		var spot := c + away * (ext + 0.55)
+		var spot: Vector3
+		if String(b.get_meta("model")) == "Мешки":
+			# Укрепление уголком: длинная стенка вдоль X, лицо — к +Z (ящики),
+			# защитник — внутри угла, с −Z. Торцом к Вере — не прикроет.
+			var back := -bx.z.normalized()
+			if absf(away.dot(back)) < 0.5:
+				continue
+			spot = c + back * (COVER_INSIDE if away.dot(back) > 0.0 else -COVER_OUTSIDE)
+		else:
+			var ext := absf(away.dot(bx.x.normalized())) * sz.x * 0.5 + absf(away.dot(bx.z.normalized())) * sz.z * 0.5
+			spot = c + away * (ext + 0.55)
 		var d := spot.distance_to(me)
 		var dp := spot.distance_to(pp)
 		if d < 2.5 or d > 15.0 or dp < 8.0 or dp > 40.0 or absf(spot.z) > 27.0:
@@ -1048,9 +1114,18 @@ func cover_spot_for(who: Node3D) -> Variant:
 				break
 		if busy:
 			continue
-		# Дорога туда свободна на уровне груди (стены и дома не обойти напрямик).
-		var q := PhysicsRayQueryParameters3D.create(me + Vector3(0, 1.3, 0), spot + Vector3(0, 1.3, 0), Detect.L_WORLD)
-		if space.intersect_ray(q).is_empty():
+		# Дорога туда свободна на уровне груди (стены и дома не обойти напрямик),
+		# и поверх укрытия можно стрелять стоя.
+		var q := PhysicsRayQueryParameters3D.create(me + Vector3(0, 1.45, 0), spot + Vector3(0, 1.45, 0), Detect.L_WORLD)
+		var over := PhysicsRayQueryParameters3D.create(spot + Vector3(0, 1.4, 0), spot - away * 3.0 + Vector3(0, 1.4, 0), Detect.L_WORLD)
+		var room := PhysicsShapeQueryParameters3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 0.36
+		room.shape = ball
+		room.collision_mask = Detect.L_WORLD
+		room.transform.origin = spot + Vector3(0, 0.7, 0)
+		if space.intersect_ray(q).is_empty() and space.intersect_ray(over).is_empty() \
+				and space.intersect_shape(room, 1).is_empty():
 			found.append(spot)
 	if found.is_empty():
 		return null
@@ -1062,10 +1137,13 @@ func _spawn_wave() -> void:
 	spawns.shuffle()
 	var n := 3 + (1 if _def["wave"] % 2 == 1 else 0)
 	_def["wave"] += 1
+	var squad: Array = []
 	for i in mini(n, spawns.size()):
 		var s: Node3D = spawns[i]
-		_def_enemies.append(_make_enemy(s.global_position, _spawn_points(s, "C", 0.25), "Defense", true,
+		squad.append(_make_enemy(s.global_position, _spawn_points(s, "C", 0.25), "Defense", true,
 			_spawn_points(s, "V")))
+	_def_enemies.append_array(squad)
+	_taunt(squad, Lines.L_TAUNTS_TRAIN if int(_def["wave"]) % 2 == 1 else Lines.L_TAUNTS)
 
 
 # ---------------- поезд ----------------
@@ -1121,9 +1199,9 @@ func _train_gone() -> void:
 const ESC_STOPS := ["A2", "A3", "A4"]
 ## Полоса тротуара, по которой идёт пара (проверена: препятствий нет).
 const ESC_LANE_Z := -8.15
-const ESC_SPEED := 3.6
-const ESC_SLOW := 1.7        ## шаг, когда Вера поодаль
-const ESC_NEAR := 5.0        ## ближе — бегут, м
+const ESC_SPEED := 2.4        ## чуть медленнее шага Веры
+const ESC_SLOW := 1.4        ## шаг, когда Вера поодаль
+const ESC_NEAR := 5.0        ## ближе — идут полным шагом, м
 const ESC_STOP := 10.0       ## дальше — останавливаются
 const ESC_RESUME := 7.0      ## подошла на столько — идут дальше
 const ESC_CALL_GAP := 6.5    ## пауза между призывами, с
@@ -1324,7 +1402,7 @@ func _spawn_patrols() -> void:
 ## Копии мешков E2_A; во втором состоянии города (там завал) убираются.
 const PLAYER_COVER := [
 	[Vector3(101.0, 0, -4.2), 90.0], [Vector3(101.5, 0, 4.6), 90.0],
-	[Vector3(106.0, 0, 0.6), 90.0], [Vector3(98.5, 0, 9.0), 0.0],
+	[Vector3(106.0, 0, 0.6), 90.0], [Vector3(97.5, 0, 8.4), 90.0],
 ]
 var player_covers: Array = []
 
@@ -1395,16 +1473,21 @@ func _flicker(l: OmniLight3D) -> void:
 		tw.tween_property(l, "light_energy", base * randf_range(0.7, 1.15), randf_range(0.12, 0.3))
 
 
-## Небо и свет берутся из плагина Stylized Skies: сначала «закат» (Golden Hour),
-## к ночи — «Anime Night»; промежуточные значения смешивает StylizedSky.blend.
+## Небо — шейдер плагина Stylized Skies со своими военными пресетами: сначала
+## тучи и гарь на закате (sky/war_dusk.tres), к ночи — sky/war_night.tres; промежуточные значения смешивает StylizedSky.blend.
 const StylizedSkyLib := preload("res://addons/stylized_skies/stylized_sky.gd")
-const SKY_SUNSET := "res://addons/stylized_skies/presets/sunset_golden_hour.tres"
-const SKY_NIGHT := "res://addons/stylized_skies/presets/night_anime_night.tres"
-## Закат чуть приглушён (свет и рассеянный свет), ночь — чуть светлее пресета.
-const SUNSET_LIGHT_SCALE := 0.78
-const SUNSET_AMBIENT_SCALE := 0.85
-const NIGHT_LIGHT_BOOST := 1.35
-const NIGHT_AMBIENT_BOOST := 1.35
+const SKY_SUNSET := "res://chapters/vera/sky/war_dusk.tres"
+const SKY_NIGHT := "res://chapters/vera/sky/war_night.tres"
+## Поправки к яркости из пресетов (крутить здесь, если темно или светло).
+const SUNSET_LIGHT_SCALE := 1.0
+const SUNSET_AMBIENT_SCALE := 1.0
+const NIGHT_LIGHT_BOOST := 1.0
+const NIGHT_AMBIENT_BOOST := 1.0
+## Гарь в воздухе: плотность тумана днём и ночью; выцветшие цвета.
+const FOG_DUSK := 0.013
+const FOG_NIGHT := 0.011
+const SATURATION := 0.78
+const CONTRAST := 1.05
 
 var _sky_a: ShaderMaterial
 var _sky_b: ShaderMaterial
@@ -1438,8 +1521,7 @@ func _blend_sky(t: float) -> void:
 	for n in [&"cloud_coverage", &"bank_coverage", &"cirrus_coverage"]:
 		var v: Variant = StylizedSkyLib.get_param(_sky_a, n)
 		if v != null:
-			_sky_mix.set_shader_parameter(n, lerpf(float(v), 0.0, gone))
-	_sky_mix.set_shader_parameter("bank_height", lerpf(float(StylizedSkyLib.get_param(_sky_a, &"bank_height")), 0.2, gone))
+			_sky_mix.set_shader_parameter(n, lerpf(float(v), float(v) * 0.75, gone))
 	_sky_mix.set_shader_parameter("time_offset", smoothstep(0.0, 1.0, t) * SKY_DRIFT)
 
 
@@ -1469,7 +1551,12 @@ func _apply_daylight(k: float) -> void:
 	env.ambient_light_energy = lerpf(float(_sky_a.get_meta("ambient_energy")) * SUNSET_AMBIENT_SCALE,
 		float(_sky_b.get_meta("ambient_energy")) * NIGHT_AMBIENT_BOOST, t)
 	env.fog_light_color = (_sky_a.get_meta("fog_color") as Color).lerp(_sky_b.get_meta("fog_color"), t)
-	env.fog_density = lerpf(0.006, 0.007, t)
+	env.fog_density = lerpf(FOG_DUSK, FOG_NIGHT, t)
+	env.adjustment_enabled = true
+	env.adjustment_saturation = SATURATION
+	env.adjustment_contrast = CONTRAST
+	if war_fx:
+		war_fx.set_night(t)
 	for m in _facade_mats:
 		(m as ShaderMaterial).set_shader_parameter("night", t)
 
@@ -1662,7 +1749,9 @@ func _smoke_cover(center: Vector3, half: Vector3, life := 14.0, amount := 110, p
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
 	mat.albedo_texture = _puff_texture()
-	mat.albedo_color = Color(0.82, 0.76, 0.69)
+	# Клубы без освещения: ночью их надо притемнить, иначе белеют.
+	var lit := lerpf(1.0, 0.42, war_fx.night if war_fx else 0.0)
+	mat.albedo_color = Color(0.82 * lit, 0.76 * lit, 0.69 * lit)
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.billboard_keep_scale = true
 	mat.particles_anim_h_frames = 1
@@ -1739,15 +1828,73 @@ func _sink(b: Node3D, dur: float) -> void:
 		b.position.y = y)
 
 
-func _knock_fence() -> void:
-	var f := get_node_or_null("World/State2/Fence104") as Node3D
-	if f == null or not f.visible:
+## Немецкий грузовик, перегородивший заднюю улицу. Вторая волна взрыва
+## подбрасывает его, он ложится на бок у южной стены и горит, а вдоль
+## северной стены остаётся проход ~2,5 м — тот самый обход.
+const TRUCK := "World/State2/Грузовик_Поперёк"
+const TRUCK_WRECK_POS := Vector3(96.3, 1.12, -24.1)
+const TRUCK_WRECK_YAW := 7.0
+
+
+func _truck_wreck_pose() -> Transform3D:
+	# На боку: борт вниз, крыша — к южной стене, кабина вдоль улицы.
+	var side := Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT)
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(TRUCK_WRECK_YAW)) * side, TRUCK_WRECK_POS)
+
+
+func _flip_truck() -> void:
+	var truck := get_node_or_null(TRUCK) as Node3D
+	if truck == null:
 		return
-	var col := f.get_node("Col") as CollisionShape3D
-	col.set_deferred("disabled", true)
+	# Сплошная коробка держала Веру, пока он стоял поперёк; дальше — по мешу.
+	(truck.get_node("Col") as CollisionShape3D).set_deferred("disabled", true)
+	var bodies := truck.find_children("Hit", "StaticBody3D", true, false)
+	for b in bodies:
+		(b as CollisionObject3D).collision_layer = 0
+	var from := truck.global_transform
+	var to := _truck_wreck_pose()
+	_forge_explosion(from.origin + Vector3(0.6, 0.4, 2.6), 1.5, 1.3)
+	play_3d("explosion", from.origin, 2.0, 200.0)
+	var q0 := from.basis.get_rotation_quaternion()
+	var q1 := to.basis.get_rotation_quaternion()
+	var fly := func(t: float) -> void:
+		var p := from.origin.lerp(to.origin, t)
+		p.y += sin(t * PI) * 1.9
+		truck.global_transform = Transform3D(Basis(q0.slerp(q1, t)), p)
 	var tw := create_tween()
-	tw.tween_property(f, "rotation:z", deg_to_rad(84), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(f, "position:y", 0.2, 0.6)
+	tw.tween_method(fly, 0.0, 1.0, 0.85)
+	tw.tween_callback(func() -> void:
+		play_3d("collapse", to.origin, 2.0, 120.0)
+		_smoke_cover(to.origin, Vector3(2.6, 0.3, 1.0), 4.0, 5, 0.5))
+	# Ударился, качнулся и лёг.
+	tw.tween_property(truck, "global_position:y", to.origin.y + 0.22, 0.12).set_ease(Tween.EASE_OUT)
+	tw.tween_property(truck, "global_position:y", to.origin.y, 0.14).set_ease(Tween.EASE_IN)
+	await tw.finished
+	_burn_truck(truck)
+	# Если Вера подошла вплотную, столкновения ждут, пока она отойдёт.
+	while is_inside_tree() and player.global_position.distance_to(to.origin) < 4.2:
+		await _tick
+	for b in bodies:
+		if is_instance_valid(b):
+			(b as CollisionObject3D).collision_layer = Detect.L_WORLD
+
+
+## Глава начата позже второй бомбы: грузовик уже лежит и горит.
+func _truck_wrecked() -> void:
+	var truck := get_node_or_null(TRUCK) as Node3D
+	if truck == null:
+		return
+	(truck.get_node("Col") as CollisionShape3D).set_deferred("disabled", true)
+	truck.global_transform = _truck_wreck_pose()
+	_burn_truck(truck)
+
+
+func _burn_truck(truck: Node3D) -> void:
+	WarFX.char_model(truck)
+	var at := truck.global_position
+	for o: Vector3 in [Vector3(-1.9, 0.5, -0.9), Vector3(0.3, 0.9, -1.2), Vector3(2.0, 0.4, -0.6)]:
+		war_fx.add_fire(at + o, 0.9, o.x < 0.0)
+	play_loop_3d("fire", truck, -4.0, 30.0)
 
 
 ## Безопасный триггер второй бомбы: игрок не может оказаться внутри завала.
@@ -1821,6 +1968,24 @@ func play_3d(nm: String, pos: Vector3, vol := 0.0, max_d := 70.0) -> AudioStream
 	p.unit_size = 8.0
 	_sfx_root.add_child(p)
 	p.global_position = pos
+	p.play()
+	p.finished.connect(p.queue_free)
+	return p
+
+
+## Бормотание или выкрик из точки: звук привязан к говорящему и бежит вместе с ним.
+func voice_3d(who: Node3D, voice: String, text: String, vol := 4.0, max_d := 90.0) -> AudioStreamPlayer3D:
+	var snd := Voice.utterance(voice, text, 3.2)
+	if snd == null:
+		return null
+	var p := AudioStreamPlayer3D.new()
+	p.stream = snd
+	p.volume_db = vol
+	p.max_distance = max_d
+	p.unit_size = 10.0
+	p.pitch_scale = randf_range(0.93, 1.07)
+	p.position.y = 1.6
+	who.add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
 	return p
@@ -1910,6 +2075,50 @@ func spawn_impact(pos: Vector3, _normal: Vector3) -> void:
 	var tw := mi.create_tween()
 	tw.tween_interval(0.12)
 	tw.tween_callback(mi.queue_free)
+
+
+# ---------------- сирены ----------------
+
+const Siren := preload("res://chapters/vera/sounds/siren.res")
+const SIREN_DAY_DB := -11.0
+const SIREN_NIGHT_DB := -16.0       ## ночью тише: важно слышать шаги патруля
+var sirens := 0
+var _siren_t := 20.0
+
+
+func _siren_tick(delta: float) -> void:
+	if not _running or story_done or section in SHELLING_OFF or not player.control or player.dead:
+		return
+	_siren_t -= delta
+	if _siren_t <= 0.0:
+		_sound_siren()
+
+
+## Далёкая тревога: воет одна сирена, через пару секунд чуть ниже отзывается другая.
+func _sound_siren() -> void:
+	_siren_t = randf_range(siren_interval.x, siren_interval.y)
+	sirens += 1
+	var ang := randf() * TAU
+	_siren_at(ang, 1.0, 0.0)
+	await wait(randf_range(1.6, 3.0))
+	if section != "interro" and section != "car" and not story_done:
+		_siren_at(ang + randf_range(1.6, 3.2), randf_range(0.86, 0.92), -4.0)
+
+
+func _siren_at(ang: float, pitch: float, vol: float) -> void:
+	var p := AudioStreamPlayer3D.new()
+	p.name = "Siren"
+	p.stream = Siren
+	p.pitch_scale = pitch
+	p.volume_db = (SIREN_NIGHT_DB if city_state == 2 else SIREN_DAY_DB) + vol
+	p.unit_size = 70.0
+	p.max_distance = 400.0
+	_sfx_root.add_child(p)
+	var eye := get_viewport().get_camera_3d()
+	var from := eye.global_position if eye else player.global_position
+	p.global_position = from + Vector3(cos(ang) * 70.0, 12.0, sin(ang) * 70.0)
+	p.play()
+	p.finished.connect(p.queue_free)
 
 
 # ---------------- внезапные обстрелы ----------------
