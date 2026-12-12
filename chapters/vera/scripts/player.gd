@@ -9,13 +9,13 @@ signal fired(pos: Vector3)
 
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 
-@export var walk_speed := 4.4
-@export var sprint_speed := 7.8
-@export var aim_speed := 2.6
-@export var crouch_speed := 2.3
+@export var walk_speed := 2.6          ## шаг (клип ходьбы)
+@export var sprint_speed := 5.2        ## бег с Shift (клип бега)
+@export var aim_speed := 1.8
+@export var crouch_speed := 1.8
 @export var stand_height := 1.7
 @export var crouch_height := 1.1
-@export var sprint_seconds := 3.6        ## полный запас стамины в секундах бега
+@export var sprint_seconds := 6.0        ## полный запас стамины в секундах бега
 @export var regen_seconds := 2.6         ## полное восстановление
 @export var regen_delay := 0.9           ## пауза перед восстановлением
 @export var max_health := 100.0
@@ -163,6 +163,9 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, cam_rig.yaw, 1.0 - exp(-delta * 18.0))
 	elif dir.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-delta * 12.0))
+	if visual and visual.has_method("update_state"):
+		visual.update_state(aiming or _aim_hold > 0.0, crouching, cam_rig.pitch if cam_rig else 0.0,
+			angle_difference(rotation.y, cam_rig.yaw) if cam_rig and control else 0.0)
 	if visual and visual.has_method("pose") and not dead:
 		var p := "crouch" if crouching else ("aim" if (aiming or _aim_hold > 0.0) else "stand")
 		if visual.get_pose() != p:
@@ -220,10 +223,16 @@ func try_fire() -> void:
 				level.hit_marker(head)
 		elif level:
 			level.spawn_impact(end, hit["normal"])
+	# Ствол модели, если пистолет уже поднят; выстрел навскидку — из точки Muzzle.
+	var tip := muzzle.global_position
+	if visual and visual.has_method("fire"):
+		if visual.muzzle_ready():
+			tip = visual.muzzle_position()
+		visual.fire()
 	if level:
-		level.spawn_tracer(muzzle.global_position, end)
+		level.spawn_tracer(tip, end)
 		level.play_3d("pistol", global_position, 0.0)
-		level.muzzle_flash(muzzle.global_position)
+		level.muzzle_flash(tip)
 	if cam_rig:
 		cam_rig.pitch += deg_to_rad(0.9)
 		cam_rig.shake(0.15)
@@ -236,6 +245,8 @@ func start_reload() -> void:
 	if reloading or mag == mag_size or dead:
 		return
 	reloading = true
+	if visual and visual.has_method("reload"):
+		visual.reload(reload_time)
 	if level:
 		level.play_2d("reload", -4.0)
 	var tw := create_tween()
@@ -246,7 +257,8 @@ func start_reload() -> void:
 
 
 func take_damage(amount: float, _from: Node = null) -> void:
-	if dead or invulnerable:
+	# Пока идёт возврат к точке, урона нет: иначе вторую смерть не засчитать и глава встанет.
+	if dead or invulnerable or (level and level.get("_respawning")):
 		return
 	amount *= damage_taken_mult
 	health -= amount
@@ -261,6 +273,8 @@ func take_damage(amount: float, _from: Node = null) -> void:
 			level.spawn_blood(global_position + Vector3(0, 1.1 if not crouching else 0.7, 0), false)
 		if cam_rig:
 			cam_rig.shake(0.35)
+	if health > 0.0 and visual and visual.has_method("hit"):
+		visual.hit()
 	if health <= 0.0:
 		health = 0.0
 		dead = true

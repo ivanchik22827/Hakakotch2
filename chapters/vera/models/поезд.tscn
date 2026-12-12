@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/Поезд/Image_0 (2).png" id="1_ng125"]
+[ext_resource type="Texture2D" path="res://Artemiy/Поезд/Image_1 (2).png" id="2_fbgg7"]
+[ext_resource type="Texture2D" path="res://Artemiy/Поезд/Image_2 (2).png" id="3_2cb5n"]
+[ext_resource type="ArrayMesh" path="res://chapters/vera/models/поезд_0.res" id="4_6f7jm"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lqvdm"]
+albedo_texture = ExtResource("1_ng125")
+metallic = 1.0
+metallic_texture = ExtResource("2_fbgg7")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_fbgg7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_2cb5n")
+
+[node name="Model" type="Node3D" unique_id=1457313161]
+
+[node name="Mesh_0" type="MeshInstance3D" parent="." unique_id=1821822840]
+material_override = SubResource("StandardMaterial3D_lqvdm")
+mesh = ExtResource("4_6f7jm")

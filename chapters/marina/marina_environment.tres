@@ -1,0 +1,31 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/materials/space_sky.gdshader" id="1_2w3xn"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kqh6f"]
+shader = ExtResource("1_2w3xn")
+shader_parameter/deep = null
+shader_parameter/haze = null
+shader_parameter/star_density = null
+
+[sub_resource type="Sky" id="Sky_pwpkr"]
+sky_material = SubResource("ShaderMaterial_kqh6f")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_pwpkr")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.72, 0.85, 1)
+ambient_light_energy = 0.32
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.1
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 2.2
+ssil_enabled = true
+ssil_radius = 3.0
+ssil_intensity = 0.8
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.04

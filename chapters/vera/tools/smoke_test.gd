@@ -148,6 +148,12 @@ func _run() -> void:
 	await until(func() -> bool: return L.section == "e1", 3.0, "e1")
 	await secs(0.5)
 	ok(alive("E1") == 2, "E1: 2 противника")
+	var street := []
+	for enc in L.get_node("Encounters").get_children():
+		for s in enc.get_children():
+			if absf((s as Node3D).global_position.z) < 11.0:
+				street.append("%s/%s" % [enc.name, s.name])
+	ok(street.is_empty(), "все точки появления немцев — в переулках %s" % [street])
 	print("[2] Смерть и откат в бою E1")
 	L.player.take_damage(999.0)
 	await secs(3.5)
@@ -186,6 +192,9 @@ func _run() -> void:
 	L.hud.say("Вера", "Проверка панели.", 0.5)
 	await secs(0.1)
 	ok(L.hud.dialogue_visible(), "реплика — в диалоговой панели")
+	ok(L.hud._voice_player.playing, "говорящий бормочет реплику")
+	L.hud.clear_subtitle()
+	ok(not L.hud._voice_player.playing, "реплика снята — голос замолчал")
 	ok(L.find_children("AsciiBarrier_*", "", true, false).size() >= 8, "невидимые стены одеты в ASCII-барьеры (%d)" % L.find_children("AsciiBarrier_*", "", true, false).size())
 	L.debug_kill_all()
 	await secs(0.3)
@@ -193,23 +202,30 @@ func _run() -> void:
 
 	print("[3] Блокпост, оборона, поезд")
 	var par: Node3D = L.partisan
-	ok(par.global_position.distance_to(marker("Marks/PartisanHide")) < 1.0, "партизан с начала сидит за мешками")
-	ok(par.visual.get_pose() == "crouch", "партизан в присяди (%s)" % par.visual.get_pose())
+	ok(par.global_position.distance_to(marker("Marks/PartisanHide")) < 1.0, "партизан с начала стоит за мешками")
+	ok(par.visual.get_pose() == "crouch" and par.visual.grenade.visible, "партизан ждёт за мешками с гранатой в руке")
 	await tp(Vector3(68, 0, 0))
 	await until(func() -> bool: return L._def.get("active", false), 25.0, "оборона")
 	ok(L.defense_runs == 1, "оборона запущена один раз")
+	L.player.invulnerable = true      # стоит в открытую: иначе её иногда убивают раньше проверки
 	await secs(9.0)
 	ok(L._defense_alive() > 0, "волна противников появилась")
+	ok(L.taunts > 0, "немцы кричат, выбегая (%d)" % L.taunts)
 	var runner := false
 	for e in L._def_enemies:
 		if is_instance_valid(e) and not e.is_dead() and e.speed >= 5.0:
 			runner = true
 	ok(runner, "враги бегают (speed ≥ 5)")
-	ok(par.visual.get_pose() in ["crouch", "crouch_throw"], "партизан в обороне пригнувшись")
+	ok(par.visual.get_pose() in ["crouch", "throw"], "партизан в обороне пригнувшись")
 	await until(func() -> bool: return L.grenades_thrown > 0, 25.0, "граната партизана")
 	ok(L.grenades_thrown > 0, "партизан бросает гранаты (%d)" % L.grenades_thrown)
+	L.player.invulnerable = false
 	L.player.take_damage(999.0)
-	await secs(3.5)
+	await secs(2.6)
+	ok(L._respawning and not L.player.dead, "идёт возврат к точке")
+	L.player.take_damage(999.0)
+	ok(not L.player.dead, "во время возврата Веру не убить повторно")
+	await secs(0.9)
 	ok(L._def["t"] < 3.0 and L.defense_runs == 1, "смерть в обороне: таймер сброшен, повторного запуска нет")
 	var guard := 0
 	while not L._def.get("done", false) and guard < 400:
@@ -227,7 +243,7 @@ func _run() -> void:
 	ok(loco.global_position.distance_to(Vector3(80, 0, 26.5)) > 1.0, "поезд едет по кривой пути")
 	await until(func() -> bool: return not L.train.visible, 30.0, "поезд ушёл")
 	ok(not L.train.visible, "поезд ушёл с путей за поворот")
-	ok(par.visual.get_pose() == "crouch" and par.visual._move_kind in ["crouch_walk", "crouch_idle"], "партизан уходит гуськом (%s)" % par.visual._move_kind)
+	ok(par.visual.get_pose() == "farewell" and par.global_position.distance_to(marker("Marks/PartisanHide")) > 4.0, "партизан попрощался и убегает (%s)" % par.visual.clip())
 
 	print("[4] Переход и сопровождение")
 	await tp(Vector3(96, 0, 0))
@@ -236,18 +252,18 @@ func _run() -> void:
 	var r0: int = L.reinforcements
 	var k2 := 0
 	for e in L._encounters["E2"]["enemies"]:
-		if k2 < 2 and is_instance_valid(e) and not e.is_dead():
+		if k2 < 1 and is_instance_valid(e) and not e.is_dead():
 			e.take_damage(999.0)
 			k2 += 1
 	await secs(0.4)
-	ok(L.reinforcements == r0 + 1 and alive("E2") >= 3 and not L._enc_cleared("E2"), "остался один — подбежало подкрепление (%d живых)" % alive("E2"))
+	ok(L.reinforcements == r0 + 1 and alive("E2") >= 2 and not L._enc_cleared("E2"), "остался один — подбежало подкрепление (%d живых)" % alive("E2"))
 	L.debug_kill_all()
 	await secs(0.3)
 	await tp(marker("Marks/A1_Man") + Vector3(0, 0, 1.4))
 	await until(func() -> bool: return L._interact_current == "escort", 3.0, "подсказка сопровождения")
 	await tap(KEY_E)
 	await until(func() -> bool: return L._esc_stage == "wait", 20.0, "сопровождение")
-	ok(L._esc_stage == "wait" and alive("EA2") == 3, "встреча: засада EA2 из 3 противников, пара ждёт")
+	ok(L._esc_stage == "wait" and alive("EA2") == 2, "встреча: засада EA2 из 2 противников, пара ждёт")
 	await secs(4.0)
 	ok(L.man.visual.get_pose() == "crouch" and L.woman.visual.get_pose() == "crouch", "гражданские прячутся в укрытии")
 	ok(L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.6, "пара сидит за ближайшим укрытием")
@@ -257,7 +273,7 @@ func _run() -> void:
 	# Смерть во время боя.
 	L.player.take_damage(999.0)
 	await secs(3.5)
-	ok(L._esc_stage == "wait" and alive("EA2") == 3 and L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.5,
+	ok(L._esc_stage == "wait" and alive("EA2") == 2 and L.man.global_position.distance_to(L._esc_hide_pos[0]) < 0.5,
 		"смерть в бою сопровождения: засада и пара восстановлены")
 	# Остаётся один из EA2 — появляется вторая группа.
 	var killed := 0
@@ -269,10 +285,20 @@ func _run() -> void:
 	ok(L._esc_ea3 and alive("EA3") >= 2 and L._esc_stage == "wait", "вторая группа (EA3), пара всё ещё ждёт")
 	L.debug_kill_all()
 	await until(func() -> bool: return L._esc_stage == "walk", 3.0, "после зачистки")
-	ok(L._esc_stage == "walk", "все перебиты — пара идёт сама")
-	# Игрок стоит на месте — пара доходит сама.
-	await until(func() -> bool: return L._esc_stage == "done", 70.0, "A4")
-	ok(L._esc_stage == "done" and not L.man.visible, "пара сама дошла до подвала у аптеки")
+	ok(L._esc_stage == "walk", "все перебиты — пара готова идти")
+	# Вера далеко — пара стоит и зовёт, рядом — идёт.
+	await tp(L.man.global_position + Vector3(-16, 0, 4))
+	await secs(1.0)
+	var wp: Vector3 = L.man.global_position
+	await secs(4.0)
+	ok(L._esc_waiting and L.man.global_position.distance_to(wp) < 0.2 and L._esc_call_i > 0, "Вера отошла — пара стоит и зовёт её")
+	var t_end := 90.0
+	while L._esc_stage == "walk" and t_end > 0.0:
+		await tp(L.man.global_position + Vector3(-1.5, 0, 2.5))
+		await secs(0.5)
+		t_end -= 0.5
+	await until(func() -> bool: return L._esc_stage == "done", 15.0, "A4")
+	ok(L._esc_stage == "done" and not L.man.visible, "Вера рядом — пара дошла до подвала у аптеки")
 
 	print("[5] Связной и первая бомбёжка")
 	await until(func() -> bool: return L.section == "e3", 5.0, "e3")
@@ -298,7 +324,7 @@ func _run() -> void:
 	var p1: Node3D = L._patrols[0]
 	# Короткое попадание в луч — шкала растёт и спадает, тревоги нет.
 	var a0: int = L.alarms
-	await tp(p1.global_position + (-p1.global_basis.z) * 8.0)
+	await tp(p1.global_position + (-p1.global_basis.z) * 5.0)
 	await secs(0.25)
 	var s1: float = p1.suspicion
 	await tp(Vector3(222, 0, -12))
@@ -352,7 +378,7 @@ func _run() -> void:
 	await secs(0.6)
 	await key(KEY_D, false)
 	ok(L.player.global_position.distance_to(before) > 0.5, "игрок может двигаться (не застрял)")
-	ok((L.get_node("World/State2/Fence104/Col") as CollisionShape3D).disabled, "забор снесён — обход открыт")
+	ok((L.get_node(L.TRUCK + "/Col") as CollisionShape3D).disabled, "грузовик опрокинут — обход открыт")
 
 	print("[8] Перекрёсток: прожектор")
 	await tp(Vector3(95, 0, -24))
@@ -430,6 +456,7 @@ func _run() -> void:
 			await process_frame
 	ok(ir.retort_log.size() == 2 and ir.retort_log[-1] == "ok", "Вера ответила ему (QTE клавишами)")
 	ok(L.night_lights.size() >= 15, "ночные огни (%d)" % L.night_lights.size())
+	ok(L.sirens >= 3, "сирены воют и по времени, и перед бомбами (%d)" % L.sirens)
 	ok(L.shelling_count > 0, "внезапные обстрелы были (%d)" % L.shelling_count)
 	await until(func() -> bool: return finished_signals > 0, 90.0, "chapter_finished")
 	await secs(3.0)

@@ -15,7 +15,7 @@ Godot 4.7. Для карты бери `*_character.tscn`. Соседние `*_pr
 
 Внутри уже есть камера, прицел и захват мыши. WASD — движение, Shift — бег, ПКМ — прицеливание, пробел при зажатой ПКМ — встать на колено, ЛКМ при ПКМ — выстрел. Ввод опрашивается напрямую. Взаимодействие по E и блокировку управления на время диалогов реализует локация.
 
-`fired(hit: Dictionary)` приходит при попадании. Объект — `hit.get("collider")`. `play_hit()` и `die()` пока используют анимации-заглушки.
+`fired(hit: Dictionary)` приходит при попадании. Объект — `hit.get("collider")`. `play_hit()`, `die()` и `reload(duration)` играют клипы из [vera_extra.res](vera/vera_extra.res) (печёт [bake_character_clips.gd](../chapters/vera/tools/bake_character_clips.gd)).
 
 ## Противник
 
@@ -39,6 +39,7 @@ Godot 4.7. Для карты бери `*_character.tscn`. Соседние `*_pr
 
 ## Если работаешь в готовой главе
 
+- В главе Веры все модели уже стоят через обёртки [chapters/vera/actors](../chapters/vera/actors): контроллеры моделей там выключены, анимации ведут скрипты главы. Ниже — заметки для других сцен.
 - [Глава Веры](../chapters/vera/vera.gd) уже управляет `Player`, `CamRig` и HUD. У [игрока главы](../chapters/vera/scripts/player.gd) другие сигналы и есть здоровье. `Allies/Partisan`, `ContactMan`, `Man` и `Woman` используют [ally.gd](../chapters/vera/scripts/ally.gd) с `face_point()`, `pose()`, `walk_to()` и `walk_path()`. При замене связного адаптируй `_s_contact()`, назначь `Marks/ContactExit` и согласуй радиус взаимодействия главы (2,6 м) с `handover_radius`. Старую последовательность салюта и ухода замени вызовом `hand_over(player)`.
 - [Враги](../chapters/vera/scripts/enemy.gd) и [патрули](../chapters/vera/scripts/patrol.gd) главы передают в `died` сам узел. При замене на Nacik адаптируй обработчики и физические слои по [detect.gd](../chapters/vera/scripts/detect.gd).
 - [Глава Ефросиньи](../chapters/euphrosyne/euphrosyne_chapter.gd) использует `Actors/Player` с [собственным контроллером](../chapters/euphrosyne/scripts/player.gd). Остальные актёры собраны на [npc.tscn](../chapters/euphrosyne/npc.tscn) и [npc.gd](../chapters/euphrosyne/scripts/npc.gd). Модель и стартовую позу задают `character_scene` и `start_pose`. Для появления вместе с коллизией используй `set_present()`, для постановки — `face_toward()`, `set_speaking()`, `gesture()` и `await npc.walk_path(points)`.

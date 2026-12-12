@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://chapters/vera/actors/vera_visual.gd" id="script"]
+[ext_resource type="PackedScene" path="res://characters/vera/vera_character.tscn" id="body"]
+
+[node name="Visual" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Body" parent="." instance=ExtResource("body")]

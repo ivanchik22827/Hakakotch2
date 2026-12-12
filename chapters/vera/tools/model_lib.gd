@@ -5,6 +5,18 @@ extends RefCounted
 ## (G — шероховатость, B — металл), Image_2 — нормали.
 
 
+## Текстура Image_<n>.png рядом с моделью: в textures/ (у модели в model/), в той же
+## папке или в соседней textures/; допускается суффикс « (2)».
+static func _find_tex(path: String, n: int) -> String:
+	var d := path.get_base_dir()
+	for dir in [d + "/", d + "/textures/", d.get_base_dir() + "/textures/"]:
+		for suf in ["", " (2)"]:
+			var f: String = dir + "Image_%d%s.png" % [n, suf]
+			if ResourceLoader.exists(f):
+				return f
+	return ""
+
+
 const WRAP_DIR := "res://chapters/vera/models/"
 
 
@@ -28,20 +40,23 @@ static func _wrapper(path: String, crop := {}) -> String:
 	if ps == null:
 		return path
 	var is_fbx := path.get_extension().to_lower() == "fbx"
-	var tex := path.get_base_dir().get_base_dir() + "/textures/"
 	var m := StandardMaterial3D.new()
-	if is_fbx and ResourceLoader.exists(tex + "Image_0.png"):
-		m.albedo_texture = load(tex + "Image_0.png")
-	if is_fbx and ResourceLoader.exists(tex + "Image_1.png"):
-		var orm = load(tex + "Image_1.png")
-		m.metallic = 1.0
-		m.metallic_texture = orm
-		m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-		m.roughness_texture = orm
-		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	if is_fbx and ResourceLoader.exists(tex + "Image_2.png"):
-		m.normal_enabled = true
-		m.normal_texture = load(tex + "Image_2.png")
+	if is_fbx:
+		var alb := _find_tex(path, 0)
+		if alb != "":
+			m.albedo_texture = load(alb)
+		var orm_p := _find_tex(path, 1)
+		if orm_p != "":
+			var orm = load(orm_p)
+			m.metallic = 1.0
+			m.metallic_texture = orm
+			m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+			m.roughness_texture = orm
+			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		var nrm := _find_tex(path, 2)
+		if nrm != "":
+			m.normal_enabled = true
+			m.normal_texture = load(nrm)
 	# Меши сохраняются отдельными .res и подключаются к собственным узлам:
 	# так в обёртке нет вложенного инстанса и не возникает конфликтов имён.
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(WRAP_DIR))

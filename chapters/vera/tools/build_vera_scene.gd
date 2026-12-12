@@ -33,9 +33,9 @@ const NOM := {
 	"Грузовик": Vector3(2.3, 2.7, 6.2),       # грузовик с тентом
 	"Танк_Т34": Vector3(3.0, 2.5, 6.8),       # подбитый Т-34
 	"Танк_PzIV": Vector3(2.9, 2.7, 5.9),      # подбитый Pz.IV
-	"Паровоз": Vector3(3.1, 4.6, 13.0),
-	"Тендер": Vector3(3.0, 3.4, 7.5),
-	"Вагон": Vector3(3.0, 3.9, 10.5),
+	"Паровоз": Vector3(3.6, 5.0, 21.1),       # паровоз вместе с тендером (одна модель)
+	"Тендер": Vector3(3.0, 3.4, 7.5),         # не используется: тендер входит в «Паровоз»
+	"Вагон": Vector3(3.8, 4.8, 10.5),
 	"Рельсы": Vector3(2.6, 0.35, 4.8),        # звено пути: 2 рельса + шпалы
 	"Бомба": Vector3(0.37, 0.37, 1.65),       # SC250, нос к −Z
 	"Граната": Vector3(0.07, 0.07, 0.36),     # граната, головка к −Z
@@ -65,7 +65,7 @@ const MODEL_SCENES := {
 	"Грузовик": A + "gruzovik/model/gruzovik.glb",
 	"Танк_Т34": A + "Т34/model/t34.fbx",
 	"Танк_PzIV": A + "panzer4/model/panzer4.fbx",
-	"Паровоз": "", "Тендер": "", "Вагон": "",   # моделей поезда пока нет
+	"Паровоз": A + "Поезд/поезд.fbx", "Тендер": "", "Вагон": A + "Вагон/вагон.fbx",
 	"Рельсы": A + "рельсы/model/рельсы (2).glb",
 	"Бомба": A + "bomb/model/bomb.glb",
 	"Граната": "",
@@ -79,6 +79,7 @@ const BOMBER_MODEL := A + "самолет/model/самолет (2).glb"
 const MODEL_OPTS := {
 	"Машина": {"yaw": 180.0}, "Грузовик": {"yaw": 180.0},
 	"Танк_Т34": {"yaw": -90.0}, "Танк_PzIV": {"yaw": 180.0},
+	"Паровоз": {"yaw": -90.0}, "Вагон": {"yaw": -90.0},
 	"Бомба": {"yaw": -90.0, "center": true},
 	"Фонарь_столб": {"yaw": -90.0, "uniform": true, "base": true},
 	# Модель укрепления — угол с отдельной ветвью и мусором; для укрытий NPC нужна
@@ -93,6 +94,32 @@ var M := {}   # материалы
 var _uid := 0
 
 
+## Ручные правки, сделанные в редакторе поверх сгенерированной сцены: три дома
+## отзеркалены и подвинуты, танк в переулке довёрнут.
+func _manual_edits() -> void:
+	_set_xform("World/Buildings/S_190/Дом4_26/Visual/Model", Transform3D(
+		Vector3(-15.323946, 0, -1.3396619e-06), Vector3(0, 16.565813, 0),
+		Vector3(1.6509525e-06, 0, -18.884693), Vector3(0.87454224, 0, -0.25011826)))
+	_set_xform("World/Buildings/LaneFront/Дом4_35/Visual/Model", Transform3D(
+		Vector3(-15.323949, 0, -1.3396622e-06), Vector3(0, 16.56582, 0),
+		Vector3(1.6509531e-06, 0, -18.8847), Vector3(-0.67349243, 0, -1.0659952)))
+	_set_xform("World/Buildings/LaneFront/Дом4_36/Visual/Model", Transform3D(
+		Vector3(15.323948, 0, 0), Vector3(0, 16.565817, 0),
+		Vector3(1.1368684e-13, 0, 18.884697), Vector3(-0.02571106, 0, 1.4358864)))
+	_set_xform("World/Props/Танк_Т34_Переулок", Transform3D(
+		Vector3(-0.08659503, 0, -0.9962436), Vector3(0, 1, 0),
+		Vector3(0.9962436, 0, -0.08659503), Vector3(169, 0, -25.482977)))
+
+
+func _set_xform(path: String, xf: Transform3D) -> void:
+	var n := lvl.get_node_or_null(path) as Node3D
+	if n == null:
+		# Имена домов зависят от порядка генерации: если он изменился, сообщаем.
+		push_error("ручная правка: нет узла " + path)
+		return
+	n.transform = xf
+
+
 func _init() -> void:
 	rng.seed = 1942
 	lvl = Node3D.new()
@@ -105,6 +132,7 @@ func _init() -> void:
 	_interrogation()
 	_protos()
 	_ui()
+	_manual_edits()
 	var ps := PackedScene.new()
 	var err := ps.pack(lvl)
 	if err != OK:
@@ -196,6 +224,25 @@ func box_col(parent: Node, size: Vector3, center: Vector3) -> CollisionShape3D:
 
 
 ## Статичная коробка: StaticBody3D → Col + Visual. base — центр основания.
+## Материал пола: триплан в мировых координатах, одна плитка текстуры — 4 м.
+func floor_mat(tex: String, tint: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var base := "res://chapters/vera/textures/" + tex
+	m.albedo_color = tint
+	m.albedo_texture = load(base + "_albedo.png")
+	m.normal_enabled = true
+	m.normal_texture = load(base + "_normal.png")
+	m.normal_scale = 1.0
+	m.roughness = 1.0
+	m.roughness_texture = load(base + "_rough.png")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.25, 0.25, 0.25)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
 ## Узел ставится в центр коробки (старый формат — для мелких заглушек).
 func sbox(parent: Node, nm: String, base: Vector3, size: Vector3, material: Material, layer := 1) -> StaticBody3D:
 	var sb := StaticBody3D.new()
@@ -475,9 +522,10 @@ func _materials() -> void:
 	M["roof_tin"] = mat(Color(0.42, 0.3, 0.24), 0.7, 0.3)
 	M["trim"] = mat(Color(0.6, 0.58, 0.54))
 	M["brick"] = mat(Color(0.5, 0.3, 0.24))
-	M["ground"] = mat(Color(0.27, 0.26, 0.24))
-	M["road"] = mat(Color(0.17, 0.17, 0.18), 0.8)
-	M["walk"] = mat(Color(0.38, 0.37, 0.35))
+	# Пол: свои бесшовные текстуры (tools/gen_ground_textures.gd).
+	M["ground"] = floor_mat("dirt", Color(0.95, 0.95, 0.95))
+	M["road"] = floor_mat("cobble", Color(0.92, 0.92, 0.95))
+	M["walk"] = floor_mat("slabs", Color(1, 1, 1))
 	M["crate"] = mat(Color(0.42, 0.31, 0.19))
 	M["sand"] = mat(Color(0.52, 0.47, 0.35))
 	M["rubble"] = mat(Color(0.47, 0.45, 0.42))
@@ -522,21 +570,17 @@ func _environment() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.42, 0.47, 0.52)
-	sm.sky_horizon_color = Color(0.68, 0.64, 0.58)
-	sm.ground_horizon_color = Color(0.5, 0.47, 0.43)
-	sm.ground_bottom_color = Color(0.2, 0.19, 0.18)
-	sm.sun_angle_max = 20.0
-	sky.sky_material = sm
+	# Небо — пресет «закат» из плагина Stylized Skies; vera.gd смешивает его с ночным.
+	sky.sky_material = load("res://addons/stylized_skies/presets/sunset_golden_hour.tres")
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.6, 0.6, 0.6)
+	env.fog_light_color = Color(1.0, 0.81, 0.54)
 	env.fog_density = 0.006
+	env.fog_sky_affect = 0.0
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
 	env.ssao_enabled = true
@@ -596,12 +640,8 @@ func _world() -> void:
 	_fill_z(bld, "EndW", -26, -14, -39, 39, -90.0, "static")
 	_fill_z(bld, "EndE", 254, 266, -39, 39, 90.0, "static")
 	# _backdrop(bld)  # фон за картой убран: с улицы он не виден
-	# Двери-ориентиры (вход в подвал у аптеки — конец сопровождения).
-	var doors := node3d(world, "Doors")
-	mesh_box(doors, "DoorPharmacy", Vector3(194, 1.2, -8.97), Vector3(1.4, 2.4, 0.1), M["door"])
-	mesh_box(doors, "PharmacySign", Vector3(194, 3.0, -8.9), Vector3(3.0, 0.6, 0.1), mat(Color(0.2, 0.35, 0.3)))
-	mesh_box(doors, "DoorA1", Vector3(127, 1.2, -8.97), Vector3(1.4, 2.4, 0.1), M["door"])
 
+	node3d(world, "Doors")
 	_boundary(world)
 	_railway(world)
 	_props(world)
@@ -642,10 +682,10 @@ func _row(parent: Node, nm: String, x0: float, x1: float, z0: float, z1: float, 
 		var w: float = n[1] - n[0]
 		prop(grp, "Мешки_Ниша_" + n[2], "Мешки", Vector3((n[0] + n[1]) * 0.5, 0, n[3] + sgn * 0.5), 0.0,
 			Vector3(w, 1.5, 1.0))
-		# Остаток промежутка до дальнего фасада — глухая кирпичная вставка.
+		# Остаток промежутка до дальнего фасада — невидимая стена (боксов не видно).
 		var far_z := z1 if facade_z == z0 else z0
 		var a0: float = n[3] + sgn * 1.0
-		sbox(grp, "Стена_Ниша_" + n[2], Vector3((n[0] + n[1]) * 0.5, 0, (a0 + far_z) * 0.5), Vector3(w, 9.0, absf(far_z - a0)), M["brick"])
+		sbox(grp, "Стена_Ниша_" + n[2], Vector3((n[0] + n[1]) * 0.5, 0, (a0 + far_z) * 0.5), Vector3(w, 9.0, absf(far_z - a0)), null)
 
 
 ## Заполнить отрезок [a, b] модулями kind (ширина по X, глубина z0..z1).
@@ -832,13 +872,13 @@ func _railway(world: Node3D) -> void:
 	# Поезд: паровоз, тендер, 4 вагона — каждый AnimatableBody3D со своей
 	# коллизией. Голова — на север (+Z), лицо моделей (−Z) — по ходу.
 	var train := node3d(lvl, "Train")
-	var cars := [["Loco", "Паровоз", 26.5], ["Tender", "Тендер", 15.65]]
+	var cars := [["Loco", "Паровоз", 22.45]]
 	for i in 4:
 		cars.append(["Wagon%d" % (i + 1), "Вагон", 6.05 - i * 11.1])
 	for c in cars:
 		var car := prop(train, c[0], c[1], Vector3(80, 0, c[2]), 180.0, Vector3.ZERO, "anim")
 		if c[0] == "Loco":
-			marker(car, "SmokePoint", Vector3(0, 4.9, -4.7))
+			marker(car, "SmokePoint", Vector3(0, 5.0, -8.4))
 
 
 # ---------------- укрытия и предметы ----------------
@@ -881,14 +921,34 @@ func _props(world: Node3D) -> void:
 		["X_3", Vector3(75.5, 0, -14), "sand"], ["X_4", Vector3(85.5, 0, -3.5), "crates"],
 		["X_5", Vector3(74.5, 0, -6.5), "crates"], ["X_6", Vector3(76, 0, 7), "sandx"],
 		["R1", Vector3(37, 0, 0.5), "barrel"],
+		# Сопровождение: на уровне пары (x≈128) укрытие для неё и Веры, дальше — цепочка к бою EA2.
+		["Esc_Pair", Vector3(129, 0, -6.2), "crates"],
+		["Esc_1", Vector3(130.5, 0, -1.4), "sand"], ["Esc_2", Vector3(131.5, 0, 3.8), "crates"],
+		["Esc_3", Vector3(137, 0, -3.9), "cart"], ["Esc_4", Vector3(140, 0, 2.0), "sand"],
+		["Esc_5", Vector3(145, 0, -2.6), "crates"], ["Esc_6", Vector3(148, 0, 4.2), "cart"],
 	]:
 		_cover(p, c[0], c[1], c[2])
+	# Начало уровня (первые ~20 м): брошенная техника, заграждения, завалы и бочки;
+	# середина проспекта свободна.
+	for o in [
+		["Грузовик", "Грузовик", 13.5, 5.2, 78.0], ["Машина", "Машина", 12.0, -5.0, 112.0],
+		["Танк", "Танк_PzIV", 23.5, 5.0, 118.0], ["Машина2", "Машина", 0.5, 4.6, 65.0],
+		["Грузовик2", "Грузовик", -1.5, -4.8, 100.0],
+		["Завал1", "Завал", 19.0, -6.8, 20.0], ["Завал2", "Завал_стены", 27.5, -6.9, 0.0],
+		["Завал3", "Завал", 4.0, 7.0, 140.0], ["Завал4", "Завал", 3.0, -7.0, 250.0],
+		["Ёж1", "Ёж", 17.5, 2.6, 30.0], ["Ёж2", "Ёж", 24.5, -4.2, 75.0], ["Ёж3", "Ёж", 9.0, 7.0, 10.0],
+		["Бочка1", "Бочка", 15.5, -3.0, 0.0], ["Бочка2", "Бочка", 20.5, 6.8, 0.0],
+		["Бочка3", "Бочка", 27.0, 2.2, 0.0],
+	]:
+		prop(p, "Старт_" + o[0], o[1], Vector3(o[2], 0, o[3]), o[4])
+	_cover(p, "Start_A", Vector3(18, 0, -5.0), "sandx")
+	_cover(p, "Start_B", Vector3(27.5, 0, 5.8), "crates")
 	# Блокпост перед поездом: мешки с проходом в центре, ежи по краям.
 	_cover(p, "Block_N", Vector3(65, 0, 3.8), "sand")
 	_cover(p, "Block_S", Vector3(65, 0, -3.8), "sand")
 	_cover(p, "Block_N2", Vector3(65, 0, 6.2), "sand")
 	_cover(p, "Block_S2", Vector3(65, 0, -6.2), "sand")
-	mesh_box(p, "Block_Barrier", Vector3(63.5, 1.0, 0), Vector3(0.15, 0.15, 6), mat(Color(0.8, 0.8, 0.75)))
+	_cover(p, "Block_M", Vector3(63.5, 0, 0), "sand")
 	prop(p, "Ёж_Block_N", "Ёж", Vector3(63, 0, 8.3), 20.0)
 	prop(p, "Ёж_Block_S", "Ёж", Vector3(63, 0, -8.3), -15.0)
 	# Грузовик с прожектором (у блокпоста, кабина к −Z).
@@ -978,28 +1038,19 @@ func _states(world: Node3D) -> void:
 	fl.light_energy = 4.0
 	fl.omni_range = 14.0
 	add(fire, fl, "Light")
-	# Свет на выходе из переулка, у бочки в финале, у входа в переулок.
-	var l2 := OmniLight3D.new()
-	l2.position = Vector3(104, 4, -12)
-	l2.light_color = Color(0.9, 0.8, 0.6)
-	l2.light_energy = 1.6
-	l2.omni_range = 8
-	add(s2, l2, "LaneExitLight")
+	# Свет на выходе из переулка и у входа в него — фонари с лампой; у бочки — костёр.
+	_night_lamp(s2, "LaneExitLamp", Vector3(101.5, 0, -12), -90.0)
+	_night_lamp(s2, "LaneEntryLamp", Vector3(161, 0, -21.8), 0.0)
 	var l3 := OmniLight3D.new()
 	l3.position = Vector3(37, 1.6, 0.5)
 	l3.light_color = Color(1.0, 0.5, 0.2)
 	l3.light_energy = 3.0
 	l3.omni_range = 12
 	add(s2, l3, "BarrelFire")
-	var l4 := OmniLight3D.new()
-	l4.position = Vector3(161, 3.5, -22)
-	l4.light_color = Color(0.85, 0.8, 0.65)
-	l4.light_energy = 0.8
-	l4.omni_range = 7
-	add(s2, l4, "LaneEntryLight")
+	_night_lamps(s2)
 	# Прожектор на кузове грузовика.
 	var sl := Node3D.new()
-	sl.position = Vector3(69.5, 2.9, 7.6)
+	sl.position = Vector3(69.5, 2.2, 7.6)
 	sl.set_script(load(S + "searchlight.gd"))
 	add(s2, sl, "Searchlight")
 	var pts := node3d(sl, "Points")
@@ -1053,6 +1104,78 @@ func _lamps(world: Node3D) -> void:
 		i += 1
 
 
+## Лампа уличного фонаря в его локальных координатах (кронштейн к −Z).
+const LAMP_BULB := Vector3(0, 4.55, -1.0)
+
+
+## Ночной фонарь: модель «Фонарь_столб» + тёплый свет и светящаяся лампа.
+func _night_lamp(parent: Node3D, nm: String, pos: Vector3, yaw: float, with_model := true) -> void:
+	var root: Node3D
+	if with_model:
+		root = prop(parent, nm, "Фонарь_столб", pos, yaw, Vector3.ZERO, "none")
+	else:
+		root = node3d(parent, nm, pos, yaw)
+	var l := OmniLight3D.new()
+	l.position = LAMP_BULB
+	l.light_color = Color(1.0, 0.78, 0.45)
+	l.light_energy = 2.6
+	l.omni_range = 13.0
+	l.omni_attenuation = 1.2
+	add(root, l, "Light")
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.albedo_color = Color(1.0, 0.85, 0.55)
+	gm.emission_enabled = true
+	gm.emission = Color(1.0, 0.78, 0.45)
+	gm.emission_energy_multiplier = 4.0
+	var glow := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.2
+	sm.height = 0.4
+	glow.mesh = sm
+	glow.material_override = gm
+	glow.position = LAMP_BULB + Vector3(0, 0.12, 0)
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add(root, glow, "Glow")
+
+
+## Ночью: свет в уже стоящих столбах проспекта и новые фонари часто вдоль
+## проспекта и боковых улиц (включаются вместе со вторым состоянием города).
+func _night_lamps(s2: Node3D) -> void:
+	var nl := node3d(s2, "NightLamps")
+	# Старые столбы (World/LampPosts): только свет.
+	var x := 10.0
+	var i := 0
+	while x < 250.0:
+		if x < 70 or x > 90:
+			var z := 9.6 if i % 2 == 0 else -9.6
+			_night_lamp(nl, "Post_%d" % i, Vector3(x, 0, z), 0.0 if z > 0 else 180.0, false)
+		x += 26.0
+		i += 1
+	# Проспект: новые фонари между старыми, кроме коридора путей и завалов.
+	var j := 0
+	x = 16.0
+	while x < 252.0:
+		var skip := (x > 68 and x < 92) or (x > 86 and x < 106) or (x > 198 and x < 234)
+		if not skip:
+			var z2 := 9.6 if j % 2 == 0 else -9.6
+			_night_lamp(nl, "Ave_%d" % j, Vector3(x, 0, z2), 0.0 if z2 > 0 else 180.0)
+		x += 13.0
+		j += 1
+	# Боковые улицы: фонарь каждые 12 м попеременно с двух сторон.
+	for side in [-1, 1]:
+		var k := 0
+		x = -4.0
+		while x < 252.0:
+			if not (x > 56 and x < 96):
+				var za: float = 24.0 * side
+				var z3: float = za + (2.2 if k % 2 == 0 else -2.2)
+				# Кронштейн (−Z) смотрит на ось улицы.
+				_night_lamp(nl, "St%s_%d" % ["S" if side < 0 else "N", k], Vector3(x, 0, z3), 0.0 if z3 > za else 180.0)
+			x += 12.0
+			k += 1
+
+
 # ---------------- маркеры, триггеры, бои, патрули ----------------
 
 func _markers() -> void:
@@ -1086,11 +1209,11 @@ func _markers() -> void:
 
 	var marks := node3d(lvl, "Marks")
 	for m in [
-		["Partisan", Vector3(69.5, 0, -2.6)], ["PartisanHide", Vector3(66.2, 0, -2.3)],
+		["Partisan", Vector3(66.26099, 0, -3.5469165)], ["PartisanHide", Vector3(66.25002, 0, -3.4945385)],
 		["A1_Man", Vector3(127, 0, -8.0)], ["A1_Woman", Vector3(128.2, 0, -8.2)],
-		["H1_Man", Vector3(125.6, 0, -8.5)], ["H1_Woman", Vector3(126.8, 0, -8.6)],
-		["A2", Vector3(150, 0, -6.2)], ["A3", Vector3(167, 0, -6.2)],
-		["A4", Vector3(194, 0, -7.0)], ["A4_Door", Vector3(194, 0, -9.6)],
+		["H1_Man", Vector3(127.7, 0, -6.8)], ["H1_Woman", Vector3(127.7, 0, -5.6)],
+		["A2", Vector3(150, 0, -8.15)], ["A3", Vector3(167, 0, -8.15)],
+		["A4", Vector3(194, 0, -8.15)], ["A4_Door", Vector3(194, 0, -8.85)],
 		["Contact", Vector3(242, 0, 3)], ["ContactExit", Vector3(250, 0, 7)],
 		["Bomb1Target", Vector3(215, 15, 15)], ["Bomb2Target", Vector3(93.5, 13, 15)],
 		["SafeBomb2", Vector3(107, 0, -6)], ["FenceSpot", Vector3(99.5, 0, -24)],
@@ -1120,18 +1243,18 @@ func _markers() -> void:
 		[Vector3(20, 0, 2), [Vector3(48.7, 0, -4.0), Vector3(58.6, 0, 4.4)]],
 	])
 	_enc(enc, "E2", [[Vector3(130, 0, -4), [Vector3(113.6, 0, -3)]],
-		[Vector3(132, 0, 3), [Vector3(117.3, 0, 4)]],
-		[Vector3(133, 0, 0), [Vector3(122.2, 0, -0.5)]]])
+		[Vector3(132, 0, 3), [Vector3(117.3, 0, 4)]]])
 	_enc(enc, "EA2", [[Vector3(172, 0, -4), [Vector3(158.3, 0, -3.5)]],
-		[Vector3(174, 0, 2), [Vector3(161.6, 0, 3)]],
-		[Vector3(171, 0, 5), [Vector3(164.2, 0, -0.5)]]])
+		[Vector3(174, 0, 2), [Vector3(161.6, 0, 3)]]])
 	_enc(enc, "EA3", [[Vector3(172, 0, 19), [Vector3(172, 0, 11), Vector3(177.3, 0, 5.2)]],
-		[Vector3(188, 0, -16), [Vector3(188, 0, -9), Vector3(179.3, 0, -2)]],
-		[Vector3(190, 0, 4), [Vector3(177.3, 0, 4.2)]]])
+		[Vector3(188, 0, -16), [Vector3(188, 0, -9), Vector3(179.3, 0, -2)]]])
 	_enc(enc, "E3", [[Vector3(224, 0, -3), [Vector3(215.3, 0, -4)]],
 		[Vector3(226, 0, 3), [Vector3(217.3, 0, 3)]]])
 	_enc(enc, "R1", [[Vector3(35.5, 0, -2), [Vector3(40.7, 0, -4.4)]],
-		[Vector3(36.5, 0, 2.5), [Vector3(40.7, 0, 3.5)]]])
+		[Vector3(36.5, 0, 2.5), [Vector3(40.7, 0, 3.5)]],
+		[Vector3(29, 0, -3), [Vector3(30.2, 0, -1)]],
+		[Vector3(33, 0, 5), [Vector3(35.9, 0, 0.5)]],
+		[Vector3(30, 0, 5.5), [Vector3(40.7, 0, 2.6)]]])
 
 	var pat := node3d(lvl, "Patrols")
 	# P1 — обучение: ходит по южной улице между аптекой и подбитым танком.
@@ -1231,7 +1354,7 @@ func _actors() -> void:
 	add(arm, cam, "Camera")
 
 	var allies := node3d(lvl, "Allies")
-	for a in [["Partisan", "partisan", Vector3(69.5, 0, -2.6)], ["Man", "man", Vector3(127, 0, -8.0)],
+	for a in [["Partisan", "partisan", Vector3(66.25, 0, -3.5)], ["Man", "man", Vector3(127, 0, -8.0)],
 			["Woman", "woman", Vector3(128.2, 0, -8.2)], ["ContactMan", "contact", Vector3(242, 0, 3)]]:
 		var b := CharacterBody3D.new()
 		b.set_script(load(S + "ally.gd"))
@@ -1254,7 +1377,7 @@ func _actors() -> void:
 	plane.visible = false
 	var pv := node3d(plane, "Visual")
 	if ResourceLoader.exists(BOMBER_MODEL):
-		_model(pv, BOMBER_MODEL, Vector3(20, 4.2, 14), 0.0, false, true)
+		_model(pv, BOMBER_MODEL, Vector3(20, 4.2, 14), 180.0, false, true)
 	else:
 		mesh_box(pv, "Fuselage", Vector3.ZERO, Vector3(1.6, 1.6, 13), M["plane"])
 		mesh_box(pv, "Wing", Vector3(0, 0.1, -1.0), Vector3(20, 0.3, 2.8), M["plane"])

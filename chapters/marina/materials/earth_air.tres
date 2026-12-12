@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/materials/earth_air.gdshader" id="1_dmb40"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_dmb40")
+shader_parameter/tint = null

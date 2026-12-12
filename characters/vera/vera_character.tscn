@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dwjwpwbu03o4g" path="res://characters/vera/vera textures/Image_2 (2).png" id="normal"]
 [ext_resource type="Script" uid="uid://ejaxqplsnlj0" path="res://characters/vera/aim_pitch.gd" id="pitch"]
 [ext_resource type="AnimationLibrary" uid="uid://bxh6qgg03wwft" path="res://characters/vera/recoil.tres" id="recoil"]
+[ext_resource type="AnimationLibrary" path="res://characters/vera/vera_extra.res" id="extra"]
 [ext_resource type="Script" uid="uid://b3k3bh1rlxrx5" path="res://characters/vera/reticle.gd" id="reticle_script"]
 [ext_resource type="PackedScene" uid="uid://dbllydxaxmcac" path="res://characters/vera/animations/Idle.fbx" id="rig"]
 [ext_resource type="Texture2D" uid="uid://cshjx6ref7grq" path="res://characters/vera/vera textures/Image_1 (2).png" id="surface"]
@@ -90,15 +91,40 @@ start_offset = 0.0
 loop_mode = 0
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ajqlb"]
-animation = &"Idle"
+animation = &"extra/hit"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tws6g"]
-animation = &"Idle"
+animation = &"extra/death"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r717s"]
 animation = &"Idle"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_reload"]
+animation = &"extra/reload"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_reload"]
+filter_enabled = true
+filters = ["Skeleton3D:mixamorig_Neck", "Skeleton3D:mixamorig_Head", "Skeleton3D:mixamorig_LeftShoulder", "Skeleton3D:mixamorig_RightShoulder", "Skeleton3D:mixamorig_LeftArm", "Skeleton3D:mixamorig_RightArm", "Skeleton3D:mixamorig_LeftForeArm", "Skeleton3D:mixamorig_RightForeArm", "Skeleton3D:mixamorig_LeftHand", "Skeleton3D:mixamorig_RightHand", "Skeleton3D:mixamorig_LeftHandThumb1", "Skeleton3D:mixamorig_LeftHandThumb2", "Skeleton3D:mixamorig_LeftHandThumb3", "Skeleton3D:mixamorig_LeftHandThumb4", "Skeleton3D:mixamorig_LeftHandIndex1", "Skeleton3D:mixamorig_LeftHandIndex2", "Skeleton3D:mixamorig_LeftHandIndex3", "Skeleton3D:mixamorig_LeftHandIndex4", "Skeleton3D:mixamorig_LeftHandMiddle1", "Skeleton3D:mixamorig_LeftHandMiddle2", "Skeleton3D:mixamorig_LeftHandMiddle3", "Skeleton3D:mixamorig_LeftHandMiddle4", "Skeleton3D:mixamorig_LeftHandRing1", "Skeleton3D:mixamorig_LeftHandRing2", "Skeleton3D:mixamorig_LeftHandRing3", "Skeleton3D:mixamorig_LeftHandRing4", "Skeleton3D:mixamorig_LeftHandPinky1", "Skeleton3D:mixamorig_LeftHandPinky2", "Skeleton3D:mixamorig_LeftHandPinky3", "Skeleton3D:mixamorig_LeftHandPinky4", "Skeleton3D:mixamorig_RightHandThumb1", "Skeleton3D:mixamorig_RightHandThumb2", "Skeleton3D:mixamorig_RightHandThumb3", "Skeleton3D:mixamorig_RightHandThumb4", "Skeleton3D:mixamorig_RightHandIndex1", "Skeleton3D:mixamorig_RightHandIndex2", "Skeleton3D:mixamorig_RightHandIndex3", "Skeleton3D:mixamorig_RightHandIndex4", "Skeleton3D:mixamorig_RightHandMiddle1", "Skeleton3D:mixamorig_RightHandMiddle2", "Skeleton3D:mixamorig_RightHandMiddle3", "Skeleton3D:mixamorig_RightHandMiddle4", "Skeleton3D:mixamorig_RightHandRing1", "Skeleton3D:mixamorig_RightHandRing2", "Skeleton3D:mixamorig_RightHandRing3", "Skeleton3D:mixamorig_RightHandRing4", "Skeleton3D:mixamorig_RightHandPinky1", "Skeleton3D:mixamorig_RightHandPinky2", "Skeleton3D:mixamorig_RightHandPinky3", "Skeleton3D:mixamorig_RightHandPinky4"]
+fadein_time = 0.12
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hold"]
+animation = &"pistol idle"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_explore"]
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_aim"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_hold"]
+filter_enabled = true
+filters = ["Skeleton3D:mixamorig_Spine", "Skeleton3D:mixamorig_Spine1", "Skeleton3D:mixamorig_Spine2", "Skeleton3D:mixamorig_Neck", "Skeleton3D:mixamorig_Head", "Skeleton3D:mixamorig_LeftShoulder", "Skeleton3D:mixamorig_RightShoulder", "Skeleton3D:mixamorig_LeftArm", "Skeleton3D:mixamorig_RightArm", "Skeleton3D:mixamorig_LeftForeArm", "Skeleton3D:mixamorig_RightForeArm", "Skeleton3D:mixamorig_LeftHand", "Skeleton3D:mixamorig_RightHand", "Skeleton3D:mixamorig_LeftHandThumb1", "Skeleton3D:mixamorig_LeftHandThumb2", "Skeleton3D:mixamorig_LeftHandThumb3", "Skeleton3D:mixamorig_LeftHandThumb4", "Skeleton3D:mixamorig_LeftHandIndex1", "Skeleton3D:mixamorig_LeftHandIndex2", "Skeleton3D:mixamorig_LeftHandIndex3", "Skeleton3D:mixamorig_LeftHandIndex4", "Skeleton3D:mixamorig_LeftHandMiddle1", "Skeleton3D:mixamorig_LeftHandMiddle2", "Skeleton3D:mixamorig_LeftHandMiddle3", "Skeleton3D:mixamorig_LeftHandMiddle4", "Skeleton3D:mixamorig_LeftHandRing1", "Skeleton3D:mixamorig_LeftHandRing2", "Skeleton3D:mixamorig_LeftHandRing3", "Skeleton3D:mixamorig_LeftHandRing4", "Skeleton3D:mixamorig_LeftHandPinky1", "Skeleton3D:mixamorig_LeftHandPinky2", "Skeleton3D:mixamorig_LeftHandPinky3", "Skeleton3D:mixamorig_LeftHandPinky4", "Skeleton3D:mixamorig_RightHandThumb1", "Skeleton3D:mixamorig_RightHandThumb2", "Skeleton3D:mixamorig_RightHandThumb3", "Skeleton3D:mixamorig_RightHandThumb4", "Skeleton3D:mixamorig_RightHandIndex1", "Skeleton3D:mixamorig_RightHandIndex2", "Skeleton3D:mixamorig_RightHandIndex3", "Skeleton3D:mixamorig_RightHandIndex4", "Skeleton3D:mixamorig_RightHandMiddle1", "Skeleton3D:mixamorig_RightHandMiddle2", "Skeleton3D:mixamorig_RightHandMiddle3", "Skeleton3D:mixamorig_RightHandMiddle4", "Skeleton3D:mixamorig_RightHandRing1", "Skeleton3D:mixamorig_RightHandRing2", "Skeleton3D:mixamorig_RightHandRing3", "Skeleton3D:mixamorig_RightHandRing4", "Skeleton3D:mixamorig_RightHandPinky1", "Skeleton3D:mixamorig_RightHandPinky2", "Skeleton3D:mixamorig_RightHandPinky3", "Skeleton3D:mixamorig_RightHandPinky4"]
+
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_c8x6e"]
+filter_enabled = true
+filters = ["Skeleton3D:mixamorig_Spine", "Skeleton3D:mixamorig_Spine1", "Skeleton3D:mixamorig_Spine2", "Skeleton3D:mixamorig_Neck", "Skeleton3D:mixamorig_Head", "Skeleton3D:mixamorig_LeftArm", "Skeleton3D:mixamorig_RightArm"]
+fadein_time = 0.03
+fadeout_time = 0.1
+mix_mode = 1
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_18gw1"]
 filter_enabled = true
@@ -182,6 +208,7 @@ input_3/reset = true
 sync = true
 
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_pny7j"]
+xfade_time = 0.15
 input_0/name = "alive"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -233,11 +260,23 @@ nodes/aim_stance/position = Vector2(-368, 272)
 "nodes/OneShot 2/position" = Vector2(992, -192)
 "nodes/Animation 8/node" = SubResource("AnimationNodeAnimation_ajqlb")
 "nodes/Animation 8/position" = Vector2(784, 160)
+nodes/reload/node = SubResource("AnimationNodeOneShot_reload")
+nodes/reload/position = Vector2(736, -176)
+"nodes/Animation 10/node" = SubResource("AnimationNodeAnimation_reload")
+"nodes/Animation 10/position" = Vector2(512, 400)
+nodes/explore_speed/node = SubResource("AnimationNodeTimeScale_explore")
+nodes/explore_speed/position = Vector2(-336, -240)
+nodes/aim_speed/node = SubResource("AnimationNodeTimeScale_aim")
+nodes/aim_speed/position = Vector2(-560, 336)
+nodes/aim_walk/node = SubResource("AnimationNodeBlend2_hold")
+nodes/aim_walk/position = Vector2(-240, -112)
+"nodes/Animation 11/node" = SubResource("AnimationNodeAnimation_hold")
+"nodes/Animation 11/position" = Vector2(-464, 80)
 nodes/isAlive/node = SubResource("AnimationNodeTransition_pny7j")
 nodes/isAlive/position = Vector2(1408, -176)
 "nodes/Animation 9/node" = SubResource("AnimationNodeAnimation_tws6g")
 "nodes/Animation 9/position" = Vector2(1200, 128)
-node_connections = [&"output", 0, &"isAlive", &"exp_mode_locomotion", 0, &"Animation", &"exp_mode_locomotion", 1, &"Animation 2", &"exp_mode_locomotion", 2, &"Animation 3", &"locomotion_mode", 0, &"exp_mode_locomotion", &"locomotion_mode", 1, &"aim_stance", &"OneShot", 0, &"locomotion_mode", &"OneShot", 1, &"Animation 4", &"aim_stance", 0, &"aim_mode_locomotion", &"aim_stance", 1, &"Animation 5", &"aim_stance", 2, &"Animation 6", &"aim_stance", 3, &"Animation 7", &"OneShot 2", 0, &"OneShot", &"OneShot 2", 1, &"Animation 8", &"isAlive", 0, &"OneShot 2", &"isAlive", 1, &"Animation 9"]
+node_connections = [&"output", 0, &"isAlive", &"exp_mode_locomotion", 0, &"Animation", &"exp_mode_locomotion", 1, &"Animation 2", &"exp_mode_locomotion", 2, &"Animation 3", &"explore_speed", 0, &"exp_mode_locomotion", &"aim_walk", 0, &"explore_speed", &"aim_walk", 1, &"Animation 11", &"locomotion_mode", 0, &"aim_walk", &"locomotion_mode", 1, &"aim_stance", &"OneShot", 0, &"locomotion_mode", &"OneShot", 1, &"Animation 4", &"aim_speed", 0, &"aim_mode_locomotion", &"aim_stance", 0, &"aim_speed", &"aim_stance", 1, &"Animation 5", &"aim_stance", 2, &"Animation 6", &"aim_stance", 3, &"Animation 7", &"reload", 0, &"OneShot", &"reload", 1, &"Animation 10", &"OneShot 2", 0, &"reload", &"OneShot 2", 1, &"Animation 8", &"isAlive", 0, &"OneShot 2", &"isAlive", 1, &"Animation 9"]
 
 [node name="Vera2" type="CharacterBody3D" unique_id=1284272691]
 script = ExtResource("controller")
@@ -325,6 +364,7 @@ script = ExtResource("pitch")
 [node name="AnimationPlayer" parent="Facing/Model" index="1" unique_id=792228524]
 libraries/ = ExtResource("clips")
 libraries/recoil = ExtResource("recoil")
+libraries/extra = ExtResource("extra")
 
 [node name="HandSocket" type="BoneAttachment3D" parent="Facing/Model" unique_id=2036647840]
 transform = Transform3D(0.20128657, -0.17394075, 0.96396494, 0.44816622, -0.85870814, -0.24853007, 0.87099415, 0.48204225, -0.09489215, -0.17430182, 0.5609614, 0.030598786)
@@ -373,6 +413,12 @@ parameters/OneShot/request = 0
 parameters/aim_stance/current_state = ""
 parameters/aim_stance/transition_request = ""
 parameters/aim_stance/current_index = -1
+parameters/reload/active = false
+parameters/reload/internal_active = false
+parameters/reload/request = 0
+parameters/aim_walk/blend_amount = 0.0
+parameters/explore_speed/scale = 1.0
+parameters/aim_speed/scale = 1.0
 "parameters/OneShot 2/active" = false
 "parameters/OneShot 2/internal_active" = false
 "parameters/OneShot 2/request" = 0
