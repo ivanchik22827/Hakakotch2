@@ -1,0 +1,182 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Menu/settings menu/settings.gd" id="1"]
+[ext_resource type="Script" path="res://Menu/settings menu/panel.gd" id="2"]
+[ext_resource type="Shader" path="res://Menu/settings menu/evening.gdshader" id="3"]
+[ext_resource type="Shader" path="res://Menu/settings menu/title.gdshader" id="4"]
+[ext_resource type="Texture2D" path="res://Menu/stork.png" id="stork"]
+[ext_resource type="Texture2D" path="res://chapters/intro/belarusian_glyphs.png" id="atlas"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/677861__el_boss__ui-button-click.wav" id="click"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="tick"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="hum"]
+
+[sub_resource type="ShaderMaterial" id="Evening"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/bird = ExtResource("stork")
+shader_parameter/atlas = ExtResource("atlas")
+
+[sub_resource type="ShaderMaterial" id="Title"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/atlas = ExtResource("atlas")
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
+[sub_resource type="Gradient" id="Transparent"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="Handle"]
+gradient = SubResource("Transparent")
+width = 18
+
+[sub_resource type="Theme" id="Theme"]
+Button/styles/focus = SubResource("Empty")
+Button/styles/hover = SubResource("Empty")
+Button/styles/normal = SubResource("Empty")
+Button/styles/pressed = SubResource("Empty")
+HSlider/styles/focus = SubResource("Empty")
+HSlider/styles/slider = SubResource("Empty")
+HSlider/styles/grabber_area = SubResource("Empty")
+HSlider/styles/grabber_area_highlight = SubResource("Empty")
+HSlider/icons/grabber = SubResource("Handle")
+HSlider/icons/grabber_highlight = SubResource("Handle")
+
+[node name="Settings" type="Control"]
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+theme = SubResource("Theme")
+
+[node name="Evening" type="ColorRect" parent="."]
+material = SubResource("Evening")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Title" type="ColorRect" parent="Panel"]
+material = SubResource("Title")
+layout_mode = 0
+offset_left = 76.0
+offset_top = 18.0
+offset_right = 636.0
+offset_bottom = 115.0
+mouse_filter = 2
+
+[node name="Mode" type="HSlider" parent="Panel"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 160.0
+offset_right = 618.0
+offset_bottom = 216.0
+mouse_default_cursor_shape = 2
+max_value = 1.0
+value = 1.0
+scrollable = false
+
+[node name="Volume" type="HSlider" parent="Panel"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 260.0
+offset_right = 618.0
+offset_bottom = 306.0
+mouse_default_cursor_shape = 2
+value = 100.0
+scrollable = false
+
+[node name="Forward" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 355.0
+offset_right = 342.0
+offset_bottom = 395.0
+mouse_default_cursor_shape = 2
+
+[node name="Left" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 368.0
+offset_top = 355.0
+offset_right = 618.0
+offset_bottom = 395.0
+mouse_default_cursor_shape = 2
+
+[node name="Backward" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 400.0
+offset_right = 342.0
+offset_bottom = 440.0
+mouse_default_cursor_shape = 2
+
+[node name="Right" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 368.0
+offset_top = 400.0
+offset_right = 618.0
+offset_bottom = 440.0
+mouse_default_cursor_shape = 2
+
+[node name="Sprint" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 445.0
+offset_right = 342.0
+offset_bottom = 485.0
+mouse_default_cursor_shape = 2
+
+[node name="Interact" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 368.0
+offset_top = 445.0
+offset_right = 618.0
+offset_bottom = 485.0
+mouse_default_cursor_shape = 2
+
+[node name="Save" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 518.0
+offset_right = 273.0
+offset_bottom = 562.0
+mouse_default_cursor_shape = 2
+
+[node name="Reset" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 286.0
+offset_top = 518.0
+offset_right = 456.0
+offset_bottom = 562.0
+mouse_default_cursor_shape = 2
+
+[node name="Cancel" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 468.0
+offset_top = 518.0
+offset_right = 618.0
+offset_bottom = 562.0
+mouse_default_cursor_shape = 2
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+volume_db = -7.0
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("tick")
+volume_db = -17.0
+
+[node name="Hum" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("hum")
+volume_db = -31.0
