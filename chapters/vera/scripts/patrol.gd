@@ -25,7 +25,7 @@ enum { ROUTE, INVESTIGATE, ALARM, DEAD }
 @export var lamp_range := 13.0
 @export var lamp_half_angle := 21.0
 @export var walk_speed := 1.55
-@export var speed_mult := 1.25     ## общий множитель скорости обхода (и точек маршрута)
+@export var speed_mult := 1.0      ## общий множитель скорости обхода (и точек маршрута)
 @export var run_speed := 4.6       ## бег к месту шума/выстрела
 @export var max_health := 40.0
 @export var body_shots := 3

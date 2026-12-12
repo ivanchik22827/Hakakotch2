@@ -192,6 +192,9 @@ func _run() -> void:
 	L.hud.say("Вера", "Проверка панели.", 0.5)
 	await secs(0.1)
 	ok(L.hud.dialogue_visible(), "реплика — в диалоговой панели")
+	ok(L.hud._voice_player.playing, "говорящий бормочет реплику")
+	L.hud.clear_subtitle()
+	ok(not L.hud._voice_player.playing, "реплика снята — голос замолчал")
 	ok(L.find_children("AsciiBarrier_*", "", true, false).size() >= 8, "невидимые стены одеты в ASCII-барьеры (%d)" % L.find_children("AsciiBarrier_*", "", true, false).size())
 	L.debug_kill_all()
 	await secs(0.3)
@@ -204,8 +207,10 @@ func _run() -> void:
 	await tp(Vector3(68, 0, 0))
 	await until(func() -> bool: return L._def.get("active", false), 25.0, "оборона")
 	ok(L.defense_runs == 1, "оборона запущена один раз")
+	L.player.invulnerable = true      # стоит в открытую: иначе её иногда убивают раньше проверки
 	await secs(9.0)
 	ok(L._defense_alive() > 0, "волна противников появилась")
+	ok(L.taunts > 0, "немцы кричат, выбегая (%d)" % L.taunts)
 	var runner := false
 	for e in L._def_enemies:
 		if is_instance_valid(e) and not e.is_dead() and e.speed >= 5.0:
@@ -214,8 +219,13 @@ func _run() -> void:
 	ok(par.visual.get_pose() in ["crouch", "throw"], "партизан в обороне пригнувшись")
 	await until(func() -> bool: return L.grenades_thrown > 0, 25.0, "граната партизана")
 	ok(L.grenades_thrown > 0, "партизан бросает гранаты (%d)" % L.grenades_thrown)
+	L.player.invulnerable = false
 	L.player.take_damage(999.0)
-	await secs(3.5)
+	await secs(2.6)
+	ok(L._respawning and not L.player.dead, "идёт возврат к точке")
+	L.player.take_damage(999.0)
+	ok(not L.player.dead, "во время возврата Веру не убить повторно")
+	await secs(0.9)
 	ok(L._def["t"] < 3.0 and L.defense_runs == 1, "смерть в обороне: таймер сброшен, повторного запуска нет")
 	var guard := 0
 	while not L._def.get("done", false) and guard < 400:
@@ -368,7 +378,7 @@ func _run() -> void:
 	await secs(0.6)
 	await key(KEY_D, false)
 	ok(L.player.global_position.distance_to(before) > 0.5, "игрок может двигаться (не застрял)")
-	ok((L.get_node("World/State2/Fence104/Col") as CollisionShape3D).disabled, "забор снесён — обход открыт")
+	ok((L.get_node(L.TRUCK + "/Col") as CollisionShape3D).disabled, "грузовик опрокинут — обход открыт")
 
 	print("[8] Перекрёсток: прожектор")
 	await tp(Vector3(95, 0, -24))
@@ -446,6 +456,7 @@ func _run() -> void:
 			await process_frame
 	ok(ir.retort_log.size() == 2 and ir.retort_log[-1] == "ok", "Вера ответила ему (QTE клавишами)")
 	ok(L.night_lights.size() >= 15, "ночные огни (%d)" % L.night_lights.size())
+	ok(L.sirens >= 3, "сирены воют и по времени, и перед бомбами (%d)" % L.sirens)
 	ok(L.shelling_count > 0, "внезапные обстрелы были (%d)" % L.shelling_count)
 	await until(func() -> bool: return finished_signals > 0, 90.0, "chapter_finished")
 	await secs(3.0)

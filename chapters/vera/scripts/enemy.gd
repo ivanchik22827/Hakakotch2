@@ -1,6 +1,8 @@
 extends CharacterBody3D
-## Немецкий солдат в бою. Идёт к укрытию из списка covers, из-за укрытия
-## то приседает, то встаёт и стреляет; со временем наступает к следующему
+## Немецкий солдат в бою. Идёт к укрытию из списка covers, за укрытием
+## то приседает, то встаёт и стреляет. Пока сидит — не стреляет никогда:
+## сначала встаёт в полный рост, разворачивается грудью к Вере, вскидывает
+## автомат и только потом даёт очередь (_can_fire). Со временем наступает к следующему
 ## укрытию (список упорядочен от дальнего к ближнему). Нет укрытий —
 ## подходит на дистанцию огня. Попадание — проверка лучом.
 ## Хитбоксы (scripts/hitbox.gd): выстрел Веры в голову убивает сразу,
@@ -15,6 +17,11 @@ const Hitbox := preload("res://chapters/vera/scripts/hitbox.gd")
 const Loco := preload("res://chapters/vera/scripts/locomotion.gd")
 
 enum { IDLE, MOVE, COVER, DEAD }
+
+## Стреляет, только если Вера почти прямо по стволу.
+const FIRE_CONE := deg_to_rad(9.0)
+## Высота ствола, когда солдат стоит и целится.
+const GUN_Y := 1.22
 
 @export var max_health := 70.0
 @export var speed := 5.6             ## бег между укрытиями (анимация run)
@@ -50,7 +57,7 @@ var _no_los_t := 0.0
 var _stuck_t := 0.0
 var _first_shot := true
 var _leaving := false        ## бежит из переулка
-var _crouch_fire := false
+var _way: Array = []         ## обходные точки перед _target (укрытия — уголки, напрямик не пройти)
 var _move_speed := 5.6
 var _facing_player := false  ## перемещение боком или спиной, не отворачиваясь от Веры
 var _hit_from: Variant = null ## откуда прилетело последнее попадание (для клипа смерти)
@@ -60,6 +67,7 @@ var _col: CollisionShape3D
 var _head_col: CollisionShape3D
 var _head_ref: Variant = null
 var visual: Node3D
+var _voice: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -131,7 +139,61 @@ func _run_to(p: Vector3, run_speed := -1.0) -> void:
 	_stuck_t = 0.0
 	_detour_t = 0.0
 	_detours = 0
+	_way = _plan_way(global_position, p)
 	_set_crouch(false)
+
+
+## Обход препятствий: [] — прямая свободна (или обхода нет), иначе одна-две
+## точки вокруг помехи. Проверяется шаром чуть уже солдата.
+func _plan_way(from: Vector3, to: Vector3) -> Array:
+	if not is_inside_tree() or from.distance_to(to) < 1.0:
+		return []
+	var reach := _free_path(from, to)
+	if reach < 0.0:
+		return []
+	var nodes: Array = []
+	for c in [[from, 2.6], [from + (to - from).normalized() * reach, 3.0], [to, 2.6]]:
+		for i in 8:
+			nodes.append((c[0] as Vector3) + Vector3.FORWARD.rotated(Vector3.UP, i * PI / 4.0) * float(c[1]))
+	var first: Array = []
+	var last: Array = []
+	for n: Vector3 in nodes:
+		if _free_path(from, n) < 0.0:
+			first.append(n)
+		if _free_path(n, to) < 0.0:
+			last.append(n)
+	var best: Array = []
+	var best_len := INF
+	for a: Vector3 in first:
+		if a in last and from.distance_to(a) + a.distance_to(to) < best_len:
+			best_len = from.distance_to(a) + a.distance_to(to)
+			best = [a]
+	if not best.is_empty():
+		return best
+	for a: Vector3 in first:
+		for b: Vector3 in last:
+			var l := from.distance_to(a) + a.distance_to(b) + b.distance_to(to)
+			if l < best_len and _free_path(a, b) < 0.0:
+				best_len = l
+				best = [a, b]
+	return best
+
+
+## −1 — путь свободен, иначе сколько метров до помехи.
+func _free_path(a: Vector3, b: Vector3) -> float:
+	var ball := SphereShape3D.new()
+	ball.radius = 0.34
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.collision_mask = Detect.L_WORLD
+	q.transform.origin = a + Vector3(0, 0.62, 0)
+	q.motion = b - a
+	var r := get_world_3d().direct_space_state.cast_motion(q)
+	if r.is_empty() or r[0] >= 0.999:
+		return -1.0
+	var reach: float = a.distance_to(b) * r[0]
+	# Точка у самого укрытия: последние сантиметры не мешают.
+	return -1.0 if a.distance_to(b) - reach < 0.25 else reach
 
 
 ## Куда враг сейчас бежит или где сидит — чтобы двое не заняли одно укрытие.
@@ -196,16 +258,20 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0
 			velocity.z = 0
 		MOVE:
-			var d := _target - global_position
+			var d := (_target if _way.is_empty() else _way[0] as Vector3) - global_position
 			d.y = 0
-			if _leaving and d.length() < 0.8:
+			if not _way.is_empty() and d.length() < 0.6:
+				_way.pop_front()
+				d = (_target if _way.is_empty() else _way[0] as Vector3) - global_position
+				d.y = 0
+			if _way.is_empty() and _leaving and d.length() < 0.8:
 				# Ещё в переулке: к следующей точке выхода, потом к укрытию.
 				if exits.is_empty():
 					_leaving = false
 					_go_next_cover(true)
 				else:
 					_run_to(exits.pop_front())
-			elif d.length() < 0.45:
+			elif _way.is_empty() and d.length() < 0.45:
 				state = COVER
 				_cycle_t = randf_range(0.3, 1.0)
 				_set_crouch(true)
@@ -228,6 +294,7 @@ func _physics_process(delta: float) -> void:
 						_detours += 1
 						_detour_side = -_detour_side if _detours > 1 else (1.0 if randf() < 0.5 else -1.0)
 						_detour_t = 0.45 + 0.15 * _detours
+						_way = _plan_way(global_position, _target)
 						if _detours > 4:
 							state = COVER
 							_cycle_t = 0.3
@@ -263,7 +330,7 @@ func _cover_logic(delta: float) -> void:
 	_cycle_t -= delta
 	_advance_t -= delta
 	_reloc_t -= delta
-	if _crouched and not _crouch_fire:
+	if _crouched:
 		if _cycle_t <= 0.0:
 			# Иногда вместо выстрела из-за того же укрытия — перебежка.
 			if _reloc_t <= 0.0 and _relocate():
@@ -280,29 +347,25 @@ func _cover_logic(delta: float) -> void:
 				_dodge_t = 5.0
 				if _side_step(_side_of_player(1.0 if randf() < 0.5 else -1.0, randf_range(0.7, 1.2)), 1.5, true):
 					return
-			# Укрытие не мешает — очередь прямо с колена, иначе встаёт.
-			if _has_los() and randf() < 0.45:
-				_crouch_fire = true
-				_pose("crouch_aim")
-			else:
-				_set_crouch(false)
+			# Стреляет только стоя.
+			_set_crouch(false)
 			_shots_left = randi_range(shots_per_burst.x, shots_per_burst.y)
 			_shot_t = randf_range(0.15, 0.3)
 			_cycle_t = randf_range(2.2, 3.2)
 		return
 	# Стоит и стреляет.
 	var los := _has_los()
-	if los and dist < engage_range and not _turning() and _gun_up():
+	if los and dist < engage_range:
 		_no_los_t = 0.0
-		_shot_t -= delta
-		if _shot_t <= 0.0 and _shots_left > 0:
-			_shoot(dist)
-			_shots_left -= 1
-			_shot_t = randf_range(shot_gap.x, shot_gap.y)
+		if _can_fire():
+			_shot_t -= delta
+			if _shot_t <= 0.0 and _shots_left > 0:
+				_shoot(dist)
+				_shots_left -= 1
+				_shot_t = randf_range(shot_gap.x, shot_gap.y)
 	else:
 		_no_los_t += delta
 	if _cycle_t <= 0.0:
-		_crouch_fire = false
 		_set_crouch(true)
 		_cycle_t = randf_range(hide_time.x, hide_time.y)
 	if _advance_t <= 0.0 or _no_los_t > 3.0:
@@ -336,14 +399,18 @@ func _turning() -> bool:
 	return visual != null and visual.has_method("turning") and visual.turning()
 
 
+## Можно нажимать на спуск: встал в полный рост, не в клипе поворота, автомат
+## у плеча и смотрит на Веру. Боком, с колена и на ходу не стреляет.
+func _can_fire() -> bool:
+	if state != COVER or _crouched or _turning() or not _gun_up():
+		return false
+	var d := player.global_position - global_position
+	return absf(angle_difference(rotation.y, atan2(-d.x, -d.z))) < FIRE_CONE
+
+
 ## Автомат уже вскинут (у фигуры-заглушки — всегда).
 func _gun_up() -> bool:
 	return visual == null or not visual.has_method("aimed") or visual.aimed()
-
-
-func _pose(p: String) -> void:
-	if visual and visual.has_method("pose"):
-		visual.pose(p)
 
 
 func _head() -> Vector3:
@@ -351,8 +418,12 @@ func _head() -> Vector3:
 
 
 func _has_los() -> bool:
-	var q := PhysicsRayQueryParameters3D.create(_head(), _player_point(),
-		Detect.L_WORLD | Detect.L_PLAYER)
+	# Видит глазами — и ствол, когда встанет, не упрётся в собственное укрытие.
+	return _ray_to_player(_head()) and (_crouched or _ray_to_player(global_position + Vector3(0, GUN_Y, 0)))
+
+
+func _ray_to_player(from: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, _player_point(), Detect.L_WORLD | Detect.L_PLAYER)
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return not hit.is_empty() and hit["collider"] == player
@@ -416,8 +487,7 @@ func take_damage(amount: float, from: Node = null, at: Variant = null) -> void:
 	if state == IDLE:
 		activate()
 	_hit_head = false
-	if state == COVER and (not _crouched or _crouch_fire):
-		_crouch_fire = false
+	if state == COVER and not _crouched:
 		# Ранен на открытом месте: иногда отскакивает вбок, иначе садится.
 		if _dodge_t <= 0.0 and randf() < 0.5:
 			_dodge_t = 3.0
@@ -428,8 +498,19 @@ func take_damage(amount: float, from: Node = null, at: Variant = null) -> void:
 		_cycle_t = randf_range(0.8, 1.4)
 
 
+## Выкрик на бегу: голос идёт от самого солдата, смерть его обрывает.
+func shout(text: String) -> void:
+	if state == DEAD or level == null:
+		return
+	if is_instance_valid(_voice):
+		_voice.queue_free()
+	_voice = level.voice_3d(self, "soldier_a" if get_instance_id() % 4 < 2 else "soldier_b", text)
+
+
 func _die() -> void:
 	state = DEAD
+	if is_instance_valid(_voice):
+		_voice.queue_free()
 	collision_layer = 0
 	collision_mask = Detect.L_WORLD
 	_col.disabled = true

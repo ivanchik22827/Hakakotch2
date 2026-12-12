@@ -53,6 +53,49 @@ static func apply(world: Node3D) -> void:
 		col.transform = Transform3D.IDENTITY
 
 
+## Фонарные столбы: у моделей тел нет, поэтому в каждый ставится тонкий
+## цилиндр — по самому столбу, без кронштейна. Возвращает, сколько поставлено.
+static func add_lamp_posts(world: Node3D) -> int:
+	var n := 0
+	for lamp in world.find_children("*", "Node3D", true, false):
+		if String(lamp.get_meta("model", "")) != "Фонарь_столб" or lamp is CollisionObject3D \
+				or lamp.has_node("PostBody"):
+			continue
+		var inv := (lamp as Node3D).global_transform.affine_inverse()
+		var pts := PackedVector3Array()
+		for m in lamp.find_children("*", "MeshInstance3D", true, false):
+			if (m as MeshInstance3D).mesh is ArrayMesh:
+				pts.append_array((inv * (m as MeshInstance3D).global_transform) * (m as MeshInstance3D).mesh.get_faces())
+		if pts.is_empty():
+			continue
+		var box := AABB(pts[0], Vector3.ZERO)
+		for p in pts:
+			box = box.expand(p)
+		# Где стоит столб: середина точек на высоте от колена до груди.
+		var mid := Vector3.ZERO
+		var cnt := 0
+		for p in pts:
+			var h := (p.y - box.position.y) / maxf(box.size.y, 0.01)
+			if h > 0.05 and h < 0.5:
+				mid += p
+				cnt += 1
+		mid = mid / cnt if cnt > 0 else box.get_center()
+		var body := StaticBody3D.new()
+		body.name = "PostBody"
+		body.collision_layer = Detect.L_WORLD
+		body.collision_mask = 0
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.16
+		cyl.height = box.size.y
+		cs.shape = cyl
+		body.add_child(cs)
+		body.position = Vector3(mid.x, box.get_center().y, mid.z)
+		lamp.add_child(body)
+		n += 1
+	return n
+
+
 ## Треугольники всех мешей под src в координатах space. Одинаковые по размеру
 ## модели делят одну форму.
 static func _shape(src: Node3D, space: Node3D, cache: Dictionary) -> ConcavePolygonShape3D:
@@ -74,6 +117,8 @@ static func _shape(src: Node3D, space: Node3D, cache: Dictionary) -> ConcavePoly
 	for it in items:
 		faces.append_array((it[1] as Transform3D) * (it[0] as Mesh).get_faces())
 	var s := ConcavePolygonShape3D.new()
+	# Зеркальные модели (scale.x < 0) выворачивают треугольники наизнанку.
+	s.backface_collision = true
 	s.set_faces(faces)
 	cache[key] = s
 	return s

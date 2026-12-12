@@ -15,6 +15,10 @@ extends Node3D
 const WALK := 2.0      ## родная скорость клипов, м/с
 const RUN := 4.2
 const AIM := 1.45
+## Шаг и бег — разные клипы разной длины, их смесь путает ноги. Поэтому клип
+## всегда один: быстрее GAIT_UP — бег, медленнее GAIT_DOWN — шаг.
+const GAIT_UP := 3.6
+const GAIT_DOWN := 3.1
 
 @onready var body: CharacterBody3D = $Body
 @onready var tree: AnimationTree = $Body/AnimationTree
@@ -31,6 +35,7 @@ var _mode := ""
 var _aim_w := 0.0
 var _hold := 0.0
 var _blend := -1.0
+var _running := false
 var _aim_blend := Vector2.ZERO
 var _prev := Vector3.ZERO
 var _breath := 0.0
@@ -129,13 +134,18 @@ func _physics_process(delta: float) -> void:
 	elif _aiming:
 		want = "aim"
 	_switch(want, moving)
-	# Исследование: −1 стоит, 0 шаг, 1 бег.
-	var b := speed / WALK - 1.0 if speed <= WALK else inverse_lerp(WALK, RUN, speed)
-	if want == "sneak":
-		b = 0.0
-	_blend = lerpf(_blend, clampf(b, -1.0, 1.0), 1.0 - exp(-13.0 * delta))
+	# Исследование: −1 стоит, 0 шаг, 1 бег. Темп клипа — по настоящей скорости.
+	if speed > GAIT_UP:
+		_running = true
+	elif speed < GAIT_DOWN:
+		_running = false
+	var run := _running and want != "sneak"
+	var b := -1.0
+	if moving:
+		b = 1.0 if run else 0.0
+	_blend = lerpf(_blend, b, 1.0 - exp(-11.0 * delta))
 	tree.set("parameters/exp_mode_locomotion/blend_amount", _blend)
-	tree.set("parameters/explore_speed/scale", clampf(speed / (WALK if want == "sneak" else RUN), 1.0, 1.65))
+	tree.set("parameters/explore_speed/scale", clampf(speed / (RUN if run else WALK), 0.7, 1.65) if moving else 1.0)
 	# Пистолет в вытянутых руках поверх ходьбы пригнувшись.
 	_hold = move_toward(_hold, 1.0 if _aiming and want == "sneak" else 0.0, delta * 6.0)
 	tree.set("parameters/aim_walk/blend_amount", _hold)
