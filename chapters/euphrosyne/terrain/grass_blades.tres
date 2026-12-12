@@ -1,8 +1,7 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://pfuqh38q72qq"]
 
-[ext_resource type="Shader" uid="uid://jqrwa1d8fqbj" path="res://Artemiy/grass/assets/BinbunGrass/src/shader/grass.gdshader" id="1_yhg1o"]
+[ext_resource type="Shader" uid="uid://bdtog7t8gmquf" path="res://chapters/euphrosyne/terrain/village_grass.gdshader" id="1_yhg1o"]
 [ext_resource type="Texture2D" uid="uid://dq7jpl65emund" path="res://chapters/euphrosyne/terrain/meadow_blades.png" id="3_2tyb0"]
-[ext_resource type="Texture2D" uid="uid://co5sp06yppnpi" path="res://Artemiy/grass/assets/BinbunGrass/src/texture/basic/grass_basic_02.png" id="4_n6ev7"]
 [ext_resource type="Texture2D" uid="uid://7firapwe841h" path="res://chapters/euphrosyne/terrain/meadow_noise.tres" id="meadow_noise"]
 [ext_resource type="Texture2D" uid="uid://jcqorleo1tjm" path="res://chapters/euphrosyne/terrain/meadow_palette.tres" id="meadow_palette"]
 
@@ -23,16 +22,10 @@ seamless_blend_skirt = 0.2
 [resource]
 render_priority = 0
 shader = ExtResource("1_yhg1o")
-shader_parameter/billboard = true
-shader_parameter/meadow_shading = true
-shader_parameter/shape_texture = ExtResource("4_n6ev7")
 shader_parameter/shape_atlas = ExtResource("3_2tyb0")
-shader_parameter/use_atlas = true
 shader_parameter/noise_texture = ExtResource("meadow_noise")
 shader_parameter/color_gradient = ExtResource("meadow_palette")
-shader_parameter/random_variation = 0.0
 shader_parameter/wind_texture = SubResource("NoiseTexture2D_7mycd")
 shader_parameter/wind_velocity = Vector2(0.35, 0.16)
 shader_parameter/alpha_cut_start = 0.4
 shader_parameter/alpha_cut_end = 0.6
-shader_parameter/alpha_mode = 1

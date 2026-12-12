@@ -1,0 +1,110 @@
+extends Node
+## Настройки графики всей игры (автозагрузка GraphicsSettings).
+##
+## Поменять качество по умолчанию: DEFAULT_PRESET.
+## Поменять содержимое пресета: таблица PRESETS.
+## Будущий тест железа:    GraphicsSettings.apply_preset(Preset.PERFORMANCE); GraphicsSettings.save()
+## Будущее меню настроек:  GraphicsSettings.set_option("render_scale", 0.85); GraphicsSettings.save()
+## Запуск с пресетом:      godot --path . -- --graphics=performance
+
+signal changed
+
+enum Preset { PERFORMANCE, NORMAL }
+
+const DEFAULT_PRESET := Preset.NORMAL
+const SAVE_PATH := "user://graphics.cfg"
+
+## Список параметров одинаков во всех пресетах.
+const PRESETS := {
+	Preset.NORMAL: {
+		"render_scale": 1.0,  # ниже 1.0 включается апскейл FSR
+		"msaa": Viewport.MSAA_2X,
+		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_MEDIUM,
+		"ssao_half_size": true,
+		"ssil_quality": RenderingServer.ENV_SSIL_QUALITY_MEDIUM,
+		"ssil_half_size": true,
+		"lod_threshold": 1.0,  # допустимая ошибка LOD в пикселях; больше — быстрее и грубее
+		"occlusion_culling": true,
+	},
+	Preset.PERFORMANCE: {
+		"render_scale": 0.77,
+		"msaa": Viewport.MSAA_2X,
+		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_MEDIUM,
+		"ssao_half_size": true,
+		"ssil_quality": RenderingServer.ENV_SSIL_QUALITY_MEDIUM,
+		"ssil_half_size": true,
+		"lod_threshold": 2.0,
+		"occlusion_culling": true,
+	},
+}
+
+var preset: Preset = DEFAULT_PRESET
+var _options: Dictionary = {}
+
+
+func _ready() -> void:
+	_load()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--graphics="):
+			var key := arg.get_slice("=", 1).to_upper()
+			if Preset.has(key):
+				preset = Preset[key]
+				_options = PRESETS[preset].duplicate()
+			else:
+				push_warning("Неизвестный пресет графики: " + key)
+	_apply()
+
+
+## Включить пресет целиком; ручные изменения сбрасываются.
+func apply_preset(value: Preset) -> void:
+	preset = value
+	_options = PRESETS[value].duplicate()
+	_apply()
+
+
+## Изменить один параметр поверх пресета.
+func set_option(key: String, value: Variant) -> void:
+	assert(_options.has(key), "Нет параметра графики: " + key)
+	_options[key] = value
+	_apply()
+
+
+func get_option(key: String) -> Variant:
+	return _options[key]
+
+
+## Запомнить выбор для следующих запусков.
+func save() -> void:
+	var file := ConfigFile.new()
+	file.set_value("graphics", "preset", Preset.find_key(preset))
+	for key: String in _options:
+		if _options[key] != PRESETS[preset][key]:
+			file.set_value("overrides", key, _options[key])
+	var error := file.save(SAVE_PATH)
+	if error != OK:
+		push_warning("Не удалось сохранить настройки графики: " + error_string(error))
+
+
+func _load() -> void:
+	var file := ConfigFile.new()
+	if file.load(SAVE_PATH) == OK:
+		preset = Preset.get(file.get_value("graphics", "preset", ""), DEFAULT_PRESET)
+	_options = PRESETS[preset].duplicate()
+	if file.has_section("overrides"):
+		for key in file.get_section_keys("overrides"):
+			if _options.has(key):
+				_options[key] = file.get_value("overrides", key)
+
+
+func _apply() -> void:
+	var view := get_tree().root
+	var scale: float = _options["render_scale"]
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	view.scaling_3d_scale = scale
+	view.msaa_3d = _options["msaa"]
+	view.mesh_lod_threshold = _options["lod_threshold"]
+	view.use_occlusion_culling = _options["occlusion_culling"]
+	# Остальные аргументы — значения Godot по умолчанию.
+	RenderingServer.environment_set_ssao_quality(_options["ssao_quality"], _options["ssao_half_size"], 0.5, 2, 50.0, 300.0)
+	RenderingServer.environment_set_ssil_quality(_options["ssil_quality"], _options["ssil_half_size"], 0.5, 4, 50.0, 300.0)
+	changed.emit()
