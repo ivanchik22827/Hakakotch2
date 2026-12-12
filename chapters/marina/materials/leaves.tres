@@ -1,8 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b0wtgww3a45l7"]
 
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/leaves_albedo.png" id="1_a2cyd"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/leaves_orm.png" id="2_75c8g"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/leaves_normal.png" id="3_u1u0g"]
+[ext_resource type="Texture2D" uid="uid://ga8kl05pjx4e" path="res://chapters/marina/textures/leaves_albedo.png" id="1_a2cyd"]
+[ext_resource type="Texture2D" uid="uid://doyu7qafd014j" path="res://chapters/marina/textures/leaves_orm.png" id="2_75c8g"]
+[ext_resource type="Texture2D" uid="uid://dp7osafuadcx5" path="res://chapters/marina/textures/leaves_normal.png" id="3_u1u0g"]
 
 [resource]
 transparency = 2

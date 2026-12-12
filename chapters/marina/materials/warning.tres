@@ -1,6 +1,6 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cld755d7o0bll"]
 
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/warning_albedo.png" id="1_dwagm"]
+[ext_resource type="Texture2D" uid="uid://yw5pu1rqrsct" path="res://chapters/marina/textures/warning_albedo.png" id="1_dwagm"]
 
 [resource]
 albedo_texture = ExtResource("1_dwagm")

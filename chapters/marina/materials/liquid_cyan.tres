@@ -1,7 +1,7 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://oursuarcgcch"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/station_liquid.gdshader" id="1_jo05e"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="2_mw3h6"]
+[ext_resource type="Shader" uid="uid://ccn5qspgfqmwp" path="res://chapters/marina/materials/station_liquid.gdshader" id="1_jo05e"]
+[ext_resource type="Texture2D" uid="uid://6cotgwktxq5i" path="res://chapters/marina/textures/wear_mask.png" id="2_mw3h6"]
 
 [resource]
 render_priority = 0

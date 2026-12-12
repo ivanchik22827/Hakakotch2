@@ -1,12 +1,12 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bes3qivtptkxv"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/earth.gdshader" id="1_n0bix"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/earth_albedo.png" id="2_3qax8"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/earth_emission.png" id="3_jyjuh"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/clouds_albedo.png" id="4_7a2yq"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="5_tqm1t"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/earth_normal.png" id="6_cijmk"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/earth_orm.png" id="7_xkjpj"]
+[ext_resource type="Shader" uid="uid://cdl1p0813y4uv" path="res://chapters/marina/materials/earth.gdshader" id="1_n0bix"]
+[ext_resource type="Texture2D" uid="uid://cffjhp22ah6dp" path="res://chapters/marina/textures/earth_albedo.png" id="2_3qax8"]
+[ext_resource type="Texture2D" uid="uid://dhgxi1bdid5dw" path="res://chapters/marina/textures/earth_emission.png" id="3_jyjuh"]
+[ext_resource type="Texture2D" uid="uid://bo4tn532otlhi" path="res://chapters/marina/textures/clouds_albedo.png" id="4_7a2yq"]
+[ext_resource type="Texture2D" uid="uid://6cotgwktxq5i" path="res://chapters/marina/textures/wear_mask.png" id="5_tqm1t"]
+[ext_resource type="Texture2D" uid="uid://d1u63wwimbkw3" path="res://chapters/marina/textures/earth_normal.png" id="6_cijmk"]
+[ext_resource type="Texture2D" uid="uid://cgxjrd53q14qs" path="res://chapters/marina/textures/earth_orm.png" id="7_xkjpj"]
 
 [resource]
 render_priority = 0
@@ -17,8 +17,8 @@ shader_parameter/orm_map = ExtResource("7_xkjpj")
 shader_parameter/city_map = ExtResource("3_jyjuh")
 shader_parameter/cloud_map = ExtResource("4_7a2yq")
 shader_parameter/detail_map = ExtResource("5_tqm1t")
-shader_parameter/cloud_drift = null
-shader_parameter/relief = null
-shader_parameter/city_color = null
-shader_parameter/city_energy = null
-shader_parameter/haze = null
+shader_parameter/cloud_drift = 0.00025
+shader_parameter/relief = 0.55
+shader_parameter/city_color = Color(1, 0.72, 0.38, 1)
+shader_parameter/city_energy = 3.0
+shader_parameter/haze = Color(0.32, 0.55, 0.95, 1)

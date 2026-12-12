@@ -54,6 +54,11 @@ const QTE_SEQUENCES := [
 const QTE_KEY_POOL := [KEY_Q, KEY_E, KEY_R, KEY_F, KEY_SPACE]
 const QTE_HINTS := ["договорить", "удержать слово", ""]
 const ARRIVE_DIST := 12.0
+## По дороге от храма на торг: мысль вскоре после выхода и ещё одна на подходе.
+const ROAD_START_DIST := 6.0
+const ROAD_NEAR_DIST := 24.0
+## Дальше этого собеседника уже не спросить о мальчике — остаётся только мысль.
+const LEAD_DIST := 12.0
 ## Если Евфросиния ближе — сход у храма собирается под короткое затемнение.
 const GATHER_HIDE_DIST := 30.0
 
@@ -67,7 +72,7 @@ const TALKERS := {
 ## Кто стоит в круге на торгу. Первые четыре — «стороны», их выслушивают.
 const CIRCLE := ["Zhdan", "Gordey", "Dobrynya", "Alena", "Ustinya", "Evsey"]
 const LISTENERS := ["zhdan", "ustinya", "gordey", "evsey"]
-const VSTATES := ["morning", "late", "crowd", "after"]
+const VSTATES := ["morning", "late", "search", "road", "crowd", "after"]
 ## С кем нужно поговорить до похода к храму (вдобавок к трём делам).
 const VILLAGERS_ALL := ["fekla", "alena", "stepan", "lukash", "dobrynya", "zhdan", "ustinya", "gordey", "evsey"]
 
@@ -112,6 +117,8 @@ var _glitch := 0.0
 var _rupture := 0.0
 var _break_lvl := 0.0
 var _pulse_tween: Tween
+var _last_poi := ""      # "ulita" | "loom" | "build" — у кого закончилось последнее дело
+var _road_from := Vector3.ZERO
 var _waiting_who := ""   # "ulita" | "ksenya" | "ivas" — ждём, пока ребёнок сделает сам
 var _wait_left := 0.0
 var _talking_to := ""
@@ -367,6 +374,8 @@ func _update_objective() -> void:
 					t += "\n  ·  " + String(O[k])
 			var met := _met_count()
 			t += "\n  %s  %s (%d/%d)" % [ok if met == VILLAGERS_ALL.size() else "·", O["talk_all"], met, VILLAGERS_ALL.size()]
+		"temple_door":
+			t = O["temple_door"]
 		"temple":
 			t = O["temple"]
 		"square":
@@ -615,15 +624,28 @@ func _update_rules(delta: float) -> void:
 	if phase == "village" and _village_done() and not flags.get("to_temple", false):
 		flags["to_temple"] = true
 		_delayed_to_temple()
-	if phase == "temple" and not flags.get("arrived", false) and pp.distance_to(mpos("IvasCenter")) < ARRIVE_DIST:
-		flags["arrived"] = true
-		_run_arrive()
+	if phase == "temple" and not flags.get("arrived", false):
+		var left := pp.distance_to(mpos("IvasCenter"))
+		if left < ARRIVE_DIST:
+			flags["arrived"] = true
+			_run_arrive()
+			return
+		if not hud.line_visible():
+			if left < ROAD_NEAR_DIST:
+				if not flags.get("road_near", false):
+					flags["road_near"] = true
+					bark("road_near")
+			elif not flags.get("road_start", false) and pp.distance_to(_road_from) > ROAD_START_DIST:
+				flags["road_start"] = true
+				bark("road_start")
 	if _idle_t > IDLE_HINT_TIME and not hud.line_visible():
 		_idle_t = 0.0
 		var key := ""
 		match phase:
 			"village":
 				key = "idle_village"
+			"temple_door":
+				key = "idle_temple_door"
 			"temple":
 				key = "idle_temple"
 			"square":
@@ -642,6 +664,10 @@ func _vstate() -> String:
 		return "after"
 	if phase == "square":
 		return "crowd"
+	if phase == "temple_door":
+		return "search"
+	if phase == "temple":
+		return "road"
 	return "late" if _pois_done() >= 2 else "morning"
 
 
@@ -1007,6 +1033,7 @@ func _run_ulita_writes() -> void:
 	u.set_pose("sit", 0.5)
 	u.look_at_point(eu().head_top())
 	flags["poi_ulita"] = true
+	_last_poi = "ulita"
 	_progress()
 	await say("ulita_wrote")
 	u.look_at_point(prop("SampleBoard").global_position)
@@ -1067,12 +1094,16 @@ func _run_ksenya_weaves() -> void:
 	await _wait(1.3)
 	k.look_at_point(m.head_top())
 	flags["poi_loom"] = true
+	_last_poi = "loom"
 	_progress()
 	var lines: Array = Lines.LINES["ksenya_wove"]
 	await _line(lines[0][0], lines[0][1])
 	m.look_at_point(k.head_top())
 	m.gesture("nod")
 	await _line(lines[1][0], lines[1][1])
+	m.look_at_point(eu().head_top())
+	await say_lines(lines.slice(2))
+	m.look_at_point(k.head_top())
 	k.look_at_point(mpos("LoomCenter") + Vector3(0, 0.8, 0))
 	k.set("idle_style", "fidget")
 	_seq_end()
@@ -1113,13 +1144,14 @@ func _run_pull_rope() -> void:
 	io.arm_pose("r", "hold", 0.3)
 	io.look_at_point(eu().head_top())
 	flags["poi_build"] = true
+	_last_poi = "build"
 	await say("rope_done")
 	io.look_at_point(null)
 	_seq_end()
 	io.face_toward(mpos("StakeB"))
 
 
-# ======================================================= 4. к храму
+# ========================================= 4. по следам мальчика: храм, торг
 func _delayed_to_temple() -> void:
 	await _wait(1.5)
 	while _busy:
@@ -1127,16 +1159,47 @@ func _delayed_to_temple() -> void:
 	_run_to_temple()
 
 
-## Всё сделано — пора к храму. Пока Евфросиния идёт, перед храмом уже
-## стоят все с мальчиком (их переносит сюда сразу, без ходьбы).
+## Все три дела сделаны. Евфросиния расспрашивает о мальчике того, у кого
+## закончила последнее дело, и сама решает поискать его у храма.
 func _run_to_temple() -> void:
+	var who: String = {"ulita": "Ulita", "loom": "Marylya", "build": "Ioann"}.get(_last_poi, "")
+	phase = "temple_door"
+	_progress()
+	var lines: Array = Lines.LINES["all_done"]
+	if who != "" and player.global_position.distance_to(npc(who).global_position) < LEAD_DIST:
+		await _talk_lines(who, Lines.LINES["lead_" + _last_poi] + lines)
+	else:
+		_seq_begin()
+		await say_lines(lines)
+		_seq_end()
+
+
+## У двери храма мальчика уже нет — только след. Фёкла подсказывает, куда он
+## убежал, и с площади доносится шум. Круг собирается, пока Евфросиния далеко.
+func _run_temple_door() -> void:
 	_seq_begin()
-	await say("all_done")
+	_progress()
 	phase = "temple"
+	_road_from = player.global_position
+	_gather_crowd()
+	var f = npc("Fekla")
+	var lines: Array = Lines.LINES["temple_door"]
+	await _line(lines[0][0], lines[0][1])
+	player.face_toward(f.global_position)
+	await _line(lines[1][0], lines[1][1])
+	# Оборачивается на оклик всем корпусом: поворот одной головы на модели не виден.
+	f.face_toward(player.global_position, 0.6)
+	await _wait(0.4)
+	await say_lines(lines.slice(2))
+	f.face_toward(f.global_position - Basis(Vector3.UP, _home["Fekla"][1]).z, 0.8)
+	_play_loop("Crowd", "crowd", -44.0)
+	_fade_player("Crowd", -30.0, 3.0)
+	player.face_toward(mpos("IvasCenter"))
+	await say("temple_noise")
 	_seq_end()
 
 
-## Подошла к храму: круг людей вокруг мальчика, крик.
+## Подошла к площади: круг людей вокруг мальчика, крик.
 func _run_arrive() -> void:
 	_seq_begin()
 	_progress()
@@ -1578,7 +1641,7 @@ func _speech_phrase(i: int) -> void:
 		_qte_state = "retry"
 		_set_glitch(i * 0.05, 0.0, i * 0.16)
 		hud.qte_hide(false)
-		hud.show_line("", Lines.SPEECH_RETRY_NOTE)
+		hud.show_line("Она", Lines.SPEECH_RETRY_NOTE)
 		_fade_player("Hum", -26.0, 0.8)
 		await _wait(1.5)
 		attempt += 1

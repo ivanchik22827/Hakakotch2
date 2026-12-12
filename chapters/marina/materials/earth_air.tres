@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ct5j0ddscv4nd"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/earth_air.gdshader" id="1_dmb40"]
+[ext_resource type="Shader" uid="uid://dipqy1onxjs1n" path="res://chapters/marina/materials/earth_air.gdshader" id="1_dmb40"]
 
 [resource]
 render_priority = 1

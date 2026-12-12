@@ -1,6 +1,6 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cmajk7flfd8sn"]
 
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/screen_bio_emission.png" id="1_gi4wj"]
+[ext_resource type="Texture2D" uid="uid://crav7lwdpo2hg" path="res://chapters/marina/textures/screen_bio_emission.png" id="1_gi4wj"]
 
 [resource]
 albedo_color = Color(0.01, 0.03, 0.02, 1)
