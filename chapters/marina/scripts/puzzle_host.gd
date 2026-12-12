@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Открывает и закрывает 2D-головоломки поверх 3D-уровня. Одновременно открыта
+## Открывает и закрывает 2D-головоломки внутри окна (puzzle_window.gd). Одновременно открыта
 ## только одна. Про сюжет и прогресс ничего не знает: сообщает уровню, что
 ## открылось и чем закончилось. Управление персонажем, камеру и захват мыши
 ## после закрытия возвращает уровень (marina.gd).
@@ -26,7 +26,8 @@ func is_open() -> bool:
 
 
 ## Возвращает false, если уже открыта другая головоломка или сцена не подходит.
-func open(puzzle_id: StringName) -> bool:
+## screen — куда её положить. После закрытия убирает её владелец screen: она уезжает вместе с окном.
+func open(puzzle_id: StringName, screen: Node) -> bool:
 	if is_open():
 		return false
 	var puzzle := _instantiate(puzzle_id)
@@ -35,7 +36,7 @@ func open(puzzle_id: StringName) -> bool:
 	current = puzzle
 	puzzle.connect("completed", _finish.bind(true), CONNECT_ONE_SHOT)
 	puzzle.connect("exited", _finish.bind(false), CONNECT_ONE_SHOT)
-	add_child(puzzle)
+	screen.add_child(puzzle)
 	puzzle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	opened.emit(puzzle_id, puzzle)
@@ -63,8 +64,6 @@ func _instantiate(puzzle_id: StringName) -> Control:
 func _finish(puzzle_id: StringName, completed: bool) -> void:
 	if current == null:
 		return
-	current.hide()
-	current.queue_free()
 	current = null
 	closed.emit(puzzle_id, completed)
 

@@ -20,6 +20,7 @@
 [ext_resource type="Shader" uid="uid://bp7no4q625dkf" path="res://chapters/euphrosyne/shaders/glitch.gdshader" id="20_evn3d"]
 [ext_resource type="Texture2D" uid="uid://bec1y2mr147pm" path="res://chapters/intro/belarusian_glyphs.png" id="21_2ffyp"]
 [ext_resource type="PackedScene" path="res://chapters/marina/scripts/hud.tscn" id="22_7jiky"]
+[ext_resource type="PackedScene" path="res://chapters/marina/scripts/puzzle_window.tscn" id="23_pwin"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_c3508"]
 radius = 0.28
@@ -106,6 +107,9 @@ min_distance = 0.2
 
 [node name="Progress" type="Node" parent="." unique_id=36651256]
 script = ExtResource("18_x0lxk")
+
+[node name="PuzzleWindow" parent="." node_paths=PackedStringArray("scene_camera") instance=ExtResource("23_pwin")]
+scene_camera = NodePath("../Camera")
 
 [node name="PuzzleHost" type="CanvasLayer" parent="." unique_id=166319254]
 layer = 40

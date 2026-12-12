@@ -308,6 +308,23 @@ func use_terminal() -> void:
 	await tap(KEY_E)
 	if not level.player.control_enabled:
 		await seconds(level.player.body.reach_duration + 0.2)
+	if level.window.active and level.window.phase < 1.0:
+		await seconds(level.window.duration + 0.1)
+
+
+## Дождаться, пока окно уедет.
+func leave_window() -> void:
+	if level.window.active and not level.host.is_open():
+		await seconds(level.window.duration + 0.6)
+
+
+## Центр кнопки на экране: головоломка может стоять в окне со своим SubViewport.
+func _on_screen(button: Control) -> Vector2:
+	var at := button.get_global_rect().get_center()
+	var view := button.get_viewport()
+	if view != root:
+		at = view.get_parent().get_global_transform() * (view.get_final_transform() * at)
+	return at
 
 
 ## Нажать тестовую кнопку. Если в готовой головоломке её уже убрали,
@@ -317,16 +334,18 @@ func click(button_name: String) -> void:
 	if button == null or not button.is_visible_in_tree():
 		level.host.current.call(BUTTONS[button_name])
 		await process_frame
+		await leave_window()
 		return
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
-		event.position = button.get_global_rect().get_center()
+		event.position = _on_screen(button)
 		event.global_position = event.position
 		root.push_input(event, true)
 		await process_frame
 	await process_frame
+	await leave_window()
 
 
 ## Наклон камеры, при котором W поведёт под этим углом к горизонту.
@@ -456,7 +475,7 @@ func _check_interface() -> void:
 	var before := player.global_transform
 	var view: float = level.camera.yaw
 	await use_terminal()
-	ok(host.is_open() and not host.open(&"biology") and host.get_child_count() == 1, "вторая головоломка поверх первой не открывается")
+	ok(host.is_open() and not host.open(&"biology", level.window.screen) and level.window.screen.get_child_count() == 1, "вторая головоломка поверх первой не открывается")
 	await key(KEY_W, true)
 	await seconds(0.5)
 	await key(KEY_W, false)
@@ -464,9 +483,17 @@ func _check_interface() -> void:
 	await click("ExitButton")
 	ok(not host.is_open() and not level.progress.is_done(&"signal"), "выход кнопкой не засчитывает задание")
 	await seconds(0.4)
-	await use_terminal()
+	await tap(KEY_E)
+	await seconds(player.body.reach_duration + 0.5)
 	await tap(KEY_ESCAPE)
+	ok(host.is_open() and level.window.phase < 1.0, "пока окно выезжает, Esc не срабатывает")
+	await seconds(level.window.duration)
+	ok(level.window.phase == 1.0 and root.disable_3d, "окно на месте, станция за ним не рисуется")
+	await tap(KEY_ESCAPE)
+	ok(not player.control_enabled, "пока окно уезжает, управления нет")
+	await leave_window()
 	ok(not host.is_open() and not level.progress.is_done(&"signal"), "выход по Esc не засчитывает задание")
+	ok(not level.window.visible and level.window.phase == 0.0 and not root.disable_3d and level.window.screen.get_child_count() == 0, "окно убрано, станция снова рисуется")
 	ok(player.global_position.distance_to(before.origin) < 0.01 and is_equal_approx(view, level.camera.yaw), "положение игрока и камера сохранены")
 	ok(player.control_enabled and level.camera.input_enabled, "управление вернулось")
 	var path: String = host.scene_paths[&"signal"]
@@ -474,6 +501,7 @@ func _check_interface() -> void:
 	print("  (следующая ошибка в журнале — ожидаемая)")
 	await seconds(0.4)
 	await use_terminal()
+	await leave_window()
 	ok(not host.is_open() and player.control_enabled, "сломанная головоломка не ломает уровень")
 	host.scene_paths[&"signal"] = path
 	await seconds(0.4)

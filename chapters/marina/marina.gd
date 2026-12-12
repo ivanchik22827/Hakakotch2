@@ -33,6 +33,7 @@ const FINAL_GLITCH := [0.12, 0.26, 0.45]
 @onready var _body: Node3D = $Actors/Player/Body
 @onready var hud: CanvasLayer = $HUD
 @onready var host: CanvasLayer = $PuzzleHost
+@onready var window: CanvasLayer = $PuzzleWindow
 @onready var progress: Progress = $Progress
 @onready var _glitch: ColorRect = $Glitch/Overlay
 @onready var _environment: Environment = $WorldEnvironment.environment.duplicate()
@@ -163,7 +164,7 @@ func _activate(point: Node3D) -> void:
 	var task := task_at(point)
 	if progress.state_of(task) != Progress.State.AVAILABLE:
 		return
-	# Сначала Марина подплывает и берётся за край, потом головоломка закрывает экран.
+	# Сначала Марина подплывает и берётся за край, потом появляется головоломка.
 	_set_control(false)
 	_body.approach(point.get_node("Grip"))
 	var tween := create_tween()
@@ -172,14 +173,28 @@ func _activate(point: Node3D) -> void:
 
 
 func _open_puzzle(task: StringName) -> void:
-	if not host.open(task):
-		hud.notice(Lines.NOTICE_BROKEN)
+	if not host.open(task, window.screen):
 		_leave_terminal()
+		hud.notice(Lines.NOTICE_BROKEN)
+		return
+	# Пока окно едет, Esc не работает.
+	host.set_process_unhandled_key_input(false)
+	# У финального сеанса рамка едва заметная: его глитчи нарастают сами.
+	await window.open(task == Progress.FINAL)
+	host.set_process_unhandled_key_input(true)
 
 
+## Управление вернётся, когда окно уедет и мир соберётся обратно.
 func _leave_terminal() -> void:
+	await _close_window()
 	_body.release()
 	_set_control(true)
+
+
+func _close_window() -> void:
+	if window.active:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		await window.close()
 
 
 # ============================================================= головоломки
@@ -192,10 +207,11 @@ func _on_puzzle_opened(_task: StringName, puzzle: Control) -> void:
 func _on_puzzle_closed(task: StringName, completed: bool) -> void:
 	if task == Progress.FINAL and completed:
 		progress.complete(task)
+		await _close_window()
 		_run_finale()
 		return
 	_set_glitch(0.0)
-	_leave_terminal()
+	await _leave_terminal()
 	if not completed:
 		return
 	progress.complete(task)
