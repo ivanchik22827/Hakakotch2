@@ -2163,7 +2163,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.2
 [node name="Model" parent="Level/Village/Lanterns/Lantern_01" unique_id=1796312078 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_01/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_01/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_01" unique_id=806660868]
@@ -2184,7 +2184,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.2,
 [node name="Model" parent="Level/Village/Lanterns/Lantern_02" unique_id=1899506196 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_02/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_02/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_02" unique_id=897563925]
@@ -2205,7 +2205,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.2
 [node name="Model" parent="Level/Village/Lanterns/Lantern_03" unique_id=1856448551 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_03/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_03/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_03" unique_id=1753078043]
@@ -2226,7 +2226,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.2,
 [node name="Model" parent="Level/Village/Lanterns/Lantern_04" unique_id=577816513 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_04/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_04/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_04" unique_id=454884860]
@@ -2247,7 +2247,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -17,
 [node name="Model" parent="Level/Village/Lanterns/Lantern_05" unique_id=1095642510 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_05/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_05/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_05" unique_id=263212745]
@@ -2268,7 +2268,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17, 
 [node name="Model" parent="Level/Village/Lanterns/Lantern_06" unique_id=416365391 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_06/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_06/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_06" unique_id=1070300425]
@@ -2289,7 +2289,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, 
 [node name="Model" parent="Level/Village/Lanterns/Lantern_07" unique_id=1406139328 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_07/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_07/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_07" unique_id=374582776]
@@ -2310,7 +2310,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.2,
 [node name="Model" parent="Level/Village/Lanterns/Lantern_08" unique_id=805269576 instance=ExtResource("lantern_new")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_08/Model" index="0" unique_id=1444956711]
+[node name="Mesh_0" parent="Level/Village/Lanterns/Lantern_08/Model" index="0" unique_id=1987208952]
 material_override = SubResource("VillageLampMaterial")
 
 [node name="Light" type="OmniLight3D" parent="Level/Village/Lanterns/Lantern_08" unique_id=161649159]
@@ -2587,7 +2587,7 @@ transform = Transform3D(1.055, 0, 0, 0, 1.055, 0, 0, 0, 1.055, 11, 0, 10)
 [node name="Cathedral" parent="Level/Village/Monastery/Church" unique_id=1364150521 instance=ExtResource("19_cath")]
 transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 1.1)
 
-[node name="Mesh_0" parent="Level/Village/Monastery/Church/Cathedral" index="0" unique_id=732140259]
+[node name="Mesh_0" parent="Level/Village/Monastery/Church/Cathedral" index="0" unique_id=1486096748]
 material_override = SubResource("StandardMaterial3D_cath")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Monastery/Church" unique_id=251671535]
@@ -3491,7 +3491,7 @@ shape = SubResource("BoxShape3D_j37t6")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -20)
 
 [node name="ImportedModel" parent="Level/Village/Street/BuildSite" unique_id=1780064901 instance=ExtResource("art_foundation")]
-transform = Transform3D(6.725918, 0, 0, 0, 2.072134, 0, 0, 0, 7.880884, 0.5221495, -2.7755576e-17, -0.09698973)
+transform = Transform3D(6.725918, 0, 0, 0, 4.5680747, 0, 0, 0, 7.880884, 0.5221491, -2.7755576e-17, -0.096990585)
 
 [node name="Foundation" type="StaticBody3D" parent="Level/Village/Street/BuildSite" unique_id=1550746455]
 
@@ -3825,7 +3825,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -43)
 [node name="ImportedModel" parent="Level/Village/Square/BreadStall" unique_id=1284582592 instance=ExtResource("bread_table")]
 transform = Transform3D(0, 0, 1.86637, 0, 2, 0, -2.21893, 0, 0, -0.03752, 0, -0.01324)
 
-[node name="Mesh_0_002" parent="Level/Village/Square/BreadStall/ImportedModel" index="0" unique_id=1136021812]
+[node name="Mesh_0_002" parent="Level/Village/Square/BreadStall/ImportedModel" index="0" unique_id=1808521361]
 material_override = SubResource("BreadTableMaterial")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Square/BreadStall" unique_id=1812426128]
@@ -4058,7 +4058,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.6)
 [node name="Lectern" parent="Level/Village/SchoolYard/Analoy" unique_id=365074166 instance=ExtResource("school_lectern")]
 transform = Transform3D(-1.2, 0, -1.04907336e-07, 0, 1.2, 0, 1.04907336e-07, 0, -1.2, 0, 0, 0)
 
-[node name="Mesh_0" parent="Level/Village/SchoolYard/Analoy/Lectern" index="0" unique_id=1967290686]
+[node name="Mesh_0" parent="Level/Village/SchoolYard/Analoy/Lectern" index="0" unique_id=915123856]
 material_override = SubResource("LecternWood")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/SchoolYard/Analoy" unique_id=1855549480]
