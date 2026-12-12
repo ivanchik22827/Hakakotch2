@@ -6,13 +6,14 @@ const Strip := preload("receiver_strip.gd")
 const DISPLAY_THEME := preload("res://chapters/marina/puzzles/puzzle_theme.tres")
 var face: FontVariation = DISPLAY_THEME.default_font.duplicate()
 var heading: FontVariation = DISPLAY_THEME.get_font("font","TitleLabel").duplicate()
-const PRINT := Color("dceef6")
-const SCALE_INK := Color("90c4d2")
+const PRINT := Color("ffe57e")
+const SCALE_INK := Color("edaa44")
 const DESIGN := Vector2(1600,900)
 const C := Vector2(344,338)
 const R := 264.0
 @onready var deck: Control = $AnalogScreen/Display/Deck
-@onready var finish: ShaderMaterial = $AnalogScreen/Display/Sky.material
+var selected := 0
+var tabs: Array[Button] = []
 @onready var leave: Button = $AnalogScreen/Display/Deck/Bank/Leave
 @onready var bank: Control = $AnalogScreen/Display/Deck/Bank
 var pointer_inside := false
@@ -30,14 +31,27 @@ func _ready() -> void:
 	heading.spacing_glyph = 1
 	resized.connect(_fit)
 	_fit()
+	var initial_turn := randf_range(18,34) * float([-1,1].pick_random())
 	for i in 3:
 		var strip := Strip.new()
 		%Controls.add_child(strip)
-		strip.position = Vector2(0,104+236*i)
+		strip.position = Vector2(870,688)
+		strip.visible = i == selected
+		var tab := Button.new()
+		tabs.append(tab)
+		%Controls.add_child(tab)
+		tab.position = Vector2(38+263*i,755)
+		tab.size = Vector2(251,78)
+		tab.flat = true
+		tab.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		tab.draw.connect(_draw_tab.bind(i))
+		tab.pressed.connect(_select.bind(i))
+		for state in ["hover","pressed","focus","normal"]:
+			tab.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 		strip.face = face
 		strip.heading = heading
-		strip.setup(NAMES[i], COLORS[i], MOUNTS[i], 30.0*i)
-		strip.reset_channel(randf_range(12,40) * [-1,1].pick_random(),
+		strip.setup(NAMES[i], PRINT, MOUNTS[i], 30.0*i)
+		strip.reset_channel(initial_turn + randf_range(-6,6),
 				MOUNTS[i] - signi(MOUNTS[i])*randi_range(27,47), 2*(randi()%2))
 		strip.adjusted.connect(_update_rings)
 		strip.depth.pressed.connect(radio.tick)
@@ -55,22 +69,10 @@ func _ready() -> void:
 func _fit() -> void:
 	if size.x <= 0 or size.y <= 0:
 		return
-	var stacked := size.aspect() < 1.17
-	var design := Vector2(832,1770) if stacked else DESIGN
-	var factor := minf(size.x/design.x, size.y/design.y)
+	var factor := minf(size.x/DESIGN.x, size.y/DESIGN.y)
 	deck.scale = Vector2.ONE*factor
-	deck.size = size/factor
-	deck.position = Vector2.ZERO
-	bank.position = Vector2((deck.size.x-680)*.5,deck.size.y-900) if stacked else Vector2(
-			deck.size.x-740-(deck.size.x-1600)*.19, (deck.size.y-900)*.5)
-	var center := Vector2(deck.size.x*.5,435) if stacked else Vector2(
-			bank.position.x*.5,deck.size.y*.5)
-	field.position = center - C*field.scale
-	finish.set_shader_parameter("aspect",size.aspect())
-	finish.set_shader_parameter("origin",center/deck.size.y)
-	finish.set_shader_parameter("radius",R*field.scale.x/deck.size.y)
-	finish.set_shader_parameter("bank_origin",bank.position/deck.size.y)
-	finish.set_shader_parameter("unit",1./deck.size.y)
+	deck.position = (size-DESIGN*factor)*.5
+	field.position = Vector2(321,370)-C*field.scale
 
 
 ## Pass a mouse event and the hit UV on the display quad, with (0,0) at top left.
@@ -99,13 +101,19 @@ func push_screen_mouse(event: InputEventMouse, uv: Vector2) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		local_press = event.pressed
+	if event is InputEventKey and event.pressed and not event.echo and not local_press:
+		if event.keycode in [KEY_1,KEY_2,KEY_3]:
+			_select(event.keycode-KEY_1)
+			get_viewport().set_input_as_handled()
 	super(event)
 
 
 func _update_rings() -> void:
 	super()
 	for i in 3:
+		tabs[i].queue_redraw()
 		var error := channels[i].deviation()
+		rings.update_ring(i,error,PRINT if i == selected else SCALE_INK.darkened(.25))
 		desired_reception[i] = 1.0 - (absf(error.x)/45.0 + absf(error.y)/84.0 + absf(error.z)*2.0)/3.0
 
 
@@ -125,79 +133,95 @@ func _process(delta: float) -> void:
 	click_delay -= delta
 	rings.advance(delta, clock, settled)
 	reception = reception.lerp(desired_reception, 1. - exp(-5. * delta))
-	finish.set_shader_parameter("reception", reception)
-	finish.set_shader_parameter("clock", clock)
 	if won:
 		scope.queue_redraw()
 
 
+func _select(i: int) -> void:
+	if won or _closed:
+		return
+	channels[selected].hide()
+	selected = i
+	channels[selected].show()
+	radio.tick()
+	_update_rings()
+
+
+func _draw_tab(i: int) -> void:
+	var tab := tabs[i]
+	var rect := Rect2(Vector2.ZERO,tab.size)
+	var active := i == selected
+	var ink := Color("1b1920") if active else PRINT
+	if active or tab.is_hovered() or tab.has_focus():
+		tab.draw_rect(rect,PRINT if active else Color(PRINT,.15))
+	tab.draw_rect(rect,PRINT,false,3)
+	tab.draw_string(heading,Vector2(0,49),NAMES[i].to_upper(),HORIZONTAL_ALIGNMENT_CENTER,251,26,ink)
+	if aligned[i]:
+		tab.draw_line(Vector2(0,88),Vector2(251,88),PRINT,5)
+
+
 func _headings() -> void:
-	for i in 3:
-		var x: float = [82,348,604][i]
-		bank.draw_string(heading,Vector2(x-91,67),["ПОВОРОТ","НАКЛОН","ГЛУБИНА"][i],
-				HORIZONTAL_ALIGNMENT_CENTER,182,23,PRINT)
+	bank.draw_rect(Rect2(30,15,1540,50),PRINT)
+	bank.draw_string(heading,Vector2(51,51),"///   РАДИОПРИЁМНИК",HORIZONTAL_ALIGNMENT_LEFT,-1,32,Color("191820"))
+	bank.draw_line(Vector2(30,681),Vector2(1570,681),PRINT,2)
+	bank.draw_line(Vector2(847,704),Vector2(847,875),Color(PRINT,.55),2)
+	bank.draw_string(face,Vector2(38,730),"КАНАЛ    [ 1   2   3 ]",HORIZONTAL_ALIGNMENT_LEFT,-1,23,PRINT)
+	bank.draw_string(face,Vector2(38,879),"Добейтесь чистой волны на каждом канале.",HORIZONTAL_ALIGNMENT_LEFT,-1,21,PRINT)
 
 
 func _draw_leave() -> void:
-	var color := Color.WHITE if leave.is_hovered() or leave.has_focus() else Color("9bb9cd")
-	leave.draw_string(face,Vector2(0,34),"Выход  Esc",HORIZONTAL_ALIGNMENT_RIGHT,150,22,color)
+	leave.draw_rect(Rect2(2,2,216,46),Color("191820"))
+	leave.draw_string(heading,Vector2(0,34),"ВЫХОД   ESC",HORIZONTAL_ALIGNMENT_CENTER,220,25,Color.WHITE if leave.is_hovered() else PRINT)
 
 
 func _draw_target() -> void:
-	var line := Color(SCALE_INK,.34)
-	for j in range(-10,11):
-		var h := sqrt(1.0 - pow(j/10.,2))*R
-		for dir in [Vector2.RIGHT, Vector2.UP]:
-			var p: Vector2 = C + dir*(R*j*.1)
-			var extent: Vector2 = dir.orthogonal()*h
-			field.draw_line(p-extent,p+extent,Color(SCALE_INK,.085),1,true)
-	for ratio in [.18,.36,.52,.68,.84,1.,1.035,1.115]:
-		field.draw_arc(C,R*ratio,0,TAU,320,line,1.1,true)
-	for j in 180:
-		var arm := Vector2.UP.rotated(j*TAU/180)
-		var major := j%15==0
-		var length := 17 if major else (10 if j%5==0 else 5)
-		field.draw_line(C+arm*275,C+arm*(275+length),Color(SCALE_INK,.74),1.5,true)
-		if major:
-			var index := floori(j/15.)
-			var color: Color = COLORS[index%3]
-			field.draw_circle(C+arm*R,6,color,false,2,true)
-			field.draw_line(C+arm*298,C+arm*301,color,4,true)
-			field.draw_string(face,C+arm*321+Vector2(-20,5),str(index*30),
-					HORIZONTAL_ALIGNMENT_CENTER,40,18,SCALE_INK)
+	field.draw_arc(C,305,0,TAU,320,SCALE_INK,1.6,true)
+	for j in 120:
+		var arm := Vector2.UP.rotated(j*TAU/120)
+		var length := 25 if j%10==0 else (14 if j%5==0 else 7)
+		field.draw_line(C+arm*(305-length),C+arm*305,SCALE_INK,2,true)
+		if j%30==0:
+			field.draw_dashed_line(C+arm*15,C+arm*280,Color(SCALE_INK,.45),1.5,7)
+	field.draw_circle(C,12,PRINT,false,1.8,true)
 
 
 func _draw_scope() -> void:
-	var strength := 100 if not aligned.has(false) else mini(99,roundi(signal_quality*100.))
-	scope.draw_string(heading,Vector2(4,864),"Сигнал  %d%%" % strength,
-			HORIZONTAL_ALIGNMENT_LEFT,-1,23,PRINT)
-	for j in 24:
-		var x := 192+j*11
-		scope.draw_line(Vector2(x,865),Vector2(x,865-6-j*.68),
-				COLORS[0] if j < signal_quality*24 else Color("284756"),6,true)
-	for j in 3:
-		var y := 130+j*236
-		var ink: Color = COLORS[j]
-		scope.draw_line(Vector2(222,y),Vector2(666,y),Color(ink,.3),1.2,true)
-		var err := channels[j].deviation()
+	var origin := Vector2(642,88)
+	var area := Vector2(928,565)
+	scope.draw_rect(Rect2(origin,area),SCALE_INK,false,1.5)
+	for axis in 2:
+		var along := Vector2.RIGHT if axis == 0 else Vector2.DOWN
+		var across := Vector2.DOWN if axis == 0 else Vector2.RIGHT
+		var count := 60 if axis == 0 else 40
+		for i in range(1,count):
+			var p := origin + along*area*float(i)/count
+			if i%5 == 0:
+				scope.draw_dashed_line(p,p+across*area,Color(SCALE_INK,.34),1.4,5)
+			var mid := p+across*area*.5
+			var tick := across*(9 if i%5==0 else 4)
+			scope.draw_line(mid-tick,mid+tick,SCALE_INK,1.6)
+		var start := origin+across*area*.5
+		scope.draw_line(start,start+along*area,SCALE_INK,1.5)
+	var error := channels[selected].deviation()
+	var noise := clampf((1.-reception[selected])*1.65,0.,1.)
+	if not aligned[selected]:
+		noise = maxf(noise,.19)
+	var phase := clock*.7 + selected*2.1
+	for layer in range(3,-1,-1):
 		var wave := PackedVector2Array()
-		for x in 445:
-			var t := x * .066 - clock*3
-			var noise := cos(3.2*t)*sin(9.1*t) + .4*sin(22*t)
-			var w := sin(t+err.x*.04) + .32*sin(t*2+err.y*.06)
-			w += noise*(.32*absf(err.z)+.38*(1.-signal_quality))
-			wave.append(Vector2(222+x,y+14*w*smoothstep(0,40,min(x,444-x))))
-		for width in [9,4,2]:
-			scope.draw_polyline(wave,Color(ink,1. if width==2 else .09),width,true)
-
-
-
-
-
-
-
-
-
-
-
-
+		var t := clock-layer*.046
+		for x in 929:
+			var u := float(x)/928.
+			var a := u*TAU*(4.+error.y*.012)+phase+error.x*.03
+			a += noise*(.34*sin(11.*u+t*7.)+.14*sin(t*18.)+layer*.13)
+			var fuzz := sin(x*1.46+t*75.)*cos(x*.47-t*29.)+.38*sin(x*2.8+t*41.)
+			var y := sin(a)*(.79+.10*noise*sin(a*.47+t*4.))
+			y += noise*(.12*fuzz+.065*sin(a*4.+t*13.))
+			y += error.z*.13*sin(a*2.+t*5.)
+			wave.append(origin+Vector2(x,282.5-clampf(y,-1.,1.)*265))
+		if layer == 0:
+			scope.draw_polyline(wave,Color(SCALE_INK,.075),17,true)
+			scope.draw_polyline(wave,Color(SCALE_INK,.32),7,true)
+			scope.draw_polyline(wave,PRINT,3,true)
+		else:
+			scope.draw_polyline(wave,Color(SCALE_INK,.25/layer),2,true)

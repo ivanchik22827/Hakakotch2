@@ -22,7 +22,7 @@ vec4 lens(vec2 p, float d, float height, float over, float lock) {
 	// A distinct rear surface, a refracted edge and a lit inner face.
 	float top = clamp(.48 - .47*p.y - .26*p.x,0.,1.);
 	vec3 bright = mix(ink,vec3(1.),.44);
-	vec3 rgb = mix(vec3(.032,.086,.16),ink,.08+.18*top+.11*over+.16*lock);
+	vec3 rgb = mix(vec3(.10,.085,.075),ink,.08+.18*top+.11*over+.16*lock);
 	rgb += bright*(.12+.14*over)*smoothstep(.05,.97,top);
 	rgb += ink*.20*exp(-abs(d+6.)*.29);
 	rgb += bright*.19*exp(-abs(p.y+.53-.15*p.x+.19*p.x*p.x)*4.5);
@@ -51,12 +51,12 @@ void fragment() {
 		col.rgb += ink*.35*exp(-needle*.17);
 	} else if (point.x<528.) {
 		p = point - vec2(348.+shift,125.);
-		float d = box(p,vec2(17.,31.),12.);
+		float d = box(p,vec2(17.,31.),6.);
 		col = lens(p/vec2(17.,31.),d,4.,hover.y,contact.y);
 		col.rgb += (ink+.32)*band(p.x,1.8)*band(p.y,19.);
 	} else {
 		p = point-vec2(604.,122.+press*5.);
-		float d = box(p,vec2(52.,31.)*(1.-press*.045),22.);
+		float d = box(p,vec2(52.,31.)*(1.-press*.045),9.);
 		col = lens(p/vec2(52.,31.),d,7.-press*5.,hover.z+press,contact.z);
 	}
 	COLOR = col;
