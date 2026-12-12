@@ -1,0 +1,185 @@
+[gd_scene format=3 uid="uid://cylms2xagyfj0"]
+
+[ext_resource type="Script" uid="uid://hxauyu47k5ho" path="res://characters/nazi boss/cigarette.gd" id="cig"]
+[ext_resource type="AnimationLibrary" path="res://characters/nazi boss/krause_clips.res" id="clips"]
+[ext_resource type="Texture2D" uid="uid://6jx6c31lj5vd" path="res://characters/nazi boss/Image_0 (6).png" id="map0"]
+[ext_resource type="Texture2D" uid="uid://bsssvw2o8dclh" path="res://characters/nazi boss/Image_1 (6).png" id="map1"]
+[ext_resource type="Texture2D" uid="uid://cq2r1025tvxob" path="res://characters/nazi boss/Image_2 (6).png" id="map2"]
+[ext_resource type="Script" uid="uid://b63sidojv8nva" path="res://characters/interrogation/performance.gd" id="performance"]
+[ext_resource type="PackedScene" uid="uid://1q8gpjeciq05" path="res://characters/nazi boss/Right Strafe Walking.fbx" id="rig"]
+[ext_resource type="AnimationNodeStateMachine" path="res://characters/nazi boss/krause_tree.tres" id="tree"]
+
+[ext_resource type="Shader" path="res://characters/nazi boss/cigarette_surface.gdshader" id="surface"]
+[ext_resource type="Shader" path="res://characters/nazi boss/cigarette_smoke.gdshader" id="smoke"]
+[ext_resource type="Shader" path="res://characters/nazi boss/cigarette_ignition.gdshader" id="ignition"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.28
+height = 1.79
+
+[sub_resource type="StandardMaterial3D" id="uniform"]
+albedo_texture = ExtResource("map0")
+metallic = 1.0
+metallic_texture = ExtResource("map1")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("map1")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("map2")
+
+[sub_resource type="ShaderMaterial" id="wrapper"]
+shader = ExtResource("surface")
+
+[sub_resource type="CylinderMesh" id="cigarette"]
+material = SubResource("wrapper")
+top_radius = 0.0035
+bottom_radius = 0.0035
+height = 0.062
+radial_segments = 36
+rings = 24
+
+[sub_resource type="ShaderMaterial" id="smoke_material"]
+resource_local_to_scene = true
+shader = ExtResource("smoke")
+
+[sub_resource type="QuadMesh" id="vapor"]
+size = Vector2(0.4,0.44)
+
+[sub_resource type="MultiMesh" id="smoke_puffs"]
+transform_format = 1
+mesh = SubResource("vapor")
+instance_count = 96
+custom_aabb = AABB(-1.5, -1.5, -1.5, 3, 3, 3)
+
+[sub_resource type="ShaderMaterial" id="flare"]
+shader = ExtResource("ignition")
+
+[sub_resource type="QuadMesh" id="flame"]
+material = SubResource("flare")
+size = Vector2(0.108,0.108)
+
+[node name="Krause" type="AnimatableBody3D" unique_id=984275064]
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=203744862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.895, 0)
+shape = SubResource("body")
+
+[node name="Model" parent="." unique_id=561680918 instance=ExtResource("rig")]
+transform = Transform3D(1.56, 0, 0, 0, 1.56, 0, 0, 0, 1.56, 0, 0, 0)
+
+[node name="Skeleton3D" parent="Model" index="0" unique_id=1847661437]
+bones/0/position = Vector3(-0.0007199235, 0.578835, 0.00400088)
+bones/0/rotation = Quaternion(-0.029657481, -0.013889806, -0.005331033, 0.99944943)
+bones/1/rotation = Quaternion(-0.030273309, 0.0038997275, 0.0016019553, 0.9995328)
+bones/2/rotation = Quaternion(0.034583557, 0.0071093487, 0.008093557, 0.99934375)
+bones/3/rotation = Quaternion(0.034588825, 0.007153995, 0.00802099, 0.99934393)
+bones/4/rotation = Quaternion(0.083579116, -0.014103697, 0.0023464488, 0.9963986)
+bones/5/rotation = Quaternion(-0.05488414, -0.07092876, 0.01367515, 0.99587643)
+bones/7/rotation = Quaternion(-0.5688543, -0.41766465, 0.5782849, -0.40932605)
+bones/8/rotation = Quaternion(0.18667975, 0.536791, 0.0727256, 0.81958354)
+bones/9/rotation = Quaternion(0.013095871, 0.006167478, 0.6647319, 0.7469418)
+bones/10/rotation = Quaternion(-0.12329726, 0.42744586, 0.2067726, 0.8713971)
+bones/11/rotation = Quaternion(0.19362226, -0.16948687, 0.12256135, 0.9585214)
+bones/12/rotation = Quaternion(0.024888035, 0.003949793, -0.076280445, 0.996768)
+bones/13/rotation = Quaternion(0.0029291064, -0.008176759, -0.061758865, 0.9980533)
+bones/15/rotation = Quaternion(0.19636855, -0.008537069, 0.16327849, 0.96680236)
+bones/16/rotation = Quaternion(0.09905934, 0.038026933, -0.15317532, 0.9824859)
+bones/17/rotation = Quaternion(0.082145184, 0.008189992, 0.027484452, 0.9962077)
+bones/19/rotation = Quaternion(0.6445266, -0.35621727, 0.5519372, 0.39122906)
+bones/20/rotation = Quaternion(0.40385276, -0.06808852, -0.021112673, 0.91204226)
+bones/21/rotation = Quaternion(-0.014588656, -0.006253199, -0.18614969, 0.98239326)
+bones/22/rotation = Quaternion(0.024226135, -0.17064585, -0.06464687, 0.982911)
+bones/23/rotation = Quaternion(0.14271316, -0.19455117, -0.077245176, 0.9673759)
+bones/24/rotation = Quaternion(0.08663813, -0.0016727315, -0.005012265, 0.99622583)
+bones/25/rotation = Quaternion(-0.017205186, -0.012063765, -0.057781544, 0.99810815)
+bones/27/rotation = Quaternion(0.16755022, -0.031972617, -0.13589233, 0.97592926)
+bones/28/rotation = Quaternion(0.037104793, 0.0017465724, 0.0012554312, 0.9993091)
+bones/29/rotation = Quaternion(0.036505617, 0.003025129, 0.052584026, 0.9979445)
+bones/31/rotation = Quaternion(0.11444884, 0.07976794, 0.9839057, -0.11166124)
+bones/32/rotation = Quaternion(-0.25157025, -0.07787218, 0.005165972, 0.9646873)
+bones/33/rotation = Quaternion(0.52903867, -0.28590384, 0.0486945, 0.79749984)
+bones/34/rotation = Quaternion(0.32412976, -0.008329664, -0.0039309836, 0.94596785)
+bones/36/rotation = Quaternion(-0.11694078, 0.091485664, 0.9848195, 0.0899213)
+bones/37/rotation = Quaternion(-0.26013362, 0.02911302, 0.009880506, 0.96508306)
+bones/38/rotation = Quaternion(0.5686952, 0.17783651, -0.03657533, 0.80226076)
+bones/39/rotation = Quaternion(0.27883634, 0.0018076659, -0.00052159705, 0.9603368)
+
+[node name="Mesh_0_001" parent="Model/Skeleton3D" index="0" unique_id=690241952]
+material_override = SubResource("uniform")
+
+[node name="Performance" type="SkeletonModifier3D" parent="Model/Skeleton3D" index="1" unique_id=1434010059]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("performance")
+
+[node name="Fingers" type="BoneAttachment3D" parent="Model/Skeleton3D" index="2" unique_id=161972650]
+transform = Transform3D(0.67117715, 0.41394672, 0.6149549, 0.5106396, -0.8595322, 0.021254968, 0.5373718, 0.2997543, -0.7882757, -0.180533, 0.48004523, 0.07109676)
+bone_name = "mixamorig_RightHandIndex2"
+bone_idx = 28
+
+[node name="CigaretteGrip" type="Marker3D" parent="Model/Skeleton3D/Fingers" unique_id=500820325]
+transform = Transform3D(-0.3990729, -0.71579623, 0.57303965, -0.72970635, -0.13050146, -0.6711895, 0.55521804, -0.6860056, -0.47024176, 0.015903594, 0.0066096773, -0.0035963692)
+gizmo_extents = 0.045
+
+[node name="Head" type="BoneAttachment3D" parent="Model/Skeleton3D" index="3" unique_id=1960805211]
+transform = Transform3D(0.9862119, -0.045912474, -0.1589911, 0.033439353, 0.996213, -0.08025801, 0.16207382, 0.07383486, 0.98401225, -0.0036783712, 0.9559855, 0.008516541)
+bone_name = "mixamorig_Head"
+bone_idx = 5
+
+[node name="CigaretteLips" type="Marker3D" parent="Model/Skeleton3D/Head" unique_id=1283193506]
+transform = Transform3D(0.9396926, -0.33036608, 0.088521324, 0, -0.25881904, -0.9659258, 0.34202012, 0.90767336, -0.24321035, -0.005, 0.019, 0.089)
+gizmo_extents = 0.045
+
+[node name="Cigarette" type="Node3D" parent="Model/Skeleton3D" index="4" unique_id=119229327]
+transform = Transform3D(-0.22847402, -0.9563093, -0.18240297, 0.4352246, -0.26792476, 0.8595308, -0.87084824, 0.11699436, 0.47742322, -0.16933444, 0.48240858, 0.08445912)
+script = ExtResource("cig")
+
+[node name="Paper" type="MeshInstance3D" parent="Model/Skeleton3D/Cigarette" unique_id=1197128907]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.031,0)
+mesh = SubResource("cigarette")
+
+[node name="Tip" type="Marker3D" parent="Model/Skeleton3D/Cigarette" unique_id=1584032631]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.062,0)
+gizmo_extents = 0.006
+
+[node name="Ignition" type="MeshInstance3D" parent="Model/Skeleton3D/Cigarette/Tip"]
+mesh = SubResource("flame")
+cast_shadow = 0
+extra_cull_margin = 0.2
+
+[node name="Glow" type="OmniLight3D" parent="Model/Skeleton3D/Cigarette/Tip"]
+light_color = Color(1,0.36,0.09,1)
+light_energy = 0.0
+omni_range = 0.42
+omni_attenuation = 0.95
+
+[node name="Smoke" type="MultiMeshInstance3D" parent="Model/Skeleton3D/Cigarette/Tip" unique_id=897566444]
+material_override = SubResource("smoke_material")
+cast_shadow = 0
+extra_cull_margin = 0.5
+multimesh = SubResource("smoke_puffs")
+
+[node name="AnimationPlayer" parent="Model" index="1" unique_id=231984550]
+libraries/ = ExtResource("clips")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1993630601]
+root_node = NodePath("../Model")
+tree_root = ExtResource("tree")
+anim_player = NodePath("../Model/AnimationPlayer")
+
+[editable path="Model"]

@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/interrogation/performance.gd" id="performance"]
+
+[ext_resource type="PackedScene" path="res://characters/naci mid/Standing W_Briefcase Idle.fbx" id="rig"]
+[ext_resource type="AnimationLibrary" path="res://characters/naci mid/officer_clips.res" id="clips"]
+[ext_resource type="AnimationNodeStateMachine" path="res://characters/naci mid/officer_tree.tres" id="tree"]
+[ext_resource type="Texture2D" path="res://characters/naci mid/Image_0 (5).png" id="map0"]
+[ext_resource type="Texture2D" path="res://characters/naci mid/Image_1 (5).png" id="map1"]
+[ext_resource type="Texture2D" path="res://characters/naci mid/Image_2 (5).png" id="map2"]
+
+[sub_resource type="StandardMaterial3D" id="uniform"]
+albedo_texture = ExtResource("map0")
+metallic = 1.0
+metallic_texture = ExtResource("map1")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("map1")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("map2")
+
+[sub_resource type="CapsuleShape3D" id="body"]
+height = 1.79
+radius = 0.28
+
+[sub_resource type="StandardMaterial3D" id="strap"]
+albedo_color = Color(0.05,0.028,0.012,1)
+
+[sub_resource type="CylinderMesh" id="wristband"]
+material = SubResource("strap")
+top_radius = 0.031
+bottom_radius = 0.032
+height = 0.016
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.8,0.57,0.27,1)
+metallic = 0.55
+roughness = 0.32
+
+[sub_resource type="CylinderMesh" id="dial"]
+material = SubResource("brass")
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.006
+
+[node name="Officer" type="AnimatableBody3D"]
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.895, 0)
+shape = SubResource("body")
+
+[node name="Model" parent="." instance=ExtResource("rig")]
+scale = Vector3(1.56, 1.56, 1.56)
+
+[node name="Mesh_0" parent="Model/Skeleton3D" index="0"]
+material_override = SubResource("uniform")
+
+[node name="AnimationPlayer" parent="Model" index="1"]
+libraries/ = ExtResource("clips")
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = ExtResource("tree")
+anim_player = NodePath("../Model/AnimationPlayer")
+active = true
+
+[node name="Wrist" type="BoneAttachment3D" parent="Model/Skeleton3D"]
+bone_name = "mixamorig_LeftForeArm"
+bone_idx = 9
+
+[node name="Watch" type="MeshInstance3D" parent="Model/Skeleton3D/Wrist"]
+position = Vector3(0,0.151,0)
+mesh = SubResource("wristband")
+
+[node name="Dial" type="MeshInstance3D" parent="Model/Skeleton3D/Wrist/Watch"]
+position = Vector3(-0.021,0,-0.025)
+rotation_degrees = Vector3(-90,40,0)
+mesh = SubResource("dial")
+
+[node name="Performance" type="SkeletonModifier3D" parent="Model/Skeleton3D"]
+script = ExtResource("performance")
+
+[editable path="Model"]

@@ -1,0 +1,266 @@
+[gd_scene format=3 uid="uid://bk326g1n83hcf"]
+
+[ext_resource type="PackedScene" uid="uid://b68k5vol5drd1" path="res://characters/interrogation/game/chair.glb" id="15_pihkc"]
+[ext_resource type="Script" uid="uid://dca7tx28v0eyi" path="res://characters/interrogation/game/post.gd" id="27_nolcr"]
+[ext_resource type="Texture2D" uid="uid://db3hsdqww0tbf" path="res://characters/vera/vera textures/Image_0 (2).png" id="albedo"]
+[ext_resource type="PackedScene" uid="uid://cylms2xagyfj0" path="res://characters/nazi boss/krause.tscn" id="boss"]
+[ext_resource type="PackedScene" uid="uid://ojmj008utwxe" path="res://characters/vera/handcuffs/handcuffs.glb" id="cuffs"]
+[ext_resource type="Script" uid="uid://cbulv8kw3tale" path="res://characters/interrogation/game/dialog.gd" id="dialog"]
+[ext_resource type="Script" uid="uid://sta5bexrri3g" path="res://characters/interrogation/game/director.gd" id="director"]
+[ext_resource type="Texture2D" uid="uid://dwjwpwbu03o4g" path="res://characters/vera/vera textures/Image_2 (2).png" id="normal"]
+[ext_resource type="PackedScene" path="res://characters/naci mid/officer.tscn" id="officer"]
+[ext_resource type="Texture2D" uid="uid://3ukv161w0437" path="res://characters/interrogation/wall texture.jpeg" id="plaster"]
+[ext_resource type="PackedScene" uid="uid://cf4k18pmcnbr6" path="res://characters/interrogation/game/20261212081203_07f7f7a6.glb" id="prop"]
+[ext_resource type="PackedScene" uid="uid://dbllydxaxmcac" path="res://characters/vera/animations/Idle.fbx" id="rig"]
+[ext_resource type="Script" uid="uid://cftxs5188n30l" path="res://characters/interrogation/game/seated.gd" id="seated"]
+[ext_resource type="Script" uid="uid://dlsoy2lkxl3eo" path="res://characters/interrogation/game/stage.gd" id="stage"]
+[ext_resource type="Texture2D" uid="uid://cshjx6ref7grq" path="res://characters/vera/vera textures/Image_1 (2).png" id="surface"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_teksx"]
+size = Vector3(5.4, 0.2, 5.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6lk4g"]
+albedo_color = Color(0.22, 0.2, 0.18, 1)
+albedo_texture = ExtResource("plaster")
+roughness = 0.9
+uv1_scale = Vector3(-1.615, -1.615, -1.615)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wvxl0"]
+size = Vector3(5.4, 0.2, 5.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_552wm"]
+size = Vector3(5.4, 0.2, 5.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_24n51"]
+albedo_color = Color(0.55, 0.51, 0.47, 1)
+albedo_texture = ExtResource("plaster")
+roughness = 0.9
+uv1_scale = Vector3(0.33, 0.33, 0.33)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_xr78k"]
+size = Vector3(5.4, 0.2, 5.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_an6ew"]
+size = Vector3(5.4, 3, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rrl6b"]
+size = Vector3(5.4, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wbqbu"]
+size = Vector3(0.2, 3, 5.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y0drm"]
+size = Vector3(0.2, 3, 5.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ei8qo"]
+size = Vector3(0.2, 3, 5.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_othh1"]
+size = Vector3(0.2, 3, 5.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1oa5u"]
+size = Vector3(5.4, 3, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4v37n"]
+size = Vector3(5.4, 3, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x6s5x"]
+albedo_color = Color(0.2, 0.2, 0.2, 1)
+metallic = 0.8
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_3xl3r"]
+size = Vector3(0.02, 0.6, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_70u46"]
+albedo_color = Color(1, 0.9, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.75, 0.4, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_cb8tj"]
+size = Vector3(0.12, 0.14, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="costume"]
+albedo_texture = ExtResource("albedo")
+metallic = 1.0
+metallic_texture = ExtResource("surface")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("surface")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("normal")
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.02, 0.02, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.55, 0.69, 1)
+ambient_light_energy = 0.13
+tonemap_mode = 2
+
+[node name="InterrogationGame" type="Node3D" unique_id=1819209216]
+script = ExtResource("stage")
+
+[node name="Interrogation" type="Node3D" parent="." unique_id=1712572680]
+script = ExtResource("director")
+
+[node name="Room" type="Node3D" parent="Interrogation" unique_id=498172135]
+
+[node name="Floor" type="StaticBody3D" parent="Interrogation/Room" unique_id=2094854767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Interrogation/Room/Floor" unique_id=316232682]
+shape = SubResource("BoxShape3D_teksx")
+
+[node name="Visual" type="MeshInstance3D" parent="Interrogation/Room/Floor" unique_id=1394367925]
+material_override = SubResource("StandardMaterial3D_6lk4g")
+mesh = SubResource("BoxMesh_wvxl0")
+
+[node name="Ceiling" type="StaticBody3D" parent="Interrogation/Room" unique_id=484893104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Interrogation/Room/Ceiling" unique_id=805985544]
+shape = SubResource("BoxShape3D_552wm")
+
+[node name="Visual" type="MeshInstance3D" parent="Interrogation/Room/Ceiling" unique_id=965371774]
+material_override = SubResource("StandardMaterial3D_24n51")
+mesh = SubResource("BoxMesh_xr78k")
+
+[node name="WallS" type="StaticBody3D" parent="Interrogation/Room" unique_id=207093824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.6)
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Interrogation/Room/WallS" unique_id=227113768]
+shape = SubResource("BoxShape3D_an6ew")
+
+[node name="Visual" type="MeshInstance3D" parent="Interrogation/Room/WallS" unique_id=33240532]
+material_override = SubResource("StandardMaterial3D_24n51")
+mesh = SubResource("BoxMesh_rrl6b")
+
+[node name="WallE" type="StaticBody3D" parent="Interrogation/Room" unique_id=1296858343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.5, 0)
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Interrogation/Room/WallE" unique_id=582551877]
+shape = SubResource("BoxShape3D_wbqbu")
+
+[node name="Visual" type="MeshInstance3D" parent="Interrogation/Room/WallE" unique_id=426535451]
+material_override = SubResource("StandardMaterial3D_24n51")
+mesh = SubResource("BoxMesh_y0drm")
+
+[node name="WallW" type="StaticBody3D" parent="Interrogation/Room" unique_id=835059764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.5, 0)
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Interrogation/Room/WallW" unique_id=2120607422]
+shape = SubResource("BoxShape3D_ei8qo")
+
+[node name="Visual" type="MeshInstance3D" parent="Interrogation/Room/WallW" unique_id=1348511992]
+material_override = SubResource("StandardMaterial3D_24n51")
+mesh = SubResource("BoxMesh_othh1")
+
+[node name="WallN" type="StaticBody3D" parent="Interrogation/Room" unique_id=145618473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.6)
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Interrogation/Room/WallN" unique_id=1561156523]
+shape = SubResource("BoxShape3D_1oa5u")
+
+[node name="Visual" type="MeshInstance3D" parent="Interrogation/Room/WallN" unique_id=47942419]
+material_override = SubResource("StandardMaterial3D_24n51")
+mesh = SubResource("BoxMesh_4v37n")
+
+[node name="HandsAnchor" type="Marker3D" parent="Interrogation/Room" unique_id=953664064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.635, 1.015)
+
+[node name="Cuffs" parent="Interrogation/Room/HandsAnchor" unique_id=646262600 instance=ExtResource("cuffs")]
+transform = Transform3D(-0.23149268, 0.0040407167, -0.08887525, -0.08859929, -0.032973684, 0.22927472, -0.008081089, 0.24576496, 0.032222465, -0.002, 0.041, 0.032)
+rotation_order = 0
+
+[node name="Cord" type="MeshInstance3D" parent="Interrogation" unique_id=2008027444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.6, 0)
+material_override = SubResource("StandardMaterial3D_x6s5x")
+mesh = SubResource("BoxMesh_3xl3r")
+
+[node name="BulbMesh" type="MeshInstance3D" parent="Interrogation" unique_id=749863781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.25, 0)
+material_override = SubResource("StandardMaterial3D_70u46")
+mesh = SubResource("BoxMesh_cb8tj")
+
+[node name="Bulb" type="OmniLight3D" parent="Interrogation" unique_id=1540576822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.15, 0)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.08
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Cam" type="Camera3D" parent="Interrogation" unique_id=312051093]
+transform = Transform3D(1, 0, 0, 0, 0.99026805, 0.1391731, 0, -0.1391731, 0.99026805, 0, 1.2, 1.31)
+fov = 62.0
+near = 0.03
+
+[node name="GenPath" type="Node3D" parent="Interrogation" unique_id=1729430675]
+
+[node name="P0" type="Marker3D" parent="Interrogation/GenPath" unique_id=1863403140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, -0.12)
+
+[node name="P1" type="Marker3D" parent="Interrogation/GenPath" unique_id=1020782703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, -0.06)
+
+[node name="P2" type="Marker3D" parent="Interrogation/GenPath" unique_id=793879760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -0.18)
+
+[node name="P3" type="Marker3D" parent="Interrogation/GenPath" unique_id=270011543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0, -0.06)
+
+[node name="Front" type="Marker3D" parent="Interrogation" unique_id=1705812937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
+
+[node name="Aim" type="Marker3D" parent="Interrogation" unique_id=556170749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -0.35)
+
+[node name="General" parent="Interrogation" unique_id=1461304587 instance=ExtResource("boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.35)
+
+[node name="Officer" parent="Interrogation" unique_id=624110486 instance=ExtResource("officer")]
+transform = Transform3D(0.89879405, 0, -0.43837115, 0, 1, 0, 0.43837115, 0, 0.89879405, 1.56, 0, -1.26)
+
+[node name="Vera" parent="Interrogation" unique_id=110225281 instance=ExtResource("rig")]
+transform = Transform3D(-1.46, 0, -1.2763725e-07, 0, 1.46, 0, 1.2763725e-07, 0, -1.46, 0, 0, 1.42)
+script = ExtResource("seated")
+costume = SubResource("costume")
+
+[node name="RimLight" type="OmniLight3D" parent="Interrogation" unique_id=756432508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.95, -1.15)
+light_color = Color(0.46, 0.68, 1, 1)
+light_energy = 0.75
+omni_range = 4.0
+
+[node name="LeftHand" type="BoneAttachment3D" parent="Interrogation" unique_id=349079406]
+transform = Transform3D(1.1610714, -0.8531683, -0.5980097, -0.9207076, -1.2592915, 0.008996826, -0.48765695, 0.34624746, -1.4407988, 0.049577083, 0.9590698, -0.505842)
+bone_name = "mixamorig_LeftHand"
+bone_idx = 10
+use_external_skeleton = true
+external_skeleton = NodePath("../General/Model/Skeleton3D")
+
+[node name="Prop" parent="Interrogation/LeftHand" unique_id=1874762550 instance=ExtResource("prop")]
+transform = Transform3D(-0.036, 0.125, 0.092, -0.149, 0, -0.059, -0.046, -0.098, 0.116, -0.025, 0.096, 0.009)
+visible = false
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=639725780]
+script = ExtResource("dialog")
+
+[node name="Post" type="CanvasLayer" parent="." unique_id=1691024124]
+script = ExtResource("27_nolcr")
+
+[node name="Sfx" type="Node" parent="." unique_id=1360752491]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1602249744]
+environment = SubResource("night")
+
+[node name="chair" parent="." unique_id=943464991 instance=ExtResource("15_pihkc")]
+transform = Transform3D(-1.16, 0, 0, 0, 1, 0, 0, 0, -1.1, 0, 0, 1.43)
