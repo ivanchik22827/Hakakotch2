@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Menu/pause menu/pause_menu.gd" id="1"]
+[ext_resource type="Shader" path="res://Menu/pause menu/stop_frame.gdshader" id="2"]
+[ext_resource type="Script" path="res://Menu/pause menu/embroidery.gd" id="3"]
+[ext_resource type="Shader" path="res://Menu/pause menu/title.gdshader" id="4"]
+[ext_resource type="Texture2D" path="res://chapters/intro/belarusian_glyphs.png" id="atlas"]
+[ext_resource type="FontFile" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="jura"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/677861__el_boss__ui-button-click.wav" id="click"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="tick"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/503850__geoffaturax__glitch_0048.wav" id="glitch"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="hum"]
+
+[sub_resource type="ShaderMaterial" id="Still"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/atlas = ExtResource("atlas")
+
+[sub_resource type="ShaderMaterial" id="Title"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/atlas = ExtResource("atlas")
+
+[sub_resource type="FontVariation" id="Heavy"]
+base_font = ExtResource("jura")
+variation_opentype = {&"wght": 700}
+variation_embolden = 0.47
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+content_margin_left = 48.0
+
+[sub_resource type="Theme" id="Options"]
+default_font = SubResource("Heavy")
+default_font_size = 21
+Button/colors/font_color = Color(0.86, 0.83, 0.73, 1)
+Button/colors/font_focus_color = Color(1, 0.96, 0.86, 1)
+Button/colors/font_hover_color = Color(1, 0.96, 0.86, 1)
+Button/colors/font_pressed_color = Color(1, 0.65, 0.54, 1)
+Button/styles/focus = SubResource("Empty")
+Button/styles/hover = SubResource("Empty")
+Button/styles/normal = SubResource("Empty")
+Button/styles/pressed = SubResource("Empty")
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1")
+
+[node name="Still" type="TextureRect" parent="."]
+visible = false
+material = SubResource("Still")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+
+[node name="Loom" type="Control" parent="Still"]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+theme = SubResource("Options")
+script = ExtResource("3")
+
+[node name="Title" type="ColorRect" parent="Still/Loom"]
+material = SubResource("Title")
+layout_mode = 0
+offset_left = 93.0
+offset_top = 150.0
+offset_right = 481.0
+offset_bottom = 268.0
+mouse_filter = 2
+
+[node name="Actions" type="VBoxContainer" parent="Still/Loom"]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 302.0
+offset_right = 468.0
+offset_bottom = 470.0
+theme_override_constants/separation = 9
+
+[node name="Resume" type="Button" parent="Still/Loom/Actions"]
+custom_minimum_size = Vector2(358, 50)
+layout_mode = 2
+text = "ПРОДОЛЖИТЬ"
+alignment = 0
+
+[node name="Settings" type="Button" parent="Still/Loom/Actions"]
+custom_minimum_size = Vector2(358, 50)
+layout_mode = 2
+text = "НАСТРОЙКИ"
+alignment = 0
+
+[node name="MainMenu" type="Button" parent="Still/Loom/Actions"]
+custom_minimum_size = Vector2(358, 50)
+layout_mode = 2
+text = "ВЫХОД В ГЛАВНОЕ МЕНЮ"
+alignment = 0
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("tick")
+volume_db = -16.0
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+volume_db = -8.0
+
+[node name="Cut" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("glitch")
+volume_db = -12.0
+
+[node name="Hum" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("hum")
+volume_db = -29.0
