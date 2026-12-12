@@ -52,7 +52,7 @@ const QTE_SEQUENCES := [
 	],
 ]
 const QTE_KEY_POOL := [KEY_Q, KEY_E, KEY_R, KEY_F, KEY_SPACE]
-const QTE_HINTS := ["договорить", "удержать слово", "разорвать нить"]
+const QTE_HINTS := ["договорить", "удержать слово", ""]
 const ARRIVE_DIST := 12.0
 ## Если Евфросиния ближе — сход у храма собирается под короткое затемнение.
 const GATHER_HIDE_DIST := 30.0
