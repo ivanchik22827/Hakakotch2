@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/electrical_panel.scn" id="1_mevoe"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5fg03"]
+size = Vector3(1.18, 2.1, 0.64)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_web16"]
+size = Vector3(0.06, 1.62, 0.54)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1q878"]
+size = Vector3(0.06, 1.62, 0.54)
+
+[node name="ElectricalPanel" type="Node3D" unique_id=1483309574]
+
+[node name="Blockout" parent="." unique_id=1067308159 instance=ExtResource("1_mevoe")]
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=433302798]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=796785389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_5fg03")
+
+[node name="Shape2" type="CollisionShape3D" parent="Collision" unique_id=1833510896]
+transform = Transform3D(0.76604444, 0, -0.64278764, 0, 1, 0, 0.64278764, 0, 0.76604444, -0.73, 1, 0.5)
+shape = SubResource("BoxShape3D_web16")
+
+[node name="Shape3" type="CollisionShape3D" parent="Collision" unique_id=1081467614]
+transform = Transform3D(0.76604444, 0, 0.64278764, 0, 1, 0, -0.64278764, 0, 0.76604444, 0.73, 1, 0.5)
+shape = SubResource("BoxShape3D_1q878")

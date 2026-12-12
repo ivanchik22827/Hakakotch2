@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/separator.scn" id="1_p6drr"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j6os7"]
+size = Vector3(5.6, 2.95, 1.05)
+
+[node name="Separator" type="Node3D" unique_id=2056994494]
+
+[node name="Blockout" parent="." unique_id=940644077 instance=ExtResource("1_p6drr")]
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=400739422]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=1135930489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.475, 0)
+shape = SubResource("BoxShape3D_j6os7")
