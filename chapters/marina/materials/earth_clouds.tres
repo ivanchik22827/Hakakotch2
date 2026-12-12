@@ -1,9 +1,9 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://i7qvqtnhpvcx"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/earth_clouds.gdshader" id="1_0um3j"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/clouds_albedo.png" id="2_vlg6m"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="3_i2y7j"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/clouds_normal.png" id="4_ekuls"]
+[ext_resource type="Shader" uid="uid://b5oemgirdmph8" path="res://chapters/marina/materials/earth_clouds.gdshader" id="1_0um3j"]
+[ext_resource type="Texture2D" uid="uid://bo4tn532otlhi" path="res://chapters/marina/textures/clouds_albedo.png" id="2_vlg6m"]
+[ext_resource type="Texture2D" uid="uid://6cotgwktxq5i" path="res://chapters/marina/textures/wear_mask.png" id="3_i2y7j"]
+[ext_resource type="Texture2D" uid="uid://0wfuyyerwtoc" path="res://chapters/marina/textures/clouds_normal.png" id="4_ekuls"]
 
 [resource]
 render_priority = 0
@@ -11,5 +11,5 @@ shader = ExtResource("1_0um3j")
 shader_parameter/cloud_map = ExtResource("2_vlg6m")
 shader_parameter/normal_map = ExtResource("4_ekuls")
 shader_parameter/detail_map = ExtResource("3_i2y7j")
-shader_parameter/cloud_drift = null
-shader_parameter/density = null
+shader_parameter/cloud_drift = 0.00025
+shader_parameter/density = 1.25

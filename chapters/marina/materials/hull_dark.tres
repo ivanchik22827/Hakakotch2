@@ -1,16 +1,16 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dny3jhipuxb77"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/station_surface.gdshader" id="1_cnnpg"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/paint_albedo.png" id="2_n286h"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/paint_normal.png" id="3_bffe8"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/paint_orm.png" id="4_xpe4e"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="5_t8gwr"]
+[ext_resource type="Shader" uid="uid://cufb67tupp43d" path="res://chapters/marina/materials/station_surface.gdshader" id="1_cnnpg"]
+[ext_resource type="Texture2D" uid="uid://l3l0omn5u8ow" path="res://chapters/marina/textures/paint_albedo.png" id="2_n286h"]
+[ext_resource type="Texture2D" uid="uid://cee65ykaykc4c" path="res://chapters/marina/textures/paint_normal.png" id="3_bffe8"]
+[ext_resource type="Texture2D" uid="uid://c13t4yv2r5dlw" path="res://chapters/marina/textures/paint_orm.png" id="4_xpe4e"]
+[ext_resource type="Texture2D" uid="uid://6cotgwktxq5i" path="res://chapters/marina/textures/wear_mask.png" id="5_t8gwr"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_cnnpg")
 shader_parameter/tile = 1.0
-shader_parameter/edge_radius = null
+shader_parameter/edge_radius = 0.008
 shader_parameter/tint = Color(0.12332054, 0.15033883, 0.18276073, 1)
 shader_parameter/albedo_map = ExtResource("2_n286h")
 shader_parameter/normal_map = ExtResource("3_bffe8")
@@ -18,9 +18,9 @@ shader_parameter/orm_map = ExtResource("4_xpe4e")
 shader_parameter/wear_map = ExtResource("5_t8gwr")
 shader_parameter/roughness_scale = 1.09
 shader_parameter/metallic_scale = 0.0
-shader_parameter/relief = null
-shader_parameter/wear_color = null
+shader_parameter/relief = 1.0
+shader_parameter/wear_color = Color(0.62, 0.65, 0.69, 1)
 shader_parameter/wear_amount = 0.35
-shader_parameter/wear_width = null
+shader_parameter/wear_width = 0.012
 shader_parameter/edge_light = 0.5
-shader_parameter/grime = null
+shader_parameter/grime = 0.35

@@ -1,17 +1,17 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dci47lb3cqbou"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/station_glass.gdshader" id="1_me0ep"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="2_kriws"]
+[ext_resource type="Shader" uid="uid://whhyufd1l1g2" path="res://chapters/marina/materials/station_glass.gdshader" id="1_me0ep"]
+[ext_resource type="Texture2D" uid="uid://6cotgwktxq5i" path="res://chapters/marina/textures/wear_mask.png" id="2_kriws"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_me0ep")
-shader_parameter/tile = null
-shader_parameter/edge_radius = null
+shader_parameter/tile = 1.0
+shader_parameter/edge_radius = 0.008
 shader_parameter/tint = Color(0.75, 0.95, 1, 0.12)
 shader_parameter/rim_color = Color(0.8, 0.97, 1, 0.6)
 shader_parameter/wear_map = ExtResource("2_kriws")
 shader_parameter/scratches = 0.4
 shader_parameter/dust = 0.2
-shader_parameter/roughness = null
-shader_parameter/shine = null
+shader_parameter/roughness = 0.06
+shader_parameter/shine = 0.6

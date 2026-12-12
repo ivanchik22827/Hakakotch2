@@ -1,15 +1,15 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ueafu3joo3x8"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/station_light.gdshader" id="1_qypeo"]
-[ext_resource type="Texture2D" path="res://chapters/marina/textures/guide_emission.png" id="2_l1c4q"]
+[ext_resource type="Shader" uid="uid://bb1apbqxb8vke" path="res://chapters/marina/materials/station_light.gdshader" id="1_qypeo"]
+[ext_resource type="Texture2D" uid="uid://bnhxuc0il6u34" path="res://chapters/marina/textures/guide_emission.png" id="2_l1c4q"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_qypeo")
 shader_parameter/tile = 0.4
-shader_parameter/edge_radius = null
+shader_parameter/edge_radius = 0.008
 shader_parameter/tint = Color(0.35, 0.85, 1, 1)
 shader_parameter/emission_map = ExtResource("2_l1c4q")
 shader_parameter/energy = 1.6
-shader_parameter/flow = null
+shader_parameter/flow = 0.0
 shader_parameter/only_top = true
