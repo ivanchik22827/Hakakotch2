@@ -7,6 +7,7 @@ extends SceneTree
 ## Перезаписывает ТОЛЬКО названные сцены. После того как модуль начали править
 ## руками в редакторе, его больше не пересобирайте: правки пропадут.
 ## Материалы создаются один раз, уже существующие не перезаписываются.
+## Главные предметы — готовые сцены из props/ (их блокинг собирает build_props.gd).
 ##
 ## План: центр станции — Hub. Стороны света: рубка на севере (−Z), биология на
 ## востоке, техмодуль на юго-юго-востоке (ниже), микробиология на западе (выше).
@@ -217,27 +218,12 @@ func _handrail(parent: Node, a: Vector3, b: Vector3, out: Vector3) -> void:
 	k.pipe(parent, "Rail", [a, a + out, b + out, b], 0.018, "handrail")
 
 
-## Стойка с аппаратурой. Начало — середина основания, лицо в +Z.
-func _rack(nm: String, xf: Transform3D, w: float, h: float, depth: float, accent: String) -> void:
-	var g := k.group(nm, xf)
-	var face := depth * 0.5
-	k.box(g, "Body", Vector3(w, h, depth), Vector3(0, h * 0.5, 0), "hull_mid")
-	var y := 0.1
-	while y < h - 0.25:
-		var cell := minf([0.32, 0.45, 0.6][k.rng.randi() % 3], h - 0.08 - y)
-		k.box(g, "Unit", Vector3(w - 0.08, cell - 0.04, 0.05), Vector3(0, y + cell * 0.5, face), "white" if k.rng.randf() < 0.55 else "hull_light")
-		match k.rng.randi() % 4:
-			0:
-				k.screen(g, "Display", Vector2(w * 0.38, cell * 0.55), Vector3(-w * 0.18, y + cell * 0.5, face + 0.05), Vector3.ZERO, "glow_" + accent)
-			1:
-				for i in 4:
-					k.box(g, "Vent", Vector3(w * 0.55, 0.018, 0.02), Vector3(0, y + cell * (0.28 + 0.15 * i), face + 0.03), "rubber")
-			2:
-				_handrail(g, Vector3(-w * 0.3, y + cell * 0.5, face + 0.02), Vector3(w * 0.3, y + cell * 0.5, face + 0.02), Vector3(0, 0, 0.06))
-			3:
-				k.box(g, "Tag", Vector3(w * 0.2, 0.07, 0.02), Vector3(-w * 0.28, y + cell * 0.7, face + 0.03), "accent_" + accent)
-		y += cell
-	k.block(g, Vector3(w, h, depth + 0.08), Vector3(0, h * 0.5, 0.02))
+## Предмет из props/: отдельная сцена со своей коллизией. Начало — середина
+## основания, лицо в +Z. Формы предметов собирает build_props.gd.
+func _prop(nm: String, xf: Transform3D, file: String) -> void:
+	var node: Node3D = (load(DIR + "props/%s.tscn" % file) as PackedScene).instantiate()
+	node.transform = k.frame * xf
+	k.add(k.root.get_node("Equipment"), node, nm)
 
 
 func _bench(nm: String, xf: Transform3D, w: float, depth: float, accent: String) -> Node3D:
@@ -252,34 +238,9 @@ func _bench(nm: String, xf: Transform3D, w: float, depth: float, accent: String)
 	return g
 
 
-func _chair(xf: Transform3D, accent: String) -> void:
-	var g := k.group("Chair", xf)
-	k.cyl(g, "Foot", 0.26, 0.05, Vector3(0, 0.025, 0), "metal")
-	k.cyl(g, "Post", 0.05, 0.42, Vector3(0, 0.24, 0), "metal")
-	k.box(g, "Seat", Vector3(0.5, 0.1, 0.5), Vector3(0, 0.48, 0), "fabric")
-	k.box(g, "Back", Vector3(0.48, 0.66, 0.1), Vector3(0, 0.86, 0.25), "fabric", Vector3(8, 0, 0))
-	k.box(g, "Stripe", Vector3(0.12, 0.66, 0.11), Vector3(0, 0.86, 0.255), "accent_" + accent, Vector3(8, 0, 0))
-	k.block(g, Vector3(0.55, 1.1, 0.6), Vector3(0, 0.55, 0.05), true)
-
-
-## Главный терминал модуля. Начало — середина основания, экран смотрит в +Z.
-## Вместе с ним ставятся точка взаимодействия и маркер головоломки.
-func _terminal(nm: String, xf: Transform3D, id: String, puzzle_marker: String, accent: String, backup := false) -> void:
-	var g := k.group(nm, xf)
-	k.box(g, "Plinth", Vector3(1.15, 0.1, 0.7), Vector3(0, 0.05, 0), "hull_dark")
-	k.box(g, "Column", Vector3(0.8, 0.8, 0.4), Vector3(0, 0.5, -0.06), "hull_mid")
-	k.box(g, "ColumnAccent", Vector3(0.12, 0.8, 0.42), Vector3(0, 0.5, -0.05), "accent_" + accent)
-	k.box(g, "Desk", Vector3(1.25, 0.07, 0.55), Vector3(0, 0.96, 0.12), "hull_light", Vector3(14, 0, 0))
-	k.box(g, "Keys", Vector3(0.75, 0.02, 0.26), Vector3(0, 1.0, 0.16), "rubber", Vector3(14, 0, 0))
-	for i in 3:
-		k.cyl(g, "Knob", 0.035, 0.05, Vector3(0.46, 1.06 - 0.03 * i, 0.04 + 0.11 * i), "glow_" + accent, Vector3(14, 0, 0), -1.0, 12)
-	k.box(g, "Neck", Vector3(0.3, 0.5, 0.08), Vector3(0, 1.2, -0.2), "metal")
-	k.screen(g, "Screen", Vector2(1.2, 0.72), Vector3(0, 1.56, -0.1), Vector3(-8, 0, 0), "glow_" + accent, backup)
-	for side in [-1.0, 1.0]:
-		var light := k.bar(g, "SideLight", Vector3(0.68 * side, 1.2, -0.06), Vector3(0.68 * side, 1.92, -0.16), 0.05, 0.05, "glow_" + accent)
-		if not backup:
-			k.powered(light)
-	k.block(g, Vector3(1.3, 1.95, 0.6), Vector3(0, 0.975, -0.04))
+## Терминал с заданием: предмет, точка взаимодействия и маркер головоломки.
+func _terminal(nm: String, xf: Transform3D, id: String, puzzle_marker: String, accent: String, file: String) -> void:
+	_prop(nm, xf, file)
 	var stand := Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.95))
 	k.interact(id, xf * stand, 1.4, 1.75, "glow_" + accent, Vector3(0, 2.3, -0.95))
 	k.marker(puzzle_marker, (xf * stand).origin, xf * Vector3(0, 0, -0.1))
@@ -401,16 +362,13 @@ func _hub() -> void:
 		crown_plan.append(Vector2(dir.x, -dir.z))
 	k.plate("DomeCap", crown_plan, func(_x: float, _d: float) -> float: return TOP + 0.85, false, "hull_mid", Vector2i(2, 2))
 
-	_hub_table()
-	for rack: Array in [[1, "RackA"], [2, "RackB"], [7, "RackC"], [9, "RackD"]]:
+	# Стол с макетом станции: ориентир в центре и план вместо мини-карты.
+	_prop("StationMap", Transform3D.IDENTITY, "station_map")
+	for rack: Array in [[1, "RackA", "cargo_rack"], [2, "RackB", "instrument_rack"], [7, "RackC", "cargo_rack"], [9, "RackD", "instrument_rack"]]:
 		k.frame = _facet(rack[0])
-		_rack(rack[1], k.at(0, -0.3), 1.5, 2.3, 0.5, "bridge")
+		_prop(rack[1], k.at(0, -0.3), rack[2])
 	k.frame = _facet(4)
-	var locker := k.group("Lockers", k.at(0, -0.28))
-	for i in 3:
-		k.box(locker, "Door", Vector3(0.58, 1.9, 0.46), Vector3(-0.62 + 0.62 * i, 1.05, 0), "hull_warm")
-		_handrail(locker, Vector3(-0.44 + 0.62 * i, 0.9, 0.23), Vector3(-0.44 + 0.62 * i, 1.3, 0.23), Vector3(0, 0, 0.06))
-	k.block(locker, Vector3(1.9, 2.05, 0.5), Vector3(0, 1.02, 0))
+	_prop("Lockers", k.at(0, -0.28), "crew_lockers")
 	k.frame = Transform3D.IDENTITY
 
 	k.lamp("Normal", "Main", Vector3(0, 4.2, 0), NEUTRAL, 3.0, 9.5, true)
@@ -424,25 +382,6 @@ func _hub() -> void:
 	k.marker("Cam_PowerFailure", Vector3(-2.9, 2.6, -2.2), Vector3(1.8, 1.0, 3.4))
 	k.marker("POI_Observation", _facet(10) * Vector3(0, 0, 1.2), _facet(10) * Vector3(0, 1.0, -2.0))
 	k.save("modules/hub.tscn")
-
-
-## Стол с макетом станции: ориентир в центре и план вместо мини-карты.
-func _hub_table() -> void:
-	var g := k.group("StationMap", Transform3D.IDENTITY)
-	k.cyl(g, "Foot", 0.62, 0.1, Vector3(0, 0.05, 0), "hull_dark")
-	k.cyl(g, "Column", 0.4, 0.75, Vector3(0, 0.45, 0), "hull_mid", Vector3.ZERO, 0.55)
-	k.cyl(g, "Top", 0.95, 0.1, Vector3(0, 0.86, 0), "hull_light")
-	k.powered(k.ring(g, "Rim", 0.95, 0.04, Vector3(0, 0.9, 0), "glow_bridge"))
-	var map := k.add(g, Node3D.new(), "Map") as Node3D
-	map.position = Vector3(0, 1.06, 0)
-	k.powered(map)
-	k.cyl(map, "Hub", 0.12, 0.1, Vector3.ZERO, "light_panel", Vector3.ZERO, 0.07, 12)
-	for link: String in LINKS:
-		var dir := _facet(LINKS[link][0]).basis * Vector3.FORWARD
-		var room := dir * 0.5 + Vector3(0, LINKS[link][2] * 0.06, 0)
-		k.bar(map, "Passage", dir * 0.1, room, 0.035, 0.035, "light_panel")
-		k.ball(map, "Room_" + link, 0.12, room, "glow_" + link, 0.8, 12)
-	k.block_round(g, 0.98, 1.0, Vector3(0, 0.5, 0), true)
 
 
 ## Ниша-«личный уголок»: иллюминатор, сиденье, бортовой стол.
@@ -504,23 +443,14 @@ func _command_bridge() -> void:
 
 	_comms_terminal()
 	for side in [-1.0, 1.0]:
-		var desk := k.group("PilotDesk", k.at(3.55 * side, 7.15, 0.0, -35.0 * side))
-		k.box(desk, "Body", Vector3(2.0, 0.75, 0.5), Vector3(0, 0.38, -0.05), "hull_mid")
-		k.box(desk, "Top", Vector3(2.1, 0.07, 0.7), Vector3(0, 0.8, 0.05), "hull_light", Vector3(10, 0, 0))
-		for i in 3:
-			k.screen(desk, "Panel", Vector2(0.5, 0.3), Vector3(-0.64 + 0.64 * i, 0.98, -0.2), Vector3(-40, 0, 0), "glow_bridge")
-		k.block(desk, Vector3(2.1, 1.0, 0.7), Vector3(0, 0.5, 0.0), true)
-		_chair(k.at(2.85 * side, 6.0, 0.0, -35.0 * side), "bridge")
+		_prop("PilotDesk", k.at(3.55 * side, 7.15, 0.0, -35.0 * side), "pilot_console")
 	# Вспомогательные мониторы и стойки вдоль стен.
 	for i in 2:
-		_rack("RackRight%d" % i, k.at(4.85, 4.05 + 1.3 * i, 0, -90), 1.22, 2.6, 0.55, "bridge")
-	_rack("RackLeft", k.at(-4.85, 5.35, 0, 90), 1.22, 2.6, 0.55, "bridge")
-	var diag := rad_to_deg(atan2(3.4, 3.2))
-	var right := _bench("SideDesk", k.at(3.3, 2.05, 0, -diag), 2.6, 0.6, "bridge")
-	for i in 3:
-		k.screen(right, "Monitor", Vector2(0.72, 0.46), Vector3(-0.85 + 0.85 * i, 1.55 + 0.06 * (i % 2), -0.22), Vector3(-6, 0, 0), "glow_bridge")
-	k.box(right, "Keyboard", Vector3(0.6, 0.03, 0.2), Vector3(0.1, 0.97, 0.1), "rubber")
-	_suit(k.at(-3.35, 1.95, 0, diag))
+		_prop("RackRight%d" % i, k.at(4.85, 4.05 + 1.3 * i, 0, -90), "instrument_rack")
+	_prop("RackLeft", k.at(-4.85, 5.35, 0, 90), "instrument_rack")
+	var diag := 180.0 - rad_to_deg(atan2(3.4, 3.2))   # спиной к косым стенам у входа
+	_prop("SideDesk", k.at(3.3, 2.05, 0, -diag), "monitor_desk")
+	_prop("SpaceSuit", k.at(-3.35, 1.95, 0, diag), "spacesuit_booth")
 
 	for x in [-1.5, 1.5]:
 		k.strip("Normal", Vector3(x * 0.8, ceiling.call(0, 1.0) - 0.08, -1.0), Vector3(x, ceiling.call(0, 4.6) - 0.08, -4.6), 0.14)
@@ -544,46 +474,12 @@ func _command_bridge() -> void:
 
 ## Терминал связи: полукруглый пульт, над ним кольцо многослойного сигнала.
 func _comms_terminal() -> void:
-	var g := k.group("CommsTerminal", k.at(0, 6.75))
-	k.cyl(g, "Dais", 1.75, 0.04, Vector3(0, 0.02, 0.5), "hull_dark")
-	k.ring(g, "DaisRing", 1.72, 0.025, Vector3(0, 0.04, 0.5), "glow_bridge")
-	for i in 3:
-		var a := (i - 1) * 38.0
-		var turn := Basis(Vector3.UP, deg_to_rad(-a))
-		var part := k.add(g, Node3D.new(), "Segment%d" % i) as Node3D
-		part.transform = Transform3D(turn, Vector3(sin(deg_to_rad(a)) * 1.15, 0, 1.0 - cos(deg_to_rad(a)) * 1.15))
-		k.box(part, "Body", Vector3(0.86, 0.85, 0.42), Vector3(0, 0.43, -0.05), "hull_mid")
-		k.box(part, "Kick", Vector3(0.88, 0.12, 0.44), Vector3(0, 0.06, -0.05), "accent_bridge")
-		k.box(part, "Top", Vector3(0.94, 0.07, 0.6), Vector3(0, 0.92, 0.0), "hull_light", Vector3(16, 0, 0))
-		k.screen(part, "Panel", Vector2(0.72, 0.32), Vector3(0, 0.99, -0.02), Vector3(-74, 0, 0), "glow_bridge", true)
-		k.block(g, Vector3(0.7, 1.0, 0.5), part.position, true)
-	var dish := k.add(g, Node3D.new(), "SignalRing") as Node3D
-	dish.position = Vector3(0, 1.98, -0.55)
-	k.box(g, "Mast", Vector3(0.16, 1.2, 0.12), Vector3(0, 0.6, -0.55), "metal")
-	k.ring(dish, "Frame", 0.82, 0.05, Vector3.ZERO, "metal", Vector3(90, 0, 0))
-	k.ring(dish, "LayerA", 0.7, 0.022, Vector3.ZERO, "glow_bridge", Vector3(90, 0, 0))
-	k.ring(dish, "LayerB", 0.52, 0.02, Vector3(0, 0, 0.03), "glow_bridge", Vector3(66, 24, 0))
-	k.ring(dish, "LayerC", 0.34, 0.018, Vector3(0, 0, 0.05), "glow_bridge", Vector3(112, -30, 0))
-	k.ball(dish, "Core", 0.1, Vector3.ZERO, "light_panel")
+	var dais := k.group("CommsDais", k.at(0, 6.75), "Geometry")
+	k.cyl(dais, "Dais", 1.75, 0.04, Vector3(0, 0.02, 0.5), "hull_dark")
+	k.ring(dais, "DaisRing", 1.72, 0.025, Vector3(0, 0.04, 0.5), "glow_bridge")
+	_prop("CommsTerminal", k.at(0, 6.75), "comms_terminal")
 	k.interact("comms", k.at(0, 5.75), 1.5, 1.55, "glow_bridge", Vector3(0, 3.05, -1.55))
 	k.marker("PuzzleSignal", Vector3(0, 0, -5.75), Vector3(0, 1.4, -7.3))
-
-
-## Скафандр в шкафу — дополнительная точка интереса.
-func _suit(xf: Transform3D) -> void:
-	var g := k.group("SpaceSuit", xf)
-	k.box(g, "Alcove", Vector3(1.3, 2.4, 0.1), Vector3(0, 1.2, -0.3), "hull_dark")
-	for side in [-1.0, 1.0]:
-		k.box(g, "Side", Vector3(0.1, 2.4, 0.65), Vector3(0.65 * side, 1.2, 0), "hull_mid")
-		k.ball(g, "Boot", 0.14, Vector3(0.16 * side, 0.2, 0.05), "white", 1.1)
-		k.cyl(g, "Leg", 0.14, 0.7, Vector3(0.16 * side, 0.6, 0), "white")
-		k.cyl(g, "Arm", 0.11, 0.72, Vector3(0.42 * side, 1.25, 0.02), "white", Vector3(0, 0, 10 * side))
-		k.ball(g, "Glove", 0.11, Vector3(0.48 * side, 0.86, 0.03), "accent_bridge")
-	k.ball(g, "Torso", 0.34, Vector3(0, 1.25, 0), "white", 1.15)
-	k.ball(g, "Helmet", 0.24, Vector3(0, 1.82, 0), "white")
-	k.ball(g, "Visor", 0.2, Vector3(0, 1.83, 0.08), "foil")
-	k.box(g, "Chest", Vector3(0.34, 0.22, 0.1), Vector3(0, 1.3, 0.32), "hull_mid")
-	k.block(g, Vector3(1.4, 2.4, 0.7), Vector3(0, 1.2, 0))
 
 
 # ============================================== биологическая лаборатория
@@ -600,42 +496,12 @@ func _bio_lab() -> void:
 	_sign(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 2.62, -0.14)), "ЦЕНТРАЛЬНЫЙ МОДУЛЬ", "bridge")
 	_guide(Vector3(0, 0, -0.35), Vector3(0.9, 0, -5.4), "bio")
 
-	var reactor := k.group("Bioreactor", k.at(-1.15, 5.2))
-	k.cyl(reactor, "Base", 1.1, 0.45, Vector3(0, 0.22, 0), "hull_mid")
-	k.powered(k.ring(reactor, "BaseRing", 1.1, 0.04, Vector3(0, 0.45, 0), "glow_bio"))
-	_tank(reactor, Vector3(0, 0.45, 0), 0.82, 2.35, "liquid_bio", 0.82)
-	for y in [1.0, 1.65, 2.3]:
-		k.ring(reactor, "Hoop", 0.86, 0.035, Vector3(0, y, 0), "metal")
-	for i in 9:
-		var a := i * 2.4
-		k.ball(reactor, "Culture", 0.07 + 0.05 * (i % 3), Vector3(cos(a) * 0.5, 0.8 + 0.19 * i, sin(a) * 0.5), "accent_bio")
-	k.cyl(reactor, "Cap", 0.9, 0.45, Vector3(0, 3.0, 0), "hull_mid", Vector3.ZERO, 0.45)
-	for i in 4:
-		var dir := Vector3(cos(i * PI / 2 + 0.6), 0, sin(i * PI / 2 + 0.6))
-		k.pipe(reactor, "Feed", [dir * 0.45 + Vector3(0, 3.1, 0), dir * 0.8 + Vector3(0, 3.45, 0), dir * 0.8 + Vector3(0, 3.95, 0)], 0.06, "metal")
-	k.block_round(reactor, 1.12, 3.2, Vector3(0, 1.6, 0))
+	_prop("Bioreactor", k.at(-1.15, 5.2), "bioreactor")
+	_terminal("BiologyTerminal", k.at(1.55, 7.0, 0, -16), "biology", "PuzzleBiology", "bio", "lab_terminal_bio")
 
-	_terminal("BiologyTerminal", k.at(1.55, 7.0, 0, -16), "biology", "PuzzleBiology", "bio")
-
-	var jars := k.group("SampleStorage", k.at(-3.42, 2.3, 0, 90))
-	k.box(jars, "Back", Vector3(2.8, 2.2, 0.06), Vector3(0, 1.1, -0.28), "hull_mid")
-	for row in 3:
-		k.box(jars, "Shelf", Vector3(2.8, 0.05, 0.5), Vector3(0, 0.42 + 0.62 * row, 0), "white")
-		for i in 6:
-			if (i + row * 2) % 5 == 4:
-				continue
-			_tank(jars, Vector3(-1.15 + 0.46 * i, 0.46 + 0.62 * row, 0), 0.14, 0.4, ["liquid_bio", "liquid_cyan", "liquid_bio"][(i + row) % 3], 0.5 + 0.1 * ((i * 3 + row) % 4))
-	k.block(jars, Vector3(2.8, 2.2, 0.6), Vector3(0, 1.1, 0))
-
+	_prop("SampleStorage", k.at(-3.42, 2.3, 0, 90), "sample_storage")
 	for i in 3:
-		var chamber := k.group("Incubator%d" % i, k.at(3.4, 1.5 + 1.25 * i, 0, -90))
-		k.box(chamber, "Body", Vector3(1.1, 1.9, 0.65), Vector3(0, 0.95, 0), "white")
-		k.cyl(chamber, "Door", 0.4, 0.06, Vector3(0, 1.25, 0.34), "metal", Vector3(90, 0, 0))
-		k.cyl(chamber, "Window", 0.32, 0.07, Vector3(0, 1.25, 0.35), "screen_off", Vector3(90, 0, 0))
-		k.powered(k.cyl(chamber, "Glow", 0.3, 0.08, Vector3(0, 1.25, 0.35), "liquid_bio", Vector3(90, 0, 0)))
-		k.box(chamber, "Drawer", Vector3(0.9, 0.35, 0.04), Vector3(0, 0.4, 0.33), "hull_light")
-		k.box(chamber, "Tag", Vector3(0.5, 0.08, 0.04), Vector3(0, 1.78, 0.33), "accent_bio")
-		k.block(chamber, Vector3(1.1, 1.9, 0.7), Vector3(0, 0.95, 0))
+		_prop("Incubator%d" % i, k.at(3.4, 1.5 + 1.25 * i, 0, -90), "incubator")
 
 	var bench := _bench("Workbench", k.at(3.4, 8.7, 0, -90), 2.6, 0.65, "bio")
 	k.cyl(bench, "MicroscopeBase", 0.13, 0.04, Vector3(-0.7, 0.97, 0), "rubber")
@@ -700,40 +566,17 @@ func _micro_lab() -> void:
 	_sign(Transform3D(Basis(Vector3.UP, PI).rotated(Vector3.RIGHT, 0.5), Vector3(0, 2.78, -0.42)), "ЦЕНТРАЛЬНЫЙ МОДУЛЬ", "bridge")
 	_guide(Vector3(0, 0, -0.35), Vector3(1.5, 0, -2.3), "micro")
 
-	# Сепаратор: четыре прозрачные камеры, каналы между ними и баки сверху.
-	var sep := k.group("Separator", k.at(0.4, 5.2))
-	k.box(sep, "Base", Vector3(5.6, 0.75, 1.0), Vector3(0, 0.38, 0), "hull_mid")
-	k.powered(k.box(sep, "BaseLine", Vector3(5.6, 0.05, 1.02), Vector3(0, 0.68, 0), "glow_micro"))
-	var liquids := ["liquid_micro", "liquid_cyan", "liquid_pink", "liquid_micro"]
-	for i in 4:
-		var x := -2.1 + 1.4 * i
-		_tank(sep, Vector3(x, 0.75, 0.05), 0.42, 1.55, liquids[i], 0.85 - 0.12 * i)
-		k.ring(sep, "Collar", 0.44, 0.03, Vector3(x, 1.55, 0.05), "metal")
-		k.cyl(sep, "Reservoir", 0.26, 0.5, Vector3(x, 2.65, -0.1), "metal", Vector3.ZERO, 0.18)
-		k.pipe(sep, "Drop", [Vector3(x, 2.45, -0.05), Vector3(x, 2.25, 0.0)], 0.07, "metal")
-		if i < 3:
-			for y in [1.05, 1.95]:
-				k.cyl(sep, "Channel", 0.07, 0.62, Vector3(x + 0.7, y, 0.05), "glass_tank", Vector3(0, 0, 90))
-				k.powered(k.cyl(sep, "Flow", 0.04, 0.62, Vector3(x + 0.7, y, 0.05), liquids[i + 1], Vector3(0, 0, 90)))
-			k.cyl(sep, "Valve", 0.12, 0.1, Vector3(x + 0.7, 1.5, 0.15), "accent_micro", Vector3(90, 0, 0))
-		k.screen(sep, "Readout", Vector2(0.5, 0.26), Vector3(x, 0.42, 0.54), Vector3(-6, 0, 0), "glow_micro")
-	k.pipe(sep, "Main", [Vector3(-2.7, 2.95, -0.1), Vector3(2.7, 2.95, -0.1)], 0.08, "metal")
-	k.block(sep, Vector3(5.6, 2.9, 1.05), Vector3(0, 1.45, 0))
-
-	_terminal("MicrobiologyTerminal", k.at(2.35, 3.75, 0, -34), "microbiology", "PuzzleMicrobiology", "micro")
+	_prop("Separator", k.at(0.4, 5.2), "separator")
+	_terminal("MicrobiologyTerminal", k.at(2.35, 3.75, 0, -34), "microbiology", "PuzzleMicrobiology", "micro", "lab_terminal_micro")
 
 	# Дальний конец: центрифуги и фильтрация. Ближний: холодильник проб.
 	var spin := _bench("CentrifugeBench", k.at(4.9, 0.95, 0, 180), 3.0, 0.65, "micro")
 	for i in 3:
 		k.cyl(spin, "Centrifuge", 0.3, 0.34, Vector3(-0.95 + 0.95 * i, 1.12, 0), "white", Vector3.ZERO, 0.26)
 		k.powered(k.ring(spin, "Lid", 0.2, 0.02, Vector3(-0.95 + 0.95 * i, 1.3, 0), "glow_micro"))
-	var filters := k.group("FilterTank", k.at(6.25, 4.35, 0, -60))
-	_tank(filters, Vector3(0, 0.1, 0), 0.45, 2.3, "liquid_cyan", 0.7)
-	for y in [0.8, 1.3, 1.8]:
-		k.cyl(filters, "Mesh", 0.43, 0.03, Vector3(0, y, 0), "metal")
-	k.block_round(filters, 0.5, 2.5, Vector3(0, 1.25, 0))
-	_rack("SampleFreezer", k.at(-3.5, 4.15, 0, 90), 1.5, 2.2, 0.6, "micro")
-	_rack("AnalyserRack", k.at(-2.4, 0.95, 0, 180), 1.4, 2.1, 0.55, "micro")
+	_prop("FilterTank", k.at(6.25, 4.35, 0, -60), "filter_tank")
+	_prop("SampleFreezer", k.at(-3.5, 4.15, 0, 90), "sample_freezer")
+	_prop("AnalyserRack", k.at(-2.4, 0.95, 0, 180), "instrument_rack")
 	var swab := k.group("SwabStation", k.at(-3.75, 2.6, 0, 90))
 	k.box(swab, "Board", Vector3(1.0, 0.7, 0.05), Vector3(0, 1.55, 0), "white")
 	for i in 5:
@@ -802,7 +645,7 @@ func _tech_module() -> void:
 		var dir := Vector3(cos(i * PI / 3 + 0.5), 0, sin(i * PI / 3 + 0.5))
 		k.pipe(core, "Cable", [dir * 0.5 + Vector3(0, 3.0, 0), dir * 1.1 + Vector3(0, 3.12, 0), dir * 2.5 + Vector3(0, 3.18, 0)], 0.05, "cable" if i % 2 else "accent_tech")
 	k.block_round(core, 0.85, 3.3, Vector3(0, 1.65, 0))
-	_terminal("ElectricityTerminal", k.at(0, 6.75), "electricity", "PuzzleElectricity", "tech", true)
+	_terminal("ElectricityTerminal", k.at(0, 6.75), "electricity", "PuzzleElectricity", "tech", "electrical_panel")
 
 	for side in [-1.0, 1.0]:
 		_cabinet("CabinetCore", k.at(2.95 * side, 7.7, 0, -90 * side), 1.9, 2.3, 0.42)

@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/sample_storage.scn" id="1_vktue"]
+[ext_resource type="PackedScene" path="res://chapters/marina/props/jar_culture.tscn" id="2_8jri6"]
+[ext_resource type="PackedScene" path="res://chapters/marina/props/flask_tall.tscn" id="3_2wum6"]
+[ext_resource type="PackedScene" path="res://chapters/marina/props/jar_sealed.tscn" id="4_hlsuv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_owh2v"]
+size = Vector3(2.8, 2.2, 0.6)
+
+[node name="SampleStorage" type="Node3D" unique_id=426048726]
+
+[node name="Blockout" parent="." unique_id=1363420888 instance=ExtResource("1_vktue")]
+
+[node name="Jars" type="Node3D" parent="." unique_id=1810836329]
+
+[node name="JarCulture" parent="Jars" unique_id=834741222 instance=ExtResource("2_8jri6")]
+transform = Transform3D(0.9702957, 0, -0.24192192, 0, 1, 0, 0.24192192, 0, 0.9702957, -1.15, 0.445, 0.02)
+
+[node name="FlaskTall" parent="Jars" unique_id=1293280704 instance=ExtResource("3_2wum6")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -0.69, 0.445, 0.02)
+
+[node name="JarSealed" parent="Jars" unique_id=1799596306 instance=ExtResource("4_hlsuv")]
+transform = Transform3D(0.9396926, 0, 0.34202015, 0, 1, 0, -0.34202015, 0, 0.9396926, -0.23, 0.445, 0.02)
+
+[node name="JarCulture2" parent="Jars" unique_id=1226880560 instance=ExtResource("2_8jri6")]
+transform = Transform3D(0.9945219, 0, -0.104528464, 0, 1, 0, 0.104528464, 0, 0.9945219, 0.23, 0.445, 0.02)
+
+[node name="FlaskTall2" parent="Jars" unique_id=1437117183 instance=ExtResource("3_2wum6")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, 1.15, 0.445, 0.02)
+
+[node name="JarSealed2" parent="Jars" unique_id=1351741290 instance=ExtResource("4_hlsuv")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -1.15, 1.065, 0.02)
+
+[node name="JarCulture3" parent="Jars" unique_id=1674220886 instance=ExtResource("2_8jri6")]
+transform = Transform3D(0.9396926, 0, 0.34202015, 0, 1, 0, -0.34202015, 0, 0.9396926, -0.69, 1.065, 0.02)
+
+[node name="FlaskTall3" parent="Jars" unique_id=1022003001 instance=ExtResource("3_2wum6")]
+transform = Transform3D(0.9702957, 0, -0.24192192, 0, 1, 0, 0.24192192, 0, 0.9702957, 0.23, 1.065, 0.02)
+
+[node name="JarSealed3" parent="Jars" unique_id=1913879872 instance=ExtResource("4_hlsuv")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, 0.69, 1.065, 0.02)
+
+[node name="JarCulture4" parent="Jars" unique_id=1639574434 instance=ExtResource("2_8jri6")]
+transform = Transform3D(0.9396926, 0, 0.34202015, 0, 1, 0, -0.34202015, 0, 0.9396926, 1.15, 1.065, 0.02)
+
+[node name="FlaskTall4" parent="Jars" unique_id=1787411205 instance=ExtResource("3_2wum6")]
+transform = Transform3D(0.9396926, 0, 0.34202015, 0, 1, 0, -0.34202015, 0, 0.9396926, -1.15, 1.685, 0.02)
+
+[node name="JarCulture5" parent="Jars" unique_id=709861065 instance=ExtResource("2_8jri6")]
+transform = Transform3D(0.9702957, 0, -0.24192192, 0, 1, 0, 0.24192192, 0, 0.9702957, -0.23, 1.685, 0.02)
+
+[node name="JarSealed4" parent="Jars" unique_id=41196412 instance=ExtResource("4_hlsuv")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, 0.23, 1.685, 0.02)
+
+[node name="FlaskTall5" parent="Jars" unique_id=712341263 instance=ExtResource("3_2wum6")]
+transform = Transform3D(0.9396926, 0, 0.34202015, 0, 1, 0, -0.34202015, 0, 0.9396926, 0.69, 1.685, 0.02)
+
+[node name="JarSealed5" parent="Jars" unique_id=270321160 instance=ExtResource("4_hlsuv")]
+transform = Transform3D(0.9945219, 0, -0.104528464, 0, 1, 0, 0.104528464, 0, 0.9945219, 1.15, 1.685, 0.02)
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1660878113]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=1068316652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_owh2v")

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/jar_sealed.scn" id="1_51ay8"]
+
+[node name="JarSealed" type="Node3D" unique_id=1799596306]
+
+[node name="Blockout" parent="." unique_id=268454106 instance=ExtResource("1_51ay8")]

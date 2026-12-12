@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/flask_tall.scn" id="1_kcr8o"]
+
+[node name="FlaskTall" type="Node3D" unique_id=1293280704]
+
+[node name="Blockout" parent="." unique_id=1912464065 instance=ExtResource("1_kcr8o")]

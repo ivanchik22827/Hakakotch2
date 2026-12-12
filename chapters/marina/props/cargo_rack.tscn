@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/cargo_rack.scn" id="1_ry4ls"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ytn46"]
+size = Vector3(1.25, 2.3, 0.64)
+
+[node name="CargoRack" type="Node3D" unique_id=934458253]
+
+[node name="Blockout" parent="." unique_id=1152202611 instance=ExtResource("1_ry4ls")]
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1781150599]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=567803036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.07)
+shape = SubResource("BoxShape3D_ytn46")
