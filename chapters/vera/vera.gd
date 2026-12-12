@@ -12,7 +12,6 @@ signal chapter_finished
 signal _tick
 
 const Lines := preload("res://chapters/vera/lines_ru.gd")
-const Audio := preload("res://chapters/vera/scripts/audio_bank.gd")
 const Enemy := preload("res://chapters/vera/scripts/enemy.gd")
 const Patrol := preload("res://chapters/vera/scripts/patrol.gd")
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
@@ -20,7 +19,6 @@ const AsciiBarrier := preload("res://chapters/vera/scripts/ascii_barrier.gd")
 const MeshCollision := preload("res://chapters/vera/scripts/mesh_collision.gd")
 const TwoSided := preload("res://chapters/vera/scripts/two_sided.gd")
 const WarFX := preload("res://chapters/vera/scripts/war_fx.gd")
-const Voice := preload("res://chapters/vera/scripts/voice.gd")
 ## Огонь в бочках — костёр из набора Emberset, взрыв бомб — VFX Forge.
 const BarrelFireFX := preload("res://vfx_baked/emberset/addons/emberset/effects/fire/campfire.tscn")
 const ForgeExplosion := preload("res://addons/vfx_forge/effects/explosion/effect.gd")
@@ -41,7 +39,6 @@ const ForgeExplosion := preload("res://addons/vfx_forge/effects/explosion/effect
 @export var shelling_interval := Vector2(35.0, 70.0)
 @export var shelling_enabled := true
 ## Пауза между сиренами воздушной тревоги за кварталами, сек.
-@export var siren_interval := Vector2(55.0, 95.0)
 
 const ORDER := ["start", "e1", "blockpost", "after_train", "escort", "e3", "contact", "bomb1",
 	"return", "patrol1", "lane", "bomb2", "crossing", "final", "car", "interro"]
@@ -116,9 +113,6 @@ var grenade_kills := 0
 
 var _esc_stage := ""
 
-var _engine_snd: AudioStreamPlayer3D
-var _amb: AudioStreamPlayer
-var _drone: AudioStreamPlayer3D
 var _r1_active := false
 
 
@@ -126,7 +120,20 @@ var _r1_active := false
 # Запуск
 # =====================================================================
 
+var _collision_ready := false
+
+
+func prepare_collision(clock: SceneTree = null) -> void:
+	await MeshCollision.apply($World, clock)
+	await MeshCollision.apply($Train, clock)
+	MeshCollision.add_lamp_posts($World)
+	if clock:
+		await MeshCollision.warm_shapes(self, clock)
+	_collision_ready = true
+
+
 func _ready() -> void:
+	_car_power(false)
 	_sfx_root = Node3D.new()
 	_sfx_root.name = "Sfx"
 	add_child(_sfx_root)
@@ -142,15 +149,17 @@ func _ready() -> void:
 	player.fired.connect(_on_player_fired)
 	interrogation.level = self
 	_collect_facades($World/Buildings)
+	_setup_decal_layers()
 	_set_active(state2, false)
 	_set_active(rubble2, false)
 	_set_active(bomb2_safety, false)
 	# Невидимые стены → ASCII-барьеры, как граница «НИТЬ» у Евфросинии.
 	# Барьер второй бомбёжки больше не используется (стена посреди проспекта).
 	AsciiBarrier.dress_all($World/Boundary.get_children())
-	MeshCollision.apply($World)
-	MeshCollision.apply(train)
-	MeshCollision.add_lamp_posts($World)
+	for face: MeshInstance3D in $World/Boundary.find_children("Face*", "MeshInstance3D", true, false):
+		_barrier_materials.append(face.material_override)
+	if not _collision_ready:
+		prepare_collision()
 	war_fx = WarFX.new()
 	war_fx.name = "WarFX"
 	war_fx.level = self
@@ -175,8 +184,6 @@ func _ready() -> void:
 		"contact": {"node": contact, "radius": 2.6, "hint": Lines.HINT_HANDOVER, "enabled": false},
 		"car": {"node": $Marks/CarDoor, "radius": 2.0, "hint": Lines.HINT_CAR, "enabled": false},
 	}
-	_engine_snd = play_loop_3d("engine", car, -6.0, 30.0)
-	_amb = play_loop_2d("wind_day", -16.0)
 	_apply_daylight(1.0)
 	hud.fade_to(1.0, 0.0)
 	hud.set_suspicion(0.0)
@@ -252,9 +259,16 @@ func _s_start() -> void:
 	_set_checkpoint("CP_Start", false)
 	player.control = false
 	hud.set_objective("")
+	hud.fade_to(0.0, 0.0)
 	if not skip_title:
-		await hud.title(Lines.TITLE, Lines.DISCLAIMER, 3.2)
-	await hud.fade_to(0.0, 1.2)
+		hud.set_hud_visible(false)
+		var veil := get_tree().root.get_node_or_null("VeraReveal")
+		if not veil:
+			veil = preload("res://chapters/transitions/vera_reveal.gd").new()
+			add_child(veil)
+		await veil.reveal()
+		hud.set_hud_visible(true)
+		hud.announce_location()
 	player.control = true
 	_mouse_wanted = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -267,6 +281,8 @@ func _s_start() -> void:
 
 func _s_e1() -> void:
 	section = "e1"
+	_dialog_epoch += 1
+	hud.clear_subtitle()
 	_set_checkpoint("CP_E1")
 	_spawn_encounter("E1")
 	await _wait_trigger("T_Blockpost")
@@ -328,6 +344,7 @@ func _s_escort() -> void:
 
 func _s_e3() -> void:
 	section = "e3"
+	_fade_sky(0.66, 14.0)
 	hud.set_objective(Lines.OBJ_TO_CONTACT)
 	hud.set_marker($Marks/Contact.global_position + Vector3(0, 1.8, 0))
 	await _wait_trigger("T_E3")
@@ -368,18 +385,15 @@ func _s_bomb1() -> void:
 	cutscene_cam.current = true
 	hud.camera = cutscene_cam
 	# Нарастающий гул.
-	var from := Vector3(340, 50, -80)
-	var to := Vector3(80, 50, 95)
-	_sound_siren()
-	_drone_start(from)
-	var tn := create_tween()
-	tn.tween_method(_apply_daylight, 1.0, 0.0, 9.0)
+	var from := Vector3(52, 50, -24)
+	var to := Vector3(337, 50, 44)
+	bomber.global_position = from
+	_fade_sky(0.0, 19.0)
 	await wait(1.5)
 	_say_lines(Lines.L_BOMB_1)
-	_fly_plane(from, to, 15.0)
-	await wait(6.0)
+	await _fly_plane(from, to, 15.0, 6.0, $Marks/Bomb1Target.global_position)
 	_light_blast = true
-	await _drop_bomb(bomber.global_position, $Marks/Bomb1Target.global_position, cutscene_cam)
+	await _drop_bomb(bomber.to_global(Vector3(0, -1.72, 0)), $Marks/Bomb1Target.global_position, cutscene_cam)
 	_light_blast = false
 	# Дом не падает на глазах: пыль на миг закрывает его целиком (и завал перед
 	# ним), и под ней дом сразу меняется на развалины.
@@ -388,7 +402,6 @@ func _s_bomb1() -> void:
 	_set_active($World/Buildings/Target1, false)
 	_set_city_state(2)
 	await wait(3.75)
-	_drone_fade(4.5)
 	await wait(2.5)
 	if contact.visible:
 		_set_active(contact, false)
@@ -442,18 +455,15 @@ func _s_bomb2() -> void:
 	player.invulnerable = true
 	var from := Vector3(30, 38, 24)
 	var to := Vector3(250, 38, -10)
-	_sound_siren()
-	_drone_start(from)
-	_fly_plane(from, to, 11.0)
+	bomber.global_position = from
 	_say_lines([Lines.L_BOMB_2])
-	await wait(2.6)
-	await _drop_bomb(bomber.global_position, $Marks/Bomb2Target.global_position, null)
+	await _fly_plane(from, to, 11.0, 2.6, $Marks/Bomb2Target.global_position)
+	await _drop_bomb(bomber.to_global(Vector3(0, -1.72, 0)), $Marks/Bomb2Target.global_position, null)
 	_dust(BOMB2_DUST)
 	_flip_truck()
 	await wait(0.45)
 	_set_active($World/Buildings/Target2, false)
 	_show_rubble_safely()
-	play_loop_3d("fire", $World/Rubble2Group/Fire2, -6.0, 25.0)
 	player.invulnerable = false
 	# Чекпоинт проспекта — только когда дом уже рухнул.
 	_set_checkpoint("CP_Avenue")
@@ -461,7 +471,6 @@ func _s_bomb2() -> void:
 	_say_lines([Lines.L_AFTER_BOMB_2])
 	hud.set_objective(Lines.OBJ_DETOUR_2)
 	hud.set_marker($Marks/FenceSpot.global_position)
-	_drone_fade(5.0)
 	await _wait_trigger("T_Crossing")
 
 
@@ -487,42 +496,42 @@ func _s_final() -> void:
 
 func _s_car() -> void:
 	section = "car"
+	_dialog_epoch += 1
+	hud.clear_subtitle()
 	car_triggered = true
 	player.control = false
 	player.invulnerable = true
 	hud.hide_hint()
 	hud.set_marker(null)
-	# Один глухой удар — и сразу темнота.
 	silence_all()
-	play_2d("thud", 2.0)
-	hud.fade_to(1.0, 0.0)
 	hud.set_hud_visible(false)
-	await wait(2.8)
+	await hud.blackout()
+
+
+var stage: Node3D
 
 
 func _s_interro() -> void:
 	section = "interro"
-	_despawn_alive_enemies()
-	for p in _patrols:
-		if is_instance_valid(p):
-			p.queue_free()
-	_patrols.clear()
-	searchlight.set_active(false)
-	player.visible = false
-	player.process_mode = Node.PROCESS_MODE_DISABLED
-	cam_rig.process_mode = Node.PROCESS_MODE_DISABLED
-	sun.visible = false
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0, 0, 0)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.25, 0.2, 0.16)
-	env.ambient_light_energy = 0.35
-	env.fog_enabled = false
-	hud.set_combat_visible(false)
-	hud.set_objective("")
-	hud.set_suspicion(0.0)
-	hud.set_hud_visible(true)
-	await interrogation.run()
+	_mouse_wanted = false
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	set_physics_process(false)
+	_dialog_epoch += 1
+	hud.clear_subtitle()
+	# Отдельная сцена владеет своей камерой, окружением, HUD и вводом.
+	for child in get_children():
+		child.process_mode = Node.PROCESS_MODE_DISABLED
+		if child is Node3D:
+			child.hide()
+	for layer in find_children("*", "CanvasLayer", true, false):
+		layer.hide()
+	$WorldEnvironment.environment = null
+	stage = preload("res://characters/interrogation/game/interrogation_game.tscn").instantiate()
+	stage.sound_enabled = false
+	interrogation = stage.get_node("Interrogation")
+	add_child(stage)
+	await stage.finished
 	_finish()
 
 
@@ -566,17 +575,30 @@ func _wait_cleared(nm: String) -> void:
 		await _tick
 
 
-func _say_lines(arr: Array) -> void:
+var _dialog_epoch := 0
+
+
+func _say_lines(arr: Array, automatic := false) -> void:
+	if automatic and hud.waiting_next:
+		return
+	_dialog_epoch += 1
+	var epoch := _dialog_epoch
 	for l in arr:
-		await hud.say(l[0], l[1], l[2])
+		if epoch != _dialog_epoch:
+			return
+		await hud.say(l[0], l[1], l[2], automatic)
 
 
 func _input(event: InputEvent) -> void:
+	if hud.waiting_next and _interact_current.is_empty() and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
+		hud.advance_line()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and _mouse_wanted \
-			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			and not hud.waiting_next and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 
@@ -617,6 +639,8 @@ func _update_interact() -> void:
 func _process(delta: float) -> void:
 	if _running and not story_done:
 		play_time += delta
+	if section == "interro":
+		return
 	_update_interact()
 	var sus := 0.0
 	if city_state == 2 and not story_done:
@@ -631,7 +655,6 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_shelling_tick(delta)
-	_siren_tick(delta)
 	_defense_tick(delta)
 	_escort_tick(delta)
 	_r1_tick()
@@ -797,7 +820,7 @@ func _reinforce_tick() -> void:
 		e["enemies"].append_array(squad)
 		_taunt(squad, Lines.L_TAUNTS)
 		if nm.begins_with("EA") or randf() < 0.6:
-			_say_lines([Lines.L_REINFORCE.pick_random()])
+			_say_lines([Lines.L_REINFORCE.pick_random()], true)
 
 
 ## Немцы появляются только в переулках. У точки S* дети V* — выход на проспект
@@ -943,7 +966,7 @@ func _defense_tick(delta: float) -> void:
 			_def["wave_t"] = 7.0
 		if _def["t"] >= defense_duration * 0.5 and not _def["said_mid"]:
 			_def["said_mid"] = true
-			_say_lines([Lines.L_DEFEND_MID])
+			_say_lines([Lines.L_DEFEND_MID], true)
 		var left := maxf(0.0, defense_duration - _def["t"])
 		hud.set_objective("%s — %d с" % [Lines.OBJ_DEFEND, int(ceil(left))])
 		if _def["t"] >= defense_duration:
@@ -951,7 +974,7 @@ func _defense_tick(delta: float) -> void:
 			hud.set_objective(Lines.OBJ_DEFEND_CLEAR)
 			if not _def["said_end"]:
 				_def["said_end"] = true
-				_say_lines([Lines.L_DEFEND_END])
+				_say_lines([Lines.L_DEFEND_END], true)
 	else:
 		hud.set_objective("%s: %d" % [Lines.OBJ_DEFEND_CLEAR, alive])
 		if alive == 0:
@@ -1154,7 +1177,6 @@ func _depart_train() -> void:
 	train_departures += 1
 	var loco := train.get_node("Loco") as Node3D
 	play_3d("train_horn", loco.global_position + Vector3(0, 3, 0), 4.0, 150.0)
-	var chug := play_loop_3d("train_chug", loco, 0.0, 90.0)
 	var smoke := _smoke_emitter(train.find_child("SmokePoint") as Node3D)
 	# Вагоны едут по кривой пути (Railway/Path): прямо на север, потом
 	# поворот за домами — край карты не виден.
@@ -1179,8 +1201,6 @@ func _depart_train() -> void:
 	var tw := create_tween()
 	tw.tween_method(move, 0.0, total, 24.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void:
-		if is_instance_valid(chug):
-			chug.stop()
 		if is_instance_valid(smoke):
 			smoke.emitting = false
 		_train_gone())
@@ -1214,7 +1234,7 @@ var _esc_ea3 := false
 func _esc_begin() -> void:
 	_esc_ea3 = false
 	_spawn_encounter("EA2")
-	_say_lines([Lines.L_ESCORT_A2])
+	_say_lines([Lines.L_ESCORT_A2], true)
 	_esc_hide()
 	hud.set_objective(Lines.OBJ_ESCORT_FIGHT)
 	_esc_stage = "wait"
@@ -1260,7 +1280,7 @@ func _escort_tick(delta: float) -> void:
 			if not _esc_ea3 and _esc_alive("EA2") <= 1:
 				_esc_ea3 = true
 				_spawn_encounter("EA3")
-				_say_lines([Lines.L_ESCORT_A3])
+				_say_lines([Lines.L_ESCORT_A3], true)
 			if _esc_ea3 and _enc_cleared("EA2") and _enc_cleared("EA3"):
 				_set_checkpoint("CP_EscortA3")
 				_say_lines([Lines.L_ESCORT_CLEAR])
@@ -1297,7 +1317,8 @@ func _esc_follow(delta: float) -> void:
 		_esc_waiting = false
 		hud.set_objective(Lines.OBJ_ESCORT)
 		hud.set_marker($Marks/A4.global_position + Vector3(0, 1.8, 0))
-		_say_lines([Lines.L_ESCORT_GO.pick_random()])
+		if not hud.waiting_next:
+			_say_lines([Lines.L_ESCORT_GO.pick_random()])
 		_esc_call_t = 2.5
 	elif not _esc_waiting and dist > ESC_STOP:
 		_esc_waiting = true
@@ -1306,7 +1327,8 @@ func _esc_follow(delta: float) -> void:
 		hud.set_marker(man.global_position + Vector3(0, 1.8, 0))
 		if _esc_call_t <= 0.0:
 			_esc_call_t = ESC_CALL_GAP
-			_say_lines([Lines.L_ESCORT_CALL[_esc_call_i % Lines.L_ESCORT_CALL.size()]])
+			if not hud.waiting_next:
+				_say_lines([Lines.L_ESCORT_CALL[_esc_call_i % Lines.L_ESCORT_CALL.size()]])
 			_esc_call_i += 1
 	# У самого темпа тоже есть запас, чтобы не дёргались между шагом и бегом.
 	var pace: float = man.speed
@@ -1420,10 +1442,39 @@ func _add_player_cover() -> void:
 		player_covers.append(c)
 
 
+func _car_power(on: bool) -> void:
+	for name_ in ["Headlight0", "Headlight1"]:
+		var lamp := car.get_node(name_) as SpotLight3D
+		lamp.visible = on
+		for light in lamp.find_children("*", "Light3D", true, false):
+			light.visible = on
+	if not on or car.has_node("Exhaust"):
+		return
+	var exhaust := war_fx._plume(Vector2(0.32,0.32), 26, 1.85, 0.6, Color(0.45,0.47,0.5,0.32), Color(0.59,0.62,0.7,0.38))
+	exhaust.name = "Exhaust"
+	exhaust.position = Vector3(-0.48,0.24,2.2)
+	exhaust.local_coords = false
+	exhaust.visibility_range_end = 42.0
+	exhaust.visibility_aabb = AABB(Vector3(-2,-1,-1),Vector3(4,4,5))
+	var pm := exhaust.process_material as ParticleProcessMaterial
+	pm.direction = Vector3(0,0.12,1)
+	pm.gravity = Vector3(0.12,0.37,0)
+	pm.emission_sphere_radius = 0.025
+	car.add_child(exhaust)
+	var body := car.get_node("Visual") as Node3D
+	var rest := body.position
+	var idle := body.create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	idle.tween_property(body, "position", rest + Vector3(0.001,0.004,0), 0.055)
+	idle.tween_property(body, "position", rest + Vector3(-0.001,-0.002,0), 0.065)
+	idle.tween_property(body, "position", rest + Vector3(0,0.002,0), 0.05)
+	idle.tween_property(body, "position", rest, 0.07)
+
+
 func _set_city_state(s: int) -> void:
 	if s != 2 or city_state == 2:
 		return
 	city_state = 2
+	_car_power(true)
 	city_state_switches += 1
 	_clear_corpses()
 	_set_active(state2, true)
@@ -1436,11 +1487,6 @@ func _set_city_state(s: int) -> void:
 	if train.visible:
 		_train_gone()
 	_spawn_patrols()
-	if _amb:
-		_amb.stop()
-	_amb = play_loop_2d("wind_night", -14.0)
-	play_loop_3d("fire", $World/State2/Fire1, -4.0, 30.0)
-	play_loop_3d("fire", $World/State2/Gate220, -10.0, 18.0)
 	_add_night_lights()
 
 
@@ -1486,7 +1532,7 @@ const NIGHT_AMBIENT_BOOST := 1.0
 ## Гарь в воздухе: плотность тумана днём и ночью; выцветшие цвета.
 const FOG_DUSK := 0.013
 const FOG_NIGHT := 0.011
-const SATURATION := 0.78
+const SATURATION := 0.94
 const CONTRAST := 1.05
 
 var _sky_a: ShaderMaterial
@@ -1498,7 +1544,7 @@ var _sky_mix: ShaderMaterial
 ## смешивать, облака прыгают и перемешиваются.
 const SKY_CLOUD_PREFIXES := ["cloud_", "bank_", "cumulus_", "cirrus_"]
 ## Насколько «проматывается» ветер за переход — облака один раз отплывают.
-const SKY_DRIFT := 30.0
+const SKY_DRIFT := 3.0
 
 
 func _blend_sky(t: float) -> void:
@@ -1517,6 +1563,13 @@ func _blend_sky(t: float) -> void:
 			var v: Variant = StylizedSkyLib.get_param(src, n)
 			if v != null:
 				_sky_mix.set_shader_parameter(n, v)
+	var dusk := sin(t * PI)
+	_sky_mix.set_shader_parameter("sun_direction", Vector3(0.94, lerpf(0.19, -0.16, t), -0.31).normalized())
+	_sky_mix.set_shader_parameter("sun_intensity", 1.3 * (1.0 - smoothstep(0.18, 0.6, t)))
+	_sky_mix.set_shader_parameter("sun_glow_intensity", 0.49 * (1.0 - smoothstep(0.15, 0.76, t)))
+	_sky_mix.set_shader_parameter("star_intensity", 0.14 * smoothstep(0.7, 1.0, t))
+	_sky_mix.set_shader_parameter("star_density", 0.065)
+	_sky_mix.set_shader_parameter("horizon_color", Color(0.8, 0.46, 0.44).lerp(Color(0.38, 0.38, 0.54), t).lerp(Color(0.62, 0.36, 0.49), dusk * 0.55))
 	var gone := smoothstep(0.0, 0.75, t)
 	for n in [&"cloud_coverage", &"bank_coverage", &"cirrus_coverage"]:
 		var v: Variant = StylizedSkyLib.get_param(_sky_a, n)
@@ -1526,7 +1579,20 @@ func _blend_sky(t: float) -> void:
 
 
 ## k = 1 — закат (первая часть), 0 — ночь.
+var _barrier_materials: Array[ShaderMaterial] = []
+var _daylight := 1.0
+var _sky_tween: Tween
+
+
+func _fade_sky(to: float, seconds: float) -> void:
+	if _sky_tween:
+		_sky_tween.kill()
+	_sky_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sky_tween.tween_method(_apply_daylight, _daylight, to, seconds)
+
+
 func _apply_daylight(k: float) -> void:
+	_daylight = k
 	if _sky_mix == null:
 		_sky_a = load(SKY_SUNSET)
 		_sky_b = load(SKY_NIGHT)
@@ -1538,10 +1604,22 @@ func _apply_daylight(k: float) -> void:
 		env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 		env.background_mode = Environment.BG_SKY
 		env.fog_sky_affect = 0.0
+		env.ssao_enabled = true
+		env.ssao_radius = 1.15
+		env.ssao_intensity = 1.35
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = 0.0011
+		env.volumetric_fog_length = 48.0
+		env.volumetric_fog_sky_affect = 0.0
+		env.volumetric_fog_gi_inject = 0.0
+		env.volumetric_fog_ambient_inject = 0.32
+		env.volumetric_fog_temporal_reprojection_enabled = true
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	var t := 1.0 - clampf(k, 0.0, 1.0)
 	_blend_sky(t)
+	for wall in _barrier_materials:
+		wall.set_shader_parameter("night", t)
 	var da: Vector3 = _sky_a.get_meta("light_direction")
 	var db: Vector3 = _sky_b.get_meta("light_direction")
 	StylizedSkyLib.orient_light(sun, da.lerp(db, t).normalized())
@@ -1561,6 +1639,17 @@ func _apply_daylight(k: float) -> void:
 		(m as ShaderMaterial).set_shader_parameter("night", t)
 
 
+# Дополнительные слои отрисовки только для проекции декалей города.
+func _setup_decal_layers() -> void:
+	const WALL := 1 << 18
+	const ROAD := 1 << 19
+	for group in [$World/Buildings, $World/Ground, $World/Streets]:
+		for mesh: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
+			mesh.layers |= WALL if group == $World/Buildings else ROAD
+	for decal: Decal in $World/WarDressing/Decals.get_children():
+		decal.cull_mask = ROAD if absf(decal.global_basis.y.y) > 0.9 else WALL
+
+
 func _collect_facades(n: Node) -> void:
 	for c in n.get_children():
 		if c is MeshInstance3D and c.material_override is ShaderMaterial:
@@ -1569,41 +1658,26 @@ func _collect_facades(n: Node) -> void:
 		_collect_facades(c)
 
 
-func _drone_start(at: Vector3) -> void:
-	bomber.global_position = at
-	if _drone == null or not is_instance_valid(_drone):
-		_drone = AudioStreamPlayer3D.new()
-		_drone.stream = Audio.get_sound("drone")
-		_drone.max_distance = 600.0
-		_drone.unit_size = 60.0
-		_drone.attenuation_model = AudioStreamPlayer3D.ATTENUATION_LOGARITHMIC
-		bomber.add_child(_drone)
-	_drone.volume_db = -40.0
-	_drone.play()
-	var tw := create_tween()
-	tw.tween_property(_drone, "volume_db", 4.0, 3.5)
-
-
-func _drone_fade(dur: float) -> void:
-	if _drone and is_instance_valid(_drone):
-		var tw := create_tween()
-		tw.tween_property(_drone, "volume_db", -60.0, dur)
-		tw.tween_callback(_drone.stop)
-
 
 ## Пролёт самолёта по прямой. Возвращает сигнал окончания.
-func _fly_plane(from: Vector3, to: Vector3, dur: float) -> Signal:
+const FALL_TIME := 2.6
+
+
+func _fly_plane(from: Vector3, to: Vector3, dur: float, release: float, target: Vector3) -> void:
+	# Оба отрезка проходят с одной скоростью. Сигнал сброса совпадает с кадром пролёта.
+	var velocity := (to - from) / dur
+	var drop := Vector3(target.x, from.y, target.z) - velocity * FALL_TIME
+	bomber.global_position = drop - velocity * release
+	bomber.look_at(drop, Vector3.UP)
 	bomber.visible = true
-	bomber.global_position = from
-	bomber.look_at(to, Vector3.UP)
-	var tw := create_tween()
-	tw.tween_property(bomber, "global_position", to, dur)
-	tw.tween_callback(func() -> void: bomber.visible = false)
-	return tw.finished
+	var approach := create_tween()
+	approach.tween_property(bomber, "global_position", drop, release)
+	await approach.finished
+	var depart := create_tween()
+	depart.tween_property(bomber, "global_position", drop + velocity * (dur - release), dur - release)
+	depart.tween_callback(bomber.hide)
 
 
-## Бомба: свист ~2.6 с, падение к цели, взрыв. cam — постановочная камера
-## для тряски (null — трясётся камера игрока).
 func _drop_bomb(from: Vector3, target: Vector3, cam: Camera3D) -> void:
 	var bomb: Node3D = ($Protos/Bomb as Node3D).duplicate()
 	bomb.visible = true
@@ -1613,17 +1687,41 @@ func _drop_bomb(from: Vector3, target: Vector3, cam: Camera3D) -> void:
 	var fall := func(t: float) -> void:
 		var p := from.lerp(target, t)
 		p.y = lerpf(from.y, target.y, t * t)
-		var v := p - bomb.global_position
+		var v := Vector3(target.x - from.x, 2.0 * t * (target.y - from.y), target.z - from.z)
 		bomb.global_position = p
 		# Нос бомбы (−Z) — по направлению полёта.
 		if v.length() > 0.001:
 			var up := Vector3.UP if absf(v.normalized().y) < 0.98 else Vector3.RIGHT
 			bomb.global_basis = Basis.looking_at(v.normalized(), up)
 	var tw := create_tween()
-	tw.tween_method(fall, 0.0, 1.0, 2.6)
+	fall.call(0.0)
+	tw.tween_method(fall, 0.0, 1.0, FALL_TIME)
 	await tw.finished
 	bomb.queue_free()
 	_explode(target)
+	if cam == null:
+		# Снимок после прозрачных частиц грузовика, до цветокоррекции и HUD.
+		var layer := CanvasLayer.new()
+		layer.layer = 40
+		add_child(layer)
+		var screen := ColorRect.new()
+		screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+		screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://chapters/vera/shaders/truck_impact.gdshader")
+		screen.material = mat
+		layer.add_child(screen)
+		var pulse := layer.create_tween()
+		pulse.tween_method(func(t: float) -> void: mat.set_shader_parameter("phase", t), 0.0, 1.0, 0.36)
+		pulse.tween_callback(layer.queue_free)
+	else:
+		var impact := preload("res://vfx_baked/vera_impact/VFX/Impact Frames/Particles/VFX_Impact_Frame_01.tscn").instantiate()
+		_sfx_root.add_child(impact)
+		impact.global_position = target + Vector3.UP * 2.0
+		var frame := impact.get_node("Impact Frame") as GPUParticles3D
+		frame.speed_scale = 0.825
+		frame.restart()
+		get_tree().create_timer(0.65).timeout.connect(impact.queue_free)
 	if cam:
 		_shake_camera(cam, 1.0, 1.6)
 	else:
@@ -1671,12 +1769,12 @@ func _light_barrels() -> void:
 			continue
 		var fire := BarrelFireFX.instantiate() as Node3D
 		fire.name = "Flame"
-		fire.position = Vector3(0, 0.78, 0)
+		fire.position = Vector3(0, 0.52, 0)
 		fire.scale = Vector3.ONE * 0.6
 		b.add_child(fire)
 		var l := OmniLight3D.new()
 		l.name = "FireGlow"
-		l.position = Vector3(0, 1.25, 0)
+		l.position = Vector3(0, 0.94, 0)
 		l.light_color = Color(1.0, 0.52, 0.18)
 		l.light_energy = 2.2
 		l.omni_range = 8.0
@@ -1894,7 +1992,6 @@ func _burn_truck(truck: Node3D) -> void:
 	var at := truck.global_position
 	for o: Vector3 in [Vector3(-1.9, 0.5, -0.9), Vector3(0.3, 0.9, -1.2), Vector3(2.0, 0.4, -0.6)]:
 		war_fx.add_fire(at + o, 0.9, o.x < 0.0)
-	play_loop_3d("fire", truck, -4.0, 30.0)
 
 
 ## Безопасный триггер второй бомбы: игрок не может оказаться внутри завала.
@@ -1946,71 +2043,17 @@ func _shake_camera(cam: Camera3D, amount: float, dur: float) -> void:
 # Звук и эффекты (используют персонажи)
 # =====================================================================
 
-func sound(nm: String) -> AudioStream:
-	return Audio.get_sound(nm)
+# Silent hooks for chapter events.
+func play_2d(_nm: String, _vol := 0.0) -> void:
+	pass
 
 
-func play_2d(nm: String, vol := 0.0) -> AudioStreamPlayer:
-	var p := AudioStreamPlayer.new()
-	p.stream = Audio.get_sound(nm)
-	p.volume_db = vol
-	_sfx_root.add_child(p)
-	p.play()
-	p.finished.connect(p.queue_free)
-	return p
+func play_3d(_nm: String, _pos: Vector3, _vol := 0.0, _max_d := 70.0) -> void:
+	pass
 
 
-func play_3d(nm: String, pos: Vector3, vol := 0.0, max_d := 70.0) -> AudioStreamPlayer3D:
-	var p := AudioStreamPlayer3D.new()
-	p.stream = Audio.get_sound(nm)
-	p.volume_db = vol
-	p.max_distance = max_d
-	p.unit_size = 8.0
-	_sfx_root.add_child(p)
-	p.global_position = pos
-	p.play()
-	p.finished.connect(p.queue_free)
-	return p
-
-
-## Бормотание или выкрик из точки: звук привязан к говорящему и бежит вместе с ним.
-func voice_3d(who: Node3D, voice: String, text: String, vol := 4.0, max_d := 90.0) -> AudioStreamPlayer3D:
-	var snd := Voice.utterance(voice, text, 3.2)
-	if snd == null:
-		return null
-	var p := AudioStreamPlayer3D.new()
-	p.stream = snd
-	p.volume_db = vol
-	p.max_distance = max_d
-	p.unit_size = 10.0
-	p.pitch_scale = randf_range(0.93, 1.07)
-	p.position.y = 1.6
-	who.add_child(p)
-	p.play()
-	p.finished.connect(p.queue_free)
-	return p
-
-
-func play_loop_2d(nm: String, vol := 0.0) -> AudioStreamPlayer:
-	var p := AudioStreamPlayer.new()
-	p.stream = Audio.get_sound(nm)
-	p.volume_db = vol
-	_sfx_root.add_child(p)
-	p.play()
-	_loops.append(p)
-	return p
-
-
-func play_loop_3d(nm: String, parent: Node3D, vol := 0.0, max_d := 50.0) -> AudioStreamPlayer3D:
-	var p := AudioStreamPlayer3D.new()
-	p.stream = Audio.get_sound(nm)
-	p.volume_db = vol
-	p.max_distance = max_d
-	p.unit_size = 6.0
-	parent.add_child(p)
-	p.play()
-	_loops.append(p)
-	return p
+func voice_3d(_who: Node3D, _voice: String, _text: String, _vol := 4.0, _max_d := 90.0) -> AudioStreamPlayer3D:
+	return null
 
 
 ## Тишина: останавливает все звуки главы.
@@ -2026,99 +2069,46 @@ func fire_final_shot() -> void:
 	play_2d("pistol_final", 4.0)
 
 
-func spawn_tracer(a: Vector3, b: Vector3, color := Color(1.0, 0.92, 0.65)) -> void:
-	var len := a.distance_to(b)
-	if len < 0.1:
-		return
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.025, 0.025, len)
-	mi.mesh = bm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = color
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_sfx_root.add_child(mi)
-	var dir := (b - a).normalized()
-	var up := Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT
-	mi.global_transform = Transform3D(Basis.looking_at(dir, up), (a + b) * 0.5)
-	var tw := mi.create_tween()
-	tw.tween_property(m, "albedo_color:a", 0.0, 0.09)
-	tw.tween_callback(mi.queue_free)
-
-
-func muzzle_flash(pos: Vector3) -> void:
+func muzzle_flash(pos: Vector3, automatic := false) -> void:
 	var l := OmniLight3D.new()
-	l.light_color = Color(1.0, 0.75, 0.4)
-	l.light_energy = 3.0
-	l.omni_range = 5.0
+	l.light_color = Color(1.0, 0.74, 0.48)
+	l.light_energy = randf_range(0.46, 0.78) if automatic else 0.95
+	l.omni_range = 1.75
 	_sfx_root.add_child(l)
 	l.global_position = pos
 	var tw := l.create_tween()
-	tw.tween_interval(0.05)
+	tw.tween_property(l, "light_energy", 0.0, 0.045 if automatic else 0.064).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(l.queue_free)
 
 
-func spawn_impact(pos: Vector3, _normal: Vector3) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.12, 0.12, 0.12)
-	mi.mesh = bm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(0.9, 0.85, 0.7)
-	mi.material_override = m
-	_sfx_root.add_child(mi)
-	mi.global_position = pos
-	var tw := mi.create_tween()
-	tw.tween_interval(0.12)
-	tw.tween_callback(mi.queue_free)
-
-
-# ---------------- сирены ----------------
-
-const Siren := preload("res://chapters/vera/sounds/siren.res")
-const SIREN_DAY_DB := -11.0
-const SIREN_NIGHT_DB := -16.0       ## ночью тише: важно слышать шаги патруля
-var sirens := 0
-var _siren_t := 20.0
-
-
-func _siren_tick(delta: float) -> void:
-	if not _running or story_done or section in SHELLING_OFF or not player.control or player.dead:
+func enemy_streak(start: Vector3, end: Vector3) -> void:
+	var delta := end - start
+	if delta.length() < 0.4:
 		return
-	_siren_t -= delta
-	if _siren_t <= 0.0:
-		_sound_siren()
+	var streak := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.021
+	mesh.bottom_radius = 0.002
+	mesh.height = minf(1.8, delta.length() * 0.18)
+	mesh.radial_segments = 5
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(2.4, 1.04, 0.32)
+	mesh.material = mat
+	streak.mesh = mesh
+	streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sfx_root.add_child(streak)
+	var tail := delta.normalized() * mesh.height * 0.5
+	streak.global_position = start + tail
+	streak.quaternion = Quaternion(Vector3.UP, delta.normalized())
+	var tw := streak.create_tween()
+	tw.tween_property(streak, "global_position", end - tail, clampf(delta.length() * 0.006, 0.07, 0.16))
+	tw.tween_callback(streak.queue_free)
 
 
-## Далёкая тревога: воет одна сирена, через пару секунд чуть ниже отзывается другая.
-func _sound_siren() -> void:
-	_siren_t = randf_range(siren_interval.x, siren_interval.y)
-	sirens += 1
-	var ang := randf() * TAU
-	_siren_at(ang, 1.0, 0.0)
-	await wait(randf_range(1.6, 3.0))
-	if section != "interro" and section != "car" and not story_done:
-		_siren_at(ang + randf_range(1.6, 3.2), randf_range(0.86, 0.92), -4.0)
-
-
-func _siren_at(ang: float, pitch: float, vol: float) -> void:
-	var p := AudioStreamPlayer3D.new()
-	p.name = "Siren"
-	p.stream = Siren
-	p.pitch_scale = pitch
-	p.volume_db = (SIREN_NIGHT_DB if city_state == 2 else SIREN_DAY_DB) + vol
-	p.unit_size = 70.0
-	p.max_distance = 400.0
-	_sfx_root.add_child(p)
-	var eye := get_viewport().get_camera_3d()
-	var from := eye.global_position if eye else player.global_position
-	p.global_position = from + Vector3(cos(ang) * 70.0, 12.0, sin(ang) * 70.0)
-	p.play()
-	p.finished.connect(p.queue_free)
+func spawn_impact(pos: Vector3, normal: Vector3) -> void:
+	_burst(pos + normal * 0.02, normal, 6, 0.009, 3.5, Color("ffb353"), 0.18, true)
+	_burst(pos + normal * 0.02, normal, 10, 0.014, 2.1, Color("92806b"), 0.28)
 
 
 # ---------------- внезапные обстрелы ----------------
@@ -2174,9 +2164,9 @@ var _blood_scenes: Array = []
 func spawn_blood(pos: Vector3, big := false) -> void:
 	blood_spawned += 1
 	# Крупные брызги и облачко кровавой пыли — видно и издалека.
-	_blood_drops(pos, 60 if big else 36, 0.055, 4.8 if big else 3.8)
-	_blood_mist(pos, 1.3 if big else 0.9)
-	# Пятно на земле под точкой попадания.
+	var spray := Vector3(randf_range(-1, 1), 0.32, randf_range(-1, 1)).normalized()
+	_burst(pos, spray, 23 if big else 15, 0.016, 2.9, Color("671720"), 0.34)
+	_burst(pos, spray, 32 if big else 20, 0.008, 3.7, Color("882327"), 0.24)
 	if _blood_scenes.is_empty():
 		for path in BLOOD_SPLATS:
 			if ResourceLoader.exists(path):
@@ -2191,7 +2181,7 @@ func spawn_blood(pos: Vector3, big := false) -> void:
 	_sfx_root.add_child(fx)
 	fx.global_position = (hit["position"] as Vector3) + Vector3(0, 0.02, 0)
 	fx.rotation.y = randf() * TAU
-	fx.scale = Vector3.ONE * (1.5 if big else 1.1)
+	fx.scale = Vector3.ONE * (0.82 if big else 0.54)
 	for gp in fx.find_children("*", "GPUParticles3D", true, false):
 		(gp as GPUParticles3D).restart()
 	var tf := fx.create_tween()
@@ -2199,67 +2189,51 @@ func spawn_blood(pos: Vector3, big := false) -> void:
 	tf.tween_callback(fx.queue_free)
 
 
-func _blood_drops(pos: Vector3, amount: int, radius: float, speed: float) -> void:
-	var pr := CPUParticles3D.new()
-	pr.one_shot = true
-	pr.explosiveness = 0.95
-	pr.amount = amount
-	pr.lifetime = 0.8
-	pr.direction = Vector3(0, 0.6, 0)
-	pr.spread = 75.0
-	pr.initial_velocity_min = 1.2
-	pr.initial_velocity_max = speed
-	pr.gravity = Vector3(0, -9.8, 0)
-	pr.scale_amount_min = 0.5
-	pr.scale_amount_max = 1.5
-	var dm := SphereMesh.new()
-	dm.radius = radius
-	dm.height = radius * 2.6
-	dm.radial_segments = 6
-	dm.rings = 3
-	var mm := StandardMaterial3D.new()
-	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mm.albedo_color = Color(0.55, 0.0, 0.01)
-	dm.material = mm
-	pr.mesh = dm
-	# Выпуск только после постановки на место: иначе вспышка в начале координат.
+func _burst(pos: Vector3, axis: Vector3, count: int, radius: float, speed: float, tint: Color, life: float, spark := false) -> void:
+	var pr := GPUParticles3D.new()
 	pr.emitting = false
-	pr.position = pos
+	pr.one_shot = true
+	pr.explosiveness = 1.0
+	pr.amount = count
+	pr.lifetime = life
+	pr.fixed_fps = 0
+	pr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = axis
+	pm.spread = 49.0
+	pm.initial_velocity_min = speed * 0.28
+	pm.initial_velocity_max = speed
+	pm.gravity = Vector3.DOWN * 9.8
+	pm.particle_flag_align_y = true
+	pm.scale_min = 0.35
+	pm.scale_max = 1.15
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(0.58, 0.7))
+	curve.add_point(Vector2(1, 0))
+	var taper := CurveTexture.new()
+	taper.curve = curve
+	pm.scale_curve = taper
+	pr.process_material = pm
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 3.7
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = 0.74
+	if spark:
+		mesh.height = radius * 10.0
+		mat.emission_enabled = true
+		mat.emission = tint
+		mat.emission_energy_multiplier = 2.6
+	mesh.material = mat
+	pr.draw_pass_1 = mesh
 	_sfx_root.add_child(pr)
+	pr.global_position = pos
+	pr.finished.connect(pr.queue_free)
 	pr.restart()
-	var tw := pr.create_tween()
-	tw.tween_interval(1.6)
-	tw.tween_callback(pr.queue_free)
-
-
-var _mist_tex: GradientTexture2D
-
-
-func _blood_mist(pos: Vector3, size: float) -> void:
-	if _mist_tex == null:
-		var g := Gradient.new()
-		g.set_color(0, Color(1, 1, 1, 1))
-		g.set_color(1, Color(1, 1, 1, 0))
-		g.add_point(0.45, Color(1, 1, 1, 0.8))
-		_mist_tex = GradientTexture2D.new()
-		_mist_tex.gradient = g
-		_mist_tex.fill = GradientTexture2D.FILL_RADIAL
-		_mist_tex.fill_from = Vector2(0.5, 0.5)
-		_mist_tex.fill_to = Vector2(1.0, 0.5)
-	var spr := Sprite3D.new()
-	spr.texture = _mist_tex
-	spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	spr.shaded = false
-	spr.no_depth_test = false
-	spr.pixel_size = size / 64.0
-	spr.modulate = Color(0.6, 0.0, 0.02, 0.95)
-	spr.scale = Vector3.ONE * 0.4
-	_sfx_root.add_child(spr)
-	spr.global_position = pos
-	var tw := spr.create_tween().set_parallel(true)
-	tw.tween_property(spr, "scale", Vector3.ONE * 1.4, 0.35).set_ease(Tween.EASE_OUT)
-	tw.tween_property(spr, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
-	tw.chain().tween_callback(spr.queue_free)
 
 
 func hit_marker(_head: bool) -> void:

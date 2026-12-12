@@ -3,12 +3,13 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 // Копия chapters/euphrosyne/shaders/nit_wall.gdshader для барьеров главы Веры
 // (оригинал не трогать — конфликты).
-// Граница симуляции «НИТЬ»: светлая утренняя дымка, плотная у земли и
+// Граница симуляции «НИТЬ»: городская дымка, плотная у земли и
 // растворяющаяся вверх. Издалека почти не мерцает; глифы проявляются вблизи.
 
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform sampler2D glyph_atlas : repeat_disable, filter_linear;
 uniform vec3 tint = vec3(0.55, 0.95, 1.0);
+uniform float night = 0.0;
 uniform float alpha_mul = 0.62;
 uniform vec2 tiling = vec2(8.57, 2.36);
 uniform float scroll_speed = 0.02;
@@ -64,8 +65,9 @@ void fragment() {
 
 	// Берём цвет неба сверху для мягкой утренней дымки.
 	vec3 sky_sample = textureLod(screen_tex, vec2(clamp(suv.x, 0.08, 0.92), clamp(suv.y * 0.30 + 0.04, 0.04, 0.28)), 6.0).rgb;
-	vec3 dawn_mist = mix(vec3(0.76, 0.74, 0.69), sky_sample, 0.72);
-	vec3 hazy_bg = mix(behind, dawn_mist, 0.66 - 0.14 * finale_boost);
+	vec3 mist = mix(vec3(0.154, 0.082, 0.075), vec3(0.032, 0.044, 0.095), night);
+	vec3 hazy_bg = mix(mist, min(sky_sample, mist * 1.8), 0.23);
+	hazy_bg = mix(hazy_bg, min(behind, mist * 1.9), 0.24);
 
 	// Мелкие белорусские глифы — почти неподвижны издалека, оживают вблизи.
 	vec2 grid = world_uv * vec2(44.0, 29.0);
@@ -91,8 +93,8 @@ void fragment() {
 	float subject = clamp(stitch * 0.60 + sync_wave * 0.30 + tear * 0.30, 0.0, 1.0);
 	float ink = letter(cell, local, subject, tick);
 
-	vec3 linen = vec3(0.94, 0.91, 0.82);
-	vec3 sage = mix(vec3(0.45, 0.62, 0.56), tint, 0.25 * close_fx);
+	vec3 linen = mix(vec3(0.73,0.46,0.31),vec3(0.42,0.53,0.79),night);
+	vec3 sage = mix(mist, linen, 0.32 + 0.12 * close_fx);
 	vec3 madder = vec3(0.72, 0.36, 0.34);
 
 	// Плавный вертикальный градиент плотности: внизу максимально плотно, к верху мягко редеет до нуля.
@@ -110,5 +112,5 @@ void fragment() {
 	float final_alpha = clamp(mix(height_density * 0.94, 1.0, ground_seal), 0.0, 1.0);
 
 	ALBEDO = col_out;
-	ALPHA = final_alpha;
+	ALPHA = final_alpha * mix(0.13, 0.84, near_mask);
 }

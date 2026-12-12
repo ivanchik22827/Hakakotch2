@@ -1,4 +1,4 @@
-[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://bed3rxd0quhtj"]
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://n4iri6conc41"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r008o"]
 animation = &"crouch_idle"

@@ -1,9 +1,9 @@
 extends Node3D
 ## Атмосфера войны вокруг Веры (только картинка, на игру не влияет):
-##   * пепел, хлопья сажи и искры в воздухе — летят вокруг камеры;
-##   * низовая дымка — крупные бледные клубы вдоль улиц;
+##   * ветер и пыль на проспекте и в переулках;
+##   * звенья самолётов над городом;
 ##   * столбы дыма и зарево пожаров за домами, на горизонте;
-##   * зарницы далёкой артиллерии с запоздалым глухим разрывом;
+##   * далёкие зарницы;
 ##   * ночью — лучи зенитных прожекторов и трассеры в небе;
 ##   * огонь в окнах и на остовах: метки World/WarDressing/Fires и add_fire();
 ##   * обгоревшие машины: узлы с метой «burnt» темнеют до копоти.
@@ -31,7 +31,6 @@ static var _charred := {}
 var level: Node
 var night := 0.0           ## 0 — закат, 1 — ночь
 var _lit: Array = []          # [материал, цвет днём, цвет ночью]
-var _around: Array = []       # то, что ходит за камерой
 var _beams: Array = []
 var _tracers: Array = []
 var _glows: Array = []
@@ -40,6 +39,12 @@ var _flash_t := 4.0
 var _tracer_t := 3.0
 var _t := 0.0
 var _soft: GradientTexture2D
+const WIND := preload("res://vfx_baked/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_01.tscn")
+const DUST := preload("res://vfx_baked/vefects/Vefects/Wind VFX/VFX/Particles/VFX_Wind_Dust_Specs_01.tscn")
+const TREE_WIND := preload("res://chapters/euphrosyne/shaders/tree_wind.gdshader")
+const ROUTES := [Vector3(1,0,1), Vector3(0,0,-1), Vector3(-1,0,0.65), Vector3(1,0,-0.75), Vector3(0,0,1)]
+var flyby_count := 0
+var _next_flyby := 60.0
 
 
 func _ready() -> void:
@@ -66,6 +71,7 @@ func _ready() -> void:
 		_tracers.append(_tracer(p))
 	var dressing := level.get_node_or_null("World/WarDressing") if level else null
 	if dressing:
+		_sway(dressing.get_node("Trees"))
 		for m in dressing.find_children("*", "Marker3D", true, false):
 			if m.has_meta("fire"):
 				add_fire((m as Node3D).global_position, float(m.get_meta("fire")), bool(m.get_meta("smoke", true)))
@@ -95,10 +101,9 @@ func _process(delta: float) -> void:
 	if not on:
 		return
 	_t += delta
-	var fwd := -cam.global_basis.z
-	fwd.y = 0.0
-	for n: Node3D in _around:
-		n.global_position = cam.global_position + fwd * 5.0 + Vector3(0, float(n.get_meta("lift")), 0)
+	if _t >= _next_flyby and level.section not in ["bomb1", "bomb2", "car", "interro"]:
+		_next_flyby += 60.0
+		_flyby(cam.global_position)
 	for i in _glows.size():
 		var m := (_glows[i] as MeshInstance3D).material_override as StandardMaterial3D
 		var k := 0.8 + 0.2 * sin(_t * (1.3 + i * 0.31) + i * 2.0) * sin(_t * 2.7 + i)
@@ -163,7 +168,7 @@ func add_fire(at: Vector3, size := 1.0, smoke := true) -> Node3D:
 	for i in 6:
 		tw.tween_property(l, "light_energy", base * randf_range(0.65, 1.2), randf_range(0.07, 0.2))
 	if smoke:
-		var p := _plume(Vector2(1.6, 1.6) * size, 16, 5.0, 2.4, Color(0.1, 0.09, 0.085, 0.6), Color(0.045, 0.04, 0.045, 0.6))
+		var p := _plume(Vector2(1.6, 1.6) * size, 16, 5.0, 2.4, Color(0.19, 0.17, 0.16, 0.54), Color(0.105, 0.10, 0.12, 0.54))
 		p.position = Vector3(0, 1.1 * size, 0)
 		p.visibility_range_end = 110.0
 		root.add_child(p)
@@ -268,7 +273,7 @@ func _plume(quad: Vector2, amount: int, life: float, up: float, day: Color, dark
 
 func _column(at: Vector3, i: int) -> void:
 	var k := 1.0 + 0.35 * sin(i * 2.4)
-	var p := _plume(Vector2(13, 13) * k, 34, 20.0, 3.6 * k, Color(0.15, 0.135, 0.13, 0.85), Color(0.06, 0.045, 0.045, 0.85))
+	var p := _plume(Vector2(13, 13) * k, 40, 20.0, 3.6 * k, Color(0.245, 0.225, 0.23, 0.78), Color(0.13, 0.13, 0.16, 0.78))
 	var m := (p.draw_pass_1 as QuadMesh).material as StandardMaterial3D
 	m.disable_fog = true
 	m.proximity_fade_enabled = false
@@ -276,78 +281,131 @@ func _column(at: Vector3, i: int) -> void:
 	add_child(p)
 
 
+func _sway(trees: Node) -> void:
+	var materials := {}
+	for part: MeshInstance3D in trees.find_children("*", "MeshInstance3D", true, false):
+		var box := part.get_aabb()
+		for i in part.mesh.get_surface_count():
+			var original := part.get_active_material(i) as BaseMaterial3D
+			if not original or not original.albedo_texture:
+				continue
+			var key := Vector2i(part.mesh.get_instance_id(), i)
+			if not materials.has(key):
+				var mat := ShaderMaterial.new()
+				mat.shader = TREE_WIND
+				mat.set_shader_parameter("diffuse", original.albedo_texture)
+				mat.set_shader_parameter("bark_normal", original.normal_texture)
+				mat.set_shader_parameter("foliage", true)
+				mat.set_shader_parameter("branch_sway", 0.085)
+				mat.set_shader_parameter("cutoff", 0.0)
+				mat.set_shader_parameter("bottom", box.position.y)
+				mat.set_shader_parameter("crown_height", maxf(0.01, box.size.y))
+				materials[key] = mat
+			part.set_surface_override_material(i, materials[key])
+
+
 func _make_air() -> void:
-	# Сажа и пепел: тёмные хлопья падают наискось, по ветру.
-	var ash := _particles(Vector2(0.05, 0.035), _quad_mat(_soft, Color(0.2, 0.185, 0.175, 0.9), Color(0.15, 0.15, 0.17, 0.8)), 420, 9.0)
-	var pm := ash.process_material as ParticleProcessMaterial
-	_box(pm, Vector3(16, 6, 16))
-	pm.direction = Vector3(1, -0.4, 0.3)
-	pm.spread = 35.0
-	pm.initial_velocity_min = 0.4
-	pm.initial_velocity_max = 1.3
-	pm.gravity = Vector3(0.03, -0.06, 0.0)
-	pm.scale_min = 0.5
-	pm.scale_max = 1.7
-	_swirl(pm, 0.5)
-	_follow(ash, 2.0)
-	# Искры с пожарищ.
-	var sparks := _particles(Vector2(0.035, 0.035), _quad_mat(_soft, Color(2.6, 0.95, 0.25), Color(3.0, 1.0, 0.25), true), 46, 5.0)
-	pm = sparks.process_material as ParticleProcessMaterial
-	_box(pm, Vector3(14, 4, 14))
-	pm.direction = Vector3(1, 0.5, 0.2)
-	pm.spread = 40.0
-	pm.initial_velocity_min = 0.6
-	pm.initial_velocity_max = 1.8
-	pm.gravity = Vector3(0.1, 0.12, 0.0)
-	pm.scale_min = 0.5
-	pm.scale_max = 1.4
-	_swirl(pm, 0.9)
-	_follow(sparks, 1.0)
-	# Низовой дым: большие бледные клубы ползут вдоль улицы.
-	var mat := _quad_mat(level._puff_texture(), Color(0.34, 0.3, 0.265, 0.13), Color(0.12, 0.115, 0.13, 0.11))
-	mat.proximity_fade_enabled = true
-	mat.proximity_fade_distance = 2.5
-	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	mat.distance_fade_min_distance = 2.0
-	mat.distance_fade_max_distance = 9.0
-	var haze := _particles(Vector2(11, 6), mat, 34, 16.0)
-	pm = haze.process_material as ParticleProcessMaterial
-	_box(pm, Vector3(34, 1.4, 22))
-	pm.direction = Vector3(1, 0, 0.15)
-	pm.spread = 12.0
-	pm.initial_velocity_min = 0.3
-	pm.initial_velocity_max = 0.9
-	pm.gravity = Vector3.ZERO
-	pm.angle_min = -15.0
-	pm.angle_max = 15.0
-	pm.scale_min = 0.7
-	pm.scale_max = 1.6
-	_follow(haze, -0.2)
+	# Пять перекрывающихся участков охватывают проспект и оба ряда переулков.
+	for i in 5:
+		var anchor := Vector3(24 + 52 * i, 0, 0)
+		for dust in [false, true]:
+			var fx := (DUST if dust else WIND).instantiate() as Node3D
+			var p := fx.get_child(0) as GPUParticles3D
+			var mat := p.process_material.duplicate() as ShaderMaterial
+			mat.set_shader_parameter("shape_scale", Vector3(58, 6, 58))
+			mat.set_shader_parameter("shape_position", Vector3(0, 3.4, 0))
+			mat.set_shader_parameter("start_color_a", Vector4(0.76,0.79,0.85,0.08 if dust else 0.10))
+			mat.set_shader_parameter("start_color_b", Vector4(0.94,0.88,0.8,0.22 if dust else 0.21))
+			p.process_material = mat
+			p.amount = 210 if dust else 540
+			p.preprocess = 4.0
+			p.visibility_aabb = AABB(Vector3(-56,-8,-56),Vector3(112,28,112))
+			p.visibility_range_end = 102.0
+			p.visibility_range_end_margin = 12.0
+			p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fx.position = anchor
+			if dust:
+				for axis in ["x", "y", "z"]:
+					var key: String = "start_size_" + axis
+					var value: Vector4 = mat.get_shader_parameter(key)
+					value.y *= 0.5
+					value.z *= 0.5
+					mat.set_shader_parameter(key, value)
+			else:
+				fx.position.y += 1.4
+				fx.rotation.y = PI * 0.5
+			add_child(fx)
 
 
-func _box(pm: ParticleProcessMaterial, half: Vector3) -> void:
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = half
-	pm.color_ramp = _ramp([[0.0, 0.0], [0.2, 1.0], [0.75, 1.0], [1.0, 0.0]])
+func _flyby(eye: Vector3) -> void:
+	var course: Vector3 = ROUTES[flyby_count % ROUTES.size()].normalized()
+	flyby_count += 1
+	var side := course.cross(Vector3.UP)
+	var center := Vector3(eye.x, 100.0, eye.z)
+	var group := Node3D.new()
+	group.name = "Flyby%d" % flyby_count
+	add_child(group)
+	for i in range(-1, 2):
+		var plane := level.bomber.duplicate() as Node3D
+		group.add_child(plane)
+		var start: Vector3 = center - course * (310.0 + absf(i) * 25.0) + side * i * 28.0
+		plane.global_position = start
+		plane.look_at(start + course, Vector3.UP)
+		plane.show()
+		var tw := plane.create_tween()
+		if i == 1 and flyby_count % 2 == 0:
+			var strike: Vector3 = start + course * 299.0
+			tw.tween_property(plane, "global_position", strike, 11.5)
+			tw.tween_callback(_falling_plane.bind(plane, strike, course))
+		else:
+			tw.tween_property(plane, "global_position", start + course * 650.0, 25.0)
+	if flyby_count % 2 == 0:
+		group.create_tween().tween_interval(10.4).finished.connect(_sky_burst.bind(group, center - course * 36.0 + side * 28.0))
+	group.create_tween().tween_interval(26.0).finished.connect(group.queue_free)
 
 
-func _swirl(pm: ParticleProcessMaterial, power: float) -> void:
-	pm.turbulence_enabled = true
-	pm.turbulence_noise_strength = power
-	pm.turbulence_noise_scale = 3.0
-	pm.turbulence_influence_min = 0.05
-	pm.turbulence_influence_max = 0.15
+func _sky_burst(group: Node3D, end: Vector3) -> void:
+	var start := Vector3(end.x + 60, 10, 82 if end.z < 0 else -82)
+	for i in 6:
+		var streak := MeshInstance3D.new()
+		streak.mesh = _tracers[0].draw_pass_1
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		group.add_child(streak)
+		var dst := end + Vector3(sin(i * 2.1),0,cos(i)) * (i - 3.0)
+		streak.global_position = start
+		streak.hide()
+		streak.quaternion = Quaternion(Vector3.UP, (dst - start).normalized())
+		var tw := streak.create_tween()
+		tw.tween_interval(i * 0.06)
+		tw.tween_callback(streak.show)
+		tw.tween_property(streak, "global_position", dst, 0.92)
+		tw.tween_callback(streak.queue_free)
 
 
-func _follow(p: GPUParticles3D, lift: float) -> void:
-	p.local_coords = false
-	p.set_meta("lift", lift)
-	p.visibility_aabb = AABB(Vector3(-60, -20, -60), Vector3(120, 40, 120))
-	add_child(p)
-	_around.append(p)
+func _falling_plane(plane: Node3D, start: Vector3, course: Vector3) -> void:
+	var trail := _plume(Vector2(3.8, 3.8), 144, 3.2, 1.3, Color(0.12,0.11,0.12,0.95), Color(0.08,0.07,0.09,0.92))
+	trail.local_coords = false
+	trail.preprocess = 0
+	trail.fixed_fps = 60
+	trail.randomness = 0.08
+	trail.position = Vector3(3,0,0)
+	trail.visibility_aabb = AABB(Vector3.ONE * -110.0, Vector3.ONE * 220.0)
+	plane.add_child(trail)
+	var flash := _glow(start, Vector2(14,14), Color(3.0,1.6,0.55))
+	flash.material_override.albedo_color.a = 1.0
+	flash.material_override.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var flare := flash.create_tween()
+	flare.tween_property(flash.material_override, "albedo_color:a", 0.0, 0.32)
+	flare.tween_callback(flash.queue_free)
+	var dive := func(t: float) -> void:
+		plane.global_position = start + course * (320.0 * t) + Vector3.DOWN * (132.0 * t * t)
+		plane.look_at(plane.global_position + course + Vector3.DOWN * (0.825 * t), Vector3.UP)
+		plane.rotate_object_local(Vector3.FORWARD, t * 2.4)
+	var tw := plane.create_tween()
+	tw.tween_method(dive, 0.0, 1.0, 12.0)
+	tw.tween_callback(plane.hide)
 
 
-## Зарево или вспышка: мягкое пятно света, лицом к камере.
 func _glow(at: Vector3, size: Vector2, color: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -372,9 +430,12 @@ const BEAM_CODE := "
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 void fragment() {
-	float rim = pow(max(abs(dot(NORMAL, VIEW)), 0.0), 1.6);
+	float rim = abs(dot(NORMAL, VIEW));
+	float h = clamp(1.0 - UV.y * 2.0, 0.0, 1.0);
+	float veil = 0.91 + 0.06 * sin(53.0 * h + TIME) + 0.03 * sin(137.0 * h - TIME);
+	float core = 0.56 * pow(rim, 1.7) + 0.44 * pow(rim, 7.0);
 	ALBEDO = vec3(0.62, 0.7, 0.85);
-	ALPHA = rim * 0.13 * pow(max(UV.y * 2.0, 0.0), 1.3);
+	ALPHA = core * veil * 0.23 * (1.0 - smoothstep(0.04, 1.0, h));
 }"
 
 
@@ -406,27 +467,30 @@ func _beam(at: Vector3) -> Node3D:
 func _tracer(at: Vector3) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	var b := BoxMesh.new()
-	b.size = Vector3(0.22, 4.5, 0.22)
+	b.size = Vector3(0.106, 3.4, 0.106)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(2.6, 1.5, 0.6)
 	m.disable_fog = true
 	b.material = m
 	p.draw_pass_1 = b
-	p.amount = 9
+	p.amount = 7
 	p.lifetime = 2.2
 	p.one_shot = true
-	p.explosiveness = 0.35
+	p.explosiveness = 0.72
 	p.emitting = false
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.visibility_aabb = AABB(Vector3(-150, -20, -150), Vector3(300, 240, 300))
 	var pm := ParticleProcessMaterial.new()
 	pm.direction = Vector3.UP
-	pm.spread = 0.8
+	pm.spread = 1.45
 	pm.initial_velocity_min = 85.0
 	pm.initial_velocity_max = 88.0
 	pm.gravity = Vector3(0, -6, 0)
 	pm.particle_flag_align_y = true
+	pm.scale_curve = _grow(1.0, 0.05)
+	pm.scale_min = 0.72
+	pm.scale_max = 1.15
 	p.process_material = pm
 	add_child(p)
 	p.position = at

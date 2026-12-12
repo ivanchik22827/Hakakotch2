@@ -178,6 +178,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_vera_pending):
+		_vera_pending.free()
 	for p in _all_players():
 		p.stop()
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -1471,6 +1473,7 @@ func _run_works() -> void:
 
 
 func _run_speech() -> void:
+	_prepare_vera()
 	_seq_begin()
 	_progress()
 	phase = "speech"
@@ -1652,7 +1655,32 @@ func _after_phrase(i: int) -> void:
 			npc("Kid2").gesture("nod")
 
 
+const VERA_PATH := "res://chapters/vera/vera.tscn"
+
+
+var _vera_pending: Node
+var _preparing := false
+
+
+func _prepare_vera() -> void:
+	var tree := get_tree()
+	if tree.current_scene != self or _preparing or _vera_pending:
+		return
+	if ResourceLoader.load_threaded_request(VERA_PATH, "PackedScene") != OK:
+		return
+	_preparing = true
+	while ResourceLoader.load_threaded_get_status(VERA_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await tree.process_frame
+	var packed := ResourceLoader.load_threaded_get(VERA_PATH) as PackedScene
+	if packed:
+		_vera_pending = packed.instantiate()
+		await tree.process_frame
+		await _vera_pending.prepare_collision(tree)
+	_preparing = false
+
+
 func _run_rupture() -> void:
+	_prepare_vera()
 	_finished = true
 	player.set("control_enabled", false)
 	cam.set("input_enabled", false)
@@ -1664,6 +1692,12 @@ func _run_rupture() -> void:
 	for wall in find_children("NitWall*", "", true, false):
 		if wall.has_method("set_strength"):
 			wall.call("set_strength", 1.15)
+	var rise := create_tween()
+	var initial := Vector3(_glitch, _rupture, _break_lvl)
+	rise.tween_method(func(v: float) -> void:
+		var state := initial.lerp(Vector3(0.52, 0.04, 0.84), v)
+		_set_glitch(state.x, state.y, state.z)
+	, 0.0, 1.0, 1.05)
 	var cam_tw := create_tween().set_parallel(true)
 	cam_tw.tween_property(cam, "distance", 2.25, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	cam_tw.tween_property(cam, "fov", 63.0, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -1674,7 +1708,7 @@ func _run_rupture() -> void:
 
 	for step_i in 3:
 		_play_one_shot(SND_WALL_BEEP, -12.0 + step_i * 2.0, 1.08 + step_i * 0.14)
-		_pulse_glitch(0.75 + step_i * 0.1, 0.28)
+		_pulse_glitch(0.38 + step_i * 0.15, 0.28)
 		cam.shake(0.35 + step_i * 0.15)
 		hud.set("nit_sync", [31.5, 14.2, 0.0][step_i])
 		await _wait(0.45 - step_i * 0.08)
@@ -1685,17 +1719,21 @@ func _run_rupture() -> void:
 	var shatter_p := _play_one_shot(SND_WALL_SHATTER, -7.0, 1.0)
 	var wind_p := _play_one_shot(SND_WALL_WIND, -10.0, 1.0, 35.0)
 	var tw := create_tween()
-	tw.tween_method(func(v: float) -> void: _set_glitch(lerpf(0.29, 0.88, v), v * 0.72, lerpf(0.80, 0.98, v)), 0.0, 1.0, 2.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_method(func(v: float) -> void: _set_glitch(lerpf(0.52, 0.94, v), lerpf(0.04, 0.64, v), lerpf(0.84, 1.0, v)), 0.0, 1.0, 2.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for hit_i in 5:
-		_pulse_glitch(0.95, 0.34)
+		_pulse_glitch(0.72 + hit_i * 0.07, 0.34)
 		_play_one_shot(SND_WALL_CRACK if hit_i % 2 == 0 else SND_WALL_BEEP, -9.0, 1.15 + hit_i * 0.08)
-		cam.shake(0.75 + hit_i * 0.16)
+		cam.shake(0.75 + hit_i * 0.25)
 		await _wait(0.50)
 
 	# Фаза 3 (4.0..5.2с): финальный пролом и вспышка в титр.
 	var tw_end := create_tween()
-	tw_end.tween_method(func(v: float) -> void: _set_glitch(lerpf(0.88, 1.0, v), lerpf(0.72, 1.0, v), 1.0), 0.0, 1.0, 1.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	cam.shake(1.5)
+	glitch_rect.material = glitch_rect.material.duplicate()
+	tw_end.tween_method(func(v: float) -> void:
+		_set_glitch(lerpf(0.94, 1.0, v), lerpf(0.64, 0.81, v), 1.0)
+		glitch_rect.material.set_shader_parameter("detach_world", v)
+	, 0.0, 1.0, 1.15).set_trans(Tween.TRANS_SINE)
+	cam.shake(2.0)
 	if shatter_p:
 		create_tween().tween_property(shatter_p, "volume_db", -38.0, 1.0)
 	if wind_p:
@@ -1704,9 +1742,29 @@ func _run_rupture() -> void:
 
 	for p in _all_players():
 		p.stop()
-	_set_glitch(1.0, 1.0, 1.0)
+	_set_glitch(1.0, 0.81, 1.0)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if get_tree().current_scene == self:
+		while _preparing:
+			await get_tree().process_frame
+		if _vera_pending:
+			var tree := get_tree()
+			var veil := preload("res://chapters/transitions/vera_reveal.gd").new()
+			tree.root.add_child(veil)
+			glitch_rect.hide()
+			await tree.process_frame
+			await tree.process_frame
+			var next := _vera_pending
+			_vera_pending = null # change_scene_to_node exits this chapter immediately.
+			if tree.change_scene_to_node(next) == OK:
+				_signal_sent = true
+				chapter_finished.emit()
+				return
+			next.free()
+			veil.queue_free()
+			glitch_rect.show()
+		push_error("Не удалось открыть главу Веры")
 	hud.show_final(Lines.CARDS["end_title"], Lines.CARDS["end_sub"])
 	await _wait(0.4)
 	if not _signal_sent:

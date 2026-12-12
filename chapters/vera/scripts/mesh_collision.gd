@@ -10,7 +10,9 @@ extends RefCounted
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 
 
-static func apply(world: Node3D) -> void:
+# A null clock keeps direct scene launches synchronous.
+static func apply(world: Node3D, clock: SceneTree = null) -> void:
+	var deadline := Time.get_ticks_usec() + 3500
 	var cache := {}
 	# Сплошные коробки завалов/заграждений: у них «Visual» из моделей без тел.
 	var blockers: Array = []
@@ -29,6 +31,11 @@ static func apply(world: Node3D) -> void:
 		(b as StaticBody3D).collision_layer = Detect.L_PBLOCK
 		blockers.append_array(parts)
 	for part in blockers:
+		if clock and Time.get_ticks_usec() >= deadline:
+			await clock.process_frame
+			if not is_instance_valid(world):
+				return
+			deadline = Time.get_ticks_usec() + 3500
 		var sb := StaticBody3D.new()
 		sb.name = "Hit"
 		sb.collision_layer = Detect.L_WORLD
@@ -36,7 +43,7 @@ static func apply(world: Node3D) -> void:
 		(part as Node3D).add_child(sb)
 		var cs := CollisionShape3D.new()
 		cs.name = "Col"
-		cs.shape = _shape(part, sb, cache)
+		cs.shape = _shape(part, cache)
 		sb.add_child(cs)
 	for b in world.find_children("*", "CollisionObject3D", true, false):
 		if not b.has_meta("model"):
@@ -44,7 +51,12 @@ static func apply(world: Node3D) -> void:
 		var col := b.get_node_or_null("Col") as CollisionShape3D
 		if col == null or not col.shape is BoxShape3D:
 			continue
-		var shape := _shape(b, b, cache)
+		if clock and Time.get_ticks_usec() >= deadline:
+			await clock.process_frame
+			if not is_instance_valid(world):
+				return
+			deadline = Time.get_ticks_usec() + 3500
+		var shape := _shape(b, cache)
 		if shape == null:
 			continue
 		# Габариты коробки нужны выбору укрытия для пары (vera.gd).
@@ -61,11 +73,10 @@ static func add_lamp_posts(world: Node3D) -> int:
 		if String(lamp.get_meta("model", "")) != "Фонарь_столб" or lamp is CollisionObject3D \
 				or lamp.has_node("PostBody"):
 			continue
-		var inv := (lamp as Node3D).global_transform.affine_inverse()
 		var pts := PackedVector3Array()
 		for m in lamp.find_children("*", "MeshInstance3D", true, false):
 			if (m as MeshInstance3D).mesh is ArrayMesh:
-				pts.append_array((inv * (m as MeshInstance3D).global_transform) * (m as MeshInstance3D).mesh.get_faces())
+				pts.append_array(_relative(m, lamp) * (m as MeshInstance3D).mesh.get_faces())
 		if pts.is_empty():
 			continue
 		var box := AABB(pts[0], Vector3.ZERO)
@@ -98,15 +109,14 @@ static func add_lamp_posts(world: Node3D) -> int:
 
 ## Треугольники всех мешей под src в координатах space. Одинаковые по размеру
 ## модели делят одну форму.
-static func _shape(src: Node3D, space: Node3D, cache: Dictionary) -> ConcavePolygonShape3D:
-	var inv := space.global_transform.affine_inverse()
+static func _shape(src: Node3D, cache: Dictionary) -> ConcavePolygonShape3D:
 	var items: Array = []
 	var key := ""
 	for m in src.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		if mi.mesh == null:
 			continue
-		var t := inv * mi.global_transform
+		var t := _relative(mi, src)
 		items.append([mi.mesh, t])
 		key += "%d:%s;" % [mi.mesh.get_instance_id(), str(t)]
 	if items.is_empty():
@@ -122,3 +132,36 @@ static func _shape(src: Node3D, space: Node3D, cache: Dictionary) -> ConcavePoly
 	s.set_faces(faces)
 	cache[key] = s
 	return s
+
+# Both the model and its identity Hit body share the same local origin.
+static func _relative(child: Node, ancestor: Node) -> Transform3D:
+	var result := Transform3D.IDENTITY
+	while child != ancestor:
+		if child is Node3D:
+			result = child.transform * result
+		child = child.get_parent()
+	return result
+
+
+# Jolt builds triangle acceleration data on first use in a physics space.
+# Keep the temporary body isolated from the active chapter.
+static func warm_shapes(level: Node, clock: SceneTree) -> void:
+	var shapes := {}
+	for col in level.find_children("*", "CollisionShape3D", true, false):
+		if col.shape is ConcavePolygonShape3D:
+			shapes[col.shape] = true
+	var space := PhysicsServer3D.space_create()
+	var body := PhysicsServer3D.body_create()
+	PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)
+	PhysicsServer3D.body_set_space(body, space)
+	var deadline := Time.get_ticks_usec() + 3500
+	for shape in shapes:
+		PhysicsServer3D.body_add_shape(body, shape.get_rid())
+		PhysicsServer3D.body_clear_shapes(body)
+		if Time.get_ticks_usec() >= deadline:
+			await clock.process_frame
+			if not is_instance_valid(level):
+				break
+			deadline = Time.get_ticks_usec() + 3500
+	PhysicsServer3D.free_rid(body)
+	PhysicsServer3D.free_rid(space)

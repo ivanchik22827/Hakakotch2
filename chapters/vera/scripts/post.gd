@@ -6,6 +6,7 @@ extends CanvasLayer
 const AsciiShader := preload("res://chapters/vera/shaders/ascii_glitch.gdshader")
 const EyesShader := preload("res://chapters/vera/shaders/eyes.gdshader")
 const RuptureShader := preload("res://chapters/vera/shaders/rupture_glitch.gdshader")
+const CinematicShader := preload("res://chapters/vera/shaders/cinematic_grade.gdshader")
 const GlyphAtlas := preload("res://chapters/intro/belarusian_glyphs.png")
 
 var intensity := 0.0:
@@ -41,6 +42,42 @@ var eyes_enabled := false:
 		eyes_enabled = v
 		_sync_eyes()
 
+## Кинематографичная стилизация: тише, холоднее, с лёгкой виньеткой.
+## Всё можно крутить на узле Post, а cinematic_enabled выключает слой целиком.
+@export_group("Cinematic Grade")
+@export var cinematic_enabled := true:
+	set(v):
+		cinematic_enabled = v
+		_sync_cinematic()
+@export_range(0.0, 1.0, 0.01) var cinematic_strength := 0.85:
+	set(v):
+		cinematic_strength = v
+		_sync_cinematic()
+@export_range(0.0, 1.5, 0.01) var cinematic_saturation := 0.85:
+	set(v):
+		cinematic_saturation = v
+		_sync_cinematic()
+@export_range(0.5, 1.5, 0.01) var cinematic_contrast := 1.04:
+	set(v):
+		cinematic_contrast = v
+		_sync_cinematic()
+@export_range(0.0, 0.1, 0.001) var cinematic_lift := 0.015:
+	set(v):
+		cinematic_lift = v
+		_sync_cinematic()
+@export_range(0.0, 1.0, 0.01) var cinematic_coolness := 0.5:
+	set(v):
+		cinematic_coolness = v
+		_sync_cinematic()
+@export_range(0.0, 1.0, 0.01) var cinematic_vignette := 0.12:
+	set(v):
+		cinematic_vignette = v
+		_sync_cinematic()
+@export_range(0.0, 0.05, 0.001) var cinematic_grain := 0.006:
+	set(v):
+		cinematic_grain = v
+		_sync_cinematic()
+
 ## Помехи пыток — те же, что в главе Евфросинии (копия шейдера, слой 46).
 ## rupture_intensity / rupture / rupture_break — 0..1, как у _set_glitch там.
 var rupture_intensity := 0.0:
@@ -58,6 +95,9 @@ var rupture_break := 0.0:
 
 var _ascii: ColorRect
 var _ascii_mat: ShaderMaterial
+var _cinematic_layer: CanvasLayer
+var _cinematic: ColorRect
+var _cinematic_mat: ShaderMaterial
 var _rupt_layer: CanvasLayer
 var _rupt: ColorRect
 var _rupt_mat: ShaderMaterial
@@ -111,9 +151,41 @@ func _ready() -> void:
 	_rupt_mat.set_shader_parameter("glyph_atlas", GlyphAtlas)
 	_rupt.material = _rupt_mat
 	_rupt_layer.add_child(_rupt)
+
+	_cinematic_layer = CanvasLayer.new()
+	_cinematic_layer.name = "CinematicGrade"
+	_cinematic_layer.layer = 42
+	add_child(_cinematic_layer)
+	var bb_grade := BackBufferCopy.new()
+	bb_grade.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	_cinematic_layer.add_child(bb_grade)
+	_cinematic = ColorRect.new()
+	_cinematic.name = "Grade"
+	_cinematic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cinematic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cinematic_mat = ShaderMaterial.new()
+	_cinematic_mat.shader = CinematicShader
+	_cinematic.material = _cinematic_mat
+	_cinematic_layer.add_child(_cinematic)
+
 	_sync()
 	_sync_eyes()
 	_sync_rupture()
+	_sync_cinematic()
+
+
+func _sync_cinematic() -> void:
+	if _cinematic_mat == null:
+		return
+	_cinematic_mat.set_shader_parameter("strength", cinematic_strength)
+	_cinematic_mat.set_shader_parameter("saturation", cinematic_saturation)
+	_cinematic_mat.set_shader_parameter("contrast", cinematic_contrast)
+	_cinematic_mat.set_shader_parameter("lift", cinematic_lift)
+	_cinematic_mat.set_shader_parameter("coolness", cinematic_coolness)
+	_cinematic_mat.set_shader_parameter("vignette", cinematic_vignette)
+	_cinematic_mat.set_shader_parameter("grain", cinematic_grain)
+	_cinematic_layer.visible = cinematic_enabled
+	_cinematic.visible = cinematic_enabled
 
 
 func _sync_rupture() -> void:

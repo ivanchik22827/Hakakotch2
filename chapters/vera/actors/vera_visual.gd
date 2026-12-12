@@ -93,8 +93,9 @@ func update_state(aiming: bool, crouching: bool, pitch: float, look: float) -> v
 
 func fire() -> void:
 	tree.set("parameters/OneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-	body.flash_time = body.FLASH_DURATION
-	body.flash_scale = randf_range(0.91, 1.09)
+	body.base_flash_energy = 0.0
+	body.flash_time = body.FLASH_DURATION * 0.72
+	body.flash_scale = randf_range(0.48, 0.69)
 	body.call("_update_flash")
 
 
@@ -130,7 +131,7 @@ func _physics_process(delta: float) -> void:
 	var moving := speed > 0.25
 	var want := "explore"
 	if _crouching:
-		want = "sneak" if moving else "kneel"
+		want = "kneel"
 	elif _aiming:
 		want = "aim"
 	_switch(want, moving)
@@ -145,13 +146,13 @@ func _physics_process(delta: float) -> void:
 		b = 1.0 if run else 0.0
 	_blend = lerpf(_blend, b, 1.0 - exp(-11.0 * delta))
 	tree.set("parameters/exp_mode_locomotion/blend_amount", _blend)
-	tree.set("parameters/explore_speed/scale", clampf(speed / (RUN if run else WALK), 0.7, 1.65) if moving else 1.0)
+	tree.set("parameters/explore_speed/scale", clampf(speed / 0.85 / (RUN if run else WALK), 0.7, 1.65) * 0.8 if moving else 1.0)
 	# Пистолет в вытянутых руках поверх ходьбы пригнувшись.
 	_hold = move_toward(_hold, 1.0 if _aiming and want == "sneak" else 0.0, delta * 6.0)
 	tree.set("parameters/aim_walk/blend_amount", _hold)
 	_aim_blend = _aim_blend.lerp((Vector2(local.x, -local.z) / AIM).limit_length(1.0), 1.0 - exp(-20.0 * delta))
 	tree.set("parameters/aim_mode_locomotion/blend_position", _aim_blend)
-	tree.set("parameters/aim_speed/scale", clampf(speed / AIM, 1.0, 1.8))
+	tree.set("parameters/aim_speed/scale", clampf(speed / 0.85 / AIM, 1.0, 1.8) * 0.8 if moving else 1.0)
 	_aim_w = move_toward(_aim_w, 1.0 if _aiming else 0.0, delta * 6.0)
 	spine.pitch = _pitch * _aim_w
 	_settle(delta, v)
@@ -173,11 +174,13 @@ func _switch(want: String, moving: bool) -> void:
 			_request("locomotion_mode", "exp_mode")
 		"explore":
 			# С колена сначала встаёт, потом опускает пистолет; на ходу — сразу.
-			if was == "kneel" and not moving and stance != "kneel_to_stand":
+			if was == "kneel" and not moving and stance != "stand":
+				_mode = "rising"
 				_request("aim_stance", "kneel_to_stand")
 				return
-			if was == "kneel" and not moving and stance == "kneel_to_stand":
+			if was == "rising" and not moving and stance == "kneel_to_stand":
 				return
+			_request("aim_stance", "stand")
 			_request("locomotion_mode", "exp_mode")
 	_mode = want
 

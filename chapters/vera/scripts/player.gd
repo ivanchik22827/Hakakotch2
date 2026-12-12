@@ -9,14 +9,13 @@ signal fired(pos: Vector3)
 
 const Detect := preload("res://chapters/vera/scripts/detect.gd")
 
-@export var walk_speed := 2.6          ## шаг (клип ходьбы)
-@export var sprint_speed := 5.2        ## бег с Shift (клип бега)
-@export var aim_speed := 1.8
-@export var crouch_speed := 1.8
+@export var walk_speed := 2.21          ## шаг (клип ходьбы)
+@export var sprint_speed := 4.42        ## бег с Shift (клип бега)
+@export var aim_speed := 1.53
 @export var stand_height := 1.7
 @export var crouch_height := 1.1
 @export var sprint_seconds := 6.0        ## полный запас стамины в секундах бега
-@export var regen_seconds := 2.6         ## полное восстановление
+@export var regen_seconds := 2.21         ## полное восстановление
 @export var regen_delay := 0.9           ## пауза перед восстановлением
 @export var max_health := 100.0
 @export var mag_size := 8
@@ -44,7 +43,6 @@ var _fire_cd := 0.0
 var _regen_t := 0.0
 var _aim_hold := 0.0
 var _move_dir := Vector3.ZERO
-var _crouch_toggle := false
 var _slow_t := 0.0
 var _cap: CapsuleShape3D
 var _col: CollisionShape3D
@@ -81,13 +79,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not control or dead:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			try_fire()
+		try_fire()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_R:
 			start_reload()
-		elif event.physical_keycode == KEY_C:
-			_crouch_toggle = not _crouch_toggle
 
 
 func _physics_process(delta: float) -> void:
@@ -117,10 +112,7 @@ func _physics_process(delta: float) -> void:
 	_move_dir = dir
 
 	var want_sprint := control and not dead and (_key(KEY_SHIFT)) and input.length() > 0.1 and not aiming
-	# Присед: C переключает, Ctrl держит. Бег поднимает на ноги.
-	if want_sprint:
-		_crouch_toggle = false
-	var want_crouch := control and not dead and (_crouch_toggle or _key(KEY_CTRL))
+	var want_crouch := control and not dead and (_key(KEY_CTRL) or _key(KEY_SPACE))
 	if want_crouch != crouching:
 		if want_crouch or _can_stand():
 			_set_crouch(want_crouch)
@@ -142,7 +134,9 @@ func _physics_process(delta: float) -> void:
 
 	var speed := walk_speed
 	if crouching:
-		speed = minf(crouch_speed, aim_speed if aiming else crouch_speed)
+		speed = 0.0
+		dir = Vector3.ZERO
+		_move_dir = Vector3.ZERO
 	elif aiming:
 		speed = aim_speed
 	elif sprinting:
@@ -152,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		_slow_t = maxf(0.0, _slow_t - delta)
 		speed *= 1.0 - hit_slow * (_slow_t / hit_slow_time)
 	var hv := Vector3(velocity.x, 0, velocity.z)
-	hv = hv.move_toward(dir * speed, delta * (40.0 if dir.length() > 0.1 else 30.0))
+	hv = Vector3.ZERO if crouching else hv.move_toward(dir * speed, delta * (40.0 if dir.length() > 0.1 else 30.0))
 	velocity.x = hv.x
 	velocity.z = hv.z
 	move_and_slide()
@@ -185,7 +179,7 @@ func _physics_process(delta: float) -> void:
 
 
 func try_fire() -> void:
-	if dead or not control or reloading or _fire_cd > 0.0:
+	if not is_aiming() or reloading or _fire_cd > 0.0:
 		return
 	if mag <= 0:
 		if level:
@@ -230,12 +224,12 @@ func try_fire() -> void:
 			tip = visual.muzzle_position()
 		visual.fire()
 	if level:
-		level.spawn_tracer(tip, end)
 		level.play_3d("pistol", global_position, 0.0)
 		level.muzzle_flash(tip)
 	if cam_rig:
-		cam_rig.pitch += deg_to_rad(0.9)
-		cam_rig.shake(0.15)
+		cam_rig.pitch += deg_to_rad(0.32)
+		cam_rig.shot_kick = deg_to_rad(1.28)
+		cam_rig.shake(0.065)
 	fired.emit(global_position)
 	if mag == 0:
 		start_reload()
@@ -265,6 +259,8 @@ func take_damage(amount: float, _from: Node = null) -> void:
 	_regen_t = 6.0
 	_slow_t = hit_slow_time
 	if level:
+		if _from is Node3D:
+			level.hud.indicate_hit(_from.global_position)
 		level.hud.flash_damage(0.25 + amount * 0.01)
 		if level.hud.has_method("blood_hit"):
 			level.hud.blood_hit(clampf(amount / 30.0, 0.35, 1.0))
@@ -295,7 +291,6 @@ func respawn(xf: Transform3D) -> void:
 	dead = false
 	_aim_hold = 0.0
 	_slow_t = 0.0
-	_crouch_toggle = false
 	_set_crouch(false)
 	if visual and visual.has_method("pose"):
 		visual.pose("stand")
