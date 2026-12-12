@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c34plm0vu32ns"]
 
 [ext_resource type="Script" uid="uid://cfjqg4uexc846" path="res://chapters/marina/marina.gd" id="1_vh8eh"]
-[ext_resource type="Environment" path="res://chapters/marina/marina_environment.tres" id="2_t7mfg"]
+[ext_resource type="Environment" uid="uid://dtpt6apato0gh" path="res://chapters/marina/marina_environment.tres" id="2_t7mfg"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/hub.tscn" id="3_5i0he"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/passage_bridge.tscn" id="5_1pwj4"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/command_bridge.tscn" id="6_uc0hp"]
@@ -49,6 +49,7 @@ directional_shadow_max_distance = 45.0
 [node name="Station" type="Node3D" parent="." unique_id=925140821]
 
 [node name="Hub" parent="Station" unique_id=234840067 instance=ExtResource("3_5i0he")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007221699, 0.01476419, -0.003581047)
 
 [node name="PassageBridge" parent="Station" unique_id=1196755917 instance=ExtResource("5_1pwj4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.5)
