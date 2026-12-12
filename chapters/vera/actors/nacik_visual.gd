@@ -146,10 +146,11 @@ func aimed() -> bool:
 
 
 func fire() -> void:
-	body._flash_light.visible = true
+	body._flash_light.visible = false
+	body._flash_sprite.scale = Vector3.ONE * randf_range(0.45, 0.68)
 	body._flash_sprite.visible = true
 	body._flash_sprite.rotation.z = randf_range(0.0, TAU)
-	body._flash_timer = 0.05
+	body._flash_timer = 0.033
 	body._recoil = 0.09
 
 

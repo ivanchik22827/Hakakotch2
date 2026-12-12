@@ -18,10 +18,15 @@ func _initialize() -> void:
 	_run()
 
 
+var advance_story := true
+
+
 func _process(delta: float) -> bool:
 	t += delta
+	if advance_story and is_instance_valid(L) and L.is_inside_tree() and L.hud.waiting_next and Engine.get_process_frames() % 45 == 0:
+		L.hud.advance_line()
 	if L and is_instance_valid(L) and L.is_inside_tree() and full_ascii_t < 0.0:
-		if L.post.is_full_rupture():
+		if L.stage and L.stage.post.rupture_break > 0.9:
 			full_ascii_t = L.play_time
 	return false
 
@@ -69,6 +74,14 @@ func key(k: Key, pressed: bool) -> void:
 	e.pressed = pressed
 	Input.parse_input_event(e)
 	await process_frame
+
+
+func mouse_button(button: MouseButton, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = down
+	Input.parse_input_event(e)
+	await frames(2)
 
 
 func tap(k: Key) -> void:
@@ -137,13 +150,39 @@ func _run() -> void:
 	await secs(3.0)
 
 	print("[1] Старт и первый бой")
+	ok(not L.car.get_node("Headlight0").visible and not L.car.get_node("Headlight1").visible and not L.car.has_node("Exhaust"), "Car off at dusk")
 	ok(L.section == "start", "раздел start, objective задан")
-	await tap(KEY_C)
+	var ammo_before: int = L.player.mag
+	await mouse_button(MOUSE_BUTTON_LEFT, true)
+	await mouse_button(MOUSE_BUTTON_LEFT, false)
+	L.player.try_fire()
+	ok(L.player.mag == ammo_before and L.player._fire_cd == 0.0, "No shot without aim")
+	for i in 2:
+		await key(KEY_CTRL, true)
+		await secs(0.08)
+		await key(KEY_CTRL, false)
+		await secs(0.065)
+	await secs(1.3)
+	var stable := true
+	for i in 75:
+		await physics_frame
+		if L.player.crouching or L.player.visual._mode != "explore" or L.player.visual.tree.get("parameters/locomotion_mode/current_state") != "exp_mode":
+			stable = false
+	ok(stable, "Double Ctrl settles and stays standing")
+	await key(KEY_CTRL, true)
+	await key(KEY_W, true)
 	await secs(0.3)
-	ok(L.player.crouching and L.player._cap.height < 1.5, "C — присед (капсула %.2f)" % L.player._cap.height)
-	await tap(KEY_C)
+	ok(L.player.crouching and L.player._cap.height < 1.5, "Ctrl — присед (капсула %.2f)" % L.player._cap.height)
+	ok(L.player.velocity.slide(Vector3.UP).length() < 0.01, "Ctrl + W")
+	await key(KEY_CTRL, false)
 	await secs(0.3)
-	ok(not L.player.crouching, "C ещё раз — встать")
+	ok(not L.player.crouching and L.player.velocity.length() > 1.0, "Release Ctrl while holding W")
+	await key(KEY_SPACE, true)
+	await secs(0.1)
+	ok(L.player.crouching and L.player.velocity.slide(Vector3.UP).length() < 0.01, "Space + W")
+	await key(KEY_W, false)
+	await key(KEY_SPACE, false)
+	await secs(0.2)
 	await tp(Vector3(26, 0, 0))
 	await until(func() -> bool: return L.section == "e1", 3.0, "e1")
 	await secs(0.5)
@@ -189,12 +228,23 @@ func _run() -> void:
 	ok(absf(h0 - L.player.health - 10.0 * L.player.damage_taken_mult) < 0.01, "урон по Вере усилен (%.0f)" % (h0 - L.player.health))
 	ok(L.player._slow_t > 0.0, "ранение замедляет Веру")
 	ok(L.hud.blood_count() > 0, "кровь на экране")
+	advance_story = false
 	L.hud.say("Вера", "Проверка панели.", 0.5)
-	await secs(0.1)
+	await secs(1.0)
+	ok(L.hud.waiting_next, "Manual dialogue stays open")
+	ok(L.hud._vig == 0.0 and L.hud._vignette.visible, "Wound remains after pulse")
 	ok(L.hud.dialogue_visible(), "реплика — в диалоговой панели")
-	ok(L.hud._voice_player.playing, "говорящий бормочет реплику")
-	L.hud.clear_subtitle()
-	ok(not L.hud._voice_player.playing, "реплика снята — голос замолчал")
+	ok(L.find_children("*", "AudioStreamPlayer", true, false).is_empty(), "Silent dialogue")
+	await tap(KEY_E)
+	await frames(2)
+	ok(not L.hud.dialogue_visible(), "E advances dialogue")
+	L.hud.say("Вера", "Проверка", 0.2)
+	await secs(2.0)
+	ok(not L.hud.dialogue_visible(), "Story dialogue expires without input")
+	L.hud.say("Вера", "Проверка", 0.2, true)
+	await secs(0.4)
+	ok(not L.hud.dialogue_visible(), "Combat line expires")
+	advance_story = true
 	ok(L.find_children("AsciiBarrier_*", "", true, false).size() >= 8, "невидимые стены одеты в ASCII-барьеры (%d)" % L.find_children("AsciiBarrier_*", "", true, false).size())
 	L.debug_kill_all()
 	await secs(0.3)
@@ -247,7 +297,7 @@ func _run() -> void:
 
 	print("[4] Переход и сопровождение")
 	await tp(Vector3(96, 0, 0))
-	await until(func() -> bool: return alive("E2") == 3, 3.0, "E2")
+	ok(await until(func() -> bool: return alive("E2") == L.get_node("Encounters/E2").get_child_count(), 3.0, "E2"), "E2 spawned")
 	ok(L.player_covers.size() >= 3, "у Веры за ж/д есть свои укрытия (%d)" % L.player_covers.size())
 	var r0: int = L.reinforcements
 	var k2 := 0
@@ -351,7 +401,17 @@ func _run() -> void:
 	await secs(3.0)
 	ok(L.player.global_position.distance_to(marker("Checkpoints/CP_Lane")) < 1.0, "P2: откат к чекпоинту")
 	# Выстрел привлекает патрульного.
-	L.player.try_fire()
+	await mouse_button(MOUSE_BUTTON_RIGHT, true)
+	await secs(0.25)
+	var before_shot: int = L.player.mag
+	await mouse_button(MOUSE_BUTTON_LEFT, true)
+	await mouse_button(MOUSE_BUTTON_LEFT, false)
+	if DisplayServer.get_name() == "headless":
+		ok(L.player.mag == before_shot, "Uncaptured mouse cannot fire")
+		L.player.fired.emit(L.player.global_position)
+	else:
+		ok(L.player.mag == before_shot - 1, "Aimed shot")
+	await mouse_button(MOUSE_BUTTON_RIGHT, false)
 	await secs(0.2)
 	ok(L._patrols[1].state == L._patrols[1].INVESTIGATE or L._patrols[1].global_position.distance_to(L.player.global_position) > 35.0,
 		"выстрел: ближний патрульный идёт проверить (или далеко)")
@@ -384,6 +444,7 @@ func _run() -> void:
 	await tp(Vector3(95, 0, -24))
 	await until(func() -> bool: return L.section == "crossing", 3.0, "crossing")
 	a0 = L.alarms
+	ok(L.car.get_node("Headlight0").visible and L.car.get_node("Headlight1").visible and L.car.has_node("Exhaust"), "Car running at night")
 	var sl: Node3D = L.searchlight
 	# Встать в точку, где луч задерживается (в начале задержки).
 	await until(func() -> bool: return not sl._moving and sl._t < 0.2, 10.0, "задержка луча")
@@ -405,14 +466,19 @@ func _run() -> void:
 	await tap(KEY_E)
 	await secs(0.2)
 	ok(L.car_presses == 1 and L.car_triggered, "двойное E сработало один раз")
-	ok(L.hud.fade_alpha() > 0.99, "экран мгновенно чёрный")
+	ok(L.hud.fade_alpha() < 0.01 and L.hud._fade.material is ShaderMaterial, "у машины началось плавное затемнение")
+	await secs(0.75)
+	var loss := float(L.hud._fade.material.get_shader_parameter("progress"))
+	ok(loss > 0.1 and loss < 0.9, "потеря сознания в процессе")
 
 	print("[10] Допрос и QTE")
-	var ir: Node = L.interrogation
 	await until(func() -> bool: return L.section == "interro", 6.0, "interro")
+	ok(L.hud.fade_alpha() > 0.99 and L.hud._fade.material == null, "затемнение завершено до допроса")
+	var ir: Node = L.interrogation
+	ok(L.stage.scene_file_path.ends_with("interrogation_game.tscn") and ir.running, "Game stage entered")
 	# Вопрос 1, попытка 1: ничего не делать — голова не мотается, срыв.
 	var n0: int = ir.qte_log.size()
-	await until(func() -> bool: return L.post.rupture_break > 0.05, 120.0, "начало жёсткого допроса")
+	await until(func() -> bool: return L.stage.post.rupture_break > 0.05, 120.0, "начало жёсткого допроса")
 	await until(func() -> bool: return ir.shake_active, 20.0, "первое QTE (мотать головой)")
 	await until(func() -> bool: return ir.qte_log.size() > n0, 10.0, "результат QTE")
 	ok(ir.qte_log.size() > n0 and ir.qte_log[-1]["res"] == "slow", "без движения мыши: не засчитано (%s)" % str(ir.qte_log[-1]["res"] if ir.qte_log.size() > 0 else "-"))
@@ -456,13 +522,13 @@ func _run() -> void:
 			await process_frame
 	ok(ir.retort_log.size() == 2 and ir.retort_log[-1] == "ok", "Вера ответила ему (QTE клавишами)")
 	ok(L.night_lights.size() >= 15, "ночные огни (%d)" % L.night_lights.size())
-	ok(L.sirens >= 3, "сирены воют и по времени, и перед бомбами (%d)" % L.sirens)
+	ok(L.find_children("*", "AudioStreamPlayer3D", true, false).is_empty(), "Silent world")
 	ok(L.shelling_count > 0, "внезапные обстрелы были (%d)" % L.shelling_count)
 	await until(func() -> bool: return finished_signals > 0, 90.0, "chapter_finished")
 	await secs(3.0)
 	ok(finished_signals == 1 and L.finished_count == 1, "chapter_finished ровно один раз")
-	ok(full_ascii_t >= 0.0 and full_ascii_t <= L.final_shot_time, "помехи съели экран (%.1f) до выстрела (%.1f)" % [full_ascii_t, L.final_shot_time])
-	ok(L.finished_time - L.final_shot_time >= 2.0, "пауза тишины после выстрела (%.1f с)" % (L.finished_time - L.final_shot_time))
+	ok(full_ascii_t >= 0.0 and full_ascii_t <= L.finished_time, "помехи съели экран (%.1f) до выстрела (%.1f)" % [full_ascii_t, L.finished_time])
+	ok(L.finished_time - full_ascii_t >= 2.0, "пауза тишины после выстрела (%.1f с)" % (L.finished_time - full_ascii_t))
 	var playing := 0
 	for p in L.find_children("*", "AudioStreamPlayer", true, false):
 		if (p as AudioStreamPlayer).playing:
@@ -471,9 +537,7 @@ func _run() -> void:
 		if (p as AudioStreamPlayer3D).playing:
 			playing += 1
 	ok(playing == 0, "после финала тишина (играет: %d)" % playing)
-	ok(ir.black_at_shot > 0.99, "в момент выстрела экран уже чёрный (%.2f)" % ir.black_at_shot)
-	ok(ir.black_time >= 0.0 and L.final_shot_time - ir.black_time >= 0.95, "сначала чёрный экран, выстрел через %.2f с" % (L.final_shot_time - ir.black_time))
-	ok(L.is_inside_tree() and L.hud.fade_alpha() > 0.99, "последний кадр (чёрный) остаётся на экране")
+	ok(not ir.running and L.stage.post.rupture_break > 0.9, "Final rupture remains visible")
 	print("    время по сценарию прогона: %.1f с (телепорты, не игровое время)" % L.play_time)
 
 	print("[12] Удаление сцены посреди игры")

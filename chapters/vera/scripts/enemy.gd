@@ -455,9 +455,18 @@ func _shoot(dist: float) -> void:
 		visual.fire()
 		from = visual.muzzle_position()
 	if level:
-		level.spawn_tracer(from, aim, Color(1.0, 0.75, 0.4))
 		level.play_3d("rifle", global_position, -4.0)
-		level.muzzle_flash(from)
+		level.muzzle_flash(from, true)
+		if not hit:
+			var end := aim + (aim - from).normalized() * 6.0
+			var query := PhysicsRayQueryParameters3D.create(from, end, Detect.L_WORLD)
+			var surface := get_world_3d().direct_space_state.intersect_ray(query)
+			if not surface.is_empty():
+				level.spawn_impact(surface.position, surface.normal)
+				aim = surface.position
+			else:
+				aim = end
+		level.enemy_streak(from, aim)
 	if hit and player.has_method("take_damage"):
 		player.take_damage(damage, self)
 

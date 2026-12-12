@@ -518,45 +518,8 @@ func objective_text() -> String:
 
 # ------------------------------------------------------------------ cards
 func show_location_caption() -> void:
-	var caption := CenterContainer.new()
-	caption.name = "LocationAnnouncement"
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(caption)
-	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var stack := VBoxContainer.new()
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_theme_constant_override("separation", 12)
-	var plaque := PanelContainer.new()
-	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plaque.add_theme_stylebox_override("panel", _dialogue_skin(32, 16))
-	caption.add_child(plaque)
-	plaque.add_child(stack)
-	var title := Label.new()
-	title.text = Lines.CARDS["open_title"]
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font", _font_body)
-	title.add_theme_font_size_override("font_size", clampi(int(size.x / 19.0), 24, 96))
-	title.add_theme_color_override("font_color", Color("#f4e8ce"))
-	title.add_theme_constant_override("outline_size", 0)
-	stack.add_child(title)
-	var rule := ColorRect.new()
-	rule.color = _divider.color
-	rule.custom_minimum_size.y = 1
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(rule)
-	var date := Label.new()
-	date.text = "XII ВЕК"
-	date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	date.add_theme_font_override("font", _font_tag)
-	date.add_theme_font_size_override("font_size", clampi(int(size.x / 49.0), 16, 34))
-	date.add_theme_color_override("font_color", COLOR_LINE)
-	stack.add_child(date)
-	caption.modulate.a = 0.0
-	var tween := caption.create_tween()
-	tween.tween_property(caption, "modulate:a", 1.0, 0.55)
-	tween.tween_interval(2.8)
-	tween.tween_property(caption, "modulate:a", 0.0, 0.7)
-	tween.tween_callback(caption.queue_free)
+	preload("res://chapters/transitions/location_caption.gd").display(
+		self, Lines.CARDS["open_title"], "XII ВЕК", _font_body, _font_tag)
 
 
 func play_title_card() -> void:

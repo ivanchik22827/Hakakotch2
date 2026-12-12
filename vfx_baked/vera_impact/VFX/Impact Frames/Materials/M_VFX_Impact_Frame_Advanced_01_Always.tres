@@ -1,0 +1,46 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://vfx_baked/vera_impact/Shared/Shaders/SH_Vefects_Impact_Frame_Advanced_01_Always.gdshader" id="1_c0400"]
+[ext_resource type="Texture2D" path="res://vfx_baked/vera_impact/VFX/Impact Frames/Textures/LUTs/T_VFX_LUT_Night_01.tga" id="2_aac36"]
+[ext_resource type="Texture2D" path="res://vfx_baked/vera_impact/VFX/Impact Frames/Textures/LUTs/T_VFX_Radial_Core_LUT_01_End.tga" id="3_e850b"]
+[ext_resource type="Texture2D" path="res://vfx_baked/vera_impact/VFX/Impact Frames/Textures/T_VFX_Blue_Noise_01_1024px.tga" id="4_1463f"]
+
+[resource]
+shader = ExtResource("1_c0400")
+shader_parameter/contrast_erosion = 0
+shader_parameter/contrast_erosion_smoothness = 0.1
+shader_parameter/lut_color = ExtResource("2_aac36")
+shader_parameter/lut_color_sampling = Vector3i(0, 0, 1)
+shader_parameter/lut_color_amplitude = 1
+shader_parameter/lut_color_lerp = 0
+shader_parameter/lut_color_offset = 0
+shader_parameter/lut_color_speed = 0
+shader_parameter/lut_core_mask = ExtResource("3_e850b")
+shader_parameter/lut_core_mask_sampling = Vector3i(1, 0, 1)
+shader_parameter/lut_core_amplitude = 5
+shader_parameter/lut_core_can_invert = 1
+shader_parameter/lut_core_color = Color(0, 0, 0, 0)
+shader_parameter/lut_core_color_inverted = Color(1, 1, 1, 0)
+shader_parameter/lut_core_distort_amount = 0.05
+shader_parameter/lut_core_lerp = 1
+shader_parameter/lut_core_noise_size = Vector4(1, 0.01, 0, 0)
+shader_parameter/lut_core_noise_speed = Vector4(3.333, 10, 0, 0)
+shader_parameter/lut_core_offset = 0
+shader_parameter/lut_core_over_particle_color_lerp = 1
+shader_parameter/lut_core_quantize_uv_radius = 2048
+shader_parameter/lut_core_speed = 0
+shader_parameter/mask_radius = 0
+shader_parameter/mask_hardness = 1
+shader_parameter/mask_erosion = 0
+shader_parameter/mask_erosion_smoothness = 0.333
+shader_parameter/noise_texture = ExtResource("4_1463f")
+shader_parameter/noise_texture_sampling = Vector3i(0, 0, 1)
+shader_parameter/boost = 10
+shader_parameter/quantize_uv_radius = 2048
+shader_parameter/quantized_radius_lerp = 0
+shader_parameter/radial_distortion_amount = 0.01
+shader_parameter/radial_distortion_cheap_contrast_lerp = 0
+shader_parameter/radial_mask = 0
+shader_parameter/radial_mask_strength = 1
+shader_parameter/size_value = Vector4(1, 0.01, 0, 0)
+shader_parameter/speed = Vector4(0.1, -0.1, 0, 0)

@@ -1,5 +1,6 @@
-[gd_scene format=4 uid="uid://cb3dbjsjs5m2i"]
+[gd_scene format=4 uid="uid://8j40yi80bhtk"]
 
+[ext_resource type="PackedScene" path="res://chapters/vera/sky/backdrop.tscn" id="skyline_png"]
 [ext_resource type="Script" uid="uid://bdxyftc3egnw5" path="res://chapters/vera/vera.gd" id="1_ci3wb"]
 [ext_resource type="Material" path="res://chapters/vera/sky/war_dusk.tres" id="2_rj10o"]
 [ext_resource type="Texture2D" uid="uid://dijehujv2nuoa" path="res://chapters/vera/textures/dirt_albedo.png" id="3_crbmx"]
@@ -13,7 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://b77vyoo08pcg3" path="res://chapters/vera/textures/slabs_rough.png" id="11_e5hbq"]
 [ext_resource type="PackedScene" path="res://chapters/vera/models/дом_нормальный_1.tscn" id="12_3q2rv"]
 [ext_resource type="PackedScene" uid="uid://dsc3om3e0d8tx" path="res://Artemiy/дом разрушенный_2/model/дом_разрушенный_2.glb" id="13_jqi62"]
-[ext_resource type="PackedScene" path="res://Artemiy/укрепление/model/укрепление.glb" id="14_7exsr"]
+[ext_resource type="PackedScene" uid="uid://dyohj2tf4gnuh" path="res://Artemiy/укрепление/model/укрепление.glb" id="14_7exsr"]
 [ext_resource type="PackedScene" path="res://chapters/vera/models/дом_нормальный_2.tscn" id="15_nolcr"]
 [ext_resource type="Texture2D" uid="uid://bu43qvnpfopc5" path="res://Artemiy/рельсы/model/рельсы (2)_0.png" id="16_pdus6"]
 [ext_resource type="Texture2D" uid="uid://dtxu5i6ndjgpi" path="res://Artemiy/рельсы/model/рельсы (2)_1.png" id="17_7b8j7"]
@@ -453,16 +454,16 @@ size = Vector3(1, 14, 82)
 size = Vector3(1, 14, 82)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_oresa"]
-size = Vector3(86, 14, 1)
+size = Vector3(101, 14, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ge8bw"]
-size = Vector3(180, 14, 1)
+size = Vector3(181, 14, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_suq7s"]
-size = Vector3(86, 14, 1)
+size = Vector3(101, 14, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nfuap"]
-size = Vector3(180, 14, 1)
+size = Vector3(181, 14, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kc7ag"]
 size = Vector3(16, 14, 8)
@@ -681,12 +682,6 @@ size = Vector3(3, 1.15, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_5bd6l"]
 size = Vector3(3, 1.15, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_lrmsi"]
-size = Vector3(3, 1.15, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_bjp0u"]
-size = Vector3(3, 1.15, 1)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_kpekb"]
 size = Vector3(3, 1.15, 1)
 
@@ -788,10 +783,6 @@ size = Vector3(1.5, 2.6, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1oyy1"]
 size = Vector3(1.5, 2.6, 6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_omxlm"]
-albedo_color = Color(0.3, 0.22, 0.14, 1)
-roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c2svh"]
 shading_mode = 0
@@ -1450,6 +1441,10 @@ size = Vector3(1, 2.2, 0.08)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5bvmw"]
 size = Vector3(1.6, 0.78, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_omxlm"]
+albedo_color = Color(0.3, 0.22, 0.14, 1)
+roughness = 0.9
 
 [sub_resource type="BoxMesh" id="BoxMesh_j04s4"]
 size = Vector3(1.6, 0.06, 0.9)
@@ -2147,7 +2142,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_rml3t")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/LaneFront/Мешки_Ниша_F3" unique_id=1743866316]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/LaneFront/Мешки_Ниша_F3/Visual" unique_id=748645130 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -2169,7 +2163,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_4bx5y")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/LaneFront/Мешки_Ниша_F2" unique_id=1980187997]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/LaneFront/Мешки_Ниша_F2/Visual" unique_id=114999557 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -2191,7 +2184,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_m1ons")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/LaneFront/Мешки_Ниша_F1" unique_id=328993180]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/LaneFront/Мешки_Ниша_F1/Visual" unique_id=1947685419 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -2851,7 +2843,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_wm06q")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/OuterS_E/Мешки_Ниша_K4" unique_id=1874531839]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/OuterS_E/Мешки_Ниша_K4/Visual" unique_id=766199604 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -2873,7 +2864,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_wu1wp")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/OuterS_E/Мешки_Ниша_K3" unique_id=747209879]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/OuterS_E/Мешки_Ниша_K3/Visual" unique_id=344204413 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -2895,7 +2885,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_wvgrn")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/OuterS_E/Мешки_Ниша_K2" unique_id=450595808]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/OuterS_E/Мешки_Ниша_K2/Visual" unique_id=2068159581 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -2917,7 +2906,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_r7ara")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/OuterS_E/Мешки_Ниша_K1" unique_id=308990940]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/OuterS_E/Мешки_Ниша_K1/Visual" unique_id=1686189723 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -2939,7 +2927,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_nfg4v")
 
 [node name="Visual" type="Node3D" parent="World/Buildings/OuterS_E/Мешки_Ниша_N1" unique_id=301037412]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Buildings/OuterS_E/Мешки_Ниша_N1/Visual" unique_id=1528125120 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3167,6 +3154,8 @@ transform = Transform3D(15.323948, 0, 0, 0, 16.565819, 0, 0, 0, 18.884699, -0.02
 
 [node name="Doors" type="Node3D" parent="World" unique_id=1052403037]
 
+[node name="Skyline" parent="World" instance=ExtResource("skyline_png")]
+
 [node name="Boundary" type="Node3D" parent="World" unique_id=1888347193]
 
 [node name="WallW" type="StaticBody3D" parent="World/Boundary" unique_id=2058006664]
@@ -3184,28 +3173,28 @@ collision_mask = 0
 shape = SubResource("BoxShape3D_6w1ys")
 
 [node name="WallN_W" type="StaticBody3D" parent="World/Boundary" unique_id=198508019]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 7, 40.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 7, 40.5)
 collision_mask = 0
 
 [node name="Col" type="CollisionShape3D" parent="World/Boundary/WallN_W" unique_id=499720822]
 shape = SubResource("BoxShape3D_oresa")
 
 [node name="WallN_E" type="StaticBody3D" parent="World/Boundary" unique_id=1646862254]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 7, 40.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177.5, 7, 40.5)
 collision_mask = 0
 
 [node name="Col" type="CollisionShape3D" parent="World/Boundary/WallN_E" unique_id=1855573553]
 shape = SubResource("BoxShape3D_ge8bw")
 
 [node name="WallS_W" type="StaticBody3D" parent="World/Boundary" unique_id=1264162522]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 7, -40.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 7, -40.5)
 collision_mask = 0
 
 [node name="Col" type="CollisionShape3D" parent="World/Boundary/WallS_W" unique_id=1660306760]
 shape = SubResource("BoxShape3D_suq7s")
 
 [node name="WallS_E" type="StaticBody3D" parent="World/Boundary" unique_id=452547479]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 7, -40.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177.5, 7, -40.5)
 collision_mask = 0
 
 [node name="Col" type="CollisionShape3D" parent="World/Boundary/WallS_E" unique_id=175439716]
@@ -3251,7 +3240,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_75rde")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E1_A" unique_id=639724345]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E1_A/Visual" unique_id=1056807696 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3266,7 +3254,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_y5n0g")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E1_B" unique_id=316831383]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E1_B/Visual" unique_id=574573849 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3281,7 +3268,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_glvxj")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E1_C" unique_id=1565956600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E1_C/Visual" unique_id=2056406556 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3296,7 +3282,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_ijt8w")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Def_1" unique_id=1822293278]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Def_1/Visual" unique_id=516311689 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3311,7 +3296,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_3exgw")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Def_2" unique_id=618439947]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Def_2/Visual" unique_id=1304297489 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3326,7 +3310,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_25p1u")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Def_3" unique_id=1400395885]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Def_3/Visual" unique_id=445650180 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3341,7 +3324,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_fp5ix")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Def_4" unique_id=501798709]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Def_4/Visual" unique_id=659685929 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3356,7 +3338,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_2b3j5")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Def_5" unique_id=997418190]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Def_5/Visual" unique_id=1084166079 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3371,7 +3352,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_v8hhh")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E2_A" unique_id=1181690158]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E2_A/Visual" unique_id=1067043866 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3386,7 +3366,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_kocnm")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E2_B" unique_id=505932162]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E2_B/Visual" unique_id=752772578 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3401,7 +3380,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_yxd3p")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E2_C" unique_id=112045819]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E2_C/Visual" unique_id=992691743 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3416,7 +3394,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_tu6b8")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_EA2_A" unique_id=1766163603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_EA2_A/Visual" unique_id=1437062880 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3431,7 +3408,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_v7qom")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_EA2_B" unique_id=1260200454]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_EA2_B/Visual" unique_id=132710109 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3446,7 +3422,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_0303k")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_EA2_C" unique_id=1976311284]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_EA2_C/Visual" unique_id=529557766 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3461,7 +3436,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_agpde")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_EA3_A" unique_id=526649368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_EA3_A/Visual" unique_id=294324802 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3476,7 +3450,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_c8mi8")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_EA3_B" unique_id=108365644]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_EA3_B/Visual" unique_id=1632752699 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3491,7 +3464,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_g8kf3")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E3_A" unique_id=391435144]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E3_A/Visual" unique_id=680907571 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3506,7 +3478,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_hnyjq")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_E3_B" unique_id=386339771]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_E3_B/Visual" unique_id=1091089347 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3521,7 +3492,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_f87v5")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_P1_Cover0" unique_id=569886474]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_P1_Cover0/Visual" unique_id=523329955 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3536,7 +3506,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_epyr3")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_X_1" unique_id=626563995]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_X_1/Visual" unique_id=588828502 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3551,7 +3520,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_cgqyq")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_X_2" unique_id=1059246578]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_X_2/Visual" unique_id=695849468 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3566,7 +3534,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_jaf0t")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_X_3" unique_id=1902284165]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_X_3/Visual" unique_id=1190255185 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3581,7 +3548,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_i6bus")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_X_4" unique_id=295460947]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_X_4/Visual" unique_id=2135721023 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3596,7 +3562,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_jyooy")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_X_5" unique_id=366605106]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_X_5/Visual" unique_id=1617665560 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3611,7 +3576,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_ulpon")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_X_6" unique_id=1345576852]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_X_6/Visual" unique_id=2094571025 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3640,7 +3604,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_gthl8")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Esc_Pair" unique_id=42645525]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Esc_Pair/Visual" unique_id=1368403864 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3655,7 +3618,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_4talx")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Esc_1" unique_id=1509572559]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Esc_1/Visual" unique_id=965655334 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3670,7 +3632,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_hitll")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Esc_2" unique_id=1563085135]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Esc_2/Visual" unique_id=1727247984 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3685,7 +3646,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_b4ufb")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Esc_3" unique_id=1706375329]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Esc_3/Visual" unique_id=707520353 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3700,7 +3660,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_21tdi")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Esc_4" unique_id=452623142]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Esc_4/Visual" unique_id=1030374172 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3715,7 +3674,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_ti7ty")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Esc_5" unique_id=777585]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Esc_5/Visual" unique_id=119740030 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3730,7 +3688,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_1tgok")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Esc_6" unique_id=968681858]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Esc_6/Visual" unique_id=839871701 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3955,7 +3912,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_dacrr")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Start_A" unique_id=501209237]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Start_A/Visual" unique_id=904571134 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -3970,7 +3926,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
 shape = SubResource("BoxShape3D_plb6n")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Start_B" unique_id=1103410471]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Start_B/Visual" unique_id=530069043 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -3985,7 +3940,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_lpoa5")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Block_N" unique_id=1761314881]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Block_N/Visual" unique_id=964607612 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -4000,7 +3954,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_5bd6l")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Block_S" unique_id=1954980998]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Block_S/Visual" unique_id=2124010896 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -4015,7 +3968,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_kpekb")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_Block_M" unique_id=855187291]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_Block_M/Visual" unique_id=1755171208 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -4240,7 +4192,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("BoxShape3D_bu7b5")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_ТорецЗ" unique_id=643296331]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_ТорецЗ/Visual" unique_id=1221300214 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -4255,7 +4206,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("BoxShape3D_5bp20")
 
 [node name="Visual" type="Node3D" parent="World/Props/Мешки_ТорецВ" unique_id=1862640153]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/Props/Мешки_ТорецВ/Visual" unique_id=1333275454 instance=ExtResource("14_7exsr")]
 transform = Transform3D(4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, 0.86, 0, -0.215)
@@ -4672,7 +4622,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 1.5)
 metadata/model = "Мешки"
 
 [node name="Visual" type="Node3D" parent="World/State2/Bar_SouthStW/Visual/Мешки_133" unique_id=1428638498]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/State2/Bar_SouthStW/Visual/Мешки_133/Visual" unique_id=91269594 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -4701,7 +4650,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 1.5)
 metadata/model = "Мешки"
 
 [node name="Visual" type="Node3D" parent="World/State2/Bar_NorthStW/Visual/Мешки_135" unique_id=1834999040]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Model" parent="World/State2/Bar_NorthStW/Visual/Мешки_135/Visual" unique_id=2968892 instance=ExtResource("14_7exsr")]
 transform = Transform3D(-4.3, 0, 0, 0, 4.8, 0, 0, 0, 4.3, -0.86, 0, -0.215)
@@ -6421,7 +6369,7 @@ transform = Transform3D(-7.474123e-07, 0, -17.0988, 0, 17.941532, 0, 18.028284, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -8.4)
 
 [node name="Wagon1" type="AnimatableBody3D" parent="Train" unique_id=2084044753]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, 6.05)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, 6.65)
 collision_mask = 0
 metadata/model = "Вагон"
 
@@ -6435,7 +6383,7 @@ shape = SubResource("BoxShape3D_owq4m")
 transform = Transform3D(-3.9461014e-07, 0, -9.027628, 0, 9.133654, 0, 9.208975, 0, -4.0253707e-07, -0.00017151573, 0, -0.14374313)
 
 [node name="Wagon2" type="AnimatableBody3D" parent="Train" unique_id=1409420730]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, -5.05)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, -3.85)
 collision_mask = 0
 metadata/model = "Вагон"
 
@@ -6449,7 +6397,7 @@ shape = SubResource("BoxShape3D_g7hqo")
 transform = Transform3D(-3.9461014e-07, 0, -9.027628, 0, 9.133654, 0, 9.208975, 0, -4.0253707e-07, -0.00017151573, 0, -0.14374313)
 
 [node name="Wagon3" type="AnimatableBody3D" parent="Train" unique_id=1811905934]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, -16.15)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, -14.35)
 collision_mask = 0
 metadata/model = "Вагон"
 
@@ -6463,7 +6411,7 @@ shape = SubResource("BoxShape3D_64e4y")
 transform = Transform3D(-3.9461014e-07, 0, -9.027628, 0, 9.133654, 0, 9.208975, 0, -4.0253707e-07, -0.00017151573, 0, -0.14374313)
 
 [node name="Wagon4" type="AnimatableBody3D" parent="Train" unique_id=1872348087]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, -27.25)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 80, 0, -24.85)
 collision_mask = 0
 metadata/model = "Вагон"
 
@@ -6491,21 +6439,27 @@ shape = SubResource("BoxShape3D_bjvqg")
 transform = Transform3D(-3.9449856, 0, -3.4488158e-07, 0, 3.724336, 0, 3.590067e-07, 0, -4.106558, -0.010688911, 0, 0.10973109)
 
 [node name="Headlight0" type="SpotLight3D" parent="Car" unique_id=282376007]
-transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.104528464, 0, -0.104528464, 0.9945219, 0.55, 0.9, -2.3)
+transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.30901703, 0, -0.30901703, 0.95105654, 0.54999995, 0.9316858, -2.0500004)
 light_color = Color(1, 0.93, 0.75, 1)
 light_energy = 5.0
 shadow_enabled = true
-spot_range = 24.0
+spot_range = 12.0
 spot_angle = 26.0
 spot_angle_attenuation = 0.6
 
+[node name="OmniLight3D2" type="OmniLight3D" parent="Car/Headlight0" unique_id=969669143]
+transform = Transform3D(1, 0, 0, 0, 1, -5.615364e-16, 0, -5.615364e-16, 1, -0.03631878, -0.011650801, -0.04062462)
+
 [node name="Headlight1" type="SpotLight3D" parent="Car" unique_id=1708847344]
-transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.104528464, 0, -0.104528464, 0.9945219, -0.55, 0.9, -2.3)
+transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.30901703, 0, -0.30901703, 0.95105654, -0.55000067, 0.86163473, -2.152665)
 light_color = Color(1, 0.93, 0.75, 1)
 light_energy = 5.0
-spot_range = 24.0
+spot_range = 12.0
 spot_angle = 26.0
 spot_angle_attenuation = 0.6
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Car/Headlight1" unique_id=406647484]
+transform = Transform3D(1, 0, 0, 0, 1, -5.615364e-16, 0, -5.615364e-16, 1, 0, 0, 0)
 
 [node name="Door" type="Marker3D" parent="Car" unique_id=1283734817]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, 0.3)
@@ -6734,7 +6688,7 @@ far = 500.0
 [node name="S0" type="Marker3D" parent="Encounters/E1" unique_id=941942482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 0, -17)
 
-[node name="V0" type="Marker3D" parent="Encounters/E1/S0"]
+[node name="V0" type="Marker3D" parent="Encounters/E1/S0" unique_id=1440667705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 8)
 
 [node name="C0" type="Marker3D" parent="Encounters/E1/S0" unique_id=1596798974]
@@ -6746,7 +6700,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 0, 15.6)
 [node name="S1" type="Marker3D" parent="Encounters/E1" unique_id=787111183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, 17)
 
-[node name="V0" type="Marker3D" parent="Encounters/E1/S1"]
+[node name="V0" type="Marker3D" parent="Encounters/E1/S1" unique_id=1579445713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, -8.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/E1/S1" unique_id=763598887]
@@ -6760,7 +6714,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -11.5)
 [node name="S0" type="Marker3D" parent="Encounters/Defense" unique_id=968313649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.3, 0, -13.5)
 
-[node name="V0" type="Marker3D" parent="Encounters/Defense/S0"]
+[node name="V0" type="Marker3D" parent="Encounters/Defense/S0" unique_id=1806426765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 4.5)
 
 [node name="C0" type="Marker3D" parent="Encounters/Defense/S0" unique_id=1208781456]
@@ -6772,7 +6726,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3, 0, 7.2)
 [node name="S1" type="Marker3D" parent="Encounters/Defense" unique_id=1642886743]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, 13)
 
-[node name="V0" type="Marker3D" parent="Encounters/Defense/S1"]
+[node name="V0" type="Marker3D" parent="Encounters/Defense/S1" unique_id=896525575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -4.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/Defense/S1" unique_id=1886410069]
@@ -6784,7 +6738,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, -7.1)
 [node name="S2" type="Marker3D" parent="Encounters/Defense" unique_id=1186775933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.2, 0, -16.5)
 
-[node name="V0" type="Marker3D" parent="Encounters/Defense/S2"]
+[node name="V0" type="Marker3D" parent="Encounters/Defense/S2" unique_id=1341459347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.5)
 
 [node name="C0" type="Marker3D" parent="Encounters/Defense/S2" unique_id=737176349]
@@ -6796,7 +6750,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 14.8)
 [node name="S3" type="Marker3D" parent="Encounters/Defense" unique_id=736161046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 16)
 
-[node name="V0" type="Marker3D" parent="Encounters/Defense/S3"]
+[node name="V0" type="Marker3D" parent="Encounters/Defense/S3" unique_id=225611599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -7.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/Defense/S3" unique_id=2083185381]
@@ -6808,7 +6762,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 0, -16.1)
 [node name="S4" type="Marker3D" parent="Encounters/Defense" unique_id=865790653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.3, 0, 19)
 
-[node name="V0" type="Marker3D" parent="Encounters/Defense/S4"]
+[node name="V0" type="Marker3D" parent="Encounters/Defense/S4" unique_id=1352318476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -10.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/Defense/S4" unique_id=408087414]
@@ -6820,7 +6774,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -19.9)
 [node name="S5" type="Marker3D" parent="Encounters/Defense" unique_id=448578894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.3, 0, -19.3)
 
-[node name="V0" type="Marker3D" parent="Encounters/Defense/S5"]
+[node name="V0" type="Marker3D" parent="Encounters/Defense/S5" unique_id=877808554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 10.3)
 
 [node name="C0" type="Marker3D" parent="Encounters/Defense/S5" unique_id=1875207997]
@@ -6834,10 +6788,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0, 24)
 [node name="S0" type="Marker3D" parent="Encounters/E2" unique_id=1702247149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142, 0, 17)
 
-[node name="V0" type="Marker3D" parent="Encounters/E2/S0"]
+[node name="V0" type="Marker3D" parent="Encounters/E2/S0" unique_id=2119975176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.4)
 
-[node name="V1" type="Marker3D" parent="Encounters/E2/S0"]
+[node name="V1" type="Marker3D" parent="Encounters/E2/S0" unique_id=1495182730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0, -9.6)
 
 [node name="C0" type="Marker3D" parent="Encounters/E2/S0" unique_id=775655294]
@@ -6846,10 +6800,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 0, -20)
 [node name="S1" type="Marker3D" parent="Encounters/E2" unique_id=2066645033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 0, 17)
 
-[node name="V0" type="Marker3D" parent="Encounters/E2/S1"]
+[node name="V0" type="Marker3D" parent="Encounters/E2/S1" unique_id=803213946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.4)
 
-[node name="V1" type="Marker3D" parent="Encounters/E2/S1"]
+[node name="V1" type="Marker3D" parent="Encounters/E2/S1" unique_id=1191040075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -9.8)
 
 [node name="C0" type="Marker3D" parent="Encounters/E2/S1" unique_id=1087097704]
@@ -6860,7 +6814,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0, -13)
 [node name="S0" type="Marker3D" parent="Encounters/EA2" unique_id=429088811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 187.5, 0, -17)
 
-[node name="V0" type="Marker3D" parent="Encounters/EA2/S0"]
+[node name="V0" type="Marker3D" parent="Encounters/EA2/S0" unique_id=148557797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/EA2/S0" unique_id=422977902]
@@ -6869,7 +6823,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.2, 0, 13.5)
 [node name="S1" type="Marker3D" parent="Encounters/EA2" unique_id=427327156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171.5, 0, 17)
 
-[node name="V0" type="Marker3D" parent="Encounters/EA2/S1"]
+[node name="V0" type="Marker3D" parent="Encounters/EA2/S1" unique_id=781587961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/EA2/S1" unique_id=1537834725]
@@ -6900,7 +6854,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.699997, 0, 14)
 [node name="S0" type="Marker3D" parent="Encounters/E3" unique_id=1389717598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 222, 0, -17)
 
-[node name="V0" type="Marker3D" parent="Encounters/E3/S0"]
+[node name="V0" type="Marker3D" parent="Encounters/E3/S0" unique_id=1872387562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/E3/S0" unique_id=1128869745]
@@ -6909,7 +6863,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 13)
 [node name="S1" type="Marker3D" parent="Encounters/E3" unique_id=773955547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228, 0, 17)
 
-[node name="V0" type="Marker3D" parent="Encounters/E3/S1"]
+[node name="V0" type="Marker3D" parent="Encounters/E3/S1" unique_id=461563696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.4)
 
 [node name="C0" type="Marker3D" parent="Encounters/E3/S1" unique_id=1865045554]
@@ -6920,10 +6874,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 0, -14)
 [node name="S0" type="Marker3D" parent="Encounters/R1" unique_id=1643860662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.9, 0, -13)
 
-[node name="V0" type="Marker3D" parent="Encounters/R1/S0"]
+[node name="V0" type="Marker3D" parent="Encounters/R1/S0" unique_id=1344405979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 3.8)
 
-[node name="V1" type="Marker3D" parent="Encounters/R1/S0"]
+[node name="V1" type="Marker3D" parent="Encounters/R1/S0" unique_id=1751007493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 5.8)
 
 [node name="C0" type="Marker3D" parent="Encounters/R1/S0" unique_id=54064090]
@@ -6932,10 +6886,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 8.6)
 [node name="S1" type="Marker3D" parent="Encounters/R1" unique_id=156106810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, 13.5)
 
-[node name="V0" type="Marker3D" parent="Encounters/R1/S1"]
+[node name="V0" type="Marker3D" parent="Encounters/R1/S1" unique_id=630917592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.1)
 
-[node name="V1" type="Marker3D" parent="Encounters/R1/S1"]
+[node name="V1" type="Marker3D" parent="Encounters/R1/S1" unique_id=1028740048]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -5.7)
 
 [node name="C0" type="Marker3D" parent="Encounters/R1/S1" unique_id=360354206]
@@ -6944,13 +6898,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, -10)
 [node name="S2" type="Marker3D" parent="Encounters/R1" unique_id=649061806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 0, 13.5)
 
-[node name="V0" type="Marker3D" parent="Encounters/R1/S2"]
+[node name="V0" type="Marker3D" parent="Encounters/R1/S2" unique_id=1507072200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -4.7)
 
-[node name="V1" type="Marker3D" parent="Encounters/R1/S2"]
+[node name="V1" type="Marker3D" parent="Encounters/R1/S2" unique_id=1798354984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.1)
 
-[node name="V2" type="Marker3D" parent="Encounters/R1/S2"]
+[node name="V2" type="Marker3D" parent="Encounters/R1/S2" unique_id=1880818270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -11.9)
 
 [node name="C0" type="Marker3D" parent="Encounters/R1/S2" unique_id=898412406]
@@ -6959,10 +6913,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0, -14.5)
 [node name="S3" type="Marker3D" parent="Encounters/R1" unique_id=538129372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.2, 0, -17)
 
-[node name="V0" type="Marker3D" parent="Encounters/R1/S3"]
+[node name="V0" type="Marker3D" parent="Encounters/R1/S3" unique_id=418715497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 7.8)
 
-[node name="V1" type="Marker3D" parent="Encounters/R1/S3"]
+[node name="V1" type="Marker3D" parent="Encounters/R1/S3" unique_id=226781732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0, 10)
 
 [node name="C0" type="Marker3D" parent="Encounters/R1/S3" unique_id=409515519]
@@ -6971,10 +6925,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 0, 17.5)
 [node name="S4" type="Marker3D" parent="Encounters/R1" unique_id=434494415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.2, 0, 17)
 
-[node name="V0" type="Marker3D" parent="Encounters/R1/S4"]
+[node name="V0" type="Marker3D" parent="Encounters/R1/S4" unique_id=1351698199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -8.6)
 
-[node name="V1" type="Marker3D" parent="Encounters/R1/S4"]
+[node name="V1" type="Marker3D" parent="Encounters/R1/S4" unique_id=677489481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -9.2)
 
 [node name="C0" type="Marker3D" parent="Encounters/R1/S4" unique_id=1879153530]

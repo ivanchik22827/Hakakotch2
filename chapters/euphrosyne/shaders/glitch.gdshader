@@ -6,6 +6,8 @@ render_mode unshaded;
 
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform sampler2D glyph_atlas : repeat_disable, filter_linear;
+uniform float detach_world = 0.0;
+uniform float reveal_world = 0.0;
 uniform float intensity : hint_range(0.0, 1.0) = 0.0;
 uniform float rupture : hint_range(0.0, 1.0) = 0.0;
 uniform float pulse : hint_range(0.0, 1.0) = 0.0;
@@ -193,11 +195,12 @@ float belarus_ornament(vec2 p, float t, float aspect) {
 }
 
 void fragment() {
-	vec2 uv = SCREEN_UV;
+	float stress = smoothstep(0.52, 0.94, intensity) * (1.0 - smoothstep(0.45, 0.72, rupture));
+	vec2 vibration = vec2(sin(TIME*83.0)+sin(TIME*37.0), cos(TIME*61.0));
+	vec2 uv = clamp(SCREEN_UV + vibration * vec2(0.006,0.009) * stress, vec2(0.0), vec2(1.0));
 	vec2 viewport = 1.0 / SCREEN_PIXEL_SIZE;
 	float aspect = viewport.x / viewport.y;
 	vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-	float r = length(p);
 	float t = TIME;
 
 	float active = clamp(max(intensity, rupture), 0.0, 1.0);
@@ -218,8 +221,6 @@ void fragment() {
 	float thin_seg = step(0.36, noise(vec2(uv.x * 4.2 - thin_rng * 6.0, thin_y * 0.5)));
 	float thin_tear = step(0.955 - 0.075 * active - 0.065 * mania - 0.095 * pulse, thin_rng) * thin_seg * stage_on;
 
-	float shock_r = (1.0 - pulse) * 0.90;
-	float shock_ring = pulse * exp(-abs(r - shock_r) * 26.0);
 
 	// Аккуратное преломление сцены (без резких рваных блоков).
 	vec2 tear_uv = uv;
@@ -234,7 +235,7 @@ void fragment() {
 	vec2 local = fract(grid);
 	vec2 suv = clamp((cell + 0.5) * step_uv, vec2(0.002), vec2(0.998));
 
-	float chroma = (0.0018 * active + 0.009 * pulse + 0.012 * rupture) * (0.25 + 0.75 * max(veil_band, max(thin_tear, shock_ring)));
+	float chroma = (0.0018 * active + 0.009 * pulse + 0.012 * rupture) * (0.25 + 0.75 * max(veil_band, thin_tear));
 	vec3 scene_col;
 	scene_col.r = texture(screen_tex, clamp(tear_uv + vec2(chroma, 0.0), vec2(0.002), vec2(0.998))).r;
 	scene_col.g = texture(screen_tex, tear_uv).g;
@@ -255,6 +256,11 @@ void fragment() {
 	float e0 = sample_luma_edge(suv, step_uv);
 	float e1 = sample_luma_edge(suv - arc * span * 0.5, step_uv);
 	float e2 = sample_luma_edge(suv - arc * span * 1.0, step_uv);
+	scene_col *= 1.0 - detach_world;
+	edge_mask *= 1.0 - detach_world;
+	e0 *= 1.0 - detach_world;
+	e1 *= 1.0 - detach_world;
+	e2 *= 1.0 - detach_world;
 	float subject = max(e0, max(e1 * 0.78, e2 * 0.62));
 
 	vec2 drift_grid = grid * 0.62;
@@ -278,7 +284,10 @@ void fragment() {
 	float ornament = belarus_ornament(p, t, aspect) * orn_prog;
 
 	float tick = floor(t * (8.5 + 14.0 * rupture + 10.0 * pulse));
-	float glyph = letter(cell, local, clamp(max(subject, ornament * 0.75), 0.0, 1.0), tick);
+	float weight = clamp(max(subject, ornament * 0.75), 0.0, 1.0);
+	float glyph = letter(cell, local, weight, tick);
+	float bold = letter(cell, local + vec2(0.07, 0.0), weight, tick);
+	glyph = max(glyph, bold * mania);
 
 	// Мягкая, дышащая палитра без пережигания и без глухой черноты.
 	vec3 ground_soft = vec3(0.045, 0.058, 0.052);
@@ -330,7 +339,6 @@ void fragment() {
 	float veil_alpha = clamp(
 		veil_band * 0.58 +
 		edge_mask * (0.28 + 0.45 * mania) * active +
-		shock_ring * 0.62 +
 		smoothstep(0.06, 0.82, rupture) * 0.94,
 		0.0,
 		0.95
@@ -341,7 +349,7 @@ void fragment() {
 	// Тонкие чистые нити разрыва поверх (layer 3) — акценты, а не глухие чёрные заплатки.
 	vec3 tear_ink = mix(madder, linen, 0.38 + 0.35 * sin(t * 8.0 + thin_y)) * (0.42 + 0.68 * glyph);
 	col = mix(col, mix(ground_soft, tear_ink, 0.78), thin_tear * 0.72);
-	col += mix(madder, linen, 0.45) * glyph * trail * (edge_mask * active * 0.26 + veil_band * 0.32 + shock_ring * 0.45);
+	col += mix(madder, linen, 0.45) * glyph * trail * (edge_mask * active * 0.26 + veil_band * 0.32);
 
 	// Мягкая льняная вспышка финала без пересвета.
 	vec3 final_glow = mix(linen, madder, 0.14);
@@ -349,5 +357,15 @@ void fragment() {
 	col = mix(col, final_glow * (0.62 + 0.38 * glyph), peak * 0.75);
 	col = mix(col, vec3(0.025, 0.028, 0.025), smoothstep(0.93, 1.0, rupture));
 
+	// Carry the eye and flower through the scene swap, then reuse this glyph grid.
+	if (reveal_world > 0.0) {
+		vec2 tile = floor(uv / step_uv);
+		vec3 world = texture(screen_tex, (tile + 0.5) * step_uv).rgb;
+		float ink = letter(tile, fract(uv / step_uv), dot(world, vec3(0.299, 0.587, 0.114)), 0.0);
+		float delay = 0.12 * hash(tile) + 0.14 * length(uv - 0.5);
+		float phase = reveal_world - delay;
+		col = mix(col, world * (0.18 + 1.7 * ink), smoothstep(0.0, 0.44, phase));
+		col = mix(col, texture(screen_tex, uv).rgb, smoothstep(0.40, 0.77, phase));
+	}
 	COLOR = vec4(clamp(col, vec3(0.0), vec3(0.98)), 1.0);
 }

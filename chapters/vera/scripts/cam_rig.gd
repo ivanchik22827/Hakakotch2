@@ -18,6 +18,7 @@ var aiming := false
 var aim := 0.0
 var input_enabled := true
 
+var shot_kick := 0.0
 var _shake := 0.0
 var _crouch_k := 0.0
 @onready var arm: SpringArm3D = $Arm
@@ -96,7 +97,8 @@ func _follow(delta: float) -> void:
 	if not hit.is_empty():
 		want_side = maxf(0.0, pivot.distance_to(hit["position"]) - 0.3)
 	arm.position = Vector3(want_side, 0, 0)
-	arm.rotation = Vector3(pitch, 0, 0)
+	shot_kick *= exp(-delta * 15.0)
+	arm.rotation = Vector3(pitch + shot_kick, 0, 0)
 	arm.spring_length = lerpf(length, aim_length, aim)
 	camera.fov = lerpf(70.0, 52.0, aim)
 	if _shake > 0.0:

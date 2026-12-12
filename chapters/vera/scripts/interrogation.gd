@@ -73,9 +73,6 @@ var _gen_pause := 0.0
 var _gen_i := 0
 var _gen_look: Variant = null
 var _path: Array = []
-var _steps: AudioStreamPlayer3D
-var _room: AudioStreamPlayer
-var _heart: AudioStreamPlayer
 
 @onready var cam: Camera3D = $Cam
 @onready var general: Node3D = $General
@@ -97,8 +94,6 @@ func _ready() -> void:
 	gen_pistol = get_node_or_null("General/Visual/Body/ArmR/Hand/Pistol")
 	if gen_pistol:
 		gen_pistol.visible = false
-	_steps = AudioStreamPlayer3D.new()
-	general.add_child(_steps)
 	_fix_room_light()
 	set_process(false)
 
@@ -173,11 +168,7 @@ func _process(delta: float) -> void:
 	if d.length() > 0.08:
 		general.global_position += d.normalized() * minf(d.length(), 1.05 * delta)
 		_face_gen(general.global_position + d, delta)
-		if not _steps.playing:
-			_steps.play()
 	else:
-		if _steps.playing:
-			_steps.stop()
 		if _gen_look != null:
 			_face_gen(_gen_look, delta)
 		if _walking:
@@ -210,10 +201,6 @@ func run() -> void:
 	var hud = level.hud
 	var post = level.post
 	cam.current = true
-	_steps.stream = level.sound("steps")
-	_steps.volume_db = -6.0
-	_room = level.play_loop_2d("room", -10.0)
-	_heart = level.play_loop_2d("heart", -14.0)
 	post.eyes_enabled = true
 	post.eyes_open = 0.0
 	post.eyes_blur = 1.0
@@ -353,11 +340,6 @@ func run() -> void:
 	post.eyes_enabled = false
 	post.eyes_lids = true
 	# Сначала чёрный экран и тишина…
-	if _room:
-		_room.stop()
-	if _heart:
-		_heart.stop()
-	_steps.stop()
 	hud.fade_to(1.0, 0.0)
 	black_time = level.play_time
 	await get_tree().process_frame
@@ -515,7 +497,7 @@ func _qte_retort() -> String:
 
 ## Показать реплику без ожидания (она висит, пока её не заменят).
 func _say_hold(sp: String, text: String) -> void:
-	level.hud.say(sp, text, 30.0)
+	level.hud.say(sp, text, 30.0, true)
 
 
 func _shake_motion(dx: float) -> void:

@@ -364,14 +364,14 @@ func _decal(g: Node3D, nm: String, tex: String, p: Vector3, size: Vector3, b: Ba
 func _decals() -> void:
 	var g := _group("Decals")
 	for c in CRATERS:
-		_decal(g, "Воронка", "crater.png", Vector3(c[0], 0, c[1]), Vector3(c[2], 0.7, c[2]), Basis(Vector3.UP, rng.randf() * TAU))
+		_decal(g, "Воронка", "crater.png", Vector3(c[0], 0, c[1]), Vector3(c[2], 0.08, c[2]), Basis(Vector3.UP, rng.randf() * TAU))
 	for i in 34:
 		var z := rng.randf_range(-8, 8) if i % 3 else rng.randf_range(21.5, 26.5) * (1.0 if rng.randf() < 0.4 else -1.0)
 		var s := rng.randf_range(2.4, 5.5)
-		_decal(g, "Гарь", "scorch.png", Vector3(rng.randf_range(X0, X1), 0, z), Vector3(s, 0.7, s), Basis(Vector3.UP, rng.randf() * TAU), rng.randf_range(0.45, 0.85))
+		_decal(g, "Гарь", "scorch.png", Vector3(rng.randf_range(X0, X1), 0, z), Vector3(s, 0.08, s), Basis(Vector3.UP, rng.randf() * TAU), rng.randf_range(0.45, 0.85))
 	for i in 64:
 		var s := rng.randf_range(5.0, 9.0)
-		_decal(g, "Грязь", "grime.png", Vector3(X0 + (X1 - X0) * (i + rng.randf()) / 64.0, 0, rng.randf_range(-8, 8)), Vector3(s, 0.7, s), Basis(Vector3.UP, rng.randf() * TAU), rng.randf_range(0.5, 0.9))
+		_decal(g, "Грязь", "grime.png", Vector3(X0 + (X1 - X0) * (i + rng.randf()) / 64.0, 0, rng.randf_range(-8, 8)), Vector3(s, 0.08, s), Basis(Vector3.UP, rng.randf() * TAU), rng.randf_range(0.5, 0.9))
 	# Копоть над окнами и следы пуль — на фасадах проспекта и задних улиц.
 	for b in world.get_node("Buildings").find_children("*", "Node3D", true, false):
 		var model := String(b.get_meta("model", ""))
@@ -394,7 +394,7 @@ func _decals() -> void:
 ## Пятно на стене: normal — куда смотрит фасад по Z (+1 или −1).
 func _wall_decal(g: Node3D, nm: String, tex: String, p: Vector3, normal: float, size: Vector2, alpha: float) -> void:
 	var n := Vector3(0, 0, normal)
-	_decal(g, nm, tex, p, Vector3(size.x, 2.2, size.y), Basis(n.cross(Vector3.DOWN), n, Vector3.DOWN), alpha)
+	_decal(g, nm, tex, p, Vector3(size.x, 0.12, size.y), Basis(n.cross(Vector3.DOWN), n, Vector3.DOWN), alpha)
 
 
 # ---------------- крупное ----------------
@@ -438,11 +438,11 @@ func _belongings() -> void:
 		"Полка": [A + "shelves/model/shelves.glb", 1.8], "Бревно": [A + "wood/wood.glb", 2.6],
 	}
 	# [что, x, z, поворот, завалено набок]
-	for c in [["Тачка", 8.0, 7.9, 40.0, 78.0], ["Лавка", 36.5, 8.2, 15.0, 0.0], ["Полка", 48.0, -8.2, 70.0, 88.0], ["Бревно", 27.0, 8.3, 12.0, 0.0],
+	for c in [["Лавка", 36.5, 8.2, 15.0, 0.0], ["Полка", 48.0, -8.2, 70.0, 88.0], ["Бревно", 27.0, 8.3, 12.0, 0.0],
 			["Лавка", 63.0, -8.0, 100.0, 90.0], ["Тачка", 96.0, 7.9, 200.0, 0.0], ["Полка", 110.0, 8.2, 20.0, 85.0], ["Бревно", 137.0, 8.2, 80.0, 0.0],
-			["Лавка", 146.5, 8.1, 35.0, 178.0], ["Тачка", 167.0, 8.0, 130.0, 80.0], ["Лавка", 197.0, 7.6, -15.0, 90.0], ["Бревно", 208.0, -7.9, 30.0, 0.0],
-			["Полка", 218.0, -8.2, 10.0, 88.0], ["Тачка", 232.0, 7.9, 300.0, 85.0], ["Лавка", 241.0, -8.0, 60.0, 0.0], ["Бревно", 2.0, -24.5, 75.0, 0.0],
-			["Лавка", 46.0, -21.8, 10.0, 90.0], ["Полка", 68.0, -21.9, 5.0, 88.0], ["Бревно", 20.0, 22.4, 20.0, 0.0], ["Тачка", 136.0, 22.3, 60.0, 80.0]]:
+			["Лавка", 146.5, 8.1, 35.0, 178.0], ["Лавка", 197.0, 7.6, -15.0, 90.0], ["Бревно", 208.0, -7.9, 30.0, 0.0],
+			["Полка", 218.0, -8.2, 10.0, 88.0], ["Лавка", 241.0, -8.0, 60.0, 0.0], ["Бревно", 2.0, -24.5, 75.0, 0.0],
+			["Лавка", 46.0, -21.8, 10.0, 90.0], ["Полка", 68.0, -21.9, 5.0, 88.0], ["Бревно", 20.0, 22.4, 20.0, 0.0]]:
 		_item(g, c[0], items[c[0]][0], Vector3(c[1], _ground(c[2]), c[2]), items[c[0]][1], Vector3(0, c[3], c[4]), 0.8)
 
 

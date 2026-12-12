@@ -639,7 +639,7 @@ func _world() -> void:
 	# Торцы проспекта и боковых улиц — поперечные ряды домов.
 	_fill_z(bld, "EndW", -26, -14, -39, 39, -90.0, "static")
 	_fill_z(bld, "EndE", 254, 266, -39, 39, 90.0, "static")
-	# _backdrop(bld)  # фон за картой убран: с улицы он не виден
+	add(world, preload("res://chapters/vera/sky/backdrop.tscn").instantiate(), "Skyline")
 
 	node3d(world, "Doors")
 	_boundary(world)
@@ -740,10 +740,10 @@ func _boundary(world: Node3D) -> void:
 	var b := node3d(world, "Boundary")
 	sbox(b, "WallW", Vector3(-27, 0, 0), Vector3(1, 14, 82), null)
 	sbox(b, "WallE", Vector3(267, 0, 0), Vector3(1, 14, 82), null)
-	sbox(b, "WallN_W", Vector3(29, 0, 40.5), Vector3(86, 14, 1), null)
-	sbox(b, "WallN_E", Vector3(178, 0, 40.5), Vector3(180, 14, 1), null)
-	sbox(b, "WallS_W", Vector3(29, 0, -40.5), Vector3(86, 14, 1), null)
-	sbox(b, "WallS_E", Vector3(178, 0, -40.5), Vector3(180, 14, 1), null)
+	sbox(b, "WallN_W", Vector3(22.5, 0, 40.5), Vector3(101, 14, 1), null)
+	sbox(b, "WallN_E", Vector3(177.5, 0, 40.5), Vector3(181, 14, 1), null)
+	sbox(b, "WallS_W", Vector3(22.5, 0, -40.5), Vector3(101, 14, 1), null)
+	sbox(b, "WallS_E", Vector3(177.5, 0, -40.5), Vector3(181, 14, 1), null)
 	# Коридор пути: дальше хвоста/головы стоящего поезда игроку нельзя.
 	pblock(b, "RailEndN", Vector3(80, 0, 37), Vector3(16, 14, 8))
 	pblock(b, "RailEndS", Vector3(80, 0, -37), Vector3(16, 14, 8))
@@ -874,7 +874,7 @@ func _railway(world: Node3D) -> void:
 	var train := node3d(lvl, "Train")
 	var cars := [["Loco", "Паровоз", 22.45]]
 	for i in 4:
-		cars.append(["Wagon%d" % (i + 1), "Вагон", 6.05 - i * 11.1])
+		cars.append(["Wagon%d" % (i + 1), "Вагон", 6.65 - i * 10.5])
 	for c in cars:
 		var car := prop(train, c[0], c[1], Vector3(80, 0, c[2]), 180.0, Vector3.ZERO, "anim")
 		if c[0] == "Loco":
@@ -1079,11 +1079,11 @@ func _car(_world: Node3D) -> void:
 	var car := prop(lvl, "Car", "Машина", Vector3(4, 0, -4.5), -90.0)
 	for i in 2:
 		var sp := SpotLight3D.new()
-		sp.position = Vector3(0.55 if i == 0 else -0.55, 0.9, -2.3)
-		sp.rotation_degrees = Vector3(-6, 0, 0)
+		sp.position = Vector3(0.55 if i == 0 else -0.55, 0.78, -2.05)
+		sp.rotation_degrees = Vector3(-18, 0, 0)
 		sp.light_color = Color(1.0, 0.93, 0.75)
 		sp.light_energy = 5.0
-		sp.spot_range = 24.0
+		sp.spot_range = 12.0
 		sp.spot_angle = 26.0
 		sp.spot_angle_attenuation = 0.6
 		sp.shadow_enabled = i == 0

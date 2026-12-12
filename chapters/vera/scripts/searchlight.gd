@@ -31,6 +31,27 @@ var head: Node3D
 var light: SpotLight3D
 var cone: MeshInstance3D
 var indicator: Label3D
+var yoke: Node3D
+
+
+func _metal(tint: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://chapters/vera/shaders/searchlight_metal.gdshader")
+	mat.set_shader_parameter("enamel", tint)
+	return mat
+
+
+func _drum(parent: Node3D, at: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = height
+	part.mesh = cyl
+	part.material_override = mat
+	part.position = at
+	parent.add_child(part)
+	return part
 
 
 func _ready() -> void:
@@ -38,7 +59,7 @@ func _ready() -> void:
 	if head == null:
 		head = Node3D.new()
 		head.name = "Head"
-		head.position = Vector3(0, 1.0, 0)
+		head.position = Vector3(0, 1.5, 0)
 		add_child(head)
 		var mi := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -47,10 +68,33 @@ func _ready() -> void:
 		cm.height = 0.9
 		mi.mesh = cm
 		mi.rotation = Vector3(PI / 2, 0, 0)
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(0.2, 0.22, 0.2)
-		mi.material_override = m
+		var paint := _metal(Color("596047"))
+		var iron := _metal(Color("383a38"))
+		mi.material_override = paint
 		head.add_child(mi)
+		var stand := Node3D.new()
+		stand.position.y = 0.5
+		add_child(stand)
+		_drum(stand, Vector3(0,0.06,0), 0.49, 0.12, iron)
+		_drum(stand, Vector3(0,0.23,0), 0.23, 0.26, paint)
+		_drum(stand, Vector3(0,0.38,0), 0.33, 0.09, iron)
+		for i in 8:
+			var a := TAU * i / 8.0
+			_drum(stand, Vector3(cos(a)*0.39,0.13,sin(a)*0.39), 0.035, 0.04, paint)
+		yoke = Node3D.new()
+		stand.add_child(yoke)
+		for side: float in [-1.0, 1.0]:
+			var bracket := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(0.095,0.73,0.16)
+			bracket.mesh = box
+			bracket.material_override = paint
+			bracket.position = Vector3(side*0.55,0.68,0)
+			yoke.add_child(bracket)
+			_drum(yoke,Vector3(side*0.41,0.39,0),0.09,0.38,iron).rotation.z = PI/2
+			_drum(head,Vector3(side*0.55,0,0),0.13,0.19,iron).rotation.z = PI/2
+		for z: float in [-0.42,-0.32,0.34,0.43]:
+			_drum(head,Vector3(0,0,z),0.524-z*0.11,0.045,iron).rotation.x = PI/2
 		var lens := MeshInstance3D.new()
 		var lm := CylinderMesh.new()
 		lm.top_radius = 0.4
@@ -117,6 +161,8 @@ func reset() -> void:
 func _aim(d: Vector3) -> void:
 	if absf(d.dot(Vector3.UP)) < 0.98:
 		head.look_at(head.global_position + d, Vector3.UP)
+		if yoke:
+			yoke.rotation.y = head.rotation.y
 
 
 func _physics_process(delta: float) -> void:

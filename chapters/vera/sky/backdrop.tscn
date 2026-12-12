@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/vera/sky/blocks/row0.png" id="row0"]
+[ext_resource type="Texture2D" path="res://chapters/vera/sky/blocks/row1.png" id="row1"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+transparency = 2
+alpha_scissor_threshold = 0.45
+albedo_texture = ExtResource("row0")
+roughness = 1.0
+
+[sub_resource type="QuadMesh" id="quad0"]
+material = SubResource("mat0")
+size = Vector2(72, 18)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+transparency = 2
+alpha_scissor_threshold = 0.45
+albedo_texture = ExtResource("row1")
+roughness = 1.0
+
+[sub_resource type="QuadMesh" id="quad1"]
+material = SubResource("mat1")
+size = Vector2(72, 18)
+
+[node name="Skyline" type="Node3D"]
+
+[node name="North_0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.0, 0, 0, 0, -1, -34.85, 8.80, 55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="North_0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.09, 0, 0, 0, -1, 37.05, 9.61, 55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="North_0_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.94, 0, 0, 0, -1, 118.95, 8.26, 55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="North_0_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.05, 0, 0, 0, -1, 190.85, 9.25, 55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="North_0_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.98, 0, 0, 0, -1, 262.75, 8.62, 55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="North_1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.278, 0, 0, 0, -1, -59.75, 11.31, 86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="North_1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.428, 0, 0, 0, -1, 12.15, 12.65, 86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="North_1_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.333, 0, 0, 0, -1, 84.05, 11.80, 86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="North_1_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.36, 0, 0, 0, -1, 155.95, 12.04, 86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="North_1_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.482, 0, 0, 0, -1, 227.85, 13.14, 86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="North_1_5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.278, 0, 0, 0, -1, 299.75, 11.31, 86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="South_0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.0, 0, 0, 0, 1, -30.85, 8.80, -55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="South_0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.09, 0, 0, 0, 1, 41.05, 9.61, -55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="South_0_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0, 0, 0, 1, 122.95, 8.26, -55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="South_0_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.05, 0, 0, 0, 1, 194.85, 9.25, -55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="South_0_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.98, 0, 0, 0, 1, 266.75, 8.62, -55.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="South_1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.278, 0, 0, 0, 1, -59.75, 11.31, -86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="South_1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.428, 0, 0, 0, 1, 12.15, 12.65, -86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="South_1_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.333, 0, 0, 0, 1, 84.05, 11.80, -86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="South_1_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.36, 0, 0, 0, 1, 155.95, 12.04, -86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="South_1_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.482, 0, 0, 0, 1, 227.85, 13.14, -86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="South_1_5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.278, 0, 0, 0, 1, 299.75, 11.31, -86)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="West_0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1.0, 0, -1, 0, 0, -42.00, 8.80, -35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="West_0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1.09, 0, -1, 0, 0, -42.00, 9.61, 35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="West_1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1.278, 0, -1, 0, 0, -65.00, 11.31, -35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="West_1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1.428, 0, -1, 0, 0, -65.00, 12.65, 35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="East_0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1.0, 0, 1, 0, 0, 282.00, 8.80, -35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
+
+[node name="East_0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1.09, 0, 1, 0, 0, 282.00, 9.61, 35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="East_1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1.278, 0, 1, 0, 0, 305.00, 11.31, -35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad1")
+
+[node name="East_1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1.428, 0, 1, 0, 0, 305.00, 12.65, 35.95)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("quad0")
