@@ -179,8 +179,7 @@ func _open_puzzle(task: StringName) -> void:
 		return
 	# Пока окно едет, Esc не работает.
 	host.set_process_unhandled_key_input(false)
-	# У финального сеанса рамка едва заметная: его глитчи нарастают сами.
-	await window.open(task == Progress.FINAL)
+	await window.open(host.current)
 	host.set_process_unhandled_key_input(true)
 
 

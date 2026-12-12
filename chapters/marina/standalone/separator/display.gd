@@ -12,7 +12,7 @@ const DIM := Color("998e68")
 const INK := Color("1b1b22")
 const ALERT := Color("ff785a")
 const NAMES := ["КОККИ", "ПАЛОЧКИ", "СПИРАЛИ"]
-const CAPTIONS := ["ПУСК","ПАУЗА","ПРОДОЛЖИТЬ","ЕЩЁ РАЗ","ЗАНОВО"]
+const CAPTIONS := ["ПУСК","ПАУЗА","ПРОДОЛЖИТЬ","ЕЩЁ РАЗ","ГОТОВО"]
 
 @onready var model: Console = $"../../.."
 @onready var field: ShaderMaterial = %Optics.material

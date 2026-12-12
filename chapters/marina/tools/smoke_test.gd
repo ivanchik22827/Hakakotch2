@@ -9,11 +9,11 @@ extends SceneTree
 
 const DIR := "res://chapters/marina/"
 const PUZZLES := {
-	&"signal": "puzzles/signal/signal_puzzle.tscn",
-	&"biology": "puzzles/biology/biology_puzzle.tscn",
-	&"microbiology": "puzzles/microbiology/microbiology_puzzle.tscn",
-	&"electricity": "puzzles/electricity/electricity_puzzle.tscn",
-	&"final": "puzzles/final_communication/final_communication.tscn",
+	&"signal": "standalone/signal_puzzle.tscn",
+	&"biology": "standalone/biology_puzzle.tscn",
+	&"microbiology": "standalone/separator.tscn",
+	&"electricity": "standalone/electricity.tscn",
+	&"final": "standalone/earth_contact.tscn",
 }
 ## Терминал: [переход, грань узла, точка взаимодействия]. Грани — как в build_station.gd.
 const ROUTES := {
@@ -23,7 +23,7 @@ const ROUTES := {
 	&"electricity": ["PassageTech", 5, "electricity"],
 	&"microbiology": ["PassageMicro", 8, "microbiology"],
 }
-const BUTTONS := {"CompleteButton": "complete", "ExitButton": "exit", "StageButton": "finish_stage"}
+const BUTTONS := {"CompleteButton": "complete", "ExitButton": "exit"}
 const CELL := 0.25
 const HOVER := 0.35     ## высота ступней над полом на маршрутах
 
@@ -526,17 +526,16 @@ func _finale(by_stages: bool) -> void:
 	await use_terminal()
 	ok(level.host.is_open() and level.host.current.puzzle_id == &"final", "открылся финальный сеанс")
 	if by_stages:
-		await click("StageButton")
+		level.host.current.stage_completed.emit(1)
 		var one := _glitch()
-		await click("StageButton")
+		level.host.current.stage_completed.emit(2)
 		var two := _glitch()
 		ok(0.0 < one and one < two, "глитчи усиливаются с каждым этапом")
 		await click("ExitButton")
 		ok(_glitch() == 0.0 and not level.progress.is_done(&"final"), "выход из сеанса сбрасывает глитчи")
 		await seconds(0.4)
 		await use_terminal()
-		for i in 3:
-			await click("StageButton")
+		await click("CompleteButton")
 	else:
 		await click("CompleteButton")
 	await seconds(4.0)

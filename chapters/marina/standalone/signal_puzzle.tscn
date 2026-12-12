@@ -46,6 +46,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
 puzzle_id = &"signal"
+frame_feather = 34.0
 
 [node name="AnalogScreen" type="SubViewportContainer" parent="." unique_id=104294732]
 editor_description = "Эффект аналогового дисплея. Material → Shader Parameters. Strength = 0 отключает обработку."

@@ -119,7 +119,9 @@ void fragment() {
 	float reach = inside(at, res) / feather;
 	float from_scene = smoothstep(-1.8, 0.6, reach + (cloud(at * res / feather * 0.55 + t * 0.12) - 0.5) * 2.0);
 	vec3 station = texture(echo, at).rgb;
-	vec3 picture = scene_at(at).rgb;
+	vec4 picture_at = scene_at(at);
+	vec3 picture = picture_at.rgb;
+	from_scene *= picture_at.a;  // прозрачные места сцены — это станция
 	float edge_x = value(texture(echo, at + vec2(step_uv.x, 0.0)).rgb);
 	float edge_y = value(texture(echo, at + vec2(0.0, step_uv.y)).rgb);
 	float tone = value(station);

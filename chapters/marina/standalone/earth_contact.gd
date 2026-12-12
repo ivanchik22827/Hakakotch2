@@ -1,10 +1,11 @@
-extends Control
+extends "res://chapters/marina/puzzles/puzzle.gd"
 
 signal stage_completed(number: int)
 
 const Story := preload("res://chapters/marina/standalone/contact_bridge.gd")
 const Audio := preload("res://chapters/marina/standalone/earth_audio.gd")
 const HOLD_TIME := 5.4
+const FAREWELL := 2.6  ## «Конец связи!» остаётся на экране, потом сеанс засчитан
 const LOSS := [0.0,0.02,0.04,0.08,0.14,0.23,0.34,0.45,0.55,0.63]
 enum { OPENING, INPUT, RETRY, SPEAKING, BREAK, RESTORED, SIGNED_OFF, CLOSED }
 
@@ -126,10 +127,7 @@ func _miss(reason: String) -> void:
 func _exit_game() -> void:
 	_change(CLOSED)
 	audio.silence()
-	if get_tree().current_scene==self:
-		get_tree().quit()
-	else:
-		queue_free()
+	exit()
 
 
 func target() -> Vector2:
@@ -333,6 +331,8 @@ func _process(delta: float) -> void:
 			speech.visible_characters = floori(elapsed*18)
 			if elapsed-delta<0.9 and elapsed>=0.9:
 				audio.silence()
+			if elapsed>=FAREWELL:
+				complete()
 	var noise: float = LOSS[index]
 	if item.kind==Story.HOLD:
 		noise += 0.24*held/HOLD_TIME

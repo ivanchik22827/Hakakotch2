@@ -32,6 +32,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("5")
 script = ExtResource("1")
+puzzle_id = &"microbiology"
+frame_feather = 34.0
 
 [node name="AnalogScreen" type="SubViewportContainer" parent="."]
 anchor_right = 1.0

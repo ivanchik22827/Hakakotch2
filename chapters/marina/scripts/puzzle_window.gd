@@ -4,19 +4,13 @@ extends CanvasLayer
 ##
 ## open() и close() проигрывают одну шкалу phase вперёд и назад, поэтому возврат зеркален
 ## появлению. Про прогресс и управление ничего не знает: порядок задаёт marina.gd,
-## головоломку в screen кладёт puzzle_host.gd. Рисует всё один шейдер (puzzle_window.gdshader).
+## головоломку в screen кладёт puzzle_host.gd. Размер и рамку задаёт сама головоломка
+## (группа «Окно» в puzzles/puzzle.gd). Рисует всё один шейдер (puzzle_window.gdshader).
 
-## Сцена внутри окна думает, что это весь экран такого размера.
-const CANVAS := Vector2(1152, 648)
+const Puzzle := preload("res://chapters/marina/puzzles/puzzle.gd")
 
 @export var scene_camera: Camera3D               ## камера уровня: её кадр превращается в ASCII
 @export_range(0.5, 4.0) var duration := 1.6
-@export_range(0.0, 0.25) var margin := 0.021     ## поле вокруг сцены, доля высоты экрана
-@export_range(0.0, 120.0) var feather := 58.0    ## растушёвка края внутрь, пиксели сцены
-
-@export_group("Лёгкая рамка")                    ## финальный сеанс
-@export_range(0.0, 0.25) var light_margin := 0.004
-@export_range(0.0, 120.0) var light_feather := 15.0
 
 @onready var screen: SubViewport = $Frame/Screen  ## сюда кладут головоломку
 @onready var _frame: SubViewportContainer = $Frame
@@ -25,7 +19,7 @@ const CANVAS := Vector2(1152, 648)
 @onready var _effect: ShaderMaterial = $Effect.material
 
 var active := false
-var _light := false
+var _puzzle: Puzzle
 var phase := 0.0: set = _set_phase
 
 
@@ -34,12 +28,10 @@ func _ready() -> void:
 	_effect.set_shader_parameter("scene", screen.get_texture())
 	# Картинку сцены рисует шейдер, контейнер только передаёт в неё мышь и клавиши.
 	_frame.self_modulate.a = 0.0
-	screen.size_2d_override = Vector2i(CANVAS)
 	screen.size_2d_override_stretch = true
 	GraphicsSettings.changed.connect(_match_quality)
 	get_viewport().size_changed.connect(_layout)
 	_match_quality()
-	_layout()
 	_set_input(false)
 	hide()
 
@@ -48,10 +40,9 @@ func _exit_tree() -> void:
 	get_viewport().disable_3d = false
 
 
-## Головоломка к этому моменту уже лежит в screen. light — едва заметная рамка.
-func open(light := false) -> void:
+func open(puzzle: Puzzle) -> void:
 	active = true
-	_light = light
+	_puzzle = puzzle
 	_layout()
 	_echo_camera.global_transform = scene_camera.global_transform
 	_echo_camera.fov = scene_camera.fov
@@ -75,8 +66,8 @@ func close() -> void:
 	await _play(0.0)
 	hide()
 	screen.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	for puzzle in screen.get_children():
-		puzzle.queue_free()
+	_puzzle.queue_free()
+	_puzzle = null
 	active = false
 
 
@@ -109,14 +100,18 @@ func _set_phase(value: float) -> void:
 
 
 func _layout() -> void:
+	if _puzzle == null:
+		return
+	var canvas := Vector2(_puzzle.frame_size)
 	var area := get_viewport().get_visible_rect().size
 	var pixel := get_viewport().get_final_transform().get_scale()
-	var room := (area - Vector2.ONE * 2.0 * (light_margin if _light else margin) * area.y).max(Vector2(64, 64))
-	var zoom := minf(room.x / CANVAS.x, room.y / CANVAS.y)
-	screen.size = Vector2i((CANVAS * zoom * pixel).round())
+	var room := (area - Vector2.ONE * 2.0 * _puzzle.frame_margin * area.y).max(Vector2(64, 64))
+	var zoom := minf(room.x / canvas.x, room.y / canvas.y)
+	screen.size_2d_override = _puzzle.frame_size
+	screen.size = Vector2i((canvas * zoom * pixel).round())
 	_frame.size = screen.size
 	_frame.scale = Vector2.ONE / pixel
-	_effect.set_shader_parameter("feather", (light_feather if _light else feather) * zoom * pixel.y)
+	_effect.set_shader_parameter("feather", _puzzle.frame_feather * zoom * pixel.y)
 	_set_phase(phase)
 
 

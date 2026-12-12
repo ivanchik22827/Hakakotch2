@@ -1,4 +1,4 @@
-extends Control
+extends "res://chapters/marina/puzzles/puzzle.gd"
 
 const DISPLAY_THEME := preload("res://chapters/marina/puzzles/puzzle_theme.tres")
 const Audio := preload("res://chapters/marina/standalone/electricity_audio.gd")
@@ -130,8 +130,7 @@ func _process(delta: float) -> void:
 	for i in 9:
 		levers[i] = move_toward(levers[i],float(_on(i)),delta*9)
 	if state == WON and phase >= WIN_DURATION:
-		_exit_game()
-		return
+		complete()
 	for col in 3:
 		var n := int(_on(col))+int(_on(col+3))+int(_on(col+6))
 		# Damped movement with a small overshoot and mechanical end stops.
@@ -181,16 +180,9 @@ func _pointer(event: InputEventMouse) -> void:
 			_press(hover)
 
 
-func _exit_game() -> void:
-	if get_tree().current_scene == self:
-		get_tree().quit()
-	else:
-		queue_free()
-
-
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		_exit_game()
+		exit()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := int(event.keycode)

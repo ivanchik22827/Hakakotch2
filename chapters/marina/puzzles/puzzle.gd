@@ -17,6 +17,12 @@ signal exited(puzzle_id: StringName)
 ## Уникальный id. Должен совпадать с ключом в puzzle_host.gd.
 @export var puzzle_id: StringName
 
+## Как сцена стоит в окне станции (scripts/puzzle_window.gd). На запуск по F6 не влияет.
+@export_group("Окно")
+@export var frame_size := Vector2i(1152, 648)          ## размер «экрана», на который рассчитана сцена
+@export_range(0.0, 0.25) var frame_margin := 0.021     ## поле глитча вокруг, доля высоты экрана
+@export_range(0.0, 120.0) var frame_feather := 58.0    ## насколько край тает в символах, пиксели сцены
+
 var _closed := false
 
 

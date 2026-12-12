@@ -11,11 +11,11 @@ signal opened(puzzle_id: StringName, puzzle: Control)
 signal closed(puzzle_id: StringName, completed: bool)
 
 @export var scene_paths: Dictionary[StringName, String] = {
-	&"signal": "res://chapters/marina/puzzles/signal/signal_puzzle.tscn",
-	&"biology": "res://chapters/marina/puzzles/biology/biology_puzzle.tscn",
-	&"microbiology": "res://chapters/marina/puzzles/microbiology/microbiology_puzzle.tscn",
-	&"electricity": "res://chapters/marina/puzzles/electricity/electricity_puzzle.tscn",
-	&"final": "res://chapters/marina/puzzles/final_communication/final_communication.tscn",
+	&"signal": "res://chapters/marina/standalone/signal_puzzle.tscn",
+	&"biology": "res://chapters/marina/standalone/biology_puzzle.tscn",
+	&"microbiology": "res://chapters/marina/standalone/separator.tscn",
+	&"electricity": "res://chapters/marina/standalone/electricity.tscn",
+	&"final": "res://chapters/marina/standalone/earth_contact.tscn",
 }
 
 var current: Control

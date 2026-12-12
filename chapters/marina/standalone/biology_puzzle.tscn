@@ -57,6 +57,7 @@ anchor_bottom = 1.0
 theme = ExtResource("5")
 script = ExtResource("1")
 puzzle_id = &"biology"
+frame_feather = 34.0
 
 [node name="AnalogScreen" type="SubViewportContainer" parent="." unique_id=1229239178]
 texture_filter = 2
