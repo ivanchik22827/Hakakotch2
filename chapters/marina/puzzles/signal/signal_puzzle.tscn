@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://chapters/marina/puzzles/puzzle_theme.tres" id="1_bsnbn"]
+[ext_resource type="Script" path="res://chapters/marina/puzzles/signal/signal_puzzle.gd" id="2_t1avt"]
+
+[node name="SignalPuzzle" type="Control" unique_id=144502232]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_bsnbn")
+script = ExtResource("2_t1avt")
+puzzle_id = &"signal"
+
+[node name="Background" type="ColorRect" parent="." unique_id=1824592560]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.03, 0.045, 0.94)
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=1751825281]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Rows" type="VBoxContainer" parent="Layout" unique_id=1039436114]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Layout/Rows" unique_id=419766765]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Layout/Rows/Header" unique_id=1182875489]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "НАСТРОЙКА СВЯЗИ"
+
+[node name="Body" type="HBoxContainer" parent="Layout/Rows" unique_id=674272656]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Main" type="VBoxContainer" parent="Layout/Rows/Body" unique_id=2101566333]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="WorkArea" type="Panel" parent="Layout/Rows/Body/Main" unique_id=1886811599]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Placeholder" type="Label" parent="Layout/Rows/Body/Main/WorkArea" unique_id=1156854762]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"HintLabel"
+text = "РАБОЧАЯ ОБЛАСТЬ
+визуализация многослойного сигнала"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Controls" type="Panel" parent="Layout/Rows/Body/Main" unique_id=780010068]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+clip_contents = true
+layout_mode = 2
+
+[node name="Placeholder" type="Label" parent="Layout/Rows/Body/Main/Controls" unique_id=673776423]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"HintLabel"
+text = "ОРГАНЫ УПРАВЛЕНИЯ
+перемещение и вращение слоёв"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SidePanel" type="Panel" parent="Layout/Rows/Body" unique_id=203877191]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 0)
+clip_contents = true
+layout_mode = 2
+
+[node name="Placeholder" type="Label" parent="Layout/Rows/Body/SidePanel" unique_id=1384006805]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"HintLabel"
+text = "ИНФОРМАЦИЯ"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TestFooter" type="HBoxContainer" parent="Layout/Rows" unique_id=1148841011]
+layout_mode = 2
+
+[node name="Note" type="Label" parent="Layout/Rows/TestFooter" unique_id=2069148395]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HintLabel"
+text = "Блокинг: тестовые кнопки"
+
+[node name="ExitButton" type="Button" parent="Layout/Rows/TestFooter" unique_id=1203118631]
+layout_mode = 2
+focus_mode = 1
+text = "Выйти без результата (Esc)"
+
+[node name="CompleteButton" type="Button" parent="Layout/Rows/TestFooter" unique_id=999181055]
+layout_mode = 2
+focus_mode = 1
+text = "Завершить (тест)"
+
+[connection signal="pressed" from="Layout/Rows/TestFooter/ExitButton" to="." method="exit"]
+[connection signal="pressed" from="Layout/Rows/TestFooter/CompleteButton" to="." method="complete"]

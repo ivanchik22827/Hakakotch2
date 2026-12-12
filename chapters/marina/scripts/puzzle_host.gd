@@ -1,0 +1,77 @@
+extends CanvasLayer
+## Открывает и закрывает 2D-головоломки поверх 3D-уровня. Одновременно открыта
+## только одна. Про сюжет и прогресс ничего не знает: сообщает уровню, что
+## открылось и чем закончилось. Управление персонажем, камеру и захват мыши
+## после закрытия возвращает уровень (marina.gd).
+##
+## Сцены грузятся по пути в момент открытия, поэтому сломанная или удалённая
+## головоломка не мешает запустить уровень и остальные головоломки.
+
+signal opened(puzzle_id: StringName, puzzle: Control)
+signal closed(puzzle_id: StringName, completed: bool)
+
+@export var scene_paths: Dictionary[StringName, String] = {
+	&"signal": "res://chapters/marina/puzzles/signal/signal_puzzle.tscn",
+	&"biology": "res://chapters/marina/puzzles/biology/biology_puzzle.tscn",
+	&"microbiology": "res://chapters/marina/puzzles/microbiology/microbiology_puzzle.tscn",
+	&"electricity": "res://chapters/marina/puzzles/electricity/electricity_puzzle.tscn",
+	&"final": "res://chapters/marina/puzzles/final_communication/final_communication.tscn",
+}
+
+var current: Control
+
+
+func is_open() -> bool:
+	return current != null
+
+
+## Возвращает false, если уже открыта другая головоломка или сцена не подходит.
+func open(puzzle_id: StringName) -> bool:
+	if is_open():
+		return false
+	var puzzle := _instantiate(puzzle_id)
+	if puzzle == null:
+		return false
+	current = puzzle
+	puzzle.connect("completed", _finish.bind(true), CONNECT_ONE_SHOT)
+	puzzle.connect("exited", _finish.bind(false), CONNECT_ONE_SHOT)
+	add_child(puzzle)
+	puzzle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	opened.emit(puzzle_id, puzzle)
+	return true
+
+
+func _instantiate(puzzle_id: StringName) -> Control:
+	var path: String = scene_paths.get(puzzle_id, "")
+	var scene: PackedScene = load(path) if ResourceLoader.exists(path) else null
+	if scene == null:
+		push_error("Головоломка «%s»: сцена не загрузилась (%s)" % [puzzle_id, path])
+		return null
+	var root := scene.instantiate()
+	if not (root is Control and root.has_signal("completed") and root.has_signal("exited")):
+		push_error("Головоломка «%s»: корень должен наследовать puzzles/puzzle.gd" % puzzle_id)
+		root.free()
+		return null
+	if root.get("puzzle_id") != puzzle_id:
+		push_error("Головоломка «%s»: в сцене указан другой puzzle_id (%s)" % [puzzle_id, root.get("puzzle_id")])
+		root.free()
+		return null
+	return root
+
+
+func _finish(puzzle_id: StringName, completed: bool) -> void:
+	if current == null:
+		return
+	current.hide()
+	current.queue_free()
+	current = null
+	closed.emit(puzzle_id, completed)
+
+
+## Esc — выход из любой головоломки. Головоломка получает клавишу раньше
+## и может забрать её себе (set_input_as_handled).
+func _unhandled_key_input(event: InputEvent) -> void:
+	if is_open() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		current.call("exit")

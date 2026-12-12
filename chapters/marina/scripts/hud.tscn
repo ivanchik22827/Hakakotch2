@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://chapters/marina/scripts/hud.gd" id="1_ix0xh"]
+[ext_resource type="Theme" path="res://chapters/marina/puzzles/puzzle_theme.tres" id="2_rck2l"]
+
+[node name="HUD" type="CanvasLayer" unique_id=1960486777]
+layer = 60
+script = ExtResource("1_ix0xh")
+
+[node name="Explore" type="Control" parent="." unique_id=1381689283]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_rck2l")
+
+[node name="ObjectivePanel" type="PanelContainer" parent="Explore" unique_id=380459083]
+self_modulate = Color(1, 1, 1, 0.75)
+layout_mode = 0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = 28.0
+offset_bottom = 24.0
+mouse_filter = 2
+
+[node name="Objective" type="Label" parent="Explore/ObjectivePanel" unique_id=82434536]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Place" type="Label" parent="Explore" unique_id=305788294]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -700.0
+offset_top = 26.0
+offset_right = -30.0
+offset_bottom = 62.0
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.04, 0.6)
+theme_override_constants/outline_size = 8
+horizontal_alignment = 2
+
+[node name="Prompt" type="PanelContainer" parent="Explore" unique_id=327307423]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Explore/Prompt" unique_id=1558044520]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PromptKey" type="Label" parent="Explore/Prompt/Row" unique_id=1676734017]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "E"
+
+[node name="PromptText" type="Label" parent="Explore/Prompt/Row" unique_id=265156623]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Messages" type="Control" parent="." unique_id=2110991472]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_rck2l")
+
+[node name="Notice" type="PanelContainer" parent="Messages" unique_id=888878022]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -108.0
+offset_right = 330.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="NoticeText" type="Label" parent="Messages/Notice" unique_id=1385972546]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Fade" type="ColorRect" parent="Messages" unique_id=1569004471]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="End" type="VBoxContainer" parent="Messages" unique_id=300114602]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="Messages/End" unique_id=516264294]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Messages/End" unique_id=2031977747]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+horizontal_alignment = 1
