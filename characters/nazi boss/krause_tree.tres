@@ -1,0 +1,211 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://c3s60owquas1c"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vvuvu"]
+animation = &"bread"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jhw5y"]
+animation = &"contact"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hq2qv"]
+animation = &"convenient"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hyqja"]
+animation = &"dirt"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_17jkn"]
+animation = &"false_name"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mthv0"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dkd4s"]
+animation = &"killing"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uglve"]
+animation = &"last"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m7xs6"]
+animation = &"left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sr0q6"]
+animation = &"meeting"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lcrun"]
+animation = &"names"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yobv4"]
+animation = &"right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_21hsq"]
+animation = &"smoking"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qkut7"]
+animation = &"turn"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i16f5"]
+animation = &"war"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_0cqnl"]
+advance_mode = 2
+
+[sub_resource type="Curve" id="Curve_vvuvu"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_gsno1"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_yxx4k"]
+xfade_time = 0.62
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_v0ham"]
+xfade_time = 0.62
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_v05e4"]
+xfade_time = 0.62
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8kxv4"]
+xfade_time = 0.62
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pcu83"]
+xfade_time = 0.58
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_r1v72"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_vk81x"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fgjlh"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ilfxv"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_u2cat"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_q4r4s"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_s2p26"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8ojjr"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ji77w"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7y3tg"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_xp4a0"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jjwcj"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bafuh"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_4sl5a"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_4h75n"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ldmm3"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2cehv"]
+xfade_time = 0.8
+xfade_curve = SubResource("Curve_vvuvu")
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_tycqt"]
+xfade_time = 0.92
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_m5bc4"]
+xfade_time = 0.46
+xfade_curve = SubResource("Curve_vvuvu")
+switch_mode = 2
+advance_mode = 2
+
+[resource]
+states/End/position = Vector2(1100, 80)
+states/Start/position = Vector2(55, 270)
+states/bread/node = SubResource("AnimationNodeAnimation_vvuvu")
+states/bread/position = Vector2(50, 330)
+states/contact/node = SubResource("AnimationNodeAnimation_jhw5y")
+states/contact/position = Vector2(540, 680)
+states/convenient/node = SubResource("AnimationNodeAnimation_hq2qv")
+states/convenient/position = Vector2(886.4823, 577.48737)
+states/dirt/node = SubResource("AnimationNodeAnimation_hyqja")
+states/dirt/position = Vector2(87.29903, 463.9392)
+states/false_name/node = SubResource("AnimationNodeAnimation_17jkn")
+states/false_name/position = Vector2(1030, 330)
+states/idle/node = SubResource("AnimationNodeAnimation_mthv0")
+states/idle/position = Vector2(540, 270)
+states/killing/node = SubResource("AnimationNodeAnimation_dkd4s")
+states/killing/position = Vector2(1060, 270)
+states/last/node = SubResource("AnimationNodeAnimation_uglve")
+states/last/position = Vector2(193.51767, 577.48737)
+states/left/node = SubResource("AnimationNodeAnimation_m7xs6")
+states/left/position = Vector2(380, 100)
+states/meeting/node = SubResource("AnimationNodeAnimation_sr0q6")
+states/meeting/position = Vector2(352.4851, 653.35785)
+states/names/node = SubResource("AnimationNodeAnimation_lcrun")
+states/names/position = Vector2(992.701, 463.9392)
+states/right/node = SubResource("AnimationNodeAnimation_yobv4")
+states/right/position = Vector2(710, 100)
+states/smoking/node = SubResource("AnimationNodeAnimation_21hsq")
+states/smoking/position = Vector2(220, 270)
+states/turn/node = SubResource("AnimationNodeAnimation_qkut7")
+states/turn/position = Vector2(850, 270)
+states/war/node = SubResource("AnimationNodeAnimation_i16f5")
+states/war/position = Vector2(727.5149, 653.35785)
+transitions = ["Start", "smoking", SubResource("AnimationNodeStateMachineTransition_0cqnl"), "smoking", "idle", SubResource("AnimationNodeStateMachineTransition_gsno1"), "idle", "left", SubResource("AnimationNodeStateMachineTransition_yxx4k"), "left", "idle", SubResource("AnimationNodeStateMachineTransition_v0ham"), "idle", "right", SubResource("AnimationNodeStateMachineTransition_v05e4"), "right", "idle", SubResource("AnimationNodeStateMachineTransition_8kxv4"), "idle", "turn", SubResource("AnimationNodeStateMachineTransition_pcu83"), "idle", "false_name", SubResource("AnimationNodeStateMachineTransition_r1v72"), "false_name", "idle", SubResource("AnimationNodeStateMachineTransition_vk81x"), "idle", "names", SubResource("AnimationNodeStateMachineTransition_fgjlh"), "names", "idle", SubResource("AnimationNodeStateMachineTransition_ilfxv"), "idle", "convenient", SubResource("AnimationNodeStateMachineTransition_u2cat"), "convenient", "idle", SubResource("AnimationNodeStateMachineTransition_q4r4s"), "idle", "war", SubResource("AnimationNodeStateMachineTransition_s2p26"), "war", "idle", SubResource("AnimationNodeStateMachineTransition_8ojjr"), "idle", "contact", SubResource("AnimationNodeStateMachineTransition_ji77w"), "contact", "idle", SubResource("AnimationNodeStateMachineTransition_7y3tg"), "idle", "meeting", SubResource("AnimationNodeStateMachineTransition_xp4a0"), "meeting", "idle", SubResource("AnimationNodeStateMachineTransition_jjwcj"), "idle", "last", SubResource("AnimationNodeStateMachineTransition_bafuh"), "last", "idle", SubResource("AnimationNodeStateMachineTransition_4sl5a"), "idle", "dirt", SubResource("AnimationNodeStateMachineTransition_4h75n"), "dirt", "idle", SubResource("AnimationNodeStateMachineTransition_ldmm3"), "idle", "bread", SubResource("AnimationNodeStateMachineTransition_2cehv"), "bread", "idle", SubResource("AnimationNodeStateMachineTransition_tycqt"), "turn", "killing", SubResource("AnimationNodeStateMachineTransition_m5bc4")]
+graph_offset = Vector2(-31, -35)

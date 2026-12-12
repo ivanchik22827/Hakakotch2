@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Artemiy/wood/wood.glb" id="art_wood"]
 [ext_resource type="PackedScene" path="res://Artemiy/karniz/karniz.glb" id="art_karniz"]
 [ext_resource type="PackedScene" path="res://vfx_baked/reeboo/addons/reeboo_vfx/effects/pickup_sparkle.tscn" id="door_sparkle"]
+[ext_resource type="Script" uid="uid://bvcawbrsr7b2f" path="res://chapters/euphrosyne/euphrosyne_chapter.gd" id="1_mbyu3"]
 [ext_resource type="Environment" uid="uid://cwuajh1jiivjs" path="res://chapters/euphrosyne/euphrosyne_environment.tres" id="2_02huj"]
 [ext_resource type="Script" uid="uid://bx5rhf538bp3x" path="res://chapters/euphrosyne/scripts/nit_wall.gd" id="2_2neng"]
 [ext_resource type="PackedScene" uid="uid://8wbm847dcyjk" path="res://Models/UsingTSCN/Flowers1.tscn" id="2_u10gg"]
@@ -70,6 +71,7 @@
 [ext_resource type="Material" path="res://Artemiy/Man_3/model/Material_0.tres" id="skin_Man_3"]
 [ext_resource type="Material" path="res://Artemiy/Thief/model/Material_0.tres" id="skin_Thief"]
 [ext_resource type="Material" path="res://Artemiy/woman/model/Material_0.tres" id="skin_woman"]
+[ext_resource type="PackedScene" path="res://vfx_baked/emberset/addons/emberset/effects/fire/campfire.tscn" id="square_campfire"]
 [ext_resource type="Script" uid="uid://bi78ryxvcva8t" path="res://chapters/euphrosyne/scripts/tree_wind.gd" id="tree_wind"]
 [ext_resource type="Script" uid="uid://b2j6nnfwcbgqq" path="res://chapters/euphrosyne/scripts/wind_vfx.gd" id="wind_vfx_config"]
 
