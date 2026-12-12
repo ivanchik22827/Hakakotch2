@@ -158,49 +158,49 @@ gi_mode = 0
 mesh = SubResource("quad0")
 
 [node name="West_0_0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1.0, 0, 1, 0, 0, -42.00, 8.80, -35.95)
+transform = Transform3D(0, 0, 1, 0, 1.0, 0, -1, 0, 0, -42.00, 8.80, -35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad1")
 
 [node name="West_0_1" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1.09, 0, 1, 0, 0, -42.00, 9.61, 35.95)
+transform = Transform3D(0, 0, 1, 0, 1.09, 0, -1, 0, 0, -42.00, 9.61, 35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad0")
 
 [node name="West_1_0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1.278, 0, 1, 0, 0, -65.00, 11.31, -35.95)
+transform = Transform3D(0, 0, 1, 0, 1.278, 0, -1, 0, 0, -65.00, 11.31, -35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad0")
 
 [node name="West_1_1" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1.428, 0, 1, 0, 0, -65.00, 12.65, 35.95)
+transform = Transform3D(0, 0, 1, 0, 1.428, 0, -1, 0, 0, -65.00, 12.65, 35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad1")
 
 [node name="East_0_0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1.0, 0, -1, 0, 0, 282.00, 8.80, -35.95)
+transform = Transform3D(0, 0, -1, 0, 1.0, 0, 1, 0, 0, 282.00, 8.80, -35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad0")
 
 [node name="East_0_1" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1.09, 0, -1, 0, 0, 282.00, 9.61, 35.95)
+transform = Transform3D(0, 0, -1, 0, 1.09, 0, 1, 0, 0, 282.00, 9.61, 35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad1")
 
 [node name="East_1_0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1.278, 0, -1, 0, 0, 305.00, 11.31, -35.95)
+transform = Transform3D(0, 0, -1, 0, 1.278, 0, 1, 0, 0, 305.00, 11.31, -35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad1")
 
 [node name="East_1_1" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1.428, 0, -1, 0, 0, 305.00, 12.65, 35.95)
+transform = Transform3D(0, 0, -1, 0, 1.428, 0, 1, 0, 0, 305.00, 12.65, 35.95)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("quad0")

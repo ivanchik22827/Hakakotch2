@@ -166,7 +166,10 @@ func _ready() -> void:
 		_run_arrive()
 	else:
 		_setup_school()
-		_run_speech()
+		phase = "school"
+		player.set("control_enabled", true)
+		hud.clear_prompt()
+		_update_objective()
 
 
 func _input(event: InputEvent) -> void:

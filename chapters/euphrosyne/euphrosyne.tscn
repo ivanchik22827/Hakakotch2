@@ -1,7 +1,6 @@
 [gd_scene format=4 uid="uid://d3ol7ybfu6xmo"]
 
 [ext_resource type="Environment" uid="uid://cwuajh1jiivjs" path="res://chapters/euphrosyne/euphrosyne_environment.tres" id="2_02huj"]
-[ext_resource type="Script" uid="uid://bqyihuck6g6vr" path="res://chapters/euphrosyne/scripts/culling_setup.gd" id="culling_setup"]
 [ext_resource type="Script" uid="uid://bx5rhf538bp3x" path="res://chapters/euphrosyne/scripts/nit_wall.gd" id="2_2neng"]
 [ext_resource type="PackedScene" uid="uid://8wbm847dcyjk" path="res://Models/UsingTSCN/Flowers1.tscn" id="2_u10gg"]
 [ext_resource type="PackedScene" uid="uid://dowwxatqqopuw" path="res://Models/UsingTSCN/Grass_many_другая.tscn" id="3_02huj"]
@@ -54,6 +53,7 @@
 [ext_resource type="Texture2D" uid="uid://dprnrn4miiddh" path="res://Artemiy/bread&table/Image_2 (4).png" id="bread_table_orm"]
 [ext_resource type="PackedScene" uid="uid://brfrvh6vbbyt5" path="res://Artemiy/Cow/model/корова.glb" id="cow"]
 [ext_resource type="Script" uid="uid://bsfk22wuavfa7" path="res://chapters/euphrosyne/scripts/cow_idle.gd" id="cow_idle"]
+[ext_resource type="Script" uid="uid://bqyihuck6g6vr" path="res://chapters/euphrosyne/scripts/culling_setup.gd" id="culling_setup"]
 [ext_resource type="PackedScene" path="res://vfx_baked/reeboo/addons/reeboo_vfx/effects/pickup_sparkle.tscn" id="door_sparkle"]
 [ext_resource type="Texture2D" uid="uid://e7xchc0388h7" path="res://chapters/euphrosyne/terrain/flax_cord.png" id="flax_cord"]
 [ext_resource type="Script" uid="uid://byna14y2rny1a" path="res://chapters/euphrosyne/terrain/grass_patches.gd" id="grass_patches"]
@@ -471,9 +471,9 @@ alpha_antialiasing_mode = 0
 cull_mode = 2
 shading_mode = 0
 albedo_texture = SubResource("ForestTexture1")
+texture_repeat = false
 billboard_mode = 2
 billboard_keep_scale = true
-texture_repeat = false
 
 [sub_resource type="QuadMesh" id="ForestCard1"]
 material = SubResource("ForestLeaves1")
@@ -491,9 +491,9 @@ alpha_antialiasing_mode = 0
 cull_mode = 2
 shading_mode = 0
 albedo_texture = SubResource("ForestTexture2")
+texture_repeat = false
 billboard_mode = 2
 billboard_keep_scale = true
-texture_repeat = false
 
 [sub_resource type="QuadMesh" id="ForestCard2"]
 material = SubResource("ForestLeaves2")
@@ -1245,6 +1245,8 @@ height = 1.6
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vnlwe"]
 shader = ExtResource("9_02huj")
 shader_parameter/glyph_atlas = ExtResource("rupture_atlas")
+shader_parameter/detach_world = 0.0
+shader_parameter/reveal_world = 0.0
 shader_parameter/intensity = 0.0
 shader_parameter/rupture = 0.0
 shader_parameter/pulse = 0.0
@@ -1512,7 +1514,7 @@ light_angular_distance = 1.5
 shadow_enabled = true
 directional_shadow_max_distance = 70.0
 
-[node name="CullingSetup" type="Node" parent="." node_paths=PackedStringArray("village")]
+[node name="CullingSetup" type="Node" parent="." unique_id=7372153 node_paths=PackedStringArray("village")]
 script = ExtResource("culling_setup")
 village = NodePath("../Level/Village")
 
@@ -3949,46 +3951,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 11)
 visible = false
 
 [node name="PupilTable0" type="Node3D" parent="Level/Village/SchoolYard" unique_id=244651474]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -0.6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.4, 0, -0.6)
 
 [node name="ImportedModel" parent="Level/Village/SchoolYard/PupilTable0" unique_id=1063815084 instance=ExtResource("art_table")]
 transform = Transform3D(9.2948605e-17, 0, 2.9964404, 0, 1.1297075, 0, -1.517966, 0, 1.8347906e-16, -0.039990544, 0, 0.012763842)
 
-[node name="WritingStand1" type="Node3D" parent="Level/Village/SchoolYard/PupilTable0" unique_id=1024732820]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.7033, 0)
+[node name="Tablet1" parent="Level/Village/SchoolYard/PupilTable0" unique_id=1173988661 instance=ExtResource("school_tablet")]
+transform = Transform3D(-0.425, 0, 0, 0, 0.421832, -0.051794, 0, -0.051794, -0.421832, -0.8243, 0.671, -0.0694)
 
-[node name="Foot" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0/WritingStand1" unique_id=212010363]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.029)
-mesh = SubResource("StandFoot")
-
-[node name="Back" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0/WritingStand1" unique_id=729061548]
-transform = Transform3D(1, 0, 0, 0, 0.3342377, -0.9424888, 0, 0.9424888, 0.3342377, 0, 0.23, 0)
-mesh = SubResource("StandBack")
-
-[node name="Rest" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0/WritingStand1/Back" unique_id=1909319484]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0.23)
-mesh = SubResource("StandRest")
-
-[node name="Tablet" parent="Level/Village/SchoolYard/PupilTable0/WritingStand1/Back" unique_id=1173988661 instance=ExtResource("school_tablet")]
-transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0.0235, 0.013, -0.05)
-
-[node name="WritingStand2" type="Node3D" parent="Level/Village/SchoolYard/PupilTable0" unique_id=1498816622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.7033, 0)
-
-[node name="Foot" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0/WritingStand2" unique_id=1639017007]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.029)
-mesh = SubResource("StandFoot")
-
-[node name="Back" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0/WritingStand2" unique_id=93481460]
-transform = Transform3D(1, 0, 0, 0, 0.3342377, -0.9424888, 0, 0.9424888, 0.3342377, 0, 0.23, 0)
-mesh = SubResource("StandBack")
-
-[node name="Rest" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable0/WritingStand2/Back" unique_id=1404697539]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0.23)
-mesh = SubResource("StandRest")
-
-[node name="Tablet" parent="Level/Village/SchoolYard/PupilTable0/WritingStand2/Back" unique_id=853765823 instance=ExtResource("school_tablet")]
-transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0.0235, 0.013, -0.05)
+[node name="Tablet2" parent="Level/Village/SchoolYard/PupilTable0" unique_id=853765823 instance=ExtResource("school_tablet")]
+transform = Transform3D(-0.425, 0, 0, 0, 0.421832, -0.051794, 0, -0.051794, -0.421832, 0.7757, 0.671, -0.0694)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/SchoolYard/PupilTable0" unique_id=562723059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
@@ -3997,7 +3969,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("BoxShape3D_5mywf")
 
 [node name="PupilBench0" type="Node3D" parent="Level/Village/SchoolYard" unique_id=132371620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, 0.3)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.4, 0, 0.3)
 
 [node name="ImportedModel" parent="Level/Village/SchoolYard/PupilBench0" unique_id=45117109 instance=ExtResource("art_bench_2")]
 transform = Transform3D(2.5798843, 0, 0, 0, 0.99632776, 0, 0, 0, 0.8977514, 0.009192093, 2.7755576e-17, 0.0011311645)
@@ -4009,46 +3981,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
 shape = SubResource("BoxShape3D_tnm1r")
 
 [node name="PupilTable1" type="Node3D" parent="Level/Village/SchoolYard" unique_id=922860203]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -0.6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.4, 0, -0.6)
 
 [node name="ImportedModel" parent="Level/Village/SchoolYard/PupilTable1" unique_id=788490569 instance=ExtResource("art_table")]
 transform = Transform3D(9.2948605e-17, 0, 2.9964404, 0, 1.1297075, 0, -1.517966, 0, 1.8347906e-16, -0.039990544, 0, 0.012763842)
 
-[node name="WritingStand1" type="Node3D" parent="Level/Village/SchoolYard/PupilTable1" unique_id=407004694]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.7033, 0)
+[node name="Tablet1" parent="Level/Village/SchoolYard/PupilTable1" unique_id=1115195492 instance=ExtResource("school_tablet")]
+transform = Transform3D(-0.425, 0, 0, 0, 0.421832, -0.051794, 0, -0.051794, -0.421832, -0.8243, 0.671, -0.0694)
 
-[node name="Foot" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1/WritingStand1" unique_id=2103022034]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.029)
-mesh = SubResource("StandFoot")
-
-[node name="Back" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1/WritingStand1" unique_id=888944673]
-transform = Transform3D(1, 0, 0, 0, 0.3342377, -0.9424888, 0, 0.9424888, 0.3342377, 0, 0.23, 0)
-mesh = SubResource("StandBack")
-
-[node name="Rest" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1/WritingStand1/Back" unique_id=740126376]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0.23)
-mesh = SubResource("StandRest")
-
-[node name="Tablet" parent="Level/Village/SchoolYard/PupilTable1/WritingStand1/Back" unique_id=1115195492 instance=ExtResource("school_tablet")]
-transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0.0235, 0.013, -0.05)
-
-[node name="WritingStand2" type="Node3D" parent="Level/Village/SchoolYard/PupilTable1" unique_id=165696546]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.7033, 0)
-
-[node name="Foot" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1/WritingStand2" unique_id=1752328679]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.029)
-mesh = SubResource("StandFoot")
-
-[node name="Back" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1/WritingStand2" unique_id=107085054]
-transform = Transform3D(1, 0, 0, 0, 0.3342377, -0.9424888, 0, 0.9424888, 0.3342377, 0, 0.23, 0)
-mesh = SubResource("StandBack")
-
-[node name="Rest" type="MeshInstance3D" parent="Level/Village/SchoolYard/PupilTable1/WritingStand2/Back" unique_id=2012866094]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0.23)
-mesh = SubResource("StandRest")
-
-[node name="Tablet" parent="Level/Village/SchoolYard/PupilTable1/WritingStand2/Back" unique_id=1995752616 instance=ExtResource("school_tablet")]
-transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0.0235, 0.013, -0.05)
+[node name="Tablet2" parent="Level/Village/SchoolYard/PupilTable1" unique_id=1995752616 instance=ExtResource("school_tablet")]
+transform = Transform3D(-0.425, 0, 0, 0, 0.421832, -0.051794, 0, -0.051794, -0.421832, 0.7757, 0.671, -0.0694)
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/SchoolYard/PupilTable1" unique_id=305429238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
@@ -4057,7 +3999,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("BoxShape3D_42ygq")
 
 [node name="PupilBench1" type="Node3D" parent="Level/Village/SchoolYard" unique_id=798207927]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 0.3)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.4, 0, 0.3)
 
 [node name="ImportedModel" parent="Level/Village/SchoolYard/PupilBench1" unique_id=1637221595 instance=ExtResource("art_bench_2")]
 transform = Transform3D(2.5798843, 0, 0, 0, 0.99632776, 0, 0, 0, 0.8977514, 0.009192093, 2.7755576e-17, 0.0011311645)
@@ -4090,14 +4032,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, -4.65)
 transform = Transform3D(2.12, 0, 0, 0, 2, 0, 0, 0, 1.65, 0, 0, 0)
 
 [node name="Work0" type="Node3D" parent="Level/Village/SchoolYard/WorksShelf" unique_id=939091653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.258, 0.045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.233, -0.03)
 
-[node name="Board" type="MeshInstance3D" parent="Level/Village/SchoolYard/WorksShelf/Work0" unique_id=351576989]
-material_override = SubResource("StandardMaterial3D_77t1k")
-mesh = SubResource("BoxMesh_btmly")
+[node name="Tablet" parent="Level/Village/SchoolYard/WorksShelf/Work0" unique_id=351576989 instance=ExtResource("school_tablet")]
+transform = Transform3D(0.425, 0, 0, 0, 0.425, 0, 0, 0, 0.425, 0.0235, 0, -0.05)
 
 [node name="Letters" type="Label3D" parent="Level/Village/SchoolYard/WorksShelf/Work0" unique_id=1067891875]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.016, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.045, 0)
+visible = false
 pixel_size = 0.001
 modulate = Color(0.95, 0.85, 0.6, 1)
 text = "Б В"
@@ -4105,14 +4047,14 @@ font_size = 64
 outline_size = 0
 
 [node name="Work1" type="Node3D" parent="Level/Village/SchoolYard/WorksShelf" unique_id=393214378]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.258, 0.045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.233, -0.03)
 
-[node name="Board" type="MeshInstance3D" parent="Level/Village/SchoolYard/WorksShelf/Work1" unique_id=111995190]
-material_override = SubResource("StandardMaterial3D_63vvf")
-mesh = SubResource("BoxMesh_xa03t")
+[node name="Tablet" parent="Level/Village/SchoolYard/WorksShelf/Work1" unique_id=111995190 instance=ExtResource("school_tablet")]
+transform = Transform3D(0.425, 0, 0, 0, 0.425, 0, 0, 0, 0.425, 0.0235, 0, -0.05)
 
 [node name="Letters" type="Label3D" parent="Level/Village/SchoolYard/WorksShelf/Work1" unique_id=1231643688]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.016, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.045, 0)
+visible = false
 pixel_size = 0.001
 modulate = Color(0.25, 0.15, 0.08, 1)
 text = "Г Д"
@@ -4120,14 +4062,14 @@ font_size = 64
 outline_size = 0
 
 [node name="Work2" type="Node3D" parent="Level/Village/SchoolYard/WorksShelf" unique_id=54422318]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.628, 0.045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.6065, -0.03)
 
-[node name="Board" type="MeshInstance3D" parent="Level/Village/SchoolYard/WorksShelf/Work2" unique_id=1751708889]
-material_override = SubResource("StandardMaterial3D_77t1k")
-mesh = SubResource("BoxMesh_2mq2r")
+[node name="Tablet" parent="Level/Village/SchoolYard/WorksShelf/Work2" unique_id=1751708889 instance=ExtResource("school_tablet")]
+transform = Transform3D(0.425, 0, 0, 0, 0.425, 0, 0, 0, 0.425, 0.0235, 0, -0.05)
 
 [node name="Letters" type="Label3D" parent="Level/Village/SchoolYard/WorksShelf/Work2" unique_id=1886779240]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.016, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.045, 0)
+visible = false
 pixel_size = 0.001
 modulate = Color(0.95, 0.85, 0.6, 1)
 text = "А"
@@ -4135,14 +4077,14 @@ font_size = 64
 outline_size = 0
 
 [node name="Work3" type="Node3D" parent="Level/Village/SchoolYard/WorksShelf" unique_id=1065850660]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.628, 0.045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.6065, -0.03)
 
-[node name="Board" type="MeshInstance3D" parent="Level/Village/SchoolYard/WorksShelf/Work3" unique_id=421403813]
-material_override = SubResource("StandardMaterial3D_63vvf")
-mesh = SubResource("BoxMesh_3wjea")
+[node name="Tablet" parent="Level/Village/SchoolYard/WorksShelf/Work3" unique_id=421403813 instance=ExtResource("school_tablet")]
+transform = Transform3D(0.425, 0, 0, 0, 0.425, 0, 0, 0, 0.425, 0.0235, 0, -0.05)
 
 [node name="Letters" type="Label3D" parent="Level/Village/SchoolYard/WorksShelf/Work3" unique_id=758689531]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.016, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.045, 0)
+visible = false
 pixel_size = 0.001
 modulate = Color(0.25, 0.15, 0.08, 1)
 text = "Е Ж"
@@ -4150,14 +4092,14 @@ font_size = 64
 outline_size = 0
 
 [node name="Work4" type="Node3D" parent="Level/Village/SchoolYard/WorksShelf" unique_id=27588368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.628, 0.045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.6065, -0.03)
 
-[node name="Board" type="MeshInstance3D" parent="Level/Village/SchoolYard/WorksShelf/Work4" unique_id=960479796]
-material_override = SubResource("StandardMaterial3D_77t1k")
-mesh = SubResource("BoxMesh_43aey")
+[node name="Tablet" parent="Level/Village/SchoolYard/WorksShelf/Work4" unique_id=960479796 instance=ExtResource("school_tablet")]
+transform = Transform3D(0.425, 0, 0, 0, 0.425, 0, 0, 0, 0.425, 0.0235, 0, -0.05)
 
 [node name="Letters" type="Label3D" parent="Level/Village/SchoolYard/WorksShelf/Work4" unique_id=1791020100]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.016, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.045, 0)
+visible = false
 pixel_size = 0.001
 modulate = Color(0.95, 0.85, 0.6, 1)
 text = "З И"
@@ -4185,13 +4127,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2500367, 0.74370253, 5.294
 
 [node name="Visual" type="Node3D" parent="Props/SampleBoard" unique_id=1876070215]
 
+[node name="табличка" parent="Props/SampleBoard/Visual" unique_id=1970404006 instance=ExtResource("school_tablet")]
+transform = Transform3D(0.425, 0, 0, 0, 0.425, 0, 0, 0, 0.425, 0, -0.013565302, -0.12240839)
+
 [node name="Plank" type="MeshInstance3D" parent="Props/SampleBoard/Visual" unique_id=1776483388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+visible = false
 material_override = SubResource("StandardMaterial3D_63vvf")
 mesh = SubResource("BoxMesh_7gxlh")
 
 [node name="Letters" type="Label3D" parent="Props/SampleBoard/Visual" unique_id=2072933845]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.032, 0)
+visible = false
 pixel_size = 0.001
 modulate = Color(0.22, 0.12, 0.06, 1)
 text = "А Б В
@@ -4201,11 +4148,13 @@ outline_size = 0
 
 [node name="Cord" type="MeshInstance3D" parent="Props/SampleBoard/Visual" unique_id=1168565314]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.2, 0.03, -0.1)
+visible = false
 material_override = SubResource("StandardMaterial3D_1o2ht")
 mesh = SubResource("TorusMesh_4g7dv")
 
 [node name="BoardTrace" type="Label3D" parent="Props/SampleBoard" unique_id=703412973]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.035, 0)
+visible = false
 pixel_size = 0.001
 modulate = Color(1, 0.82, 0.35, 0)
 outline_modulate = Color(1, 0.6, 0.2, 0.6)
