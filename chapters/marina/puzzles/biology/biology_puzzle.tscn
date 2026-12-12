@@ -3,6 +3,8 @@
 [ext_resource type="Theme" path="res://chapters/marina/puzzles/puzzle_theme.tres" id="1_kuu7a"]
 [ext_resource type="Script" path="res://chapters/marina/puzzles/biology/biology_puzzle.gd" id="2_vnw52"]
 
+[ext_resource type="Script" path="res://chapters/marina/puzzles/biology/sounds.gd" id="3_sound"]
+
 [node name="BiologyPuzzle" type="Control" unique_id=224776511]
 layout_mode = 3
 anchors_preset = 0
@@ -22,10 +24,10 @@ color = Color(0.015, 0.03, 0.045, 0.94)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
 
 [node name="Rows" type="VBoxContainer" parent="Layout" unique_id=1276802019]
 layout_mode = 2
@@ -37,7 +39,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
-text = "КУЛЬТУРА ПРОТИВ ПЛЕСЕНИ"
+text = "02   /   КУЛЬТУРА ПРОТИВ ПЛЕСЕНИ"
 
 [node name="Body" type="HBoxContainer" parent="Layout/Rows" unique_id=236074909]
 layout_mode = 2
@@ -56,52 +58,65 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Placeholder" type="Label" parent="Layout/Rows/Body/Main/WorkArea" unique_id=1451443470]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_type_variation = &"HintLabel"
-text = "РАБОЧАЯ ОБЛАСТЬ
-механика головоломки"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+mouse_default_cursor_shape = 2
 
-[node name="SidePanel" type="Panel" parent="Layout/Rows/Body" unique_id=1254132371]
+[node name="Turn" type="Label" parent="Layout/Rows/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 0)
-clip_contents = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55,0.94,0.74,1)
+
+[node name="SidePanel" type="PanelContainer" parent="Layout/Rows/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(354, 0)
 layout_mode = 2
 
-[node name="Placeholder" type="Label" parent="Layout/Rows/Body/SidePanel" unique_id=515798073]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_type_variation = &"HintLabel"
-text = "УПРАВЛЕНИЕ
-И ИНФОРМАЦИЯ"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Column" type="VBoxContainer" parent="Layout/Rows/Body/SidePanel"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Status" type="Label" parent="Layout/Rows/Body/SidePanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
 autowrap_mode = 3
+theme_override_font_sizes/font_size = 20
 
-[node name="TestFooter" type="HBoxContainer" parent="Layout/Rows" unique_id=725870284]
+[node name="Legend" type="Control" parent="Layout/Rows/Body/SidePanel/Column"]
+unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(0, 240)
+size_flags_vertical = 3
 
-[node name="Note" type="Label" parent="Layout/Rows/TestFooter" unique_id=1810315927]
+[node name="Freeze" type="Button" parent="Layout/Rows/Body/SidePanel/Column"]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"HintLabel"
-text = "Блокинг: тестовые кнопки"
+text = "Лактоферрин     F"
+toggle_mode = true
 
-[node name="ExitButton" type="Button" parent="Layout/Rows/TestFooter" unique_id=1102210295]
+[node name="Undo" type="Button" parent="Layout/Rows/Body/SidePanel/Column"]
+unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 1
-text = "Выйти без результата (Esc)"
+text = "Отменить     Z"
 
-[node name="CompleteButton" type="Button" parent="Layout/Rows/TestFooter" unique_id=1907882432]
+
+[node name="Next" type="Button" parent="Layout/Rows/Body/SidePanel/Column"]
+unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 1
-text = "Завершить (тест)"
+text = "Дальше     Пробел"
 
-[connection signal="pressed" from="Layout/Rows/TestFooter/ExitButton" to="." method="exit"]
-[connection signal="pressed" from="Layout/Rows/TestFooter/CompleteButton" to="." method="complete"]
+
+[node name="Retry" type="Button" parent="Layout/Rows/Body/SidePanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ещё раз"
+
+
+[node name="ExitButton" type="Button" parent="Layout/Rows/Body/SidePanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Выйти     Esc"
+
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("3_sound")
+
+[connection signal="pressed" from="Layout/Rows/Body/SidePanel/Column/ExitButton" to="." method="exit"]
