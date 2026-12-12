@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/filter_tank.scn" id="1_uvx5c"]
+[ext_resource type="PackedScene" path="res://chapters/marina/models/filter_tank.scn" id="1_uvx5c"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_tbgnw"]
 radius = 0.46
 
 [node name="FilterTank" type="Node3D" unique_id=1413538539]
 
-[node name="Blockout" parent="." unique_id=628054853 instance=ExtResource("1_uvx5c")]
+[node name="Model" parent="." unique_id=628054853 instance=ExtResource("1_uvx5c")]
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=1117515974]
 collision_mask = 0

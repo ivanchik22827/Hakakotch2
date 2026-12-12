@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://chapters/marina/framed/framed_puzzle.gd" id="1"]
+[ext_resource type="Shader" path="res://chapters/marina/framed/rounded.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://chapters/marina/standalone/electricity.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://Models/Рамки_для_головоломок/Электрощиток.png" id="4"]
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/rim = 0.0
+
+[node name="ElectricityFramed" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+screen_radius = 32.0
+puzzle_id = &"electricity"
+frame_size = Vector2i(1342, 1254)
+frame_margin = 0.012
+frame_feather = 50.0
+frame_creep = 52.0
+
+[node name="Stage" type="Control" parent="."]
+offset_right = 1342.0
+offset_bottom = 1254.0
+
+[node name="Screen" type="SubViewportContainer" parent="Stage"]
+material = SubResource("Glass")
+offset_left = 379.0
+offset_top = 90.0
+offset_right = 963.0
+offset_bottom = 1165.0
+stretch = true
+
+[node name="View" type="SubViewport" parent="Stage/Screen"]
+disable_3d = true
+handle_input_locally = false
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="Puzzle" parent="Stage/Screen/View" instance=ExtResource("3")]
+
+[node name="Frame" type="NinePatchRect" parent="Stage"]
+offset_right = 1342.0
+offset_bottom = 1254.0
+mouse_filter = 2
+texture = ExtResource("4")
+patch_margin_left = 440
+patch_margin_right = 440

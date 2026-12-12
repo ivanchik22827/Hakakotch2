@@ -1,5 +1,26 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/materials/station_surface.gdshader" id="1_kh5xv"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/paint_albedo.png" id="2_jqnp6"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/paint_normal.png" id="3_ahhlo"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/paint_orm.png" id="4_hfx4m"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="5_ch0cl"]
 
 [resource]
-albedo_color = Color(0.88, 0.7, 0.22, 1)
-roughness = 0.7
+render_priority = 0
+shader = ExtResource("1_kh5xv")
+shader_parameter/tile = 1.0
+shader_parameter/edge_radius = null
+shader_parameter/tint = Color(0.95548314, 0.7609516, 0.24220091, 1)
+shader_parameter/albedo_map = ExtResource("2_jqnp6")
+shader_parameter/normal_map = ExtResource("3_ahhlo")
+shader_parameter/orm_map = ExtResource("4_hfx4m")
+shader_parameter/wear_map = ExtResource("5_ch0cl")
+shader_parameter/roughness_scale = 0.98
+shader_parameter/metallic_scale = 0.0
+shader_parameter/relief = null
+shader_parameter/wear_color = null
+shader_parameter/wear_amount = 0.2
+shader_parameter/wear_width = null
+shader_parameter/edge_light = null
+shader_parameter/grime = null

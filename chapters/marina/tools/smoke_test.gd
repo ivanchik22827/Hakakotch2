@@ -9,11 +9,11 @@ extends SceneTree
 
 const DIR := "res://chapters/marina/"
 const PUZZLES := {
-	&"signal": "puzzles/signal/signal_puzzle.tscn",
-	&"biology": "puzzles/biology/biology_puzzle.tscn",
-	&"microbiology": "puzzles/microbiology/microbiology_puzzle.tscn",
-	&"electricity": "puzzles/electricity/electricity_puzzle.tscn",
-	&"final": "puzzles/final_communication/final_communication.tscn",
+	&"signal": "framed/signal_framed.tscn",
+	&"biology": "framed/biology_framed.tscn",
+	&"microbiology": "framed/separator_framed.tscn",
+	&"electricity": "framed/electricity_framed.tscn",
+	&"final": "standalone/earth_contact.tscn",
 }
 ## Терминал: [переход, грань узла, точка взаимодействия]. Грани — как в build_station.gd.
 const ROUTES := {
@@ -23,7 +23,7 @@ const ROUTES := {
 	&"electricity": ["PassageTech", 5, "electricity"],
 	&"microbiology": ["PassageMicro", 8, "microbiology"],
 }
-const BUTTONS := {"CompleteButton": "complete", "ExitButton": "exit", "StageButton": "finish_stage"}
+const BUTTONS := {"CompleteButton": "complete", "ExitButton": "exit"}
 const CELL := 0.25
 const HOVER := 0.35     ## высота ступней над полом на маршрутах
 
@@ -308,6 +308,23 @@ func use_terminal() -> void:
 	await tap(KEY_E)
 	if not level.player.control_enabled:
 		await seconds(level.player.body.reach_duration + 0.2)
+	if level.window.active and level.window.phase < 1.0:
+		await seconds(level.window.duration + 0.1)
+
+
+## Дождаться, пока окно уедет.
+func leave_window() -> void:
+	if level.window.active and not level.host.is_open():
+		await seconds(level.window.duration + 0.6)
+
+
+## Центр кнопки на экране: головоломка может стоять в окне со своим SubViewport.
+func _on_screen(button: Control) -> Vector2:
+	var at := button.get_global_rect().get_center()
+	var view := button.get_viewport()
+	if view != root:
+		at = view.get_parent().get_global_transform() * (view.get_final_transform() * at)
+	return at
 
 
 ## Нажать тестовую кнопку. Если в готовой головоломке её уже убрали,
@@ -317,16 +334,18 @@ func click(button_name: String) -> void:
 	if button == null or not button.is_visible_in_tree():
 		level.host.current.call(BUTTONS[button_name])
 		await process_frame
+		await leave_window()
 		return
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
-		event.position = button.get_global_rect().get_center()
+		event.position = _on_screen(button)
 		event.global_position = event.position
 		root.push_input(event, true)
 		await process_frame
 	await process_frame
+	await leave_window()
 
 
 ## Наклон камеры, при котором W поведёт под этим углом к горизонту.
@@ -412,8 +431,10 @@ func _playthrough(first: StringName, second: StringName, thorough: bool) -> void
 
 	await go(first)
 	await _solve(first)
-	await seconds(3.2)
-	ok(_lighting(true), "после первого опыта — авария во всех модулях")
+	ok(_lighting(false) and level.hud.dialogue.active, "Земля отвечает на первый опыт, свет ещё горит")
+	await _talk_ends()
+	await seconds(1.0)
+	ok(_lighting(true), "Земля обрывается на полуслове — авария во всех модулях")
 	await use_terminal()
 	await go(second)
 	await use_terminal()
@@ -440,12 +461,30 @@ func _playthrough(first: StringName, second: StringName, thorough: bool) -> void
 	ok(camera_inside == 0, "камера ни разу не оказалась в стене (%d замеров)" % camera_samples)
 
 
+## Разговор сам доходит до конца, клавиши не нужны.
+func _talk_ends() -> void:
+	var left := 60.0
+	while level.hud.dialogue.active and left > 0.0:
+		await seconds(0.1)
+		left -= 0.1
+	ok(left > 0.0, "разговор закончился сам")
+
+
 func _solve(task: StringName) -> void:
 	await use_terminal()
 	ok(level.host.is_open() and level.host.current.puzzle_id == task, "E открывает «%s»" % task)
 	if level.host.is_open():
-		await click("CompleteButton")
-	ok(not level.host.is_open() and level.progress.is_done(task), "«%s» засчитана, окно закрыто" % task)
+		await _skip()
+	ok(not level.host.is_open() and level.progress.is_done(task), "Tab+Shift засчитывает «%s», окно закрыто" % task)
+
+
+## Клавиши отладки: решает головоломку тем же путём, что и разработчик (scripts/puzzle_skip.gd).
+func _skip(first := KEY_SHIFT, second := KEY_TAB) -> void:
+	await key(first, true)
+	await key(second, true)
+	await key(second, false)
+	await key(first, false)
+	await leave_window()
 
 
 ## Открытие и закрытие: ввод, положение игрока, выход без результата.
@@ -456,7 +495,7 @@ func _check_interface() -> void:
 	var before := player.global_transform
 	var view: float = level.camera.yaw
 	await use_terminal()
-	ok(host.is_open() and not host.open(&"biology") and host.get_child_count() == 1, "вторая головоломка поверх первой не открывается")
+	ok(host.is_open() and not host.open(&"biology", level.window.screen) and level.window.screen.get_child_count() == 1, "вторая головоломка поверх первой не открывается")
 	await key(KEY_W, true)
 	await seconds(0.5)
 	await key(KEY_W, false)
@@ -464,9 +503,17 @@ func _check_interface() -> void:
 	await click("ExitButton")
 	ok(not host.is_open() and not level.progress.is_done(&"signal"), "выход кнопкой не засчитывает задание")
 	await seconds(0.4)
-	await use_terminal()
+	await tap(KEY_E)
+	await seconds(player.body.reach_duration + 0.5)
 	await tap(KEY_ESCAPE)
+	ok(host.is_open() and level.window.phase < 1.0, "пока окно выезжает, Esc не срабатывает")
+	await seconds(level.window.duration)
+	ok(level.window.phase == 1.0 and root.disable_3d, "окно на месте, станция за ним не рисуется")
+	await tap(KEY_ESCAPE)
+	ok(not player.control_enabled, "пока окно уезжает, управления нет")
+	await leave_window()
 	ok(not host.is_open() and not level.progress.is_done(&"signal"), "выход по Esc не засчитывает задание")
+	ok(not level.window.visible and level.window.phase == 0.0 and not root.disable_3d and level.window.screen.get_child_count() == 0, "окно убрано, станция снова рисуется")
 	ok(player.global_position.distance_to(before.origin) < 0.01 and is_equal_approx(view, level.camera.yaw), "положение игрока и камера сохранены")
 	ok(player.control_enabled and level.camera.input_enabled, "управление вернулось")
 	var path: String = host.scene_paths[&"signal"]
@@ -474,6 +521,7 @@ func _check_interface() -> void:
 	print("  (следующая ошибка в журнале — ожидаемая)")
 	await seconds(0.4)
 	await use_terminal()
+	await leave_window()
 	ok(not host.is_open() and player.control_enabled, "сломанная головоломка не ломает уровень")
 	host.scene_paths[&"signal"] = path
 	await seconds(0.4)
@@ -490,25 +538,19 @@ func _lighting(emergency: bool) -> bool:
 	return true
 
 
-func _glitch() -> float:
-	return level.get_node("Glitch/Overlay").material.get_shader_parameter("intensity")
-
-
 func _finale(by_stages: bool) -> void:
 	await use_terminal()
 	ok(level.host.is_open() and level.host.current.puzzle_id == &"final", "открылся финальный сеанс")
 	if by_stages:
-		await click("StageButton")
-		var one := _glitch()
-		await click("StageButton")
-		var two := _glitch()
-		ok(0.0 < one and one < two, "глитчи усиливаются с каждым этапом")
+		ok(level.host.current.scene_file_path.ends_with("standalone/earth_contact.tscn"), "играет сеанс с Землёй из standalone")
+		level.host.current.stage_completed.emit(3)
+		await seconds(0.8)
+		ok(level.host.current.frame_feather < 1.0 and level.window.active, "концовка сеанса занимает весь экран")
 		await click("ExitButton")
-		ok(_glitch() == 0.0 and not level.progress.is_done(&"final"), "выход из сеанса сбрасывает глитчи")
+		ok(not level.progress.is_done(&"final"), "выход из сеанса не засчитывает финал")
 		await seconds(0.4)
 		await use_terminal()
-		for i in 3:
-			await click("StageButton")
+		await _skip(KEY_TAB, KEY_SHIFT)
 	else:
 		await click("CompleteButton")
 	await seconds(4.0)

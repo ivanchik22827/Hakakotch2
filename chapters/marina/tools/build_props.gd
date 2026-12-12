@@ -1364,7 +1364,7 @@ func _map_model() -> void:
 			"bio":         # длинный высокий свод
 				k.prism("hull_light", octagon, 10.5, Kit.pose(Vector3(0, 0, -5.25)), 0.15)
 				for z: float in [-0.5, -3.6, -6.9, -10.0]:
-					k.prism(accent, octagon, 0.4, Transform3D(Basis.from_scale(Vector3(1.06, 1.05, 1.0)), Vector3(0, 0, z)), 0.05)
+					k.prism(accent, octagon, 0.4, Transform3D(Basis.from_scale(Vector3(1.06, 1.05, 1.0)), Vector3(0, -0.08, z)), 0.05)
 			"tech":        # узкий проход и круглый зал
 				k.box("hull_light", Vector3(2.8, 2.7, 4.8), Vector3(0, 1.35, -2.3), Vector3.ZERO, 0.15)
 				k.box(accent, Vector3(3.0, 0.4, 4.0), Vector3(0, 1.4, -2.3), Vector3.ZERO, 0.05)
@@ -1376,7 +1376,7 @@ func _map_model() -> void:
 				k.prism("hull_light", tunnel, 11.0, Kit.pose(Vector3(1.5, 0, -3), Vector3(0, 90, 0)), 0.15)
 				k.box("hull_light", Vector3(2.4, 2.5, 1.4), Vector3(0, 1.25, -0.5), Vector3.ZERO, 0.1)
 				for x: float in [-3.5, 0.0, 3.4, 6.5]:
-					k.prism(accent, tunnel, 0.4, Kit.pose(Vector3(x, 0.0, -3), Vector3(0, 90, 0)) * Transform3D(Basis.from_scale(Vector3(1.07, 1.06, 1.0)), Vector3.ZERO), 0.05)
+					k.prism(accent, tunnel, 0.4, Kit.pose(Vector3(x, -0.08, -3), Vector3(0, 90, 0)) * Transform3D(Basis.from_scale(Vector3(1.07, 1.06, 1.0)), Vector3.ZERO), 0.05)
 				for i in 4:
 					k.cyl("metal", 0.42, 1.0, Vector3(-1.7 + 1.4 * i, 3.7, -4.2), Vector3.ZERO, -1.0, 10)
 		k.use(nm + "Lit", Vector3.ZERO, Vector3.ZERO, "", true)      # окна и линия маршрута

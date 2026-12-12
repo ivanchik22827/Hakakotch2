@@ -1,21 +1,24 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://dmypxsb0i6b2e"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bes3qivtptkxv"]
 
-[sub_resource type="Gradient" id="Gradient_mk7wy"]
-offsets = PackedFloat32Array(0, 0.5, 0.56, 0.59, 0.72, 1)
-colors = PackedColorArray(0.02, 0.09, 0.28, 1, 0.04, 0.22, 0.48, 1, 0.12, 0.42, 0.52, 1, 0.22, 0.4, 0.2, 1, 0.45, 0.42, 0.26, 1, 0.75, 0.7, 0.6, 1)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_ey8gd"]
-seed = 7
-frequency = 0.006
-fractal_octaves = 6
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pwjel"]
-width = 2048
-height = 1024
-noise = SubResource("FastNoiseLite_ey8gd")
-color_ramp = SubResource("Gradient_mk7wy")
-seamless = true
+[ext_resource type="Shader" uid="uid://cdl1p0813y4uv" path="res://chapters/marina/materials/earth.gdshader" id="1_n0bix"]
+[ext_resource type="Texture2D" uid="uid://cffjhp22ah6dp" path="res://chapters/marina/textures/earth_albedo.png" id="2_3qax8"]
+[ext_resource type="Texture2D" uid="uid://dhgxi1bdid5dw" path="res://chapters/marina/textures/earth_emission.png" id="3_jyjuh"]
+[ext_resource type="Texture2D" uid="uid://bo4tn532otlhi" path="res://chapters/marina/textures/clouds_albedo.png" id="4_7a2yq"]
+[ext_resource type="Texture2D" uid="uid://6cotgwktxq5i" path="res://chapters/marina/textures/wear_mask.png" id="5_tqm1t"]
+[ext_resource type="Texture2D" uid="uid://d1u63wwimbkw3" path="res://chapters/marina/textures/earth_normal.png" id="6_cijmk"]
+[ext_resource type="Texture2D" uid="uid://cgxjrd53q14qs" path="res://chapters/marina/textures/earth_orm.png" id="7_xkjpj"]
 
 [resource]
-albedo_texture = SubResource("NoiseTexture2D_pwjel")
-roughness = 0.75
+render_priority = 0
+shader = ExtResource("1_n0bix")
+shader_parameter/albedo_map = ExtResource("2_3qax8")
+shader_parameter/normal_map = ExtResource("6_cijmk")
+shader_parameter/orm_map = ExtResource("7_xkjpj")
+shader_parameter/city_map = ExtResource("3_jyjuh")
+shader_parameter/cloud_map = ExtResource("4_7a2yq")
+shader_parameter/detail_map = ExtResource("5_tqm1t")
+shader_parameter/cloud_drift = 0.00025
+shader_parameter/relief = 0.55
+shader_parameter/city_color = Color(1, 0.72, 0.38, 1)
+shader_parameter/city_energy = 3.0
+shader_parameter/haze = Color(0.32, 0.55, 0.95, 1)

@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/marina/models/materials/separator_glow.res" id="1_qe3nm"]
+[ext_resource type="Texture2D" path="res://Artemiy/4 капсулы/textures/Image_1.png" id="2_my66l"]
+[ext_resource type="Texture2D" path="res://Artemiy/4 капсулы/textures/Image_2.png" id="3_d7b4s"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_texture = ExtResource("1_qe3nm")
+metallic = 1.0
+metallic_texture = ExtResource("2_my66l")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_my66l")
+roughness_texture_channel = 1
+emission_enabled = true
+emission = Color(0.35, 0.8, 1, 1)
+emission_operator = 1
+emission_texture = ExtResource("1_qe3nm")
+normal_enabled = true
+normal_texture = ExtResource("3_d7b4s")

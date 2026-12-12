@@ -1,17 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/lab_terminal_bio.scn" id="1_drr2e"]
+[ext_resource type="PackedScene" path="res://chapters/marina/models/lab_terminal_bio.scn" id="1_drr2e"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_eb7ib"]
-size = Vector3(1, 1.95, 0.66)
+size = Vector3(1, 1.95, 0.95)
 
 [node name="LabTerminalBio" type="Node3D" unique_id=652514449]
 
-[node name="Blockout" parent="." unique_id=2068722942 instance=ExtResource("1_drr2e")]
+[node name="Model" parent="." unique_id=2068722942 instance=ExtResource("1_drr2e")]
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=1424321964]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=80021979]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, -0.125)
 shape = SubResource("BoxShape3D_eb7ib")

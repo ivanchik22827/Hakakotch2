@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/sample_freezer.scn" id="1_hmj85"]
+[ext_resource type="PackedScene" path="res://chapters/marina/models/sample_freezer.scn" id="1_hmj85"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wymxl"]
 size = Vector3(1.15, 2.1, 0.78)
 
 [node name="SampleFreezer" type="Node3D" unique_id=1684817924]
 
-[node name="Blockout" parent="." unique_id=29200294 instance=ExtResource("1_hmj85")]
+[node name="Model" parent="." unique_id=29200294 instance=ExtResource("1_hmj85")]
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=755983844]
 collision_mask = 0

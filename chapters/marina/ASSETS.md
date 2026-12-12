@@ -5,6 +5,34 @@
 Общее для всех моделей: метры, Y вверх, glTF/GLB, «вперёд» в Godot — это −Z. Клади в `chapters/marina/models/`.
 Размеры ниже — ширина × высота × глубина, снятые с блокинга.
 
+## Что уже с готовыми моделями
+
+Модели из `Artemiy/` стоят в 18 сценах `props/` вместо блокинга. Блокингом остались только `station_map` и полка `sample_storage`
+(колбы на ней уже готовые), а также всё из раздела «Как заменить остальное».
+
+| Сцена в `props/` | Папка в `Artemiy/` | Сцена в `props/` | Папка в `Artemiy/` |
+|---|---|---|---|
+| `comms_terminal` | `связь с землей` | `flask_tall` | `колбочка` |
+| `lab_terminal_bio` | `терминал_зеленый` | `jar_sealed` | `банка` |
+| `lab_terminal_micro` | `терминал_фиолетовый` | `spacesuit_booth` | `скафандр` |
+| `electrical_panel` | `электрощит` | `instrument_rack` | `сервер` |
+| `separator` | `4 капсулы` | `cargo_rack` | `шкаф снаряжения` |
+| `bioreactor` | `капсула бронированая` | `crew_lockers` | `шкафчик` |
+| `filter_tank` | `капсула с краном` | `incubator` | `инкубатор` |
+| `jar_culture` | `банка средняя` | `sample_freezer` | `холодильник` |
+| `monitor_desk` | `компы` | `pilot_console` | `пульт урпавления` |
+
+Между `Artemiy/` и `props/` стоит сборщик `tools/build_models.gd`. Он приводит модель к размеру блокинга, собирает материал
+и выделяет отдельными узлами экраны и жидкости, кольца `SignalRing`, рычаги и лампы щита. Результат — `models/<имя>.scn`,
+руками его не правят. Обновилась модель в `Artemiy/` или нужен другой размер, поворот, яркость экрана — поменяйте строку
+в таблице `MODELS` и пересоберите:
+
+```powershell
+& $godot --headless --path . --script res://chapters/marina/tools/build_models.gd -- incubator
+```
+
+Коллизии лежат в сцене `props/`, сборщик их не трогает.
+
 ## Как заменить предмет из `props/`
 
 Предметы из [STATION_MODELS.md](STATION_MODELS.md) — отдельные сцены. Заменил в одной, обновились все копии на станции.
@@ -70,7 +98,7 @@ props/incubator.tscn
 
 | Что | Узел | Размер, м | Требования |
 |---|---|---|---|
-| **Люк с рамой** | `Geometry/Hatch_*` в узле, `Geometry/Hatch` в модулях, створка `HatchLeaf` в `passage_bridge` | проём 1,8 × 2,3 | Повторяется во всех модулях. Цветная кромка по цвету модуля |
+| **Люк с рамой** | `Geometry/Hatch_*` в узле, `Geometry/Hatch` в модулях, створка `HatchLeaf` в `passage_bridge` (плита, иллюминатор, штурвал, задвижки на тягах) | проём 1,8 × 2,3 | Повторяется во всех модулях. Цветная кромка по цвету модуля |
 | **Стенная панель станции** | `Geometry` модулей | шаг около 1–1,2 | Модульный набор: прямая панель, угол, шпангоут, пол, потолок, светильник. Заменяет оболочку всех модулей |
 
 ## 2. Модули
@@ -102,11 +130,11 @@ props/incubator.tscn
 
 | Узел | Размер, м | Что это |
 |---|---|---|
-| `PowerCore` | 4,45 × 3,25 × 5,0 | центр модуля: энергоядро с медными кольцами и шинами |
-| `DistributionPanel` | 2,9 × 2,2 × 0,55 | щит с рубильниками |
+| `PowerCore` | ⌀ 1,64 × 3,25 | трансформатор у левой стены: медные обмотки за ограждением |
+| `BatteryRack`, `BatteryRack2` | 1,64 × 2,05 × 0,46 | стойки аккумуляторов по сторонам от щита |
+| `Ventilation` | 2,16 × 3,3 × 0,46 | вентиляция у правой стены: два вентилятора (`Fan/Rotor` крутит `scripts/fan_rotor.gd`), фильтры, воздуховоды |
 | `CabinetLeft0`–`CabinetLeft2`, `CabinetRight`, `CabinetRightFar` | 1,0–1,2 × 2,05 × 0,4 | шкафы вдоль прохода |
-| `CabinetCore`, `CabinetCore2` | 1,9 × 2,3 × 0,45 | шкафы у ядра |
-| `VentFan`, `VentFan2` | ⌀ 1,4 × 0,25 | вентиляторы, лопасти отдельно |
+| `CabinetCore`, `CabinetCore2` | 1,7 × 2,2 × 0,4 | шкафы у входа в зал |
 | `Duct`, `Duct2`, `FloorCables`, `ToolWall` | — | трубы, кабели, стенд инструментов |
 
 ### Переходы и снаружи
@@ -115,19 +143,47 @@ props/incubator.tscn
 |---|---|---|
 | `PassageBridge → Handrails` | длина 3,4 | поручни |
 | `PassageTech → Pipes` | длина 5,4 | трубы |
-| `Exterior → Earth` | ⌀ 248 | сейчас сфера с процедурной картой. Нужны текстура Земли (4K, без надписей) и облака |
+| `Exterior → Earth` | ⌀ 248 | Земля, облака и воздух: карты 4K из `tools/make_earth.py`, шейдеры `earth*.gdshader` |
 | `Exterior → SolarTruss` | 54 × 6 × 34 | ферма с солнечными панелями |
 | `Exterior → CommsDish` | ⌀ 4,2 | антенна, видна из рубки |
 
 ## 3. Текстуры и материалы
 
-Материалы блокинга — в `materials/`, по одному файлу на цвет. Заменив файл, меняешь все модули сразу:
+Материалы станции — в `materials/`, по одному файлу на цвет. Заменив файл, меняешь все модули сразу:
 
-- `hull_light`, `hull_mid`, `hull_dark`, `hull_warm`, `hull_violet`, `hull_industrial` — обшивка;
-- `floor`, `metal`, `copper`, `rubber`, `fabric` — пол и детали;
+- `panel_*` — плиты обшивки и пола; `panel_skin` — корпус снаружи;
+- `hull_*`, `metal`, `copper`, `rubber`, `fabric`, `foil`, `solar`, `soil`, `leaves` — детали и предметы;
+- `liquid_*`, `glass`, `glass_tank`, `frost` — жидкости и стекло; `guide_*` — бегущие стрелки на полу;
 - `accent_*`, `glow_*` — цвет модуля: рубка голубая, биология зелёная, микробиология фиолетовая, техмодуль оранжевый;
 - `frame_blue`, `navy`, `metal_dark`, `cream`, `cloth_*`, `strap`, `tag_*`, `image_*` — рамы, ткань, бирки и экраны предметов из `props/`;
-- `screen_on`, `screen_off`, `light_panel`, `light_emergency` — экраны и светильники.
+- `screen_on`, `screen_off`, `screen_bio`, `light_panel`, `light_emergency` — экраны и светильники.
+
+### Карты
+
+Карты лежат в `textures/`: `_albedo` (цвет), `_normal`, `_orm` (R — затенение, G — шероховатость, B — металл), `_emission` (свечение).
+Обшивка и краска нарисованы почти белыми, цвет задаёт материал.
+
+| Что поменять | Где |
+|---|---|
+| цвет, шероховатость, металл, износ | таблицы в `tools/build_materials.gd`, затем запустить его |
+| рисунок плит, металла, ткани, знаков | `tools/make_textures.py <имя>`, затем дать редактору переимпортировать |
+| материки, города, облака | `tools/make_earth.py` |
+
+```powershell
+& $godot --headless --path . --script res://chapters/marina/tools/build_materials.gd
+uv run --with numpy --with scipy --with pillow python chapters/marina/tools/make_textures.py hull
+```
+
+Ручные правки тех материалов, что есть в таблицах, сборщик перезапишет.
+
+Развёртки у блочных деталей нет: `station_surface.gdshader` сам кладёт рисунок по размеру бруска или цилиндра (параметр `shape`
+у узла), `station_panel.gdshader` берёт плиты из атласа. Для готовой модели с развёрткой нужен обычный `StandardMaterial3D`.
+
+### Космос
+
+Небо — `materials/space_sky.gdshader`, настройки — в `marina_environment.tres`: Sky → Sky Material. Группы параметров: звёзды, Млечный Путь,
+туманности, Солнце, Луна, кометы (`comet_light`, `comet_speed`, цвета хвостов) и падающие звёзды (`streak_light`).
+Хвосты комет направлены от Солнца, положение Солнца берётся из узла `Sun`.
 
 ## 4. Картинки для головоломок
 

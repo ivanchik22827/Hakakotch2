@@ -1,4 +1,4 @@
-extends Control
+extends "res://chapters/marina/puzzles/puzzle.gd"
 
 const Round := preload("res://chapters/marina/standalone/separator_round.gd")
 const Sound := preload("res://chapters/marina/standalone/separator_audio.gd")
@@ -8,6 +8,7 @@ const REACH := 105.0
 const TRUNK := 6
 const TRANSIT := 0.42
 const ATTEMPTS := 3
+const CLEAR_PAUSE := 2.2  ## сколько виден итог, пока игра не засчитает его сама
 const JOINT := [Round.INLET, Round.OUTLET]
 const ACTION := Rect2(878,584,286,60)
 const EXIT := Rect2(1037,25,127,46)
@@ -108,8 +109,8 @@ func _action() -> void:
 		FAILED:
 			_prepare()
 		FINISHED:
-			failures = 0
-			_prepare()
+			complete()
+			return
 	mode = RUNNING
 	audio.flow(true)
 
@@ -121,10 +122,8 @@ func _focus_lost() -> void:
 
 
 func _exit_game() -> void:
-	if get_tree().current_scene == self:
-		get_tree().quit()
-	else:
-		queue_free()
+	_focus_lost()
+	exit()
 
 
 func _key_rect(i: int) -> Rect2:
@@ -221,6 +220,7 @@ func _process(delta: float) -> void:
 				get_tree().create_timer(1.2).timeout.connect(_exit_game)
 		elif game.state == Round.CLEAR:
 			mode = FINISHED
+			get_tree().create_timer(CLEAR_PAUSE).timeout.connect(complete)
 		audio.flow(mode == RUNNING)
 	if mode != PAUSED:
 		for i in 2:

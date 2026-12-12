@@ -1,17 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/instrument_rack.scn" id="1_hwo0w"]
+[ext_resource type="PackedScene" path="res://chapters/marina/models/instrument_rack.scn" id="1_hwo0w"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_aqa4h"]
-size = Vector3(1.2, 2.3, 0.64)
+size = Vector3(1.2, 2.3, 0.7)
 
 [node name="InstrumentRack" type="Node3D" unique_id=6474689]
 
-[node name="Blockout" parent="." unique_id=1088726506 instance=ExtResource("1_hwo0w")]
+[node name="Model" parent="." unique_id=1088726506 instance=ExtResource("1_hwo0w")]
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=276227705]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Collision" unique_id=1529311065]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.07)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.1)
 shape = SubResource("BoxShape3D_aqa4h")

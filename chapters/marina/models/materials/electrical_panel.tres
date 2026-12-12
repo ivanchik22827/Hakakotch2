@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Artemiy/электрощит/model/электрощит_0.png" id="1_fc3pv"]
+[ext_resource type="Texture2D" path="res://Artemiy/электрощит/model/электрощит_1.png" id="2_bp55q"]
+[ext_resource type="Texture2D" path="res://Artemiy/электрощит/model/электрощит_2.png" id="3_qai2r"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_fc3pv")
+metallic = 1.0
+metallic_texture = ExtResource("2_bp55q")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_bp55q")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_qai2r")

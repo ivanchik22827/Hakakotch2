@@ -17,7 +17,20 @@ signal exited(puzzle_id: StringName)
 ## Уникальный id. Должен совпадать с ключом в puzzle_host.gd.
 @export var puzzle_id: StringName
 
+## Как сцена стоит в окне станции (scripts/puzzle_window.gd). На запуск по F6 не влияет.
+@export_group("Окно")
+@export var frame_size := Vector2i(1152, 648)          ## размер «экрана», на который рассчитана сцена
+@export_range(0.0, 0.25) var frame_margin := 0.004     ## поле глитча вокруг, доля высоты экрана
+@export_range(0.0, 120.0) var frame_feather := 15.0    ## насколько край тает в символах, пиксели сцены
+@export_range(0.0, 120.0) var frame_creep := 0.0       ## насколько полупрозрачный глитч заползает на рамку прибора
+
 var _closed := false
+
+
+func _notification(what: int) -> void:
+	# Запуск по F6: в игре Tab+Shift слушает puzzle_host.gd.
+	if what == NOTIFICATION_READY and OS.is_debug_build() and get_tree().current_scene == self:
+		add_child(preload("res://chapters/marina/scripts/puzzle_skip.gd").new(func() -> Control: return self))
 
 
 func complete() -> void:

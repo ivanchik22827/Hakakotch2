@@ -1,118 +1,295 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://chapters/marina/scripts/hud.gd" id="1_ix0xh"]
-[ext_resource type="Theme" path="res://chapters/marina/puzzles/puzzle_theme.tres" id="2_rck2l"]
+[ext_resource type="Script" path="res://chapters/marina/scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://chapters/marina/scripts/hud_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://chapters/marina/scripts/waypoints.gd" id="3_way"]
+[ext_resource type="Script" path="res://chapters/marina/scripts/dialogue.gd" id="4_talk"]
+[ext_resource type="Script" path="res://chapters/marina/scripts/voice_trace.gd" id="5_trace"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="6_blip"]
 
-[node name="HUD" type="CanvasLayer" unique_id=1960486777]
+[node name="HUD" type="CanvasLayer"]
 layer = 60
-script = ExtResource("1_ix0xh")
+script = ExtResource("1_hud")
 
-[node name="Explore" type="Control" parent="." unique_id=1381689283]
+[node name="Explore" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme = ExtResource("2_rck2l")
+theme = ExtResource("2_theme")
 
-[node name="ObjectivePanel" type="PanelContainer" parent="Explore" unique_id=380459083]
-self_modulate = Color(1, 1, 1, 0.75)
-layout_mode = 0
-offset_left = 28.0
-offset_top = 24.0
-offset_right = 28.0
-offset_bottom = 24.0
+[node name="Waypoints" type="Control" parent="Explore"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
+script = ExtResource("3_way")
 
-[node name="Objective" type="Label" parent="Explore/ObjectivePanel" unique_id=82434536]
+[node name="Objective" type="PanelContainer" parent="Explore"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 0.39
+offset_left = 24.0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_type_variation = &"Plate"
+
+[node name="Rows" type="VBoxContainer" parent="Explore/Objective"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Goal" type="Label" parent="Explore/Objective/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Tag"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 2
 
-[node name="Place" type="Label" parent="Explore" unique_id=305788294]
+[node name="Task" type="Label" parent="Explore/Objective/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 2
+autowrap_mode = 3
+
+[node name="Controls" type="Label" parent="Explore"]
 unique_name_in_owner = true
 layout_mode = 0
+anchor_left = 0.4
+anchor_right = 1.0
+offset_right = -270.0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_type_variation = &"PlateLabel"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="Explore"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -700.0
-offset_top = 26.0
-offset_right = -30.0
-offset_bottom = 62.0
-theme_type_variation = &"TitleLabel"
-theme_override_colors/font_outline_color = Color(0, 0.02, 0.04, 0.6)
-theme_override_constants/outline_size = 8
-horizontal_alignment = 2
-
-[node name="Prompt" type="PanelContainer" parent="Explore" unique_id=327307423]
-unique_name_in_owner = true
-layout_mode = 0
+offset_left = -24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 20.0
+grow_horizontal = 0
 mouse_filter = 2
+theme_type_variation = &"PlateLabel"
+theme_override_font_sizes/font_size = 12
 
-[node name="Row" type="HBoxContainer" parent="Explore/Prompt" unique_id=1558044520]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="PromptKey" type="Label" parent="Explore/Prompt/Row" unique_id=1676734017]
+[node name="Prompt" type="Label" parent="Explore"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "E"
-
-[node name="PromptText" type="Label" parent="Explore/Prompt/Row" unique_id=265156623]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Messages" type="Control" parent="." unique_id=2110991472]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme = ExtResource("2_rck2l")
-
-[node name="Notice" type="PanelContainer" parent="Messages" unique_id=888878022]
-unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -330.0
-offset_top = -108.0
-offset_right = 330.0
-offset_bottom = -48.0
+offset_top = -112.0
+offset_bottom = -112.0
+grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_type_variation = &"Hint"
+horizontal_alignment = 1
 
-[node name="NoticeText" type="Label" parent="Messages/Notice" unique_id=1385972546]
+[node name="Dialogue" type="PanelContainer" parent="Explore"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.055
+anchor_top = 1.0
+anchor_right = 0.945
+anchor_bottom = 1.0
+offset_top = -22.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("4_talk")
+
+[node name="Row" type="HBoxContainer" parent="Explore/Dialogue"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Who" type="VBoxContainer" parent="Explore/Dialogue/Row"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Speaker" type="Label" parent="Explore/Dialogue/Row/Who"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Tag"
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
 
-[node name="Fade" type="ColorRect" parent="Messages" unique_id=1569004471]
+[node name="Trace" type="Control" parent="Explore/Dialogue/Row/Who"]
 unique_name_in_owner = true
-layout_mode = 0
+custom_minimum_size = Vector2(104, 14)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_trace")
+
+[node name="Divider" type="ColorRect" parent="Explore/Dialogue/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.45, 0.74, 0.96, 0.4)
+
+[node name="Line" type="Label" parent="Explore/Dialogue/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+visible_characters_behavior = 1
+
+[node name="Next" type="HBoxContainer" parent="Explore/Dialogue/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Key" type="PanelContainer" parent="Explore/Dialogue/Row/Next"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Key"
+
+[node name="NextKey" type="Label" parent="Explore/Dialogue/Row/Next/Key"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "E"
+
+[node name="Label" type="Label" parent="Explore/Dialogue/Row/Next"]
+layout_mode = 2
+theme_type_variation = &"Note"
+text = "дальше"
+
+[node name="Blip" type="AudioStreamPlayer" parent="Explore/Dialogue"]
+unique_name_in_owner = true
+stream = ExtResource("6_blip")
+volume_db = -20.0
+
+[node name="Messages" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Notice" type="PanelContainer" parent="Messages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 132.0
+offset_bottom = 132.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="NoticeText" type="Label" parent="Messages/Notice"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Tag"
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="Messages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="End" type="VBoxContainer" parent="Messages" unique_id=300114602]
+[node name="Location" type="VBoxContainer" parent="Messages"]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 128.0
+offset_bottom = 128.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Messages/Location"]
+layout_mode = 2
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 4
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Messages/Location"]
+layout_mode = 2
+theme_type_variation = &"Tag"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 4
+horizontal_alignment = 1
+
+[node name="End" type="CenterContainer" parent="Messages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-alignment = 1
 
-[node name="Title" type="Label" parent="Messages/End" unique_id=516264294]
+[node name="Plaque" type="PanelContainer" parent="Messages/End"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
+mouse_filter = 2
+
+[node name="Pad" type="MarginContainer" parent="Messages/End/Plaque"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Messages/End/Plaque/Pad"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Messages/End/Plaque/Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 
-[node name="Note" type="Label" parent="Messages/End" unique_id=2031977747]
+[node name="Rule" type="ColorRect" parent="Messages/End/Plaque/Pad/Rows"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_type_variation = &"HintLabel"
+mouse_filter = 2
+color = Color(0.45, 0.74, 0.96, 0.4)
+
+[node name="Note" type="Label" parent="Messages/End/Plaque/Pad/Rows"]
+layout_mode = 2
+theme_type_variation = &"Tag"
+theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1

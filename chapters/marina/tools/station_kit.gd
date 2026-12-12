@@ -8,20 +8,37 @@ extends RefCounted
 const DIR := "res://chapters/marina/"
 const MODULE_SCRIPT := DIR + "scripts/station_module.gd"
 const INTERACT_SCRIPT := "res://chapters/euphrosyne/scripts/interactable.gd"
-const FONT := "res://chapters/intro/fonts/Jura-Variable.ttf"
+## Шрифт вывесок: та же Jura, что в интерфейсе всех глав, но с мипмапами — не рябит вдали.
+const FONT := "res://chapters/marina/fonts/Jura-Signs.ttf"
 const MAIN_POWER := &"marina_main_power"
+const SIGN_PX := 96       ## кегль вывесок
+const CAP := 0.65         ## высота заглавной буквы Jura в долях кегля
 
 const THICK := 0.25       ## толщина оболочки
 const PANEL := 0.04       ## выступ обшивки
 const GAP := 0.025        ## полшва между панелями
 const LAYER_PLAYER := 4   ## слой игрока, его видят зоны модулей
+const PLATE_MAX := 1.5    ## плиты длиннее режутся: иначе рисунок атласа растянется
+
+## Клетки атласа обшивки (textures/hull_*) и сколько раз они попадают на плиты:
+## 0 гладкая с болтами, 1 из двух половин, 2 утопленное поле, 3 решётка,
+## 4 лючок с ручкой, 5 рёбра, 6 круглый порт, 7 без рисунка.
+const HULL_LOW := {0: 26, 1: 12, 2: 14, 3: 16, 4: 16, 5: 16}
+const HULL_MIDDLE := {0: 40, 1: 20, 2: 26, 4: 6, 6: 8}
+const HULL_HIGH := {0: 48, 1: 32, 2: 14, 6: 6}
+const HULL_NARROW := {0: 70, 1: 10, 7: 20}
+const HULL_PLAIN := 7
+## То же для пола (textures/floor_*): 0 пупырышки, 1 рифлёный лист, 2 рёбра с ручкой, 3 гладкая.
+const FLOOR_PLAIN := 3
 
 var root: Node3D
 ## Система координат, в которой работают все функции (для повёрнутых стен).
 var frame := Transform3D.IDENTITY
 var rng := RandomNumberGenerator.new()
+var _plates := RandomNumberGenerator.new()   ## свой у обшивки, чтобы не сбивать rng предметов
 var _mats := {}
 var _meshes := {}
+var _fonts := {}
 
 
 # ================================================================== модуль
@@ -88,12 +105,19 @@ func surface(nm: String, xf: Transform3D, poly: PackedVector2Array, material: St
 		hi = hi.max(p)
 	var group := add(root.get_node("Geometry"), Node3D.new(), nm) as Node3D
 	group.transform = xf
+	_plates.seed = hash([root.name, nm])
 	var base := SurfaceTool.new()
 	base.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_prism(base, outer, -THICK, -PANEL, 0.0, true)
-	_mesh_node(group, "Base", base.commit(), mat("hull_dark"))
+	_skin(base, outer)
+	base.index()
+	_mesh_node(group, "Base", base.commit(null, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES), mat("panel_skin"))
 	var panels := SurfaceTool.new()
 	panels.begin(Mesh.PRIMITIVE_TRIANGLES)
+	cells = cells.max(Vector2i(((hi - lo) / PLATE_MAX).ceil()))
+	var up := (xf.basis.inverse() * Vector3.UP)
+	var up2 := Vector2(up.x, up.y)
+	var turn := posmod(roundi(Vector2(up2.y, -up2.x).angle() / (PI / 2)), 4) if up2.length() > 0.3 else 0
+	var tread := _plates.randi() % 2
 	var step := (hi - lo) / Vector2(cells)
 	for i in cells.x:
 		for j in cells.y:
@@ -102,8 +126,10 @@ func surface(nm: String, xf: Transform3D, poly: PackedVector2Array, material: St
 			var cell := PackedVector2Array([a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)])
 			for piece in Geometry2D.intersect_polygons(cell, _grown(poly, -GAP)):
 				if _area(piece) > 0.02:
-					_prism(panels, piece, -PANEL, 0.0, 0.018, false)
-	_mesh_node(group, "Panels", panels.commit(), mat(material))
+					var height := (xf * _v3(_center(piece))).y
+					_plate(panels, piece, 0.018, turn, height, tread if material == "floor" else -1)
+	panels.index()
+	_mesh_node(group, "Panels", panels.commit(null, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES), mat("panel_" + material))
 	solid_poly("Shell", nm, xf, poly, outer)
 
 
@@ -256,6 +282,14 @@ func _mesh_node(parent: Node, nm: String, mesh: Mesh, material: Material, xf := 
 	return add(parent, node, nm)
 
 
+## Сказать шейдеру детали, что это за форма (materials/station_mapping.gdshaderinc).
+func _shaped(node: MeshInstance3D, shape: int) -> MeshInstance3D:
+	var material := node.material_override as ShaderMaterial
+	if material != null and "station_mapping" in material.shader.code:
+		node.set_instance_shader_parameter("shape", shape)
+	return node
+
+
 func _cached(key: String, make: Callable) -> Mesh:
 	if not _meshes.has(key):
 		_meshes[key] = make.call()
@@ -271,7 +305,19 @@ func box(parent: Node, nm: String, size: Vector3, pos: Vector3, material: String
 		var m := BoxMesh.new()
 		m.size = size
 		return m)
-	return _mesh_node(parent, nm, mesh, mat(material), _pose(pos, rot))
+	return _shaped(_mesh_node(parent, nm, mesh, mat(material), _pose(pos, rot)), 1)
+
+
+## Дверца шкафа: та же плита, что у обшивки, клетка атласа cell. Лицо в +Z, толщина PANEL.
+func door(parent: Node, nm: String, size: Vector2, face: Vector3, material: String, cell := 0) -> MeshInstance3D:
+	var mesh := _cached("door%s" % [[size, cell]], func() -> Mesh:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_plates.seed = hash([size, cell])
+		_plate(st, _rect_poly(Rect2(-size * 0.5, size)), 0.01, 0, 0.0, -1, cell)
+		st.index()
+		return st.commit(null, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES))
+	return _mesh_node(parent, nm, mesh, mat("panel_" + material), _pose(face, Vector3.ZERO))
 
 
 func cyl(parent: Node, nm: String, r: float, h: float, pos: Vector3, material: String, rot := Vector3.ZERO, r_top := -1.0, segments := 24) -> MeshInstance3D:
@@ -281,9 +327,9 @@ func cyl(parent: Node, nm: String, r: float, h: float, pos: Vector3, material: S
 		m.top_radius = r if r_top < 0.0 else r_top
 		m.height = h
 		m.radial_segments = segments
-		m.rings = 1
+		m.rings = 0          # шейдеру нужна высота в каждой вершине
 		return m)
-	return _mesh_node(parent, nm, mesh, mat(material), _pose(pos, rot))
+	return _shaped(_mesh_node(parent, nm, mesh, mat(material), _pose(pos, rot)), 2)
 
 
 func ball(parent: Node, nm: String, r: float, pos: Vector3, material: String, stretch := 1.0, segments := 20) -> MeshInstance3D:
@@ -297,12 +343,43 @@ func ball(parent: Node, nm: String, r: float, pos: Vector3, material: String, st
 	return _mesh_node(parent, nm, mesh, mat(material), _pose(pos, Vector3.ZERO))
 
 
+## Плита произвольного контура poly в осях X, Y: тыл в z = 0, лицо в +Z, у лица фаска bevel.
+func slab(parent: Node, nm: String, poly: PackedVector2Array, depth: float, pos: Vector3, material: String, bevel := 0.01) -> MeshInstance3D:
+	var mesh := _cached("slab%s" % [[poly, depth, bevel]], func() -> Mesh:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_prism(st, poly, 0.0, depth, bevel, true)
+		st.index()
+		return st.commit())
+	return _mesh_node(parent, nm, mesh, mat(material), _pose(pos, Vector3.ZERO))
+
+
+## Плоское кольцо на полу: ровная полоса от r_in до r_out толщиной h, основание в pos.
+func halo(parent: Node, nm: String, r_in: float, r_out: float, h: float, pos: Vector3, material: String, segments := 96) -> MeshInstance3D:
+	var mesh := _cached("halo%s" % [[r_in, r_out, h, segments]], func() -> Mesh:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in segments:
+			var a := Vector3(cos(TAU * i / segments), 0, sin(TAU * i / segments))
+			var b := Vector3(cos(TAU * (i + 1) / segments), 0, sin(TAU * (i + 1) / segments))
+			var up := Vector3(0, h, 0)
+			for face: Array in [[a * r_in + up, b * r_in + up, b * r_out + up, a * r_out + up],
+					[a * r_out + up, b * r_out + up, b * r_out, a * r_out], [a * r_in, b * r_in, b * r_in + up, a * r_in + up]]:
+				_tri(st, face[0], face[1], face[2])
+				_tri(st, face[0], face[2], face[3])
+		st.index()
+		return st.commit())
+	var node := _mesh_node(parent, nm, mesh, mat(material), _pose(pos, Vector3.ZERO))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
 func ring(parent: Node, nm: String, r: float, tube_r: float, pos: Vector3, material: String, rot := Vector3.ZERO) -> MeshInstance3D:
 	var mesh := _cached("ring%s" % [[r, tube_r]], func() -> Mesh:
 		var m := TorusMesh.new()
 		m.inner_radius = r - tube_r
 		m.outer_radius = r + tube_r
-		m.rings = 32
+		m.rings = maxi(32, roundi(r * 96.0))   # крупные кольца — без видимых граней
 		m.ring_segments = 10
 		return m)
 	return _mesh_node(parent, nm, mesh, mat(material), _pose(pos, rot))
@@ -314,6 +391,8 @@ func bar(parent: Node, nm: String, a: Vector3, b: Vector3, width: float, depth: 
 	if absf(dir.dot(up)) > 0.99:
 		up = Vector3.RIGHT
 	var side := dir.cross(up).normalized()
+	# Брусья рамы сходятся в углах в одной плоскости: доли миллиметра разводят грани, чтобы не мерцали.
+	depth += 0.0012 * (parent.get_child_count() % 11) + 0.0004 * (String(parent.name).to_int() % 3)
 	var node := box(parent, nm, Vector3(width, depth, a.distance_to(b) + width * 0.5), Vector3.ZERO, material)
 	node.transform = Transform3D(Basis(side, side.cross(dir), -dir), (a + b) * 0.5)
 	return node
@@ -331,8 +410,8 @@ func pipe(parent: Node, nm: String, points: Array, r: float, material: String) -
 			ball(parent, nm + "Joint", r, a, material, 1.0, 12)
 
 
-## Экран: тёмная панель и светящееся изображение, которое гаснет без питания.
-func screen(parent: Node, nm: String, size: Vector2, pos: Vector3, rot: Vector3, glow: String, backup := false) -> Node3D:
+## Экран: тёмная панель и светящаяся картинка picture, которая гаснет без питания.
+func screen(parent: Node, nm: String, size: Vector2, pos: Vector3, rot: Vector3, picture: String, backup := false) -> Node3D:
 	var node := add(parent, Node3D.new(), nm) as Node3D
 	node.transform = _pose(pos, rot)
 	box(node, "Bezel", Vector3(size.x + 0.07, size.y + 0.07, 0.05), Vector3(0, 0, -0.03), "rubber")
@@ -340,25 +419,131 @@ func screen(parent: Node, nm: String, size: Vector2, pos: Vector3, rot: Vector3,
 	var image := add(node, Node3D.new(), "Image") as Node3D
 	if not backup:
 		powered(image)
-	box(image, "Field", Vector3(size.x * 0.96, size.y * 0.94, 0.004), Vector3(0, 0, 0.006), "screen_on")
-	box(image, "Head", Vector3(size.x * 0.88, size.y * 0.08, 0.004), Vector3(0, size.y * 0.37, 0.01), glow)
-	for i in 3:
-		var w := size.x * rng.randf_range(0.25, 0.8)
-		box(image, "Row", Vector3(w, size.y * 0.06, 0.004), Vector3((w - size.x * 0.88) * 0.5, size.y * (0.16 - 0.2 * i), 0.01), glow)
+	box(image, "Field", Vector3(size.x * 0.97, size.y * 0.96, 0.004), Vector3(0, 0, 0.006), picture)
 	return node
 
 
-func text(parent: Node, nm: String, value: String, pos: Vector3, rot := Vector3.ZERO, height := 0.16, color := Color.WHITE) -> Label3D:
+## Вогнутая тарелка антенны: чаша глубиной depth, лицо в +Y, снизу рёбра.
+func dish(parent: Node, nm: String, r: float, depth: float, material: String) -> void:
+	var mesh := _cached("dish%s" % [[r, depth]], func() -> Mesh:
+		const RINGS := 10
+		const SIDES := 48
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for face in 2:
+			for i in RINGS:
+				for j in SIDES:
+					var corners := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]
+					if face == 1:
+						corners.reverse()
+					for c: Vector2i in corners:
+						var k := float(i + c.x) / RINGS
+						var a := TAU * (j + c.y) / SIDES
+						var out := Vector3(sin(a), 0, cos(a))
+						var n := (Vector3.UP - out * k * 2.0 * depth / r).normalized()
+						st.set_normal(n if face == 0 else -n)
+						st.add_vertex(out * k * r + Vector3.UP * (k * k * depth - face * 0.04))
+		st.index()
+		return st.commit())
+	_mesh_node(parent, nm, mesh, mat(material))
+	ring(parent, nm + "Rim", r, 0.035, Vector3(0, depth - 0.02, 0), "metal")
+	for i in 12:
+		var out := Vector3(sin(TAU * i / 12), 0, cos(TAU * i / 12))
+		for part in 3:
+			var k0 := part / 3.0 + 0.04
+			var k1 := (part + 1) / 3.0
+			var a := out * k0 * r + Vector3.UP * k0 * k0 * depth
+			var b := out * k1 * r + Vector3.UP * k1 * k1 * depth
+			bar(parent, nm + "Seam", a, b, 0.018, 0.012, "metal_dark")
+			bar(parent, nm + "Rib", a - Vector3.UP * 0.08, b - Vector3.UP * 0.08, 0.04, 0.1, "metal")
+
+
+## Куст из листьев с textures/leaves_*. kind: 0 салат, 1 базилик, 2 лук.
+## Вариантов каждого вида три, дальше кусты различаются поворотом.
+func plant(parent: Node, nm: String, kind: int, variant: int, pos: Vector3, yaw: float) -> void:
+	var mesh := _cached("plant%d_%d" % [kind, variant], func() -> Mesh:
+		var r := RandomNumberGenerator.new()
+		r.seed = hash([kind, variant])
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		match kind:
+			0:
+				for i in 15:      # розетка: снаружи листья лежат, внутри стоят
+					var k := i / 14.0
+					_leaf(st, 0, i * 2.4 + r.randf() * 0.3, Vector3.ZERO, lerpf(0.27, 0.15, k), lerpf(0.21, 0.12, k), lerpf(62, 12, k), lerpf(34, 22, k), r.randf_range(0.2, 0.4))
+			1:
+				for level in 6:
+					for side in 2:
+						var k := level / 5.0
+						_leaf(st, 1, level * 1.5 + side * PI + r.randf() * 0.3, Vector3(0, 0.05 + 0.055 * level, 0), lerpf(0.15, 0.09, k), lerpf(0.1, 0.06, k), lerpf(66, 38, k), 34, 0.25)
+			2:
+				for i in 11:
+					_leaf(st, 2, i * 2.4 + r.randf() * 0.5, Vector3(r.randf_range(-0.03, 0.03), 0, r.randf_range(-0.03, 0.03)), r.randf_range(0.28, 0.5), 0.045, r.randf_range(3, 18), r.randf_range(10, 45), 0.5)
+		st.index()
+		st.generate_tangents()
+		return st.commit())
+	_mesh_node(parent, nm, mesh, mat("leaves"), _pose(pos, Vector3(0, yaw, 0)))
+	if kind == 1:
+		cyl(parent, nm + "Stem", 0.006, 0.34, pos + Vector3(0, 0.17, 0), "leaf", Vector3.ZERO, 0.003, 6)
+
+
+## Лист: изогнутая полоса, сложенная по жилке. pitch — наклон от вертикали у
+## основания, bend — на сколько он ещё опускается к кончику, fold — глубина сгиба.
+static func _leaf(st: SurfaceTool, column: int, yaw: float, from: Vector3, length: float, width: float, pitch: float, bend: float, fold: float) -> void:
+	const ROWS := 6
+	var out := Basis(Vector3.UP, yaw) * Vector3.BACK
+	var side := Basis(Vector3.UP, yaw) * Vector3.RIGHT
+	var grid: Array[PackedVector3Array] = []
+	var normals := PackedVector3Array()
+	var at := from
+	for i in ROWS + 1:
+		var angle := deg_to_rad(pitch + bend * i / ROWS)
+		var along := out * sin(angle) + Vector3.UP * cos(angle)
+		var face := along.cross(side).normalized()
+		normals.append(face)
+		var lift := face * width * fold * 0.5 * (1.0 - 0.4 * i / ROWS)
+		grid.append(PackedVector3Array([at - side * width * 0.5 + lift, at, at + side * width * 0.5 + lift]))
+		at += along * length / ROWS
+	for i in ROWS:
+		for j in 2:
+			for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				var row := i + c.x
+				var tilt := side * (-1.0 if j + c.y == 2 else (1.0 if j + c.y == 0 else 0.0)) * fold
+				st.set_normal((normals[row] + tilt).normalized())
+				st.set_uv(Vector2((column + (j + c.y) * 0.5) / 3.0, 1.0 - float(row) / ROWS))
+				st.add_vertex(grid[row][j + c.y])
+
+
+## Надпись высотой букв height (м). align: −1 — от левого края pos, 0 — по центру, 1 — к правому.
+func text(parent: Node, nm: String, value: String, pos: Vector3, height := 0.16, color := Color.WHITE, align := 0, small := false) -> Label3D:
 	var label := Label3D.new()
 	label.text = value
-	label.font = load(FONT)
-	label.font_size = 64
-	label.pixel_size = height / 46.0
+	label.font = sign_font(small)
+	label.font_size = SIGN_PX
+	label.pixel_size = height / (SIGN_PX * CAP)
+	label.offset.y = 0.055 * SIGN_PX   # в середине строки — середина заглавных
 	label.outline_size = 0
 	label.modulate = color
 	label.shaded = false
-	label.transform = _pose(pos, rot)
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	label.horizontal_alignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][align + 1]
+	label.position = pos
 	return add(parent, label, nm)
+
+
+## Начертание как в HUD прошлых глав: жирное с разрядкой, мелкое — чуть легче.
+func sign_font(small := false) -> FontVariation:
+	if not _fonts.has(small):
+		var font := FontVariation.new()
+		font.base_font = load(FONT)
+		font.variation_opentype = {&"wght": 600 if small else 700}
+		font.spacing_glyph = 4 if small else 5
+		_fonts[small] = font
+	return _fonts[small]
+
+
+func text_width(value: String, height: float, small := false) -> float:
+	return sign_font(small).get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, SIGN_PX).x * height / (SIGN_PX * CAP)
 
 
 # ================================================================ коллизии
@@ -403,7 +588,7 @@ func lamp(mode: String, nm: String, pos: Vector3, color: Color, energy: float, r
 	light.omni_range = reach
 	light.omni_attenuation = 1.1
 	light.shadow_enabled = shadow
-	light.shadow_blur = 1.6
+	light.shadow_blur = 0.8   # больше — край тени рассыпается в зерно и кипит при движении
 	light.light_specular = 0.4
 	light.position = frame * pos
 	return add(root.get_node("Lighting/" + mode), light, nm)
@@ -442,7 +627,7 @@ func zone(pos: Vector3, size: Vector3) -> void:
 
 
 ## Точка взаимодействия: игрок стоит в pos, терминал впереди него (−Z точки).
-func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, glow: String, beacon: Vector3, grip: Transform3D) -> void:
+func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, glow: String, beacon: Vector3, grip: Array[Transform3D], look := Vector3.INF) -> void:
 	var point := Node3D.new()
 	point.set_script(load(INTERACT_SCRIPT))
 	point.set("id", id)
@@ -450,9 +635,14 @@ func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, 
 	point.set("prompt_height", prompt_height)
 	point.transform = frame * xf
 	add(root.get_node("Interaction"), point, "I_" + id)
-	# Место тела, когда Марина держится за край терминала (marina_body.gd, approach).
+	# Место тела и кистей, когда Марина держится за ручку терминала (marina_body.gd, approach).
 	var hold := add(point, Marker3D.new(), "Grip") as Node3D
-	hold.transform = grip
+	hold.transform = grip[0]
+	for i in 2:
+		var hand := add(hold, Marker3D.new(), ["HandL", "HandR"][i]) as Node3D
+		hand.transform = grip[0].affine_inverse() * grip[i + 1]
+	if look != Vector3.INF:   # куда она при этом смотрит
+		(add(hold, Marker3D.new(), "Look") as Node3D).position = grip[0].affine_inverse() * look
 	var mark := add(point, Node3D.new(), "Beacon") as Node3D
 	mark.position = beacon
 	ball(mark, "Gem", 0.085, Vector3.ZERO, glow, 1.7, 4)
@@ -505,8 +695,8 @@ static func _flatten(pts: PackedVector3Array, inside: Vector3) -> Array:
 	return [Transform3D(Basis(x, y, n), origin), poly]
 
 
-## Призма над poly от z0 до z1 с фаской у лицевой стороны z1.
-static func _prism(st: SurfaceTool, poly: PackedVector2Array, z0: float, z1: float, bevel: float, back: bool) -> void:
+## Призма над poly от z0 до z1 с фаской у лицевой стороны z1. Касательные нужны сжатым сеткам.
+static func _prism(st: SurfaceTool, poly: PackedVector2Array, z0: float, z1: float, bevel: float, back: bool, tangents := false) -> void:
 	if Geometry2D.is_polygon_clockwise(poly):
 		poly = poly.duplicate()
 		poly.reverse()
@@ -515,6 +705,8 @@ static func _prism(st: SurfaceTool, poly: PackedVector2Array, z0: float, z1: flo
 	var top := PackedVector2Array()
 	for p in poly:
 		top.append(p + (center - p).normalized() * bevel * 1.4)
+	if tangents:
+		st.set_tangent(Plane(1, 0, 0, 1))
 	for i in range(1, count - 1):
 		_tri(st, Vector3(top[0].x, top[0].y, z1), Vector3(top[i].x, top[i].y, z1), Vector3(top[i + 1].x, top[i + 1].y, z1))
 		if back:
@@ -525,8 +717,145 @@ static func _prism(st: SurfaceTool, poly: PackedVector2Array, z0: float, z1: flo
 		var b := Vector3(poly[j].x, poly[j].y, z0)
 		var c := Vector3(top[j].x, top[j].y, z1)
 		var d := Vector3(top[i].x, top[i].y, z1)
+		if tangents:
+			var side := (b - a).normalized()
+			st.set_tangent(Plane(side.x, side.y, side.z, 1))
 		_tri(st, a, b, c)
 		_tri(st, a, c, d)
+
+
+## Основа плиты оболочки: тёмное дно швов и бока, снаружи — светлая обшивка плитами по 2 м.
+func _skin(st: SurfaceTool, outer: PackedVector2Array) -> void:
+	st.set_color(Color(0.024, 0.026, 0.03, HULL_PLAIN / 255.0))
+	st.set_uv(Vector2.ONE * 0.7)
+	st.set_uv2(Vector2.ZERO)
+	_prism(st, outer, -THICK, -PANEL, 0.0, false, true)
+	var lo := outer[0]
+	var hi := outer[0]
+	for p in outer:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var cells := Vector2i(((hi - lo) / 2.1).ceil())
+	var step := (hi - lo) / Vector2(cells)
+	for i in cells.x:
+		for j in cells.y:
+			for piece in Geometry2D.intersect_polygons(_rect_poly(Rect2(lo + step * Vector2(i, j), step)), outer):
+				if _area(piece) > 0.01:
+					_plate(st, piece, 0.0, 0, 0.0, -1, [0, 0, 1, 2, HULL_PLAIN][_plates.randi() % 5], true)
+
+
+## Плита обшивки: лицо и фаска. Что значат UV, UV2 и COLOR — в materials/station_panel.gdshader.
+## outside — плита на тыльной стороне оболочки, лицом в космос, без фаски.
+func _plate(st: SurfaceTool, poly: PackedVector2Array, bevel: float, turn: int, height: float, tread: int, cell := -1, outside := false) -> void:
+	if Geometry2D.is_polygon_clockwise(poly):
+		poly = poly.duplicate()
+		poly.reverse()
+	var along := Vector2.RIGHT.rotated(turn * PI / 2).snapped(Vector2.ONE)
+	var across := -along.orthogonal()          # «вверх» плиты
+	var count := poly.size()
+	if count == 4:      # начать с угла, от которого сторона идёт вдоль along
+		var best := 0
+		for i in 4:
+			if (poly[(i + 1) % 4] - poly[i]).normalized().dot(along) > (poly[(best + 1) % 4] - poly[best]).normalized().dot(along):
+				best = i
+		poly = PackedVector2Array([poly[best], poly[(best + 1) % 4], poly[(best + 2) % 4], poly[(best + 3) % 4]])
+	var top := PackedVector2Array()
+	for i in count:
+		var n0 := -(poly[i] - poly[i - 1]).normalized().orthogonal()      # внутрь плиты
+		var n1 := -(poly[(i + 1) % count] - poly[i]).normalized().orthogonal()
+		top.append(poly[i] + (n0 + n1) / maxf(1.0 + n0.dot(n1), 0.3) * bevel)
+
+	var size := Vector2.ZERO
+	var even := 0.0           # насколько четырёхугольник похож на прямоугольник
+	if count == 4:
+		var sides := [poly[0].distance_to(poly[1]), poly[1].distance_to(poly[2]), poly[2].distance_to(poly[3]), poly[3].distance_to(poly[0])]
+		size = Vector2(sides[0] + sides[2], sides[1] + sides[3]) * 0.5
+		even = minf(minf(sides[0], sides[2]) / maxf(sides[0], sides[2]), minf(sides[1], sides[3]) / maxf(sides[1], sides[3]))
+	var regular := even > 0.45 and minf(size.x, size.y) > 0.12
+	if not regular:
+		cell = FLOOR_PLAIN if tread >= 0 else HULL_PLAIN
+	elif cell < 0:
+		cell = _tread_cell(size, tread) if tread >= 0 else _hull_cell(size, height)
+	var shade := _plates.randf_range(-0.022, 0.015)
+	var warm := _plates.randf_range(-0.006, 0.006)
+	st.set_color(Color(0.5 + shade + warm, 0.5 + shade, 0.5 + shade - warm, (cell + 8 * turn) / 255.0))
+
+	var uvs := PackedVector2Array()
+	if regular:
+		uvs = PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
+	else:
+		size = Vector2.ZERO
+		for p in top:
+			uvs.append(Vector2(p.dot(along), p.dot(across)))
+		var lo := uvs[0]
+		var hi := uvs[0]
+		for uv in uvs:
+			lo = lo.min(uv)
+			hi = hi.max(uv)
+		var fit := minf(1.0, 1.38 / maxf(hi.x - lo.x, hi.y - lo.y))
+		for i in count:
+			uvs[i] = (uvs[i] - lo) * fit
+	st.set_uv2(size)
+
+	var lift := Vector3(0, 0, -THICK if outside else 0.0)
+	st.set_normal(Vector3.FORWARD if outside else Vector3.BACK)
+	st.set_tangent(Plane(along.x, along.y, 0, 1))
+	if regular:
+		var n := 1 if even > 0.985 else 5      # трапеция делится мельче, иначе рисунок ломается по диагонали
+		for i in n:
+			for j in n:
+				var corners := [Vector2(0, 0), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0), Vector2(0, 1), Vector2(1, 1)]
+				if outside:
+					corners.reverse()
+				for c: Vector2 in corners:
+					var s := (Vector2(i, j) + c) / n
+					st.set_uv(size * s)
+					st.add_vertex(_v3(top[0].lerp(top[1], s.x).lerp(top[3].lerp(top[2], s.x), s.y)) + lift)
+	else:
+		for i in range(1, count - 1):
+			for k: int in ([0, i, i + 1] if outside else [0, i + 1, i]):
+				st.set_uv(uvs[k])
+				st.add_vertex(_v3(top[k]) + lift)
+	if outside:
+		return
+	for i in count:
+		var j := (i + 1) % count
+		var a := Vector3(poly[i].x, poly[i].y, -PANEL)
+		var b := Vector3(poly[j].x, poly[j].y, -PANEL)
+		var c := _v3(top[j])
+		var d := _v3(top[i])
+		var side := (b - a).normalized()
+		st.set_normal((b - a).cross(c - a).normalized())
+		st.set_tangent(Plane(side.x, side.y, side.z, 1))
+		for v: Array in [[a, i], [c, j], [b, j], [a, i], [d, i], [c, j]]:
+			st.set_uv(uvs[v[1]])
+			st.add_vertex(v[0])
+
+
+func _hull_cell(size: Vector2, height: float) -> int:
+	var ratio := size.x / size.y
+	if minf(size.x, size.y) < 0.6 or ratio < 0.7 or ratio > 1.45:
+		return _pick(HULL_NARROW)
+	return _pick(HULL_LOW if height < 1.0 else (HULL_MIDDLE if height < 2.2 else HULL_HIGH))
+
+
+func _tread_cell(size: Vector2, tread: int) -> int:
+	var ratio := size.x / size.y
+	if minf(size.x, size.y) < 0.6 or ratio < 0.6 or ratio > 1.7:
+		return FLOOR_PLAIN
+	return _pick({tread: 74, 2: 12, FLOOR_PLAIN: 14})
+
+
+func _pick(weights: Dictionary) -> int:
+	var total := 0
+	for w: int in weights.values():
+		total += w
+	var at := _plates.randi() % total
+	for key: int in weights:
+		at -= weights[key]
+		if at < 0:
+			return key
+	return 0
 
 
 ## a, b, c — против часовой стрелки, если смотреть снаружи.

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://chapters/marina/props/blockout/bioreactor.scn" id="1_p21ql"]
+[ext_resource type="PackedScene" path="res://chapters/marina/models/bioreactor.scn" id="1_p21ql"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_4g3fg"]
 height = 1.15
@@ -12,7 +12,7 @@ radius = 0.86
 
 [node name="Bioreactor" type="Node3D" unique_id=1796364151]
 
-[node name="Blockout" parent="." unique_id=1394928198 instance=ExtResource("1_p21ql")]
+[node name="Model" parent="." unique_id=1394928198 instance=ExtResource("1_p21ql")]
 
 [node name="Collision" type="StaticBody3D" parent="." unique_id=1208724752]
 collision_mask = 0

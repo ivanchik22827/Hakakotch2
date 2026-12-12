@@ -382,7 +382,7 @@ func get_reveal_duration(text: String) -> float:
 func show_line(speaker_id: String, text: String, action_text := "Дальше") -> void:
 	var sp: Dictionary = Lines.SPEAKERS.get(speaker_id, Lines.SPEAKERS[""])
 	var sp_name := String(sp.get("name", ""))
-	var is_protagonist_inner := speaker_id == "" or speaker_id.to_lower() == "она" or sp_name == ""
+	var is_protagonist_inner := speaker_id.to_lower() == "она" or sp_name == ""
 
 	_line_label.add_theme_font_override("font", _font_body)
 	_line_label.add_theme_color_override("font_color", COLOR_LINE)
