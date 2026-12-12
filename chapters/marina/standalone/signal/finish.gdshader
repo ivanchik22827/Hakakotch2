@@ -35,13 +35,13 @@ float bell(float x) {
 float wave_field(float y, float front, float back, float strength) {
 	float span = back-front;
 	float u = (y-front)*sign(span)/max(abs(span),.003);
-	float phase = u*15.;
+	float phase = u*18.;
 	float footprint = fwidth(phase);
 	float energy = smoothstep(-.02,.08,u)*(1.-smoothstep(.75,1.04,u));
 	float lines = pow(.5+.5*cos(TAU*phase),5.);
 	lines = mix(lines,.21,smoothstep(.22,.6,footprint));
 	float body = bell((y-front)*12.)*.15 + bell((y-back)*10.)*.085;
-	float rim = .15*bell((y-front)*94.) + .20*bell((y-front)*350.);
+	float rim = .16*bell((y-front)*94.) + .19*bell((y-front)*430.);
 	return (body + rim + energy*(.07 + lines*filaments*.39))*(.77+.34*strength);
 }
 
@@ -57,8 +57,8 @@ void fragment() {
 	float t = clock*drift;
 	float x = p.x;
 	float y = p.y;
-	float top = .19 + .127*sin(6.7*x-.75+.33*sin(.53*t)) + .074*cos(11.*x+.25*t);
-	float bottom = .838 - .144*sin(5.1*x+.78-.28*cos(.46*t)) + .048*sin(13.*x-.37*t);
+	float top = .16 + .14*sin(6.7*x-.75+.33*sin(.53*t)) + .074*cos(11.*x+.25*t);
+	float bottom = .86 - .17*sin(5.1*x+.78-.28*cos(.46*t)) + .048*sin(13.*x-.37*t);
 	float upper = wave_field(y,top,top+.17*cos(8.*x-.47*t+.9)+.055*sin(18.*x+.2*t),reception.x);
 	float lower = wave_field(y,bottom,bottom+.155*sin(9.*x+.37*t-1.6)-.052*cos(17.*x-.16*t),reception.z);
 	float centerline = .49+.092*cos(x*8.4+.34*t);
@@ -66,15 +66,15 @@ void fragment() {
 
 	// Depth by colour separation: teal at the crest, indigo in the trough.
 	vec3 sky = mix(vec3(.015,.046,.112),vec3(.039,.026,.13),y);
-	vec3 teal = mix(carrier.rgb,vec3(.12,.48,1.),smoothstep(.12,1.26,x));
-	vec3 violet = mix(vec3(.16,.42,1.),data.rgb,smoothstep(.21,1.18,x));
+	vec3 teal = mix(carrier.rgb,vec3(.11,.41,1.),smoothstep(.12,1.26,x));
+	vec3 violet = mix(vec3(.10,.49,1.),data.rgb,smoothstep(.21,1.18,x));
 	vec3 field = teal*(upper+.18*bell((y-top)*4.5));
 	field += violet*(lower+.19*bell((y-bottom)*4.2));
-	field += voice.rgb*middle*.53*smoothstep(.42,.95,x);
-	float well = smoothstep(1.21,1.43,r);
+	field += voice.rgb*middle*.36*smoothstep(.42,.95,x);
+	float well = smoothstep(1.09,1.39,r);
 	float control_zone = smoothstep(-110.,60.,b.x)*(1.-smoothstep(635.,820.,b.x))
 		*smoothstep(-60.,105.,b.y)*(1.-smoothstep(805.,975.,b.y));
-	sky += field*intensity*mix(.08,1.,well)*(1.-.78*control_zone);
+	sky += field*intensity*mix(.12,1.,well)*(1.-.78*control_zone);
 
 	// The phase dial absorbs the surrounding light, with a rotating read beam.
 	float angle = atan(g.x,-g.y+.00001);
@@ -82,7 +82,7 @@ void fragment() {
 	float beam = exp(-12.*sweep)*smoothstep(0.,.006,sweep);
 	vec3 dial = mix(carrier.rgb,data.rgb,smoothstep(-1.,1.,g.y+.31*g.x));
 	sky += dial*(.126*bell(r*1.35)+.12*beam*(1.-smoothstep(.96,1.12,r)));
-	sky += dial*(.12*bell((r-1.105)*16.)+.048*bell((r-1.08)*4.));
+	sky += dial*(.14*bell((r-1.105)*16.)+.048*bell((r-1.08)*4.));
 	sky += dial*.035*bell((r-.7)*3.)*pow(.5+.5*cos(12.*angle),4.);
 
 	// A separate time base for each incoming signal.
