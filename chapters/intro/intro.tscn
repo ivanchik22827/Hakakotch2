@@ -94,6 +94,15 @@ shader_parameter/flare_strength = 0.85
 
 [sub_resource type="ShaderMaterial" id="ScanMaterial"]
 shader = ExtResource("BroadcastScan")
+shader_parameter/curvature = 0.065
+shader_parameter/chroma_shift = 0.006
+shader_parameter/scan_strength = 0.55
+shader_parameter/grille_strength = 0.4
+shader_parameter/bloom_strength = 0.55
+shader_parameter/grain_alpha = 0.1375
+shader_parameter/bracket_alpha = 1.4
+shader_parameter/vignette_alpha = 1.1
+shader_parameter/tracking_alpha = 0.02
 
 [sub_resource type="ShaderMaterial" id="PhotoRevealMaterial"]
 shader = ExtResource("PhotoReveal")
