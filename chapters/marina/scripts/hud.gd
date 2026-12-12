@@ -21,9 +21,7 @@ const PROMPT_COLORS := {
 @onready var _controls: Label = %Controls
 @onready var _notice: Control = %Notice
 @onready var _notice_text: Label = %NoticeText
-@onready var _location: Control = %Location
 @onready var _fade: ColorRect = %Fade
-@onready var _end: Control = %End
 
 var _accent := CALM
 var _notice_tween: Tween
@@ -31,9 +29,7 @@ var _notice_tween: Tween
 
 func _ready() -> void:
 	_prompt.hide()
-	_end.hide()
 	_notice.modulate.a = 0.0
-	_location.modulate.a = 0.0
 	_controls.modulate.a = 0.0
 
 
@@ -93,11 +89,16 @@ func notice(text: String, seconds := 3.5) -> void:
 	_notice_tween = _flash(_notice, seconds)
 
 
-## Место и время в начале главы: строка под верхними плашками, вид не закрывает.
 func show_location(title: String, note: String) -> void:
-	_location.get_node("Title").text = title
-	_location.get_node("Note").text = note
-	_flash(_location, 2.8)
+	var body := FontVariation.new()
+	body.base_font = preload("res://chapters/intro/fonts/Jura-Variable.ttf")
+	body.variation_opentype = {&"wght": 500}
+	var tag := FontVariation.new()
+	tag.base_font = body.base_font
+	tag.variation_opentype = {&"wght": 600}
+	tag.spacing_glyph = 1
+	preload("res://chapters/transitions/location_caption.gd").display(
+		%Explore, title, note, body, tag, %Explore.theme)
 
 
 ## Плашка по размеру текста: после reset_size() она остаётся у левого края прежней.
@@ -118,10 +119,3 @@ func fade_to(alpha: float, seconds: float) -> Tween:
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", alpha, seconds)
 	return tween
-
-
-func show_end(title: String, note: String) -> void:
-	%Explore.hide()
-	_end.get_node("Plaque/Pad/Rows/Title").text = title
-	_end.get_node("Plaque/Pad/Rows/Note").text = note
-	_end.show()

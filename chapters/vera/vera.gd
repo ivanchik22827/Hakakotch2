@@ -508,7 +508,10 @@ func _s_car() -> void:
 	await hud.blackout()
 
 
+const MARINA := "res://chapters/marina/marina.tscn"
+var handoff: Node
 var stage: Node3D
+var _debug_final := false
 
 
 func _s_interro() -> void:
@@ -529,10 +532,28 @@ func _s_interro() -> void:
 	$WorldEnvironment.environment = null
 	stage = preload("res://characters/interrogation/game/interrogation_game.tscn").instantiate()
 	stage.sound_enabled = false
+	if OS.is_debug_build() and _debug_final:
+		stage.debug_start = 4 # Shot
 	interrogation = stage.get_node("Interrogation")
 	add_child(stage)
+	if get_tree().current_scene == self:
+		handoff = preload("res://chapters/transitions/chapter_handoff.gd").new()
+		add_child(handoff)
+		handoff.prepare(MARINA, preload("res://chapters/marina/marina.gd").station_shell)
+		_retire_city()
 	await stage.finished
 	_finish()
+
+
+# После входа в допрос возврата на улицу нет. Освобождаем скрытый город
+# небольшими частями, пока работает отдельная сцена со своей камерой.
+func _retire_city() -> void:
+	for group in $World.get_children():
+		for child in group.get_children():
+			if not is_inside_tree():
+				return
+			child.queue_free()
+			await get_tree().process_frame
 
 
 func _finish() -> void:
@@ -545,6 +566,8 @@ func _finish() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("VERA: chapter_finished, время %.1f с, смертей %d, тревог %d" % [play_time, deaths, alarms])
 	chapter_finished.emit()
+	if handoff and is_inside_tree():
+		handoff.advance(MARINA)
 
 
 # =====================================================================
@@ -590,6 +613,12 @@ func _say_lines(arr: Array, automatic := false) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_END and get_tree().current_scene == self:
+		get_viewport().set_input_as_handled()
+		set_process_input(false)
+		_debug_restart_at_final.call_deferred()
+		return
 	if hud.waiting_next and _interact_current.is_empty() and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
 		hud.advance_line()
 		get_viewport().set_input_as_handled()
@@ -601,6 +630,16 @@ func _input(event: InputEvent) -> void:
 			and not hud.waiting_next and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
+
+
+func _debug_restart_at_final() -> void:
+	# Новый экземпляр отменяет ожидания и таймеры текущей сюжетной ветки.
+	var chapter := (load(scene_file_path) as PackedScene).instantiate()
+	chapter.start_section = "interro"
+	chapter._debug_final = true
+	if get_tree().change_scene_to_node(chapter) != OK:
+		chapter.free()
+		set_process_input(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:

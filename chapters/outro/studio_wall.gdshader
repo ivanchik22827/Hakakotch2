@@ -18,15 +18,21 @@ void fragment() {
 		color += vec3(0.13,0.47,0.55)*dot_mask*smoothstep(-0.6,0.3,field);
 		color += vec3(0.04,0.21,0.26)*pow(1.0-n.z,2.0);
 	}
-	// Woven diamond borders echo the red and linen band on the desk.
-	float side = abs(abs(p.x) - 0.408);
-	float border = 1.0 - smoothstep(0.038, 0.039, side);
-	vec2 stitch = floor(vec2(side, abs(fract(p.y / 0.080) - 0.5) * 0.080) * 300.0);
-	float diamond = stitch.x + stitch.y;
-	float cross_mark = step(min(stitch.x, stitch.y), 0.5) * step(diamond, 3.0);
-	float thread = max(cross_mark, 1.0 - step(1.51, abs(diamond - 7.0)));
-	thread = max(thread, step(10.0, stitch.x));
-	vec3 woven = mix(vec3(0.28, 0.015, 0.025), vec3(0.65, 0.59, 0.47), thread);
-	color = mix(color, woven, border * 0.72);
+	// Repeated woven rosettes and stepped lozenges in the wall's own light.
+	vec2 loom = vec2(abs(p.x) - 0.427, p.y) / 0.0033;
+	vec2 q = abs(floor(vec2(loom.x, mod(loom.y + 18.0, 36.0) - 18.0) + 0.5));
+	float d = q.x + q.y;
+	float a = max(q.x, q.y);
+	float b = min(q.x, q.y);
+	bool star = (a <= 7.0 && b <= 2.0 && a - b <= 5.0)
+		|| (a <= 5.0 && b >= 3.0 && d <= 9.0);
+	bool petals = star && (d > 2.0 || d == 0.0);
+	bool diamond = abs(d - 11.0) <= 0.5 || abs(d - 14.0) <= 0.5;
+	bool sprigs = a == 10.0 && b <= 2.0 || a == 9.0 && b == 2.0;
+	bool link = abs(q.x + 18.0 - q.y - 4.0) < 0.5 || q.x + 18.0 - q.y <= 1.0;
+	bool hem = q.x == 16.0 || (q.x == 18.0 && mod(q.y, 4.0) < 2.0);
+	float thread = float(petals || diamond || sprigs || link || hem);
+	float shade = 1.0 - smoothstep(12.0, 22.0, q.x);
+	color += thread * color * vec3(1.45, 1.08, 0.78) * mix(0.36, 1.0, shade);
 	ALBEDO = color;
 }

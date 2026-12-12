@@ -50,11 +50,17 @@ const INTRO_DELAY := 4.2
 @onready var _environment: Environment = $WorldEnvironment.environment.duplicate()
 @onready var _ambient := _environment.ambient_light_energy
 
+const Handoff := preload("res://chapters/transitions/chapter_handoff.gd")
+var _final_puzzle: PackedScene
 var _modules: Array[Node] = []
 var _points: Array[Node] = []
 var _target: Node3D
 var _cooldown := 0.0
+const OUTRO := "res://chapters/outro/outro.tscn"
+var entry_veil: CanvasLayer
+var handoff: Node
 var _finished := false
+var _debug_final := false
 var _power_tween: Tween
 var _story: Story
 var _blackout := false       ## свет уже погас (прогресс узнаёт об аварии чуть раньше)
@@ -66,7 +72,47 @@ func _enter_tree() -> void:
 	_pin_shadows()
 
 
+# Копия таблицы ресурсов только для перехода. Сцена в редакторе и в кэше
+# остаётся полной. В оболочке сохраняются имена, порядок и позы отсеков.
+var _sections := {}
+
+
+static func station_shell(scene: PackedScene) -> Node:
+	var data := scene._bundled
+	var variants: Array = data.variants.duplicate()
+	var sections := {}
+	for i in variants.size():
+		var section = variants[i]
+		if section is PackedScene and section.resource_path.begins_with("res://chapters/marina/modules/"):
+			var marker := Node3D.new()
+			marker.set_meta("section_id", i)
+			var stub := PackedScene.new()
+			stub.pack(marker)
+			marker.free()
+			variants[i] = stub
+			sections[i] = section
+	data.variants = variants
+	var shell := PackedScene.new()
+	shell._bundled = data
+	var chapter := shell.instantiate()
+	chapter.scene_file_path = scene.resource_path
+	chapter._sections = sections
+	return chapter
+
+
 func _ready() -> void:
+	if not _sections.is_empty():
+		# Пока ASCII полностью закрывает кадр, добавляем по одному отсеку
+		# с его физикой и освещением. Камера и ввод включатся после сборки.
+		for marker in $Station.get_children() + get_children():
+			if marker.has_meta("section_id"):
+				await get_tree().process_frame
+				var section: Node3D = _sections[marker.get_meta("section_id")].instantiate()
+				section.name = marker.name
+				section.transform = marker.transform
+				marker.replace_by(section)
+				marker.free()
+		_sections.clear()
 	$WorldEnvironment.environment = _environment
 	_modules = $Station.get_children()
 	for module in _modules:
@@ -92,8 +138,20 @@ func _ready() -> void:
 	hud.waypoints.camera = camera
 
 	_refresh()
+	if entry_veil:
+		_set_control(false)
+		hud.fade_to(0.0, 0.0)
+		await entry_veil.reveal()
+		entry_veil = null
+	else:
+		hud.fade_to(0.0, 1.2)
 	_set_control(true)
-	hud.fade_to(0.0, 1.2)
+	if _debug_final:
+		_debug_play_final.call_deferred()
+		return
+	preload("res://chapters/marina/standalone/earth_audio.gd").prepare_audio(self)
+	if get_tree().current_scene == self:
+		_prefetch_final()
 	hud.show_location(Lines.PLACE, Lines.PLACE_NOTE)
 	hud.show_controls(Lines.CONTROLS)
 	create_tween().tween_callback(_begin_story).set_delay(INTRO_DELAY)
@@ -140,6 +198,27 @@ func _set_control(on: bool) -> void:
 
 func _has_control() -> bool:
 	return player.get("control_enabled")
+
+
+func _input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode != KEY_END or _debug_final or _finished or get_tree().current_scene != self:
+		return
+	if not entry_veil and not _has_control():
+		return
+	get_viewport().set_input_as_handled()
+	_debug_final = true
+	if not entry_veil:
+		_debug_play_final.call_deferred()
+
+
+func _debug_play_final() -> void:
+	_set_control(false)
+	await _open_puzzle(Progress.FINAL)
+	if host.current and host.current.has_method("_sign_off"):
+		host.current._sign_off()
+	_debug_final = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -315,7 +394,22 @@ func _close_window() -> void:
 
 
 # ============================================================= головоломки
-func _on_puzzle_opened(_task: StringName, puzzle: Control) -> void:
+func _prefetch_final() -> void:
+	var path: String = host.scene_paths.get(Progress.FINAL, "")
+	if not path.is_empty():
+		_final_puzzle = await Handoff.load_groups(get_tree(), path)
+
+
+func _prepare_outro() -> void:
+	if not handoff and get_tree().current_scene == self:
+		handoff = Handoff.new()
+		add_child(handoff)
+		handoff.prepare(OUTRO)
+
+
+func _on_puzzle_opened(task: StringName, puzzle: Control) -> void:
+	if task == Progress.FINAL:
+		_prepare_outro()
 	_set_control(false)
 	if puzzle.has_signal("stage_completed"):
 		puzzle.connect("stage_completed", _on_final_stage)
@@ -429,17 +523,28 @@ func _flicker(tween: Tween, emergency: bool) -> void:
 # ==================================================================== финал
 ## Помехи, разрыв симуляции и обратный переход рисует сама сцена сеанса (standalone/earth_contact.tscn).
 ## Уровень только убирает рамку, когда начинается её концовка.
+func _retire_station() -> void:
+	for module in _modules:
+		await get_tree().process_frame
+		module.queue_free()
+	_modules.clear()
+
+
 func _on_final_stage(stage: int) -> void:
 	if stage == FINAL_CUT:
 		window.fill_screen()
 
 
-## Концовка сеанса уже ушла в чёрное: гасим экран и заканчиваем главу, станцию больше не показываем.
 func _run_finale() -> void:
+	if _finished:
+		return
 	_finished = true
+	_prepare_outro()
 	_set_control(false)
-	await hud.fade_to(1.0, 0.5).finished
-	hud.show_end(Lines.END_TITLE, Lines.END_NOTE)
-	await _close_window()   # под чёрным экраном
+	window.hide()
+	hud.fade_to(1.0, 0.0)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	chapter_finished.emit()
+	if handoff and is_inside_tree():
+		await _retire_station()
+		handoff.advance(OUTRO, false)

@@ -6,14 +6,23 @@ var tracks: Array[AudioStreamPlayer] = []
 var mix_tween: Tween
 
 
-func _ready() -> void:
+static var _streams: Array[AudioStreamWAV] = []
+
+
+# Синтезируем короткими блоками во время исследования станции.
+# При прямом запуске головоломки готовим недостающие дорожки сразу.
+static func prepare_audio(chapter: Node = null) -> void:
 	var rng := RandomNumberGenerator.new()
-	for layer in 8:
+	for layer in range(_streams.size(), 8):
 		var count := RATE*8 if layer in [PAD,PULSE,MELODY] else RATE
 		var bytes := PackedByteArray()
 		bytes.resize(count*2)
 		var filtered := 0.0
 		for n in count:
+			if chapter and n % 1536 == 0:
+				await chapter.get_tree().process_frame
+				if not is_instance_valid(chapter) or not chapter.is_inside_tree() or _streams.size() > layer:
+					return
 			var t := float(n)/RATE
 			var phase := TAU*t
 			var value := 0.0
@@ -44,8 +53,14 @@ func _ready() -> void:
 		if layer<=MELODY:
 			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			stream.loop_end = count
+		_streams.append(stream)
+
+
+func _ready() -> void:
+	prepare_audio()
+	for layer in _streams.size():
 		var player := AudioStreamPlayer.new()
-		player.stream = stream
+		player.stream = _streams[layer]
 		add_child(player)
 		tracks.append(player)
 		if layer<=MELODY:

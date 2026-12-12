@@ -39,6 +39,7 @@ var _sus_fill: ColorRect
 var _sus_label: Label
 var _sub: RichTextLabel
 var _dlg: Panel
+@export var dialogue_theme: Theme
 var _dlg_div: ColorRect
 var _dlg_speaker: Label
 var _dlg_line: RichTextLabel
@@ -491,12 +492,17 @@ func _build_dialogue() -> void:
 	sk.set_corner_radius_all(2)
 	sk.shadow_color = Color(0, 0, 0, 0.35)
 	sk.shadow_size = 12
+	if dialogue_theme:
+		var plate := dialogue_theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+		sk.bg_color = plate.bg_color
+		sk.border_color = plate.border_color
+		sk.shadow_color = plate.shadow_color
 	_dlg.add_theme_stylebox_override("panel", sk)
 	_dlg.visible = false
 	_root.add_child(_dlg)
 	# Тонкая планка-«погон» слева сверху — военная деталь.
 	var strip := ColorRect.new()
-	strip.color = Color(D_BORDER, 0.55)
+	strip.color = Color(sk.border_color, 0.55)
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.position = Vector2(0, 0)
 	strip.size = Vector2(124, 2)
@@ -508,7 +514,7 @@ func _build_dialogue() -> void:
 	_dlg_div.offset_right = 125
 	_dlg_div.offset_top = 12
 	_dlg_div.offset_bottom = -12
-	_dlg_div.color = Color(D_BORDER, 0.5)
+	_dlg_div.color = Color(sk.border_color, 0.5)
 	_dlg.add_child(_dlg_div)
 	_dlg_speaker = Label.new()
 	_dlg_speaker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -536,7 +542,8 @@ func _build_dialogue() -> void:
 	_dlg_line.offset_bottom = -8
 	_dlg_line.add_theme_font_override("normal_font", _font_body)
 	_dlg_line.add_theme_font_size_override("normal_font_size", 21)
-	_dlg_line.add_theme_color_override("default_color", D_LINE)
+	var line_color := dialogue_theme.get_color("font_color", "Label") if dialogue_theme else D_LINE
+	_dlg_line.add_theme_color_override("default_color", line_color)
 	_dlg_line.add_theme_constant_override("line_separation", 2)
 	_dlg.add_child(_dlg_line)
 
@@ -578,7 +585,7 @@ func say(speaker: String, text: String, dur: float) -> void:
 func _show_dialogue(speaker: String, text: String) -> void:
 	var de := speaker.ends_with("|de")
 	var sp := speaker.trim_suffix("|de")
-	var col := speaker_color(sp)
+	var col := dialogue_theme.get_color("font_color", "Tag") if dialogue_theme else speaker_color(sp)
 	var name_txt := short_name(sp).to_upper()
 	if de:
 		name_txt += "\nНЕМ."

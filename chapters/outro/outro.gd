@@ -45,14 +45,24 @@ var fade: Tween
 var forward_pose: Quaternion
 
 
+var _from_station := false
+
+
+func prepare_chapter(tree: SceneTree) -> void:
+	_from_station = true
+	await _setup_doctor($Doctor, tree)
+
+
 func _ready() -> void:
-	_setup_doctor($Doctor)
+	if not $Doctor/AnimationPlayer.has_animation_library("poses"):
+		_setup_doctor($Doctor)
 	show_pose(initial_pose)
 	$HUD/Panel/Action.pressed.connect(_advance)
 	_eye_effect(true)
 	_set_letters(1.0)
 	var wake := create_tween().set_trans(Tween.TRANS_SINE)
-	wake.tween_interval(0.48)
+	if not _from_station:
+		wake.tween_interval(0.48)
 	wake.tween_property(lids, "shader_parameter/openness", 0.26, 1.05)
 	wake.tween_property(lids, "shader_parameter/openness", 0.0, 0.32)
 	wake.tween_interval(0.28)
@@ -69,10 +79,12 @@ func _eye_effect(active: bool) -> void:
 	$HUD/Eyelids.visible = active
 
 
-func _setup_doctor(doctor: Node) -> void:
+func _setup_doctor(doctor: Node, tree: SceneTree = null) -> void:
 	var skeleton: Skeleton3D = doctor.get_node("Skeleton3D")
 	var poses := AnimationLibrary.new()
 	for pose in DOCTOR_POSES:
+		if tree:
+			await tree.process_frame
 		var source: Node = DOCTOR_POSES[pose].instantiate()
 		var player: AnimationPlayer = source.get_node("AnimationPlayer")
 		var clip: Animation = player.get_animation("mixamo_com").duplicate()

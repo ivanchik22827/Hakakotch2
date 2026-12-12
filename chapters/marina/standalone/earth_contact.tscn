@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://chapters/marina/standalone/contact_prompt.gd" id="4"]
 [ext_resource type="Script" path="res://characters/interrogation/game/post.gd" id="5"]
 [ext_resource type="Script" path="res://characters/interrogation/game/hud.gd" id="6"]
+[ext_resource type="Theme" path="res://chapters/marina/scripts/hud_theme.tres" id="dialogue_theme"]
 [ext_resource type="PackedScene" path="res://chapters/transitions/immersion_cut.tscn" id="7"]
 [ext_resource type="VideoStream" path="res://chapters/marina/standalone/contact_return.ogv" id="8"]
 
@@ -45,6 +46,7 @@ script = ExtResource("5")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("6")
+dialogue_theme = ExtResource("dialogue_theme")
 
 [node name="Guidance" type="CanvasLayer" parent="."]
 layer = 51
