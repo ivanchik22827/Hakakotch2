@@ -21,6 +21,8 @@ const START_PITCH := deg_to_rad(-5.0)
 const EMERGENCY_AMBIENT := 0.5
 ## Ближе этого расстояния от плеч до камеры (м) фигура закрывает экран и прячется.
 const BODY_HIDE_DISTANCE := 0.75
+## То же для вытянутого в полёте тела: от его оси до камеры (м).
+const BODY_AXIS_DISTANCE := 0.45
 ## Паузы между переключениями света при сбое и при восстановлении, с.
 const FLICKER := [0.07, 0.11, 0.05, 0.22, 0.06, 0.09, 0.04]
 ## Сила глитча после 1-го, 2-го и 3-го этапа финального сеанса.
@@ -70,6 +72,7 @@ func _ready() -> void:
 	_set_control(true)
 	hud.fade_to(0.0, 1.2)
 	hud.show_place(Lines.PLACE)
+	hud.notice(Lines.NOTICE_CONTROLS, 7.0)
 
 
 func _exit_tree() -> void:
@@ -113,7 +116,8 @@ func _process(delta: float) -> void:
 	if _has_control():
 		_update_target()
 		var shoulders: Vector3 = player.global_position + Vector3.UP * camera.pivot_height
-		_body.visible = camera.global_position.distance_to(shoulders) > BODY_HIDE_DISTANCE
+		var eye := camera.global_position
+		_body.visible = eye.distance_to(shoulders) > BODY_HIDE_DISTANCE and player.distance_to_body(eye) > BODY_AXIS_DISTANCE
 
 
 # ========================================================== взаимодействие
@@ -132,6 +136,7 @@ func _update_target() -> void:
 		if distance <= point.radius and distance < best:
 			best = distance
 			_target = point
+	player.near_handhold = _target != null
 	if _target == null or camera.is_position_behind(_target.anchor()):
 		hud.clear_prompt()
 		return

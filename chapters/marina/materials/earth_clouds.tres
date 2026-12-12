@@ -1,4 +1,4 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b68hoo1a2ydh1"]
 
 [sub_resource type="Gradient" id="Gradient_u5g56"]
 offsets = PackedFloat32Array(0, 0.52, 0.68, 1)
