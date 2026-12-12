@@ -1,5 +1,7 @@
 extends CharacterBody3D
-## Немецкий патрульный с ручным фонарём (SpotLight3D + видимый конус).
+## Немецкий патрульный с фонарём на поясе (SpotLight3D + видимый конус).
+## Луч всегда смотрит прямо по корпусу: чтобы посветить в сторону, солдат
+## поворачивается сам.
 ## Маршрут — узел route: его дочерние Marker3D по порядку, по кругу.
 ## Метаданные точки: wait (сек стоять), sweep (амплитуда, град),
 ## speed (м/с). Дочерний Marker3D «Look» — куда светить, стоя в точке.
@@ -52,9 +54,12 @@ var _cur_dir := Vector3.FORWARD
 var _last_seen: Variant = null
 var _inv_pos := Vector3.ZERO
 var _inv_t := 0.0
+var _inv_dir := Vector3.FORWARD
+var _wait_dir := Vector3.FORWARD
 var _inv_arrived := false
 var _alerted := false
 var _fired_detect := false
+var _hit_head := false
 
 
 func setup_route(route_node: Node3D) -> void:
@@ -117,9 +122,7 @@ func _ready() -> void:
 	_head_ref = Hitbox.find_head(visual)
 	lamp_pivot = Node3D.new()
 	lamp_pivot.name = "LampPivot"
-	# Источник света — перед стеклом фонаря, чтобы ни рука, ни корпус фонаря
-	# не отбрасывали тень в само пятно (иначе в центре дыра и яркий кант).
-	lamp_pivot.position = Vector3(0.3, 1.3, -0.85)
+	lamp_pivot.position = Vector3(0.0, 1.0, -0.4)
 	add_child(lamp_pivot)
 	lamp = SpotLight3D.new()
 	lamp.name = "Lamp"
@@ -132,6 +135,8 @@ func _ready() -> void:
 	lamp.spot_angle_attenuation = 0.45
 	lamp.shadow_enabled = true
 	lamp.shadow_blur = 2.5
+	if visual.get("PATROL_LAYER") != null:
+		lamp.shadow_caster_mask = 0xFFFFFFFF & ~int(visual.PATROL_LAYER)
 	lamp_pivot.add_child(lamp)
 	cone = make_cone(lamp_range, lamp_half_angle, Color(1.0, 0.88, 0.6), 0.1)
 	lamp.add_child(cone)
@@ -145,6 +150,16 @@ func _ready() -> void:
 	indicator.position = Vector3(0, 2.3, 0)
 	indicator.text = ""
 	add_child(indicator)
+
+
+## Луч выходит из стекла фонаря на поясе модели, ровно вперёд.
+func _beam() -> void:
+	if visual.has_method("lamp_forward"):
+		_cur_dir = visual.lamp_forward()
+		lamp_pivot.global_position = visual.glass_position() + _cur_dir * 0.05
+	else:
+		_cur_dir = (-global_basis.z).normalized()
+	lamp_pivot.look_at(lamp_pivot.global_position + _cur_dir, Vector3.UP)
 
 
 static func make_cone(length: float, half_angle: float, col: Color, strength: float) -> MeshInstance3D:
@@ -190,55 +205,47 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 22.0 * delta
 	else:
 		velocity.y = -0.5
-	var want := _cur_dir
 	var hv := Vector3.ZERO
 	match state:
 		ROUTE:
 			if suspicion > 0.35 and _last_seen != null:
-				want = ((_last_seen as Vector3) - lamp_pivot.global_position).normalized()
 				_face(_last_seen, delta)
 			else:
-				var r := _route_step(delta)
-				hv = r[0]
-				want = r[1]
+				hv = _route_step(delta)
 		INVESTIGATE:
 			var d := _inv_pos - global_position
 			d.y = 0
 			if not _inv_arrived and d.length() > 1.5:
 				hv = d.normalized() * run_speed
 				_face(global_position + d, delta)
-				want = _ground_ahead(d.normalized())
 			else:
-				_inv_arrived = true
+				if not _inv_arrived:
+					_inv_arrived = true
+					_inv_dir = -global_basis.z
 				_inv_t -= delta
-				var base := (-global_basis.z)
-				want = _ground_ahead(base.rotated(Vector3.UP, sin(_t * 1.8) * deg_to_rad(55)))
+				# Осматривается: поворачивается на месте влево и вправо.
+				_face(global_position + _inv_dir.rotated(Vector3.UP, sin(_t * 1.8) * deg_to_rad(45)), delta)
 				if _inv_t <= 0.0:
 					state = ROUTE
 					_arrived = false
 		ALARM:
 			if player:
-				want = (player.global_position + Vector3(0, 1.2, 0) - lamp_pivot.global_position).normalized()
 				_face(player.global_position, delta)
 	velocity.x = hv.x
 	velocity.z = hv.z
 	move_and_slide()
 	var sp := Vector2(hv.x, hv.z).length()
 	Loco.drive(visual, ("run" if sp > 3.0 else "walk") if sp > 0.2 else "idle", sp)
-	_cur_dir = _cur_dir.slerp(want.normalized(), clampf(delta * 5.0, 0.0, 1.0)).normalized()
-	if absf(_cur_dir.dot(Vector3.UP)) < 0.98:
-		lamp_pivot.look_at(lamp_pivot.global_position + _cur_dir, Vector3.UP)
+	if visual.has_method("set_pitch"):
+		visual.pose("aim" if state == ALARM else "lamp")
+	_beam()
 	_detect(delta)
 
 
-func _ground_ahead(flat_dir: Vector3) -> Vector3:
-	var target := global_position + flat_dir.normalized() * 8.0
-	return (target - lamp_pivot.global_position).normalized()
-
-
-func _route_step(delta: float) -> Array:
+## Обход: возвращает скорость, по пути поворачивает корпус.
+func _route_step(delta: float) -> Vector3:
 	if route.is_empty():
-		return [Vector3.ZERO, _cur_dir]
+		return Vector3.ZERO
 	var s: Dictionary = route[step_i]
 	var pos: Vector3 = s["pos"]
 	if not _arrived:
@@ -247,33 +254,31 @@ func _route_step(delta: float) -> Array:
 		if d.length() < 0.3:
 			_arrived = true
 			_wait_t = s["wait"]
+			_wait_dir = -global_basis.z
 		else:
 			_face(global_position + d, delta)
-			var sway := sin(_t * 1.3) * deg_to_rad(9.0)
-			return [d.normalized() * float(s["speed"]), _ground_ahead(d.normalized().rotated(Vector3.UP, sway))]
+			return d.normalized() * float(s["speed"])
 	if _wait_t > 0.0:
 		_wait_t -= delta
-		var dir: Vector3
+		var dir := _wait_dir
 		if s["look"] != null:
-			var lp: Vector3 = s["look"]
-			_face(lp, delta)
-			dir = (lp - lamp_pivot.global_position).normalized()
-		else:
-			dir = _ground_ahead(-global_basis.z)
-		var sweep: float = s["sweep"]
-		if sweep > 0.0:
-			dir = dir.rotated(Vector3.UP, sin(_t * 2.1) * deg_to_rad(sweep))
-		return [Vector3.ZERO, dir]
+			dir = (s["look"] as Vector3) - global_position
+		_face(global_position + dir.rotated(Vector3.UP, sin(_t * 2.1) * deg_to_rad(float(s["sweep"]))), delta)
+		return Vector3.ZERO
 	step_i = (step_i + 1) % route.size()
 	_arrived = false
-	return [Vector3.ZERO, _cur_dir]
+	return Vector3.ZERO
 
 
 func _face(p: Vector3, delta: float) -> void:
 	var d := p - global_position
 	d.y = 0
 	if d.length() > 0.05:
-		rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 5.0))
+		var yaw := atan2(-d.x, -d.z)
+		if Vector2(velocity.x, velocity.z).length() < 0.1 and visual.has_method("try_turn") \
+				and visual.try_turn(angle_difference(rotation.y, yaw)):
+			return
+		rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-delta * 5.0))
 
 
 func _detect(delta: float) -> void:
@@ -319,6 +324,7 @@ func take_shot(head: bool, from: Node = null) -> void:
 		return
 	if level and level.has_method("spawn_blood"):
 		level.spawn_blood(_head_col.global_position if head else global_position + Vector3(0, 1.1, 0), head)
+	_hit_head = head
 	take_damage(max_health * 10.0 if head else max_health / float(maxi(body_shots, 1)) + 0.01, from)
 
 
@@ -326,7 +332,7 @@ func is_head_hit(hit: Dictionary) -> bool:
 	return Hitbox.is_head_hit(self, hit)
 
 
-func take_damage(amount: float, _from: Node = null) -> void:
+func take_damage(amount: float, from: Node = null) -> void:
 	if state == DEAD:
 		return
 	health -= amount
@@ -337,7 +343,9 @@ func take_damage(amount: float, _from: Node = null) -> void:
 		($Col as CollisionShape3D).disabled = true
 		_head_col.disabled = true
 		indicator.text = ""
-		if visual and visual.has_method("pose"):
+		if visual and visual.has_method("die"):
+			visual.die((from as Node3D).global_position if from is Node3D else null, _hit_head)
+		elif visual and visual.has_method("pose"):
 			visual.pose("dead")
 		Loco.drive(visual, "dead")
 		# Фонарь падает на землю и светит вбок.
@@ -345,6 +353,8 @@ func take_damage(amount: float, _from: Node = null) -> void:
 		lamp_pivot.rotation = Vector3(0, randf() * TAU, 0)
 		lamp.light_energy = 2.5
 		cone.visible = false
+		if visual.get("lamp") != null:
+			visual.drop_lamp(lamp_pivot)
 		if level:
 			level.play_3d("hurt", global_position, -8.0)
 		died.emit(self)

@@ -1,4 +1,4 @@
-[gd_resource type="AnimationNodeStateMachine" format=3]
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://bed3rxd0quhtj"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r008o"]
 animation = &"crouch_idle"
@@ -8,6 +8,9 @@ animation = &"crouch_walk"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_eoftv"]
 animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_run01"]
+animation = &"extra/run"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1sm4y"]
 animation = &"walk"
@@ -67,6 +70,12 @@ xfade_curve = SubResource("Curve_rjk08")
 xfade_time = 0.22
 xfade_curve = SubResource("Curve_rjk08")
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_run02"]
+xfade_time = 0.22
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_run03"]
+xfade_time = 0.35
+
 [resource]
 states/crouch_idle/node = SubResource("AnimationNodeAnimation_r008o")
 states/crouch_idle/position = Vector2(340, 330)
@@ -74,6 +83,8 @@ states/crouch_walk/node = SubResource("AnimationNodeAnimation_mo6bg")
 states/crouch_walk/position = Vector2(650, 330)
 states/idle/node = SubResource("AnimationNodeAnimation_eoftv")
 states/idle/position = Vector2(340, 100)
+states/run/node = SubResource("AnimationNodeAnimation_run01")
+states/run/position = Vector2(960, 215)
 states/walk/node = SubResource("AnimationNodeAnimation_1sm4y")
 states/walk/position = Vector2(650, 100)
-transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_0rooc"), "idle", "walk", SubResource("AnimationNodeStateMachineTransition_vx2a1"), "idle", "crouch_idle", SubResource("AnimationNodeStateMachineTransition_507qp"), "idle", "crouch_walk", SubResource("AnimationNodeStateMachineTransition_g4le2"), "walk", "idle", SubResource("AnimationNodeStateMachineTransition_ec7sq"), "walk", "crouch_idle", SubResource("AnimationNodeStateMachineTransition_rxer6"), "walk", "crouch_walk", SubResource("AnimationNodeStateMachineTransition_skw11"), "crouch_idle", "idle", SubResource("AnimationNodeStateMachineTransition_6amf7"), "crouch_idle", "walk", SubResource("AnimationNodeStateMachineTransition_fph4x"), "crouch_idle", "crouch_walk", SubResource("AnimationNodeStateMachineTransition_brkd7"), "crouch_walk", "idle", SubResource("AnimationNodeStateMachineTransition_j72nt"), "crouch_walk", "walk", SubResource("AnimationNodeStateMachineTransition_qja84"), "crouch_walk", "crouch_idle", SubResource("AnimationNodeStateMachineTransition_tr7bx")]
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_0rooc"), "idle", "walk", SubResource("AnimationNodeStateMachineTransition_vx2a1"), "idle", "crouch_idle", SubResource("AnimationNodeStateMachineTransition_507qp"), "idle", "crouch_walk", SubResource("AnimationNodeStateMachineTransition_g4le2"), "walk", "idle", SubResource("AnimationNodeStateMachineTransition_ec7sq"), "walk", "crouch_idle", SubResource("AnimationNodeStateMachineTransition_rxer6"), "walk", "crouch_walk", SubResource("AnimationNodeStateMachineTransition_skw11"), "crouch_idle", "idle", SubResource("AnimationNodeStateMachineTransition_6amf7"), "crouch_idle", "walk", SubResource("AnimationNodeStateMachineTransition_fph4x"), "crouch_idle", "crouch_walk", SubResource("AnimationNodeStateMachineTransition_brkd7"), "crouch_walk", "idle", SubResource("AnimationNodeStateMachineTransition_j72nt"), "crouch_walk", "walk", SubResource("AnimationNodeStateMachineTransition_qja84"), "crouch_walk", "crouch_idle", SubResource("AnimationNodeStateMachineTransition_tr7bx"), "idle", "run", SubResource("AnimationNodeStateMachineTransition_run02"), "run", "idle", SubResource("AnimationNodeStateMachineTransition_run02"), "walk", "run", SubResource("AnimationNodeStateMachineTransition_run02"), "run", "walk", SubResource("AnimationNodeStateMachineTransition_run02"), "crouch_idle", "run", SubResource("AnimationNodeStateMachineTransition_run03"), "run", "crouch_idle", SubResource("AnimationNodeStateMachineTransition_run03"), "crouch_walk", "run", SubResource("AnimationNodeStateMachineTransition_run03"), "run", "crouch_walk", SubResource("AnimationNodeStateMachineTransition_run03")]

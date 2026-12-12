@@ -212,12 +212,18 @@ func play_hit() -> void:
 	if dead:
 		return
 	tree.set("parameters/OneShot 2/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-	# The current hit placeholder is a looping idle.
+
+
+## Руки перезаряжают пистолет поверх любой стойки; клип растягивается на duration.
+func reload(duration := 1.5) -> void:
+	if dead:
+		return
 	var graph := tree.tree_root as AnimationNodeBlendTree
-	var hit_clip := graph.get_node("Animation 8") as AnimationNodeAnimation
-	if hit_clip.animation == &"Idle":
-		await get_tree().create_timer(0.25).timeout
-		tree.set("parameters/OneShot 2/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	var clip := graph.get_node("Animation 10") as AnimationNodeAnimation
+	clip.use_custom_timeline = true
+	clip.stretch_time_scale = true
+	clip.timeline_length = duration
+	tree.set("parameters/reload/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 func die() -> void:
 	dead = true
