@@ -1,12 +1,12 @@
-[gd_resource type="Environment" format=3]
+[gd_resource type="Environment" format=3 uid="uid://dtpt6apato0gh"]
 
-[ext_resource type="Shader" path="res://chapters/marina/materials/space_sky.gdshader" id="1_2w3xn"]
+[ext_resource type="Shader" uid="uid://bcadglrkrqncc" path="res://chapters/marina/materials/space_sky.gdshader" id="1_2w3xn"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kqh6f"]
 shader = ExtResource("1_2w3xn")
-shader_parameter/deep = null
-shader_parameter/haze = null
-shader_parameter/star_density = null
+shader_parameter/deep = Color(0.004, 0.007, 0.018, 1)
+shader_parameter/haze = Color(0.09, 0.1, 0.19, 1)
+shader_parameter/star_density = 90.0
 
 [sub_resource type="Sky" id="Sky_pwpkr"]
 sky_material = SubResource("ShaderMaterial_kqh6f")

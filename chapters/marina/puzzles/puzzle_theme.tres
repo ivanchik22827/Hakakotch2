@@ -1,6 +1,6 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://dr5qttq55lhgw"]
 
-[ext_resource type="FontFile" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="1_lltvk"]
+[ext_resource type="FontFile" uid="uid://xmevchwugriu" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="1_lltvk"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5ohcl"]
 content_margin_left = 10.0
