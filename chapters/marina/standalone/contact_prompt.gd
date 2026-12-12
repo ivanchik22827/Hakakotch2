@@ -1,197 +1,165 @@
 extends Control
 
-const Story := preload("res://chapters/marina/standalone/contact_bridge.gd")
-const LINEN := Color("eee5ce")
-const GOLD := Color("e3c180")
-const CORN := Color("a6cfff")
-const RED := Color("ee937a")
-const BLACK := Color("061014")
-const MONO := preload("res://chapters/intro/fonts/JetBrainsMono-Regular.ttf")
+const Story := preload("contact_bridge.gd")
+const VeraHUD := preload("res://characters/interrogation/game/hud.gd")
+const LINEN := Color(.86,.82,.69)
+const MADDER := Color(.76,.14,.16)
+const PINE := Color(.25,.41,.32)
+const BLUE := Color(.26,.50,.94)
+const BG := Color(.018,.025,.022,.94)
 var session
-@onready var font: Font = $Speech.get_theme_font("font")
+var tiles: Array[MouseTile] = []
+var font := FontVariation.new()
 
 
-func _label(pos: Vector2, value: String, ink := LINEN, px := 19, center := false, mono := false) -> void:
-	var f := MONO if mono else font
-	if center:
-		pos.x -= f.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x/2
-	draw_string(f,pos+Vector2(1,2),value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(0,0,0,0.8))
-	draw_string(f,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,ink)
+# Use Vera's timer, glyph animation, hit recoil and active key frame at the
+# actual cursor target. The keycap holds an illustrated mouse instead of a key.
+class MouseTile extends VeraHUD.QteRing:
+	var side := 1
+	var caption := ""
+	var wide := false
+
+	func _tile_width(_st: Dictionary) -> float:
+		return 470. if wide else 126.
+
+	func _draw() -> void:
+		super()
+		if not active:
+			return
+		var shake := Vector2(sin(_time*67.),cos(_time*59.))*(hit_tremor*6.+miss_flash*9.)
+		var p := size*.5+shake+Vector2(-32 if not wide else -188,-6)
+		var ink := Color(.86,.82,.69)
+		var shell := StyleBoxFlat.new()
+		shell.bg_color = Color(.025,.03,.026)
+		shell.set_corner_radius_all(12)
+		shell.set_border_width_all(2)
+		shell.border_color = ink
+		draw_style_box(shell,Rect2(p-Vector2(13,20),Vector2(26,40)))
+		var cap := StyleBoxFlat.new()
+		cap.bg_color = Color(.99,.86,.58)
+		cap.corner_radius_top_left = 9 if side==1 else 1
+		cap.corner_radius_top_right = 9 if side==2 else 1
+		draw_style_box(cap,Rect2(p+Vector2(-11 if side==1 else 1,-18),Vector2(10,16)))
+		draw_line(p+Vector2(-12,0),p+Vector2(12,0),ink,1.5,true)
+		draw_line(p+Vector2(0,-18),p,ink,1.5,true)
+		draw_string(ring_font,p+Vector2(22,7),"ЛКМ" if side==1 else "ПКМ",HORIZONTAL_ALIGNMENT_LEFT,-1,20,ink)
+		if wide:
+			draw_line(p+Vector2(84,-17),p+Vector2(84,17),Color(ink,.45),1.)
+			draw_string(ring_font,p+Vector2(98,6),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,18,ink)
 
 
-func exit_rect() -> Rect2:
-	return Rect2(size.x-144*session.scale_ui,9*session.scale_ui,126*session.scale_ui,48*session.scale_ui)
+func _ready() -> void:
+	font.base_font = VeraHUD.FONT_JURA
+	font.variation_opentype = {&"wght":600}
+	font.variation_embolden = .65
+	for i in 2:
+		var tile := MouseTile.new()
+		tile.mouse_filter = MOUSE_FILTER_IGNORE
+		tile.ring_font = font
+		tile.steps = [{"label":""}]
+		tile.visible = false
+		add_child(tile)
+		tiles.append(tile)
+
+
+func hit() -> void:
+	tiles[0].hit_tremor = 1.
+
+
+func miss() -> void:
+	for tile in tiles:
+		if tile.visible:
+			tile.miss_flash = 1.
+
+
+func _tile(i: int, p: Vector2, factor: float, side: int, caption := "") -> void:
+	var s = session
+	var tile := tiles[i]
+	tile.visible = true
+	tile.active = true
+	tile.wide = not caption.is_empty()
+	tile.caption = caption
+	tile.side = side
+	tile.hint = ""
+	tile.steps[0].held = s.dragging
+	tile.scale = Vector2.ONE*s.scale_ui*factor
+	tile.position = s.origin+p*s.scale_ui
+	tile.timing = Vector2.ZERO
+	if s.state==s.INPUT:
+		tile.progress = clampf(s.elapsed/s.window,0.,1.)
+		if s.item.kind==Story.TIMING:
+			tile.timing = Vector2((s.timing()-s.tolerance())/s.window,1.)
+			tile.steps[0].held = absf(s.elapsed-s.timing())<=s.tolerance()
+	tile.charge = 1.-tile.progress
 
 
 func _draw() -> void:
 	var s = session
-	if not s or s.state==s.CLOSED: return
-	var k: float = s.scale_ui
-	var top := size.y*2/3
-	# Рамка и телеметрия над видеосигналом. Текст и цели не рвутся вместе с ним.
-	draw_rect(Rect2(0,0,size.x,64*k),Color(0.01,0.03,0.05,0.62))
-	draw_line(Vector2(0,top),Vector2(size.x,top),Color(GOLD,0.62),2)
-	draw_set_transform(Vector2.ZERO,0,Vector2.ONE*k)
-	var width := size.x/k
-	draw_circle(Vector2(42,32),5.5,GOLD if s.state!=s.SIGNED_OFF else Color("607177"),true,-1,true)
-	_label(Vector2(64,40),"СЕАНС С ЗЕМЛЁЙ",LINEN,23)
-	var signal_level := roundi((1.0-s.interference)*5)
-	for j in 5:
-		var h := 6+4*j
-		draw_rect(Rect2(width-232+10*j,43-h,6,h),CORN if j<signal_level else Color("475564"))
-	draw_line(Vector2(width-155,18),Vector2(width-155,46),Color(GOLD,0.55),1.5)
-	var over := exit_rect().has_point(get_local_mouse_position())
-	_label(Vector2(width-82,39),"ВЫХОД",GOLD if over else LINEN,19,true)
-	for j in 2:
-		var x := 34.0 if j==0 else width-34.0
-		var sign_x := 1 if j==0 else -1
-		for row in 2:
-			var p := Vector2(x,83 if row==0 else top/k-23)
-			draw_line(p,p+Vector2(sign_x*28,0),Color(LINEN,0.62),1.7)
-			draw_line(p,p+Vector2(0,20 if row==0 else -20),Color(LINEN,0.62),1.7)
-	draw_set_transform(s.field_origin,0,Vector2.ONE*k)
-	if s.state==s.INPUT:
-		match s.item.kind:
-			Story.TIMING: _timing()
-			Story.TRACE: _trace()
-			Story.HOLD: _hold()
-	elif s.state==s.RESTORED:
-		var p: Vector2 = s.target()
-		_ring(p,50,GOLD,3)
-		_ring(p,58+4*sin(s.elapsed*3),LINEN,1.5)
-		_mouse(p,0)
-	draw_set_transform(s.dialog_origin,0,Vector2.ONE*k)
-	_dialog()
-
-
-func _dialog() -> void:
-	var s = session
-	var final_line: bool = s.restored
-	_label(Vector2(48,34),"МАРИНА",GOLD,21)
-	draw_line(Vector2(164,16),Vector2(164,36),Color(GOLD,0.45),1.5)
-	var title := "РЕЗУЛЬТАТЫ" if s.index<3 else "ОБРАЩЕНИЕ К ПОТОМКАМ"
-	if final_line: title = "ЗЕМЛЯ НА СВЯЗИ" if s.state!=s.SIGNED_OFF else "СЕАНС ЗАВЕРШЁН"
-	_label(Vector2(188,33),title,Color("abb9bf"),17)
-	if s.state in [s.INPUT,s.RESTORED]:
-		var remaining: float = s.remaining()
-		var ratio: float = remaining/s.limit()
-		var ink := RED if ratio<0.25 else GOLD
-		draw_rect(Rect2(881,23,245,6),Color("354249"))
-		draw_rect(Rect2(881,23,245*ratio,6),ink)
-		_label(Vector2(1187,34),"%.1f с" % (ceilf(remaining*10)/10),ink,22,true,true)
-	else:
-		for j in 54:
-			var h := 1.0
-			if s.state in [s.OPENING,s.SPEAKING] or (s.state==s.SIGNED_OFF and s.elapsed<0.7):
-				h += absf(sin(s.seconds*4+j*0.34)*cos(j*0.56-s.seconds*2))*11
-			draw_line(Vector2(966+j*5,26-h),Vector2(966+j*5,26+h),Color(GOLD,0.75),2)
-	if s.state==s.INPUT and s.item.kind==Story.CHOICE:
-		for j in 2:
-			_choice(j,s.item.actions[0 if s.answer==j else 1],s.item.end if s.answer==j else s.item.wrong)
+	if not s:
 		return
-	var note := ""
-	if s.state==s.RETRY:
-		note = s.message
-	elif s.state==s.RESTORED:
-		note = "ЛКМ    /    Нажмите на значок, чтобы закончить передачу."
-	elif s.state==s.INPUT:
-		match s.item.kind:
-			Story.TIMING:
-				note = "%s    /    Нажмите в круге при совпадении колец.     %d из %d" % [
-					s.button_name(),s.beat+1,Story.BEATS[s.index-3].size()]
-			Story.TRACE:
-				note = s.button_name()+"    /    Зажмите на точке 1 и ведите по линии через все точки по порядку."
-			Story.HOLD:
-				note = "ЛКМ    /    Удерживайте кнопку и следуйте за кругом 5,4 секунды."
-	elif s.state==s.OPENING and s.item.kind==Story.CHOICE:
-		note = "Выберите продолжение фразы левой или правой кнопкой мыши."
-	if note!="":
-		draw_line(Vector2(48,155),Vector2(1232,155),Color(GOLD,0.23),1)
-		var action: bool = s.state in [s.INPUT,s.RESTORED]
-		if action:
-			_mouse(Vector2(68,196),s.required_button()-1)
-		_label(Vector2(110 if action else 48,205),note,RED if s.state==s.RETRY else CORN,22)
-
-
-func _mouse(p: Vector2, side: int) -> void:
-	draw_circle(p-Vector2(0,7),16,BLACK,true,-1,true)
-	draw_circle(p+Vector2(0,7),16,BLACK,true,-1,true)
-	draw_rect(Rect2(p-Vector2(16,7),Vector2(32,14)),BLACK)
-	draw_arc(p-Vector2(0,7),16,PI,TAU,24,LINEN,2,true)
-	draw_arc(p+Vector2(0,7),16,0,PI,24,LINEN,2,true)
-	for sign_x in [-1,1]:
-		var a := p+Vector2(16*sign_x,0)
-		draw_line(a-Vector2(0,7),a+Vector2(0,7),LINEN,2)
-	draw_line(p-Vector2(16,1),p+Vector2(16,-1),LINEN,2)
-	draw_line(p-Vector2(0,23),p-Vector2(0,1),LINEN,1.5)
-	var start := PI if side==0 else PI*1.5
-	var pts := PackedVector2Array([p-Vector2(0,7)])
-	for i in 13:
-		pts.append(p-Vector2(0,7)+Vector2.RIGHT.rotated(start+PI*0.5*i/12)*13)
-	draw_colored_polygon(pts,GOLD)
-	draw_rect(Rect2(p+Vector2(-13 if side==0 else 0,-8),Vector2(13,5)),GOLD)
-
-
-func _choice(i: int, action: String, value: String) -> void:
-	var p := Vector2(48+604*i,126)
-	draw_rect(Rect2(p,Vector2(580,104)),Color("112229"))
-	draw_line(p,p+Vector2(580,0),Color(GOLD,0.6),2)
-	_mouse(p+Vector2(44,37),i)
-	_label(p+Vector2(44,87),"ЛКМ" if i==0 else "ПКМ",GOLD,19,true,true)
-	draw_line(p+Vector2(85,15),p+Vector2(85,89),Color(GOLD,0.3),1)
-	_label(p+Vector2(105,31),action,GOLD,21)
-	draw_multiline_string(font,p+Vector2(105,62),value,HORIZONTAL_ALIGNMENT_LEFT,460,22,-1,LINEN)
-
-
-func _ring(p: Vector2,r: float,ink: Color,w: float) -> void:
-	draw_circle(p,r,Color(0.015,0.026,0.038,0.8),false,w+4,true)
-	draw_circle(p,r,ink,false,w,true)
-
-
-func _timing() -> void:
-	var s = session
+	var retry: bool = s.state==s.RETRY and s.elapsed<.24
+	if s.state!=s.INPUT and not retry:
+		for tile in tiles:
+			tile.visible = false
+		return
+	draw_set_transform(s.origin,0.,Vector2.ONE*s.scale_ui)
+	if s.item.kind==Story.CHOICE:
+		for i in 2:
+			_tile(i,Vector2(326+628*i,466),.91,i+1,s.item.actions[int(i!=s.answer)])
+		return
+	tiles[1].visible = false
+	if retry:
+		return
 	var p: Vector2 = s.target()
-	var gap: float = absf(s.timing()-s.elapsed)
-	var ready: bool = gap<=s.tolerance()
-	var radius: float = s.radius()
-	draw_circle(p,radius,Color(BLACK,0.85),true,-1,true)
-	_ring(p,radius,GOLD if ready else LINEN,3)
-	_ring(p,radius+gap*61,GOLD if ready else CORN,3)
-	_label(p+Vector2(0,7),s.button_name(),GOLD if ready else LINEN,22,true,true)
+	if s.item.kind==Story.TRACE:
+		_path()
+		tiles[0].visible = not s.dragging
+		if not s.dragging:
+			_tile(0,p,.71,s.required_button())
+		return
+	_tile(0,p,.8,s.required_button())
+	if s.item.kind==Story.TIMING:
+		var remaining: float = maxf(0.,1.-s.elapsed/(s.timing()-s.tolerance()))
+		var extent := Vector2(95,53)+Vector2(60,45)*remaining
+		var ink := BLUE if absf(s.elapsed-s.timing())<=s.tolerance() else LINEN
+		for x in [-1,1]:
+			for y in [-1,1]:
+				var corner := p+extent*Vector2(x,y)
+				draw_line(corner,corner-Vector2(x*15,0),ink,3)
+				draw_line(corner,corner-Vector2(0,y*15),ink,3)
+	elif s.dragging:
+		for j in range(2,9):
+			var t: float = s.held+j*.055
+			if t<s.HOLD_TIME:
+				draw_rect(Rect2(s.hold_point(t)-Vector2(3,3),Vector2(6,6)),Color(BLUE,1.-j*.085))
 
 
-func _trace() -> void:
+func _path() -> void:
 	var s = session
-	var nodes: Array = s.route()
-	for j in range(1,nodes.size()):
-		var end: Vector2 = nodes[j]
-		draw_line(nodes[j-1],end,Color(BLACK,0.86),9,true)
-		draw_line(nodes[j-1],end,GOLD if j<s.next_node else Color(LINEN,0.6),3,true)
+	var path: Array = s.route()
+	for i in path.size()-1:
+		var a: Vector2 = path[i]
+		var b: Vector2 = path[i+1]
+		var dir := (b-a).normalized()
+		var normal := dir.orthogonal()
+		draw_line(a,b,Color(BG,.8),5,true)
+		draw_line(a,b,PINE if i<s.step else Color(LINEN,.62),2,true)
+		if i==s.step:
+			for j in 3:
+				var p := a.lerp(b,fmod(s.seconds*.68+j/3.,1.))
+				draw_polyline(PackedVector2Array([p-dir*8+normal*5,p,p-dir*8-normal*5]),LINEN,2.,true)
 	if s.dragging:
-		draw_line(nodes[s.next_node-1],s.pointer,GOLD,4,true)
-	for j in nodes.size():
-		var p: Vector2 = nodes[j]
-		var ink := GOLD if j<=s.next_node else LINEN
-		draw_circle(p,30,BLACK,true,-1,true)
-		_ring(p,30,ink,2.4)
-		if j==s.next_node:
-			_ring(p,39+3*sin(s.seconds*4),GOLD,2)
-		if j<s.next_node:
-			draw_circle(p,9,GOLD,true,-1,true)
-		else:
-			_label(p+Vector2(0,9),str(j+1),ink,26,true,true)
-
-
-func _hold() -> void:
-	var s = session
-	var p: Vector2 = s.target()
-	var r: float = s.radius()
-	var ratio: float = s.held/s.HOLD_TIME
-	draw_circle(p,r,Color(BLACK,0.88),true,-1,true)
-	_ring(p,r,RED if s.outside>0 else LINEN,2)
-	_ring(p,r+14,Color("4b5c62"),5)
-	if ratio>0:
-		draw_arc(p,r+14,-PI/2,-PI/2+TAU*ratio,100,GOLD,7,true)
-		_label(p+Vector2(0,7),"%d%%" % floori(100*ratio),GOLD,20,true,true)
-	else:
-		_mouse(p,0)
+		draw_line(path[s.step],s.pointer,BLUE,3,true)
+	for i in path.size():
+		if i==s.step and not s.dragging:
+			continue
+		var p: Vector2 = path[i]
+		var active: bool = i==s.step+1
+		var done: bool = i<=s.step
+		var w := 50. if active else 40.
+		var rect := Rect2(p-Vector2.ONE*w*.5,Vector2.ONE*w)
+		draw_rect(rect,BG)
+		if active or done:
+			draw_rect(rect,Color(PINE,.55) if done else Color(MADDER,.32+.16*sin(s.seconds*10.)))
+		draw_rect(rect,PINE if done else Color(LINEN,1. if active else .57),false,2.)
+		draw_string(font,p+Vector2(-20,7),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,40,20,LINEN)
