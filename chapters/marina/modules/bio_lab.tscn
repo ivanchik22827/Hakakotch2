@@ -2164,6 +2164,9 @@ id = "biology"
 radius = 1.4
 prompt_height = 1.75
 
+[node name="Grip" type="Marker3D" parent="Interaction/I_biology" unique_id=718468066]
+transform = Transform3D(1, 0, 0, 0, 0.98768836, 0.15643448, 0, -0.15643448, 0.98768836, 0, 0.011234701, 0.21337116)
+
 [node name="Beacon" type="Node3D" parent="Interaction/I_biology" unique_id=220278606]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -0.95)
 
