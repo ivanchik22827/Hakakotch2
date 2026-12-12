@@ -1,9 +1,11 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/materials/station_liquid.gdshader" id="1_7rm1a"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="2_26t0q"]
 
 [resource]
-transparency = 1
-albedo_color = Color(0.35, 0.95, 0.4, 0.55)
-roughness = 0.2
-emission_enabled = true
-emission = Color(0.35, 0.95, 0.4, 1)
-emission_energy_multiplier = 0.8
+render_priority = 0
+shader = ExtResource("1_7rm1a")
+shader_parameter/tint = Color(0.35, 0.95, 0.4, 0.55)
+shader_parameter/energy = 0.8
+shader_parameter/wear_map = ExtResource("2_26t0q")

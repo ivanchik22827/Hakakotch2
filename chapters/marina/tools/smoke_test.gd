@@ -431,8 +431,10 @@ func _playthrough(first: StringName, second: StringName, thorough: bool) -> void
 
 	await go(first)
 	await _solve(first)
-	await seconds(3.2)
-	ok(_lighting(true), "после первого опыта — авария во всех модулях")
+	ok(_lighting(false) and level.hud.dialogue.active, "Земля отвечает на первый опыт, свет ещё горит")
+	await _talk_ends()
+	await seconds(1.0)
+	ok(_lighting(true), "Земля обрывается на полуслове — авария во всех модулях")
 	await use_terminal()
 	await go(second)
 	await use_terminal()
@@ -459,12 +461,30 @@ func _playthrough(first: StringName, second: StringName, thorough: bool) -> void
 	ok(camera_inside == 0, "камера ни разу не оказалась в стене (%d замеров)" % camera_samples)
 
 
+## Разговор сам доходит до конца, клавиши не нужны.
+func _talk_ends() -> void:
+	var left := 60.0
+	while level.hud.dialogue.active and left > 0.0:
+		await seconds(0.1)
+		left -= 0.1
+	ok(left > 0.0, "разговор закончился сам")
+
+
 func _solve(task: StringName) -> void:
 	await use_terminal()
 	ok(level.host.is_open() and level.host.current.puzzle_id == task, "E открывает «%s»" % task)
 	if level.host.is_open():
-		await click("CompleteButton")
-	ok(not level.host.is_open() and level.progress.is_done(task), "«%s» засчитана, окно закрыто" % task)
+		await _skip()
+	ok(not level.host.is_open() and level.progress.is_done(task), "Tab+Shift засчитывает «%s», окно закрыто" % task)
+
+
+## Клавиши отладки: решает головоломку тем же путём, что и разработчик (scripts/puzzle_skip.gd).
+func _skip(first := KEY_SHIFT, second := KEY_TAB) -> void:
+	await key(first, true)
+	await key(second, true)
+	await key(second, false)
+	await key(first, false)
+	await leave_window()
 
 
 ## Открытие и закрытие: ввод, положение игрока, выход без результата.
@@ -530,7 +550,7 @@ func _finale(by_stages: bool) -> void:
 		ok(not level.progress.is_done(&"final"), "выход из сеанса не засчитывает финал")
 		await seconds(0.4)
 		await use_terminal()
-		await click("CompleteButton")
+		await _skip(KEY_TAB, KEY_SHIFT)
 	else:
 		await click("CompleteButton")
 	await seconds(4.0)

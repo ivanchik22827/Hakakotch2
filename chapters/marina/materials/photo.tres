@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/photo_albedo.png" id="1_so3t4"]
+
+[resource]
+albedo_texture = ExtResource("1_so3t4")
+roughness = 0.35
+uv1_scale = Vector3(3, 2, 1)

@@ -1,0 +1,120 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="1_jura"]
+
+[sub_resource type="FontVariation" id="body"]
+base_font = ExtResource("1_jura")
+variation_opentype = {
+2003265652: 500
+}
+
+[sub_resource type="FontVariation" id="tag"]
+base_font = ExtResource("1_jura")
+variation_opentype = {
+2003265652: 600
+}
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="wide"]
+base_font = ExtResource("1_jura")
+variation_opentype = {
+2003265652: 600
+}
+spacing_glyph = 4
+
+[sub_resource type="StyleBoxFlat" id="plate"]
+content_margin_left = 14.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.024, 0.043, 0.075, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.74, 0.96, 0.32)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0, 0.01, 0.03, 0.35)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="goal"]
+content_margin_left = 15.0
+content_margin_top = 9.0
+content_margin_right = 15.0
+content_margin_bottom = 10.0
+bg_color = Color(0.024, 0.043, 0.075, 0.84)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.74, 0.96, 0.32)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0, 0, 0, 0.22)
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="hint"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.01, 0.02, 0.04, 0.6)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="key"]
+content_margin_left = 7.0
+content_margin_top = 1.0
+content_margin_right = 7.0
+content_margin_bottom = 2.0
+bg_color = Color(0.45, 0.74, 0.96, 0.14)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.6, 0.86, 1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[resource]
+default_font = SubResource("body")
+default_font_size = 17
+HBoxContainer/constants/separation = 9
+Hint/base_type = &"Label"
+Hint/font_sizes/font_size = 18
+Hint/styles/normal = SubResource("hint")
+Key/base_type = &"PanelContainer"
+Key/styles/panel = SubResource("key")
+KeyLabel/base_type = &"Label"
+KeyLabel/colors/font_color = Color(0.86, 0.95, 1, 1)
+KeyLabel/font_sizes/font_size = 13
+KeyLabel/fonts/font = SubResource("tag")
+Label/colors/font_color = Color(0.87, 0.93, 0.98, 1)
+Label/constants/line_spacing = 2
+Note/base_type = &"Label"
+Note/colors/font_color = Color(0.58, 0.71, 0.82, 1)
+Note/font_sizes/font_size = 13
+PanelContainer/styles/panel = SubResource("plate")
+Plate/base_type = &"PanelContainer"
+Plate/styles/panel = SubResource("goal")
+PlateLabel/base_type = &"Label"
+PlateLabel/font_sizes/font_size = 14
+PlateLabel/fonts/font = SubResource("tag")
+PlateLabel/styles/normal = SubResource("goal")
+Tag/base_type = &"Label"
+Tag/colors/font_color = Color(0.5, 0.82, 1, 1)
+Tag/font_sizes/font_size = 12
+Tag/fonts/font = SubResource("tag")
+Title/base_type = &"Label"
+Title/font_sizes/font_size = 44
+Title/fonts/font = SubResource("wide")
+VBoxContainer/constants/separation = 5

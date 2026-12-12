@@ -27,6 +27,12 @@ signal exited(puzzle_id: StringName)
 var _closed := false
 
 
+func _notification(what: int) -> void:
+	# Запуск по F6: в игре Tab+Shift слушает puzzle_host.gd.
+	if what == NOTIFICATION_READY and OS.is_debug_build() and get_tree().current_scene == self:
+		add_child(preload("res://chapters/marina/scripts/puzzle_skip.gd").new(func() -> Control: return self))
+
+
 func complete() -> void:
 	_close_with(completed, "completed")
 

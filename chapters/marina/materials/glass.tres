@@ -1,6 +1,17 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/materials/station_glass.gdshader" id="1_totlk"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="2_uvv6a"]
 
 [resource]
-transparency = 1
-albedo_color = Color(0.65, 0.85, 1, 0.07)
-roughness = 0.05
+render_priority = 0
+shader = ExtResource("1_totlk")
+shader_parameter/tile = null
+shader_parameter/edge_radius = null
+shader_parameter/tint = Color(0.4, 0.55, 0.7, 0.025)
+shader_parameter/rim_color = Color(0.6, 0.82, 1, 0.22)
+shader_parameter/wear_map = ExtResource("2_uvv6a")
+shader_parameter/scratches = 0.25
+shader_parameter/dust = 0.0
+shader_parameter/roughness = null
+shader_parameter/shine = 0.08

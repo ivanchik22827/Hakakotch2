@@ -1,21 +1,15 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://b68hoo1a2ydh1"]
+[gd_resource type="ShaderMaterial" format=3]
 
-[sub_resource type="Gradient" id="Gradient_u5g56"]
-offsets = PackedFloat32Array(0, 0.52, 0.68, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 1)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_w5ijn"]
-seed = 21
-frequency = 0.011
-fractal_octaves = 6
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_chwd6"]
-width = 2048
-height = 1024
-noise = SubResource("FastNoiseLite_w5ijn")
-color_ramp = SubResource("Gradient_u5g56")
-seamless = true
+[ext_resource type="Shader" path="res://chapters/marina/materials/earth_clouds.gdshader" id="1_0um3j"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/clouds_albedo.png" id="2_vlg6m"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="3_i2y7j"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/clouds_normal.png" id="4_ekuls"]
 
 [resource]
-transparency = 1
-albedo_texture = SubResource("NoiseTexture2D_chwd6")
+render_priority = 0
+shader = ExtResource("1_0um3j")
+shader_parameter/cloud_map = ExtResource("2_vlg6m")
+shader_parameter/normal_map = ExtResource("4_ekuls")
+shader_parameter/detail_map = ExtResource("3_i2y7j")
+shader_parameter/cloud_drift = null
+shader_parameter/density = null

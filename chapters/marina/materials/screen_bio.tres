@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/screen_bio_emission.png" id="1_gi4wj"]
+
+[resource]
+albedo_color = Color(0.01, 0.03, 0.02, 1)
+roughness = 0.2
+emission_enabled = true
+emission_energy_multiplier = 1.5
+emission_texture = ExtResource("1_gi4wj")
+uv1_scale = Vector3(3, 2, 1)

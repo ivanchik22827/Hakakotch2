@@ -3,6 +3,6 @@
 [ext_resource type="Shader" path="res://chapters/marina/materials/earth_air.gdshader" id="1_dmb40"]
 
 [resource]
-render_priority = 0
+render_priority = 1
 shader = ExtResource("1_dmb40")
-shader_parameter/tint = null
+shader_parameter/tint = Color(0.3, 0.6, 1, 1)

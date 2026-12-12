@@ -6,7 +6,7 @@ extends SceneTree
 ##
 ## Перезаписывает ТОЛЬКО названные сцены. После того как модуль начали править
 ## руками в редакторе, его больше не пересобирайте: правки пропадут.
-## Материалы создаются один раз, уже существующие не перезаписываются.
+## Материалы собирает build_materials.gd, его запускают раньше.
 ## Главные предметы — готовые сцены из props/ (их блокинг собирает build_props.gd).
 ##
 ## План: центр станции — Hub. Стороны света: рубка на севере (−Z), биология на
@@ -26,6 +26,16 @@ const LINKS := {
 	"tech": [5, 6.0, -1.2],
 	"micro": [8, 5.5, 0.8],
 }
+
+## Вывески над люками: номер отсека, название, что внутри, цвет плашки.
+const SIGNS := {
+	"hub": ["00", "ЦЕНТРАЛЬНЫЙ МОДУЛЬ", "УЗЕЛ · ПЕРЕХОДЫ ВО ВСЕ ОТСЕКИ", "white"],
+	"bridge": ["01", "КОМАНДНАЯ РУБКА", "СВЯЗЬ С ЗЕМЛЁЙ", "accent_bridge"],
+	"bio": ["02", "БИОЛАБОРАТОРИЯ", "БИОРЕАКТОР · КУЛЬТУРЫ", "accent_bio"],
+	"micro": ["03", "МИКРОБИОЛОГИЯ", "ПРОБЫ · СЕПАРАТОР", "accent_micro"],
+	"tech": ["04", "ТЕХМОДУЛЬ", "ПИТАНИЕ · ВЕНТИЛЯЦИЯ", "accent_tech"],
+}
+const DAIS := 0.04        ## высота помоста под терминалом связи
 
 const COOL := Color(0.78, 0.9, 1.0)
 const NEUTRAL := Color(1.0, 0.97, 0.92)
@@ -52,109 +62,13 @@ func _init() -> void:
 		return
 	if "all" in names:
 		names = PackedStringArray(recipes.keys())
-	_materials()
+	_environment()
 	for nm in names:
 		recipes[nm].call()
 	quit()
 
 
 # =============================================================== материалы
-func _paint(nm: String, color: Color, rough := 0.7, metal := 0.0, glow := 0.0) -> void:
-	var path := DIR + "materials/%s.tres" % nm
-	if ResourceLoader.exists(path):
-		return
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = rough
-	m.metallic = metal
-	if glow > 0.0:
-		m.emission_enabled = true
-		m.emission = Color(color, 1.0)
-		m.emission_energy_multiplier = glow
-	if color.a < 1.0:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ResourceSaver.save(m, path)
-
-
-func _materials() -> void:
-	_paint("hull_light", Color(0.78, 0.81, 0.83), 0.62)
-	_paint("hull_mid", Color(0.46, 0.53, 0.58), 0.68)
-	_paint("hull_dark", Color(0.1, 0.125, 0.15), 0.85)
-	_paint("hull_warm", Color(0.75, 0.76, 0.68), 0.65)
-	_paint("hull_violet", Color(0.42, 0.42, 0.56), 0.6)
-	_paint("hull_industrial", Color(0.36, 0.34, 0.32), 0.75)
-	_paint("floor", Color(0.23, 0.27, 0.31), 0.8)
-	_paint("metal", Color(0.56, 0.59, 0.62), 0.42, 0.7)
-	_paint("rubber", Color(0.05, 0.058, 0.068), 0.8)
-	_paint("cable", Color(0.12, 0.13, 0.15), 0.6)
-	_paint("copper", Color(0.75, 0.42, 0.22), 0.35, 0.85)
-	_paint("fabric", Color(0.2, 0.27, 0.36), 0.95)
-	_paint("white", Color(0.9, 0.91, 0.9), 0.5)
-	_paint("handrail", Color(0.95, 0.7, 0.16), 0.5)
-	_paint("foil", Color(0.85, 0.62, 0.25), 0.3, 0.8)
-	_paint("solar", Color(0.05, 0.09, 0.28), 0.25, 0.4)
-	_paint("leaf", Color(0.28, 0.55, 0.24), 0.8)
-	_paint("glass", Color(0.65, 0.85, 1.0, 0.07), 0.05)
-	_paint("glass_tank", Color(0.75, 0.95, 1.0, 0.16), 0.05)
-	_paint("accent_bridge", Color(0.2, 0.55, 0.78), 0.55)
-	_paint("accent_bio", Color(0.3, 0.62, 0.34), 0.55)
-	_paint("accent_micro", Color(0.48, 0.34, 0.78), 0.55)
-	_paint("accent_tech", Color(0.88, 0.48, 0.12), 0.55)
-	_paint("glow_bridge", Color(0.35, 0.85, 1.0), 0.5, 0.0, 2.2)
-	_paint("glow_bio", Color(0.4, 1.0, 0.45), 0.5, 0.0, 1.8)
-	_paint("glow_micro", Color(0.7, 0.45, 1.0), 0.5, 0.0, 2.2)
-	_paint("glow_tech", Color(1.0, 0.55, 0.12), 0.5, 0.0, 2.2)
-	_paint("light_panel", Color(1.0, 0.98, 0.94), 0.5, 0.0, 2.6)
-	_paint("light_emergency", Color(1.0, 0.16, 0.08), 0.5, 0.0, 2.6)
-	_paint("screen_off", Color(0.02, 0.028, 0.035), 0.15)
-	_paint("screen_on", Color(0.03, 0.13, 0.19), 0.3, 0.0, 1.1)
-	_paint("liquid_idle", Color(0.2, 0.3, 0.24, 0.6), 0.2)
-	_paint("liquid_bio", Color(0.35, 0.95, 0.4, 0.55), 0.2, 0.0, 0.8)
-	_paint("liquid_micro", Color(0.65, 0.35, 1.0, 0.6), 0.2, 0.0, 1.0)
-	_paint("liquid_cyan", Color(0.25, 0.85, 1.0, 0.6), 0.2, 0.0, 0.9)
-	_paint("liquid_pink", Color(1.0, 0.4, 0.7, 0.6), 0.2, 0.0, 0.9)
-	_earth_materials()
-	_environment()
-
-
-func _earth_materials() -> void:
-	if ResourceLoader.exists(DIR + "materials/earth.tres"):
-		return
-	var surface := StandardMaterial3D.new()
-	surface.albedo_texture = _noise(0.006, [
-		[0.0, Color(0.02, 0.09, 0.28)], [0.5, Color(0.04, 0.22, 0.48)], [0.56, Color(0.12, 0.42, 0.52)],
-		[0.59, Color(0.22, 0.4, 0.2)], [0.72, Color(0.45, 0.42, 0.26)], [1.0, Color(0.75, 0.7, 0.6)]], 7)
-	surface.roughness = 0.75
-	ResourceSaver.save(surface, DIR + "materials/earth.tres")
-	var clouds := StandardMaterial3D.new()
-	clouds.albedo_texture = _noise(0.011, [
-		[0.0, Color(1, 1, 1, 0)], [0.52, Color(1, 1, 1, 0)], [0.68, Color(1, 1, 1, 0.75)], [1.0, Color.WHITE]], 21)
-	clouds.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	clouds.roughness = 1.0
-	ResourceSaver.save(clouds, DIR + "materials/earth_clouds.tres")
-	var air := ShaderMaterial.new()
-	air.shader = load(DIR + "materials/earth_air.gdshader")
-	ResourceSaver.save(air, DIR + "materials/earth_air.tres")
-
-
-func _noise(frequency: float, stops: Array, noise_seed: int) -> NoiseTexture2D:
-	var noise := FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = frequency
-	noise.fractal_octaves = 6
-	noise.seed = noise_seed
-	var ramp := Gradient.new()
-	ramp.offsets = stops.map(func(s: Array) -> float: return s[0])
-	ramp.colors = stops.map(func(s: Array) -> Color: return s[1])
-	var texture := NoiseTexture2D.new()
-	texture.width = 2048
-	texture.height = 1024
-	texture.seamless = true
-	texture.noise = noise
-	texture.color_ramp = ramp
-	return texture
-
-
 func _environment() -> void:
 	var path := DIR + "marina_environment.tres"
 	if ResourceLoader.exists(path):
@@ -199,23 +113,80 @@ func _hatch(nm: String, d: float, accent: String, y := 0.0) -> void:
 	k.box(g, "Sill", Vector3(w * 2.0, 0.02, 0.7), Vector3(0, 0.002, 0), "accent_" + accent)
 
 
-## Откинутая створка люка: стоит у стены перехода сразу за проёмом.
-func _hatch_leaf(d: float, x: float, y: float, accent: String) -> void:
-	var g := k.group("HatchLeaf", k.at(x, d, y, 90.0 if x > 0.0 else -90.0), "Geometry")
-	k.box(g, "Leaf", Vector3(1.5, 1.7, 0.08), Vector3(0, 1.25, 0), "metal")
-	k.box(g, "Pad", Vector3(1.2, 1.4, 0.05), Vector3(0, 1.25, -0.05), "accent_" + accent)
-	k.ring(g, "Wheel", 0.2, 0.025, Vector3(0, 1.25, -0.11), "rubber", Vector3(90, 0, 0))
+## Створка люка, откинутая к стене перехода: скруглённая плита с ребром по краю,
+## иллюминатор, штурвал и шесть задвижек на тягах. Лицо — в проход.
+func _hatch_leaf(d: float, x: float, accent: String) -> void:
+	var g := k.group("HatchLeaf", k.at(x, d, 1.28, -90.0 if x > 0.0 else 90.0), "Geometry")
+	var leaf := _chamfered(1.46, 1.62, 0.3)
+	k.slab(g, "Seal", _chamfered(1.5, 1.66, 0.31), 0.035, Vector3(0, 0, 0.0), "rubber", 0.004)
+	k.slab(g, "Leaf", leaf, 0.06, Vector3(0, 0, 0.03), "hull_mid", 0.012)
+	k.slab(g, "Field", _chamfered(1.2, 1.36, 0.24), 0.02, Vector3(0, 0, 0.085), "accent_" + accent, 0.008)
+	var rim := _chamfered(1.34, 1.5, 0.27)
+	for i in rim.size():
+		var a := rim[i]
+		var b := rim[(i + 1) % rim.size()]
+		k.bar(g, "Rim", Vector3(a.x, a.y, 0.1), Vector3(b.x, b.y, 0.1), 0.1, 0.045, "metal", Vector3.BACK)
+	# Иллюминатор.
+	var eye := Vector3(0, 0.4, 0.1)
+	k.cyl(g, "PortFrame", 0.21, 0.05, eye, "metal_dark", Vector3(90, 0, 0), 0.19, 32)
+	k.ring(g, "PortRing", 0.165, 0.022, eye + Vector3(0, 0, 0.03), "metal", Vector3(90, 0, 0))
+	k.cyl(g, "PortGlass", 0.15, 0.012, eye + Vector3(0, 0, 0.026), "screen_off", Vector3(90, 0, 0), -1.0, 32)
+	for i in 8:
+		var turn := Basis(Vector3.BACK, TAU * (i + 0.5) / 8)
+		k.cyl(g, "PortBolt", 0.011, 0.016, eye + turn * Vector3(0.198, 0, 0.028), "metal", Vector3(90, 0, 0), -1.0, 8)
+	# Привод: редуктор, тяги к задвижкам по краю, штурвал.
+	var hub := Vector3(0, -0.14, 0.1)
+	k.cyl(g, "Gear", 0.13, 0.05, hub + Vector3(0, 0, 0.02), "metal_dark", Vector3(90, 0, 0), 0.115, 32)
+	for angle: float in [0.0, 38.0, 142.0, 180.0, 222.0, 318.0]:
+		var dir := Vector3(cos(deg_to_rad(angle)), sin(deg_to_rad(angle)), 0)
+		var reach := 0.3
+		while Geometry2D.is_point_in_polygon(Vector2(hub.x + dir.x * reach, hub.y + dir.y * reach), rim):
+			reach += 0.01
+		k.pipe(g, "Rod", [hub + dir * 0.1 + Vector3(0, 0, 0.03), hub + dir * reach + Vector3(0, 0, 0.03)], 0.014, "metal")
+		k.box(g, "Guide", Vector3(0.05, 0.075, 0.05), hub + dir * reach * 0.62 + Vector3(0, 0, 0.022), "metal_dark", Vector3(0, 0, angle))
+		k.box(g, "Dog", Vector3(0.13, 0.085, 0.06), hub + dir * reach + Vector3(0, 0, 0.035), "metal_dark", Vector3(0, 0, angle))
+	k.cyl(g, "Stem", 0.028, 0.12, hub + Vector3(0, 0, 0.09), "metal", Vector3(90, 0, 0), -1.0, 16)
+	k.ring(g, "Wheel", 0.2, 0.019, hub + Vector3(0, 0, 0.15), "handrail", Vector3(90, 0, 0))
+	for i in 3:
+		k.pipe(g, "Spoke", [hub + Basis(Vector3.BACK, PI * i / 3) * Vector3(-0.195, 0, 0.15), hub + Basis(Vector3.BACK, PI * i / 3) * Vector3(0.195, 0, 0.15)], 0.011, "handrail")
+	k.cyl(g, "WheelHub", 0.042, 0.045, hub + Vector3(0, 0, 0.152), "metal_dark", Vector3(90, 0, 0), -1.0, 20)
+	# Петли со стороны проёма и табличка.
+	for y in [-0.42, 0.42]:
+		k.box(g, "HingeArm", Vector3(0.26, 0.11, 0.05), Vector3(-0.72, y, 0.075), "metal_dark")
+		k.cyl(g, "HingePin", 0.034, 0.2, Vector3(-0.84, y, 0.06), "metal", Vector3.ZERO, -1.0, 16)
+	k.box(g, "Plate", Vector3(0.5, 0.11, 0.012), Vector3(0, -0.52, 0.11), "metal_dark")
+	k.text(g, "Name", "ЛЮК 01", Vector3(0, -0.52, 0.12), 0.05, Color(0.9, 0.96, 1.0))
+	k.block(g, Vector3(1.5, 1.66, 0.14), Vector3(0, 0, 0.07))
 
 
-func _sign(xf: Transform3D, value: String, accent: String) -> void:
+func _chamfered(w: float, h: float, cut: float) -> PackedVector2Array:
+	var x := w * 0.5
+	var y := h * 0.5
+	return PackedVector2Array([Vector2(-x + cut, -y), Vector2(x - cut, -y), Vector2(x, -y + cut), Vector2(x, y - cut),
+		Vector2(x - cut, y), Vector2(-x + cut, y), Vector2(-x, y - cut), Vector2(-x, -y + cut)])
+
+
+## Вывеска отсека из SIGNS: цветная плашка с номером, название и строка помельче.
+## cap — высота букв названия, остальное считается от неё. Лицо в +Z.
+func _sign(xf: Transform3D, place: String, cap := 0.1) -> void:
+	var info: Array = SIGNS[place]
 	var g := k.group("Sign", xf, "Geometry")
-	k.box(g, "Board", Vector3(1.95, 0.32, 0.06), Vector3.ZERO, "hull_dark")
-	k.box(g, "Accent", Vector3(1.95, 0.045, 0.07), Vector3(0, -0.17, 0), "glow_" + accent)
-	k.text(g, "Text", value, Vector3(0, 0.01, 0.035), Vector3.ZERO, 0.115, Color(0.9, 0.96, 1.0))
+	var tile := cap * 2.7
+	var gap := cap * 0.8
+	var wide := maxf(k.text_width(info[1], cap), k.text_width(info[2], cap * 0.4, true))
+	var w := tile + gap + wide + gap
+	k.box(g, "Frame", Vector3(w + 0.05, tile + 0.05, 0.05), Vector3.ZERO, "metal_dark")
+	k.box(g, "Face", Vector3(w, tile, 0.05), Vector3(0, 0, 0.006), "sign_face")
+	k.box(g, "Tile", Vector3(tile, tile, 0.05), Vector3((tile - w) * 0.5, 0, 0.011), info[3])
+	var ink := Color(0.05, 0.09, 0.14) if info[3] == "white" else Color(0.97, 0.99, 1.0)
+	k.text(g, "Code", info[0], Vector3((tile - w) * 0.5, 0, 0.038), cap * 1.15, ink)
+	var left := -w * 0.5 + tile + gap
+	k.text(g, "Name", info[1], Vector3(left, cap * 0.42, 0.033), cap, Color(0.93, 0.97, 1.0), -1)
+	k.text(g, "Note", info[2], Vector3(left, -cap * 0.72, 0.033), cap * 0.4, Color(0.55, 0.75, 0.9), -1, true)
 
 
-func _handrail(parent: Node, a: Vector3, b: Vector3, out: Vector3) -> void:
-	k.pipe(parent, "Rail", [a, a + out, b + out, b], 0.018, "handrail")
+func _handrail(parent: Node, a: Vector3, b: Vector3, out: Vector3, r := 0.018) -> void:
+	k.pipe(parent, "Rail", [a, a + out, b + out, b], r, "handrail")
 
 
 ## Предмет из props/: отдельная сцена со своей коллизией. Начало — середина
@@ -233,7 +204,9 @@ func _bench(nm: String, xf: Transform3D, w: float, depth: float, accent: String)
 	k.box(g, "Cabinet", Vector3(w - 0.12, 0.78, depth - 0.12), Vector3(0, 0.47, -0.04), "hull_mid")
 	for i in maxi(1, roundi(w / 0.7)):
 		var step := (w - 0.12) / maxi(1, roundi(w / 0.7))
-		k.box(g, "Door", Vector3(step - 0.05, 0.66, 0.03), Vector3(-w * 0.5 + 0.06 + step * (i + 0.5), 0.48, depth * 0.5 - 0.09), "hull_light")
+		var at := Vector3(-w * 0.5 + 0.06 + step * (i + 0.5), 0.48, depth * 0.5 - 0.07)
+		k.door(g, "Door", Vector2(step - 0.05, 0.66), at, "hull_light")
+		_handrail(g, at + Vector3(-0.09, 0.2, 0), at + Vector3(0.09, 0.2, 0), Vector3(0, 0, 0.035), 0.009)
 	k.block(g, Vector3(w, 0.95, depth), Vector3(0, 0.475, 0), true)
 	return g
 
@@ -290,7 +263,7 @@ func _bulkheads(section: PackedVector2Array, length: float, rise: float, materia
 
 func _guide(a: Vector3, b: Vector3, accent: String) -> void:
 	var g := k.group("Guide", Transform3D.IDENTITY, "Geometry")
-	var line := k.bar(g, "Line", a + Vector3(0, 0.004, 0), b + Vector3(0, 0.004, 0), 0.1, 0.012, "glow_" + accent)
+	var line := k.bar(g, "Line", a + Vector3(0, 0.004, 0), b + Vector3(0, 0.004, 0), 0.1, 0.012, "guide_" + accent)
 	if accent != "tech":   # в аварии светится только дорога к электрощиту
 		k.powered(line)
 
@@ -328,7 +301,6 @@ func _hub() -> void:
 	var accents := {}
 	for link: String in LINKS:
 		accents[LINKS[link][0]] = link
-	var titles := {"bridge": "КОМАНДНАЯ РУБКА", "bio": "БИОЛОГИЯ", "tech": "ТЕХМОДУЛЬ", "micro": "МИКРОБИОЛОГИЯ"}
 
 	var plan := PackedVector2Array()
 	for i in HUB_SIDES:
@@ -345,7 +317,7 @@ func _hub() -> void:
 			var link: String = accents[i]
 			k.wall_with_hole("Wall_%02d" % i, wall, inside, HATCH, "hull_light")
 			_hatch("Hatch_" + link, 0.13, link)
-			_sign(k.at(0, -0.12, 2.72), titles[link], link)
+			_sign(k.at(0, -0.12, 2.74), link, 0.115)
 			k.marker("Passage_" + link, Vector3(0, 1.2, 0.8), Vector3(0, 1.2, -1.0))
 			_guide(Vector3(0, 0, 2.9), Vector3(0, 0, 0.35), link)
 			k.lamp("Normal", "Way_" + link, Vector3(0, 2.45, 0.55), (k.mat("glow_" + link) as StandardMaterial3D).emission, 0.55, 2.6)
@@ -412,7 +384,7 @@ func _hub_corner() -> void:
 	k.block(seat, Vector3(1.9, 0.55, 0.5), Vector3(0, 0.27, 0), true)
 	var shelf := k.group("CornerShelf", k.at(-0.95, 0.7))
 	k.box(shelf, "Shelf", Vector3(0.28, 0.04, 0.8), Vector3(0, 1.2, 0), "white")
-	k.box(shelf, "Photo", Vector3(0.02, 0.2, 0.26), Vector3(0.02, 1.34, 0.15), "accent_bridge")
+	k.box(shelf, "Photo", Vector3(0.02, 0.2, 0.26), Vector3(0.02, 1.34, 0.15), "photo")
 	k.ball(shelf, "Keepsake", 0.08, Vector3(0, 1.3, -0.2), "accent_tech", 1.2, 12)
 	k.strip("Normal", Vector3(-0.5, 2.36, -1.45), Vector3(0.5, 2.36, -1.45), 0.1)
 	k.lamp("Normal", "Corner", Vector3(0, 2.0, -0.8), AMBER, 0.8, 3.0)
@@ -454,7 +426,7 @@ func _command_bridge() -> void:
 		var beam := k.group("Beam", Transform3D.IDENTITY, "Geometry")
 		k.bar(beam, "Beam", Vector3(x * 0.55, ceiling.call(0, 0.3) - 0.05, -0.3), Vector3(x, ceiling.call(0, 8.7) - 0.05, -8.7), 0.16, 0.18, "metal")
 	_hatch("Hatch", -0.13, "bridge")
-	_sign(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 2.62, -0.14)), "ЦЕНТРАЛЬНЫЙ МОДУЛЬ", "bridge")
+	_sign(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 2.66, -0.14)), "hub")
 
 	_comms_terminal()
 	for side in [-1.0, 1.0]:
@@ -490,10 +462,13 @@ func _command_bridge() -> void:
 ## Терминал связи: полукруглый пульт, над ним кольцо многослойного сигнала.
 func _comms_terminal() -> void:
 	var dais := k.group("CommsDais", k.at(0, 6.75), "Geometry")
-	k.cyl(dais, "Dais", 1.75, 0.04, Vector3(0, 0.02, 0.5), "hull_dark")
-	k.ring(dais, "DaisRing", 1.72, 0.025, Vector3(0, 0.04, 0.5), "glow_bridge")
-	_prop("CommsTerminal", k.at(0, 6.75), "comms_terminal")
-	k.interact("comms", k.at(0, 5.75), 1.5, 1.55, "glow_bridge", Vector3(0, 3.05, -1.55), _grip(0.17, -0.07, 17.0, Vector3(-0.16, 0.711, -0.585), Vector3(0.16, 0.711, -0.585), -35.0))
+	k.cyl(dais, "Dais", 1.8, DAIS, Vector3(0, DAIS * 0.5, 0.5), "hull_dark", Vector3.ZERO, 1.78, 96)
+	for r: float in [0.62, 1.2]:
+		k.halo(dais, "Groove", r, r + 0.012, 0.003, Vector3(0, DAIS, 0.5), "metal")
+	k.halo(dais, "DaisRing", 1.68, 1.73, 0.006, Vector3(0, DAIS, 0.5), "glow_bridge")
+	_prop("CommsTerminal", k.at(0, 6.75, DAIS), "comms_terminal")
+	k.interact("comms", k.at(0, 5.75), 1.5, 1.55, "glow_bridge", Vector3(0, 3.05, -1.55),
+			_grip(0.17, DAIS - 0.07, 17.0, Vector3(-0.16, DAIS + 0.711, -0.585), Vector3(0.16, DAIS + 0.711, -0.585), -35.0))
 	k.marker("PuzzleSignal", Vector3(0, 0, -5.75), Vector3(0, 1.4, -7.3))
 
 
@@ -508,7 +483,7 @@ func _bio_lab() -> void:
 	k.polygon_with_hole("Entry", Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), section, HATCH, "hull_warm", false, Vector2i(2, 3))
 	k.polygon_with_hole("Far", Transform3D(Basis.IDENTITY, Vector3(0, 0, -LENGTH)), section, Rect2(-2.0, 1.0, 4.0, 1.9), "hull_warm", true, Vector2i(2, 3))
 	_hatch("Hatch", -0.13, "bio")
-	_sign(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 2.62, -0.14)), "ЦЕНТРАЛЬНЫЙ МОДУЛЬ", "bridge")
+	_sign(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 2.66, -0.14)), "hub")
 	_guide(Vector3(0, 0, -0.35), Vector3(0.9, 0, -5.4), "bio")
 
 	_prop("Bioreactor", k.at(-1.15, 5.2), "bioreactor")
@@ -524,23 +499,36 @@ func _bio_lab() -> void:
 	k.cyl(bench, "MicroscopeTube", 0.045, 0.3, Vector3(-0.7, 1.28, 0.02), "metal", Vector3(25, 0, 0))
 	for i in 5:
 		k.cyl(bench, "Dish", 0.08, 0.02, Vector3(-0.1 + 0.2 * i, 0.96, 0.08 * (i % 2)), "glass_tank")
-	k.screen(bench, "Monitor", Vector2(0.7, 0.42), Vector3(0.5, 1.4, -0.2), Vector3(-6, 0, 0), "glow_bio")
+	k.screen(bench, "Monitor", Vector2(0.7, 0.42), Vector3(0.5, 1.4, -0.2), Vector3(-6, 0, 0), "screen_bio")
 
 	var glove := k.group("GloveBox", k.at(-3.35, 8.2, 0, 90))
 	k.box(glove, "Base", Vector3(2.0, 0.9, 0.7), Vector3(0, 0.45, 0), "hull_mid")
+	for i in 3:
+		k.door(glove, "Door", Vector2(0.6, 0.72), Vector3(-0.645 + 0.645 * i, 0.46, 0.365), "hull_light", [0, 3, 0][i])
 	k.box(glove, "Chamber", Vector3(1.9, 0.8, 0.65), Vector3(0, 1.3, 0), "glass_tank")
 	k.box(glove, "Roof", Vector3(2.0, 0.12, 0.7), Vector3(0, 1.76, 0), "white")
+	k.box(glove, "Back", Vector3(1.9, 0.8, 0.03), Vector3(0, 1.3, -0.335), "hull_mid")
+	k.box(glove, "Floor", Vector3(1.94, 0.03, 0.66), Vector3(0, 0.912, 0), "metal")
+	for x in [-0.96, 0.0, 0.96]:
+		for z in ([0.33] if x == 0.0 else [-0.33, 0.33]):
+			k.box(glove, "Pillar", Vector3(0.05, 0.8, 0.045), Vector3(x, 1.3, z), "metal")
+	k.box(glove, "RoofLine", Vector3(2.0, 0.025, 0.02), Vector3(0, 1.71, 0.352), "accent_bio")
 	for side in [-1.0, 1.0]:
-		k.ring(glove, "Port", 0.14, 0.03, Vector3(0.4 * side, 1.2, 0.34), "rubber", Vector3(90, 0, 0))
+		for x in [0.26, 0.68]:
+			k.ring(glove, "Port", 0.12, 0.028, Vector3(x * side, 1.22, 0.335), "metal", Vector3(90, 0, 0))
+			k.cyl(glove, "Cuff", 0.11, 0.05, Vector3(x * side, 1.22, 0.325), "rubber", Vector3(90, 0, 0))
 		_tank(glove, Vector3(0.45 * side, 0.92, -0.05), 0.1, 0.32, "liquid_cyan", 0.5)
 	k.block(glove, Vector3(2.0, 1.85, 0.75), Vector3(0, 0.92, 0))
 
 	var garden := k.group("Planter", k.at(0, 10.05))
 	k.box(garden, "Tray", Vector3(4.2, 0.6, 0.6), Vector3(0, 0.3, 0), "white")
-	k.box(garden, "Soil", Vector3(4.0, 0.06, 0.45), Vector3(0, 0.6, 0), "hull_dark")
-	for i in 14:
-		var h := k.rng.randf_range(0.7, 1.6)
-		k.ball(garden, "Plant", 0.16, Vector3(-1.9 + 0.29 * i, 0.62 + 0.12 * h, k.rng.randf_range(-0.1, 0.1)), "leaf", h, 10)
+	for i in 6:
+		k.door(garden, "Front", Vector2(0.66, 0.46), Vector3(-1.725 + 0.69 * i, 0.3, 0.315), "hull_light", 3 if i % 3 == 1 else 0)
+	k.box(garden, "Edge", Vector3(4.2, 0.025, 0.02), Vector3(0, 0.575, 0.305), "accent_bio")
+	k.box(garden, "Soil", Vector3(4.0, 0.06, 0.45), Vector3(0, 0.6, 0), "soil")
+	for i in 15:      # грядки по пять кустов: салат, базилик, лук
+		var spot := Vector3(-1.86 + 0.265 * i, 0.625, 0.09 if i % 2 else -0.09)
+		k.plant(garden, "Plant", i / 5, i % 3, spot, k.rng.randf_range(0, 360))
 	k.block(garden, Vector3(4.2, 0.9, 0.6), Vector3(0, 0.45, 0), true)
 
 	for side in [-1.0, 1.0]:
@@ -575,10 +563,10 @@ func _micro_lab() -> void:
 	# Тамбур у входа: пол и щёки там, где труба вырезана.
 	k.quad("EntryFloor", PackedVector3Array([Vector3(-1.2, 0, 0), Vector3(1.2, 0, 0), Vector3(1.2, 0, -0.9), Vector3(-1.2, 0, -0.9)]), inside, "floor", Vector2i(2, 1))
 	for side in [-1.0, 1.0]:
-		k.quad("EntryCheek", PackedVector3Array([Vector3(1.2 * side, 0, 0), Vector3(1.2 * side, 0, -0.9), Vector3(1.2 * side, 0.9, 0)]), Vector3(0, 0.3, -0.3), "hull_mid")
+		k.quad("EntryCheek", PackedVector3Array([Vector3(1.194 * side, 0, 0), Vector3(1.194 * side, 0, -0.9), Vector3(1.194 * side, 0.9, 0)]), Vector3(0, 0.3, -0.3), "hull_mid")
 	k.wall_with_hole("Entry", PackedVector3Array([Vector3(1.2, 0, 0), Vector3(-1.2, 0, 0), Vector3(-1.2, 2.5, 0), Vector3(1.2, 2.5, 0)]), inside, HATCH, "hull_violet")
 	_hatch("Hatch", -0.13, "micro")
-	_sign(Transform3D(Basis(Vector3.UP, PI).rotated(Vector3.RIGHT, 0.5), Vector3(0, 2.78, -0.42)), "ЦЕНТРАЛЬНЫЙ МОДУЛЬ", "bridge")
+	_sign(Transform3D(Basis(Vector3.UP, PI).rotated(Vector3.RIGHT, 0.5), Vector3(0, 2.78, -0.42)), "hub")
 	_guide(Vector3(0, 0, -0.35), Vector3(1.5, 0, -2.3), "micro")
 
 	_prop("Separator", k.at(0.4, 5.2), "separator")
@@ -587,15 +575,24 @@ func _micro_lab() -> void:
 	# Дальний конец: центрифуги и фильтрация. Ближний: холодильник проб.
 	var spin := _bench("CentrifugeBench", k.at(4.9, 0.95, 0, 180), 3.0, 0.65, "micro")
 	for i in 3:
-		k.cyl(spin, "Centrifuge", 0.3, 0.34, Vector3(-0.95 + 0.95 * i, 1.12, 0), "white", Vector3.ZERO, 0.26)
+		var at := Vector3(-0.95 + 0.95 * i, 0, 0)
+		k.cyl(spin, "Centrifuge", 0.3, 0.34, at + Vector3(0, 1.12, 0), "white", Vector3.ZERO, 0.26)
+		k.cyl(spin, "Foot", 0.315, 0.05, at + Vector3(0, 0.975, 0), "metal_dark")
+		k.cyl(spin, "Band", 0.288, 0.035, at + Vector3(0, 1.16, 0), "accent_micro")
+		k.cyl(spin, "Cover", 0.18, 0.02, at + Vector3(0, 1.295, 0), "rubber")
+		k.cyl(spin, "Knob", 0.04, 0.05, at + Vector3(0, 1.32, 0), "metal")
 		k.powered(k.ring(spin, "Lid", 0.2, 0.02, Vector3(-0.95 + 0.95 * i, 1.3, 0), "glow_micro"))
 	_prop("FilterTank", k.at(6.25, 4.35, 0, -60), "filter_tank")
 	_prop("SampleFreezer", k.at(-3.5, 4.15, 0, 90), "sample_freezer")
 	_prop("AnalyserRack", k.at(-2.4, 0.95, 0, 180), "instrument_rack")
-	var swab := k.group("SwabStation", k.at(-3.75, 2.6, 0, 90))
-	k.box(swab, "Board", Vector3(1.0, 0.7, 0.05), Vector3(0, 1.55, 0), "white")
+	var swab := k.group("SwabStation", k.at(-3.93, 1.75, 0, 90))
+	k.box(swab, "Board", Vector3(0.9, 0.7, 0.05), Vector3(0, 1.55, 0), "white")
+	k.box(swab, "Tray", Vector3(0.84, 0.05, 0.12), Vector3(0, 1.31, 0.08), "metal")
+	k.box(swab, "Clip", Vector3(0.84, 0.03, 0.09), Vector3(0, 1.66, 0.065), "metal_dark")
 	for i in 5:
-		k.cyl(swab, "Swab", 0.03, 0.4, Vector3(-0.36 + 0.18 * i, 1.55, 0.06), "accent_micro", Vector3.ZERO, -1.0, 8)
+		var x := -0.32 + 0.16 * i
+		k.cyl(swab, "Swab", 0.03, 0.4, Vector3(x, 1.53, 0.08), "accent_micro", Vector3.ZERO, -1.0, 16)
+		k.cyl(swab, "Cap", 0.036, 0.07, Vector3(x, 1.76, 0.08), "white", Vector3.ZERO, -1.0, 16)
 
 	for x in [-2.6, 2.0, 4.8]:
 		k.strip("Normal", Vector3(x - 0.9, 3.33, -3.0), Vector3(x + 0.9, 3.33, -3.0), 0.18)
@@ -609,7 +606,7 @@ func _micro_lab() -> void:
 	k.zone(Vector3(1.5, 1.5, -3.2), Vector3(10.4, 3.0, 4.6))
 	k.marker("Cam_Microbiology", Vector3(3.2, 1.9, -1.5), Vector3(1.9, 1.4, -4.4))
 	k.marker("Cam_MicroEntrance", Vector3(-1.7, 2.7, -1.0), Vector3(1.6, 1.2, -4.6))
-	k.marker("POI_Swabs", Vector3(-2.9, 0, -2.6), Vector3(-3.8, 1.5, -2.6))
+	k.marker("POI_Swabs", Vector3(-3.0, 0, -1.9), Vector3(-3.9, 1.5, -1.75))
 	k.marker("POI_FarWindow", Vector3(5.4, 0, -2.8), Vector3(8.0, 1.6, -3.0))
 	k.save("modules/micro_lab.tscn")
 
@@ -623,7 +620,7 @@ func _tech_module() -> void:
 	k.tube("Aisle", section, [[0.0, 0.0], [1.9, 0.0], [3.3, 0.0], [AISLE, 0.0]], _skin("floor", "hull_industrial", "hull_industrial", section), {"1:1": true}, {}, [false, true])
 	k.polygon_with_hole("Entry", Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), section, HATCH, "hull_industrial")
 	_hatch("Hatch", -0.13, "tech")
-	_sign(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 2.46, -0.2)), "ЦЕНТРАЛЬНЫЙ МОДУЛЬ", "bridge")
+	_sign(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 2.46, -0.22)), "hub", 0.082)
 	_tech_niche()
 
 	var plan := PackedVector2Array([Vector2(-1.6, AISLE), Vector2(1.6, AISLE), Vector2(3.2, 6.6), Vector2(3.2, 8.8), Vector2(1.6, 10.6),
@@ -649,68 +646,161 @@ func _tech_module() -> void:
 	_cabinet("CabinetRight", k.at(1.1, 1.1, 0, -90), 1.2, 2.05, 0.36)
 	_cabinet("CabinetRightFar", k.at(1.1, 3.95, 0, -90), 1.0, 2.05, 0.36)
 
-	# Силовая колонна, в её лицевой стороне — терминал контуров.
-	var core := k.group("PowerCore", k.at(0, 7.9))
-	k.cyl(core, "Foot", 1.0, 0.2, Vector3(0, 0.1, 0), "hull_dark", Vector3.ZERO, -1.0, 8)
-	k.cyl(core, "Column", 0.6, 3.2, Vector3(0, 1.6, 0), "hull_mid", Vector3.ZERO, -1.0, 8)
-	for y in [0.55, 0.85, 2.3, 2.6, 2.9]:
-		k.ring(core, "Coil", 0.68, 0.09, Vector3(0, y, 0), "copper")
-	k.powered(k.ring(core, "Pulse", 0.64, 0.05, Vector3(0, 1.55, 0), "glow_tech"))
-	for i in 6:
-		var dir := Vector3(cos(i * PI / 3 + 0.5), 0, sin(i * PI / 3 + 0.5))
-		k.pipe(core, "Cable", [dir * 0.5 + Vector3(0, 3.0, 0), dir * 1.1 + Vector3(0, 3.12, 0), dir * 2.5 + Vector3(0, 3.18, 0)], 0.05, "cable" if i % 2 else "accent_tech")
-	k.block_round(core, 0.85, 3.3, Vector3(0, 1.65, 0))
-	_terminal("ElectricityTerminal", k.at(0, 6.75), "electricity", "PuzzleElectricity", "tech", "electrical_panel", _grip(0.2, 0.08, 3.0, Vector3(-0.28, 1.162, -0.671), Vector3(0.22, 1.162, -0.671), -10.0))
+	# Зал открыт от входа до дальней стены: щит прямо напротив, остальное — вдоль стен.
+	_terminal("ElectricityTerminal", k.at(0, 10.12), "electricity", "PuzzleElectricity", "tech", "electrical_panel", _grip(0.2, 0.08, 3.0, Vector3(-0.28, 1.162, -0.671), Vector3(0.22, 1.162, -0.671), -10.0))
+	_transformer(k.at(-2.3, 7.7))
+	_ventilation(k.at(2.93, 7.7, 0, -90))
+	for side in [-1.0, 1.0]:
+		_battery_rack("BatteryRack", k.at(2.19 * side, 9.51, 0, -48.4 * side))   # спиной к косым стенам зала
+		_cabinet("CabinetCore", k.at(2.2 * side, 5.76, 0, -128.7 * side), 1.7, 2.2, 0.4)
 
-	for side in [-1.0, 1.0]:
-		_cabinet("CabinetCore", k.at(2.95 * side, 7.7, 0, -90 * side), 1.9, 2.3, 0.42)
-	var panel := k.group("DistributionPanel", k.at(0, 10.35))
-	k.box(panel, "Body", Vector3(2.9, 2.2, 0.35), Vector3(0, 1.25, 0), "hull_dark")
-	for i in 5:
-		k.box(panel, "Breaker", Vector3(0.36, 0.7, 0.08), Vector3(-1.1 + 0.55 * i, 1.6, 0.2), "hull_light")
-		k.box(panel, "Lever", Vector3(0.08, 0.34, 0.12), Vector3(-1.1 + 0.55 * i, 1.6 + 0.12 * (1 if i % 2 else -1), 0.3), "accent_tech")
-		k.cyl(panel, "Lamp", 0.05, 0.04, Vector3(-1.1 + 0.55 * i, 2.1, 0.2), "glow_tech", Vector3(90, 0, 0), -1.0, 12)
-		k.pipe(panel, "Feed", [Vector3(-1.1 + 0.55 * i, 1.2, 0.2), Vector3(-1.1 + 0.55 * i, 0.5, 0.24), Vector3(-1.1 + 0.4 * i, 0.15, 0.2)], 0.03, "cable")
-	k.block(panel, Vector3(2.9, 2.35, 0.5), Vector3(0, 1.17, 0))
-	for side in [-1.0, 1.0]:
-		_fan(k.at(2.28 * side, 9.6, 1.75, -42 * side), 0.62)
-		k.pipe(k.group("Duct", Transform3D.IDENTITY), "Duct", [Vector3(0.75 * side, 2.42, -0.4), Vector3(0.75 * side, 2.42, -AISLE)], 0.11, "metal")
+	# Кабели: от трансформатора и вентиляции к щиту под крышками в полу, к батареям — по потолку.
 	var floor_cables := k.group("FloorCables", Transform3D.IDENTITY)
-	for i in 3:
-		k.pipe(floor_cables, "Cable", [Vector3(-0.9 + 0.09 * i, 0.03, -4.4), Vector3(-1.5 + 0.1 * i, 0.03, -6.3), Vector3(-1.45 + 0.1 * i, 0.03, -9.0), Vector3(-0.7 + 0.1 * i, 0.03, -10.1)], 0.028, "cable")
+	for side in [-1.0, 1.0]:
+		var run := [Vector3((-1.72 if side < 0.0 else 2.6) * 1.0, 0.012, -8.1), Vector3(1.35 * side, 0.012, -9.25), Vector3(0.5 * side, 0.012, -9.62)]
+		for i in 2:
+			k.bar(floor_cables, "Cover", run[i], run[i + 1], 0.2, 0.024, "metal_dark")
+			k.bar(floor_cables, "CoverLine", run[i], run[i + 1], 0.03, 0.03, "accent_tech")
+		for i in 3:
+			k.pipe(floor_cables, "CeilingCable", [Vector3((1.75 + 0.07 * i) * side, 2.2, -9.75 - 0.05 * i), Vector3((1.5 + 0.07 * i) * side, 3.16, -9.95 - 0.04 * i),
+				Vector3((0.28 + 0.07 * i) * side, 3.18, -10.3 - 0.05 * i)], 0.028, ["cable", "copper", "cable"][i])
+	# Разметка рабочего места у щита.
+	var mark := k.group("FloorMark", k.at(0, 9.0), "Geometry")
+	for side in [-1.0, 1.0]:
+		k.bar(mark, "Line", Vector3(1.0 * side, 0.006, -0.45), Vector3(1.0 * side, 0.006, 0.55), 0.06, 0.012, "handrail")
+	k.bar(mark, "Line", Vector3(-1.0, 0.006, 0.55), Vector3(1.0, 0.006, 0.55), 0.06, 0.012, "handrail")
+	# Трубы прохода лежат в верхних углах: не режут вывеску, притолоку и кадр.
+	for side in [-1.0, 1.0]:
+		var run := k.group("Duct", Transform3D.IDENTITY)
+		for i in 2:
+			k.pipe(run, "Duct", [Vector3((0.94 + 0.12 * i) * side, 2.53 - 0.09 * i, -0.02), Vector3((0.94 + 0.12 * i) * side, 2.53 - 0.09 * i, -AISLE - 0.02)], 0.035, ["metal", "copper"][i])
+	_guide(Vector3(0, 0, -0.35), Vector3(0, 0, -8.35), "tech")
 
 	k.strip("Normal", Vector3(0, 2.55, -0.6), Vector3(0, 2.55, -4.0), 0.1)
 	for side in [-1.0, 1.0]:
-		k.strip("Normal", Vector3(1.9 * side, 3.22, -6.6), Vector3(1.9 * side, 3.22, -8.8), 0.12)
+		k.strip("Normal", Vector3(1.25 * side, 3.25, -6.2), Vector3(1.25 * side, 3.25, -9.2), 0.14)
 	k.lamp("Normal", "Aisle", Vector3(0, 2.2, -2.2), AMBER, 1.1, 4.5)
-	k.lamp("Normal", "Core", Vector3(0, 2.7, -6.2), AMBER, 1.7, 6.0, true)
-	k.lamp("Normal", "Back", Vector3(0, 2.6, -9.6), AMBER, 1.0, 4.0)
+	k.lamp("Normal", "Core", Vector3(0, 2.9, -7.3), Color(1.0, 0.9, 0.76), 2.8, 7.5, true)
+	k.lamp("Normal", "Panel", Vector3(0, 2.3, -8.9), Color(1.0, 0.92, 0.8), 0.9, 3.2).light_specular = 0.0   # не слепит на вывеске щита
+	k.lamp("Normal", "Coils", Vector3(-1.5, 1.6, -7.7), Color(1.0, 0.62, 0.3), 0.9, 2.6)
 	# Аварийный свет здесь самый заметный: маячки, красный зал, рабочий терминал.
 	for side in [-1.0, 1.0]:
 		k.strip("Emergency", Vector3(1.24 * side, 2.2, -0.3), Vector3(1.24 * side, 2.2, -4.4), 0.06)
 		k.strip("Emergency", Vector3(1.75 * side, 3.1, -4.8), Vector3(3.05 * side, 3.1, -6.6), 0.1)
 	k.lamp("Emergency", "Aisle", Vector3(0, 2.1, -2.4), ALARM, 1.1, 4.5)
-	k.lamp("Emergency", "Core", Vector3(0, 2.9, -5.4), ALARM, 1.8, 6.5, true)
-	k.lamp("Emergency", "Terminal", Vector3(0, 1.9, -5.9), AMBER, 1.6, 3.0)
+	k.lamp("Emergency", "Core", Vector3(0, 2.9, -6.8), ALARM, 1.9, 7.0, true)
+	k.lamp("Emergency", "Terminal", Vector3(0, 2.0, -8.9), AMBER, 1.8, 3.4).light_specular = 0.0
 	k.zone(Vector3(0, 1.5, -5.4), Vector3(5.6, 3.0, 9.4))
-	k.marker("Cam_Electricity", Vector3(-1.5, 2.1, -5.2), Vector3(0.2, 1.4, -7.2))
-	k.marker("Cam_TechEntrance", Vector3(0.45, 2.1, -0.4), Vector3(-0.1, 1.2, -7.0))
-	k.marker("POI_Ventilation", Vector3(1.6, 0, -9.0), Vector3(2.3, 1.7, -9.6))
+	k.marker("Cam_Electricity", Vector3(-1.5, 2.0, -7.6), Vector3(0.2, 1.4, -10.2))
+	k.marker("Cam_TechEntrance", Vector3(0.45, 2.1, -0.4), Vector3(-0.1, 1.2, -9.0))
+	k.marker("POI_Ventilation", Vector3(1.5, 0, -7.7), Vector3(2.9, 1.5, -7.7))
+	k.marker("POI_Transformer", Vector3(-0.7, 0, -7.7), Vector3(-2.3, 1.5, -7.7))
 	k.marker("POI_ServiceNiche", Vector3(0.6, 0, -2.6), Vector3(2.4, 1.0, -2.6))
 	k.save("modules/tech_module.tscn")
+
+
+## Трансформатор: колонна с медными обмотками за ограждением, у левой стены.
+func _transformer(xf: Transform3D) -> void:
+	var g := k.group("PowerCore", xf)
+	k.cyl(g, "Foot", 0.82, 0.16, Vector3(0, 0.08, 0), "hull_dark", Vector3(0, 22.5, 0), 0.78, 8)
+	k.cyl(g, "Column", 0.44, 3.2, Vector3(0, 1.65, 0), "hull_mid", Vector3(0, 22.5, 0), -1.0, 8)
+	for y in [0.62, 2.55]:
+		k.cyl(g, "Collar", 0.6, 0.12, Vector3(0, y, 0), "metal_dark", Vector3.ZERO, -1.0, 32)
+	for i in 5:
+		k.ring(g, "Coil", 0.5, 0.075, Vector3(0, 0.83 + 0.16 * i, 0), "copper")
+		k.ring(g, "Coil", 0.5, 0.075, Vector3(0, 1.7 + 0.16 * i, 0), "copper")
+	k.powered(k.ring(g, "Pulse", 0.475, 0.04, Vector3(0, 1.585, 0), "glow_tech"))
+	# Ограждение на полукруге со стороны зала.
+	for i in 5:
+		var a := deg_to_rad(-80.0 + 40.0 * i)
+		var post := Vector3(cos(a), 0, sin(a)) * 0.74
+		k.pipe(g, "Post", [post + Vector3(0, 0.15, 0), post + Vector3(0, 1.0, 0)], 0.018, "handrail")
+		if i > 0:
+			var b := deg_to_rad(-80.0 + 40.0 * (i - 1))
+			for y in [0.58, 1.0]:
+				k.pipe(g, "Rail", [Vector3(cos(b) * 0.74, y, sin(b) * 0.74), post + Vector3(0, y, 0)], 0.018, "handrail")
+	k.box(g, "Warning", Vector3(0.24, 0.24, 0.008), Vector3(0.755, 0.79, 0), "warning", Vector3(0, 90, 45))
+	k.block_round(g, 0.82, 3.3, Vector3(0, 1.65, 0))
+
+
+## Стойка аккумуляторов: три полки съёмных блоков с ручками и шкалой заряда.
+func _battery_rack(nm: String, xf: Transform3D) -> void:
+	var g := k.group(nm, xf)
+	const W := 1.5
+	const ROWS := 3
+	const COLS := 3
+	for side in [-1.0, 1.0]:
+		k.box(g, "Side", Vector3(0.05, 2.0, 0.42), Vector3((W * 0.5 + 0.025) * side, 1.0, 0), "metal_dark")
+	k.box(g, "Top", Vector3(W + 0.14, 0.05, 0.46), Vector3(0, 2.02, 0), "metal_dark")
+	k.box(g, "Back", Vector3(W, 1.96, 0.03), Vector3(0, 1.0, -0.19), "hull_dark")
+	k.box(g, "Plinth", Vector3(W, 0.12, 0.4), Vector3(0, 0.06, 0), "hull_dark")
+	for row in ROWS:
+		var y := 0.15 + 0.56 * row
+		k.box(g, "Shelf", Vector3(W, 0.03, 0.4), Vector3(0, y, 0), "metal")
+		k.pipe(g, "Bus", [Vector3(-W * 0.5, y + 0.5, 0.17), Vector3(W * 0.5, y + 0.5, 0.17)], 0.012, "copper")
+		for col in COLS:
+			var at := Vector3((col - 1) * 0.49, y + 0.235, 0)
+			k.box(g, "Cell", Vector3(0.43, 0.42, 0.34), at, "hull_industrial")
+			k.door(g, "Front", Vector2(0.4, 0.39), at + Vector3(0, 0, 0.2), "hull_light")
+			_handrail(g, at + Vector3(-0.1, -0.1, 0.21), at + Vector3(0.1, -0.1, 0.21), Vector3(0, 0, 0.035), 0.01)
+			for pole in 2:
+				k.cyl(g, "Pole", 0.022, 0.06, at + Vector3(-0.1 + 0.2 * pole, 0.235, 0.1), ["lever", "rubber"][pole], Vector3.ZERO, -1.0, 12)
+			k.box(g, "Gauge", Vector3(0.22, 0.05, 0.012), at + Vector3(0, 0.09, 0.212), "rubber")
+			for n in 4:
+				var charged := n < 3 or (row + col) % 2 == 0
+				k.box(g, "Charge", Vector3(0.042, 0.028, 0.008), at + Vector3(-0.078 + 0.052 * n, 0.09, 0.218), "glow_bio" if charged else "lamp_off")
+	k.block(g, Vector3(W + 0.14, 2.05, 0.5), Vector3(0, 1.02, 0.02))
+
+
+## Вентиляционная установка у стены: два вентилятора за решётками, фильтры, воздуховоды в потолок.
+func _ventilation(xf: Transform3D) -> void:
+	var g := k.group("Ventilation", xf)
+	k.box(g, "Body", Vector3(2.1, 2.2, 0.4), Vector3(0, 1.1, 0), "hull_industrial")
+	k.box(g, "Cap", Vector3(2.16, 0.06, 0.46), Vector3(0, 2.22, 0), "metal_dark")
+	k.box(g, "Plinth", Vector3(2.16, 0.1, 0.44), Vector3(0, 0.05, 0), "metal_dark")
+	for side in [-1.0, 1.0]:
+		_fan(g, Vector3(0.52 * side, 1.4, 0.2), 0.4)
+		k.door(g, "Filter", Vector2(0.94, 0.5), Vector3(0.5 * side, 0.42, 0.21), "hull_light", 3)
+		_handrail(g, Vector3(0.5 * side - 0.12, 0.61, 0.25), Vector3(0.5 * side + 0.12, 0.61, 0.25), Vector3(0, 0, 0.035), 0.01)
+		k.box(g, "Trunk", Vector3(0.6, 1.05, 0.32), Vector3(0.52 * side, 2.76, 0), "metal")
+		for y in [2.42, 3.02]:
+			k.box(g, "Clamp", Vector3(0.65, 0.05, 0.36), Vector3(0.52 * side, y, 0), "metal_dark")
+	k.block(g, Vector3(2.16, 3.2, 0.52), Vector3(0, 1.6, 0.03))
 
 
 ## Ниша обслуживания справа в проходе: инструменты и трубопровод.
 func _tech_niche() -> void:
 	k.frame = Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(1.3, 0, -2.6))
 	var section := PackedVector2Array([Vector2(-0.7, 0), Vector2(0.7, 0), Vector2(0.7, 2.3), Vector2(-0.7, 2.3)])
-	k.tube("Niche", section, [[0.0, 0.0], [1.0, 0.0]], _skin("floor", "hull_industrial", "hull_industrial", section), {}, {}, [false, false], false)
-	k.surface("NicheEnd", Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.0)), section, "hull_dark", Vector2i(1, 2))
+	k.tube("Niche", section, [[0.0, 0.0], [1.0, 0.0]], _skin("floor", "hull_industrial", "hull_industrial", section), {}, {}, [true, false], false)
+	# Рама закрывает торцы стен прохода и стык с нишей.
+	var portal := k.group("NicheFrame", Transform3D.IDENTITY, "Geometry")
+	for side in [-1.0, 1.0]:
+		k.bar(portal, "Post", Vector3(0.7 * side, 0, -0.13), Vector3(0.7 * side, 2.3, -0.13), 0.08, 0.37, "metal_dark", Vector3.BACK)
+	k.bar(portal, "Lintel", Vector3(-0.7, 2.3, -0.13), Vector3(0.7, 2.3, -0.13), 0.08, 0.37, "metal_dark", Vector3.BACK)
+	k.surface("NicheEnd", Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.0)), section, "hull_mid", Vector2i(1, 2))
+	k.strip("Normal", Vector3(-0.35, 2.26, -0.6), Vector3(0.35, 2.26, -0.6), 0.08)
+	k.lamp("Normal", "Niche", Vector3(0, 1.9, -0.5), AMBER, 0.5, 1.8)
 	var tools := k.group("ToolWall", k.at(0, 0.95))
 	for i in 3:
 		k.pipe(tools, "Pipe", [Vector3(-0.45 + 0.2 * i, 0, 0.1), Vector3(-0.45 + 0.2 * i, 2.3, 0.1)], 0.05, ["copper", "metal", "accent_tech"][i])
-	k.box(tools, "ToolCase", Vector3(0.5, 0.36, 0.2), Vector3(0.38, 1.2, 0.1), "handrail")
-	k.ring(tools, "ValveWheel", 0.14, 0.02, Vector3(-0.25, 1.1, 0.2), "accent_tech", Vector3(90, 0, 0))
+	# Ящик с инструментом на полке.
+	k.box(tools, "Shelf", Vector3(0.54, 0.03, 0.26), Vector3(0.38, 1.0, 0.1), "metal")
+	k.door(tools, "ToolCase", Vector2(0.48, 0.3), Vector3(0.38, 1.17, 0.21), "handrail")
+	k.box(tools, "CaseBody", Vector3(0.48, 0.3, 0.17), Vector3(0.38, 1.17, 0.105), "handrail")
+	for x in [0.24, 0.52]:
+		k.box(tools, "Latch", Vector3(0.05, 0.07, 0.02), Vector3(x, 1.27, 0.215), "metal")
+	k.bar(tools, "CaseGrip", Vector3(0.28, 1.35, 0.1), Vector3(0.48, 1.35, 0.1), 0.03, 0.03, "rubber")
+	for x in [0.29, 0.47]:
+		k.box(tools, "GripPost", Vector3(0.025, 0.05, 0.025), Vector3(x, 1.33, 0.1), "rubber")
+	# Вентиль на средней трубе.
+	var valve := Vector3(-0.25, 1.1, 0.23)
+	k.ring(tools, "ValveWheel", 0.13, 0.016, valve, "accent_tech", Vector3(90, 0, 0))
+	k.cyl(tools, "ValveStem", 0.02, 0.14, valve - Vector3(0, 0, 0.06), "metal", Vector3(90, 0, 0), -1.0, 16)
+	k.cyl(tools, "ValveHub", 0.035, 0.03, valve, "accent_tech", Vector3(90, 0, 0), -1.0, 16)
+	k.cyl(tools, "ValveBody", 0.075, 0.16, Vector3(-0.25, 1.1, 0.1), "metal_dark")
+	for i in 3:
+		k.box(tools, "Spoke", Vector3(0.26, 0.014, 0.012), valve, "accent_tech", Vector3(0, 0, 60 * i))
 	k.frame = Transform3D.IDENTITY
 
 
@@ -720,21 +810,36 @@ func _cabinet(nm: String, xf: Transform3D, w: float, h: float, depth: float) -> 
 	var doors := maxi(1, roundi(w / 0.6))
 	for i in doors:
 		var x := -w * 0.5 + w / doors * (i + 0.5)
-		k.box(g, "Door", Vector3(w / doors - 0.05, h - 0.16, 0.04), Vector3(x, h * 0.5, depth * 0.5), "hull_industrial" if k.rng.randf() < 0.6 else "hull_mid")
-		k.box(g, "Warning", Vector3(0.2, 0.2, 0.02), Vector3(x, h * 0.68, depth * 0.5 + 0.03), "handrail", Vector3(0, 0, 45))
+		k.door(g, "Door", Vector2(w / doors - 0.05, h - 0.16), Vector3(x, h * 0.5, depth * 0.5 + 0.02), "hull_industrial" if k.rng.randf() < 0.6 else "hull_mid")
+		k.box(g, "Warning", Vector3(0.16, 0.16, 0.006), Vector3(x, h * 0.68, depth * 0.5 + 0.022), "warning", Vector3(0, 0, 45))
+		_handrail(g, Vector3(x + w / doors * 0.3, h * 0.44, depth * 0.5 + 0.02), Vector3(x + w / doors * 0.3, h * 0.56, depth * 0.5 + 0.02), Vector3(0, 0, 0.04), 0.01)
 		for n in 3:
 			k.box(g, "Slot", Vector3(w / doors * 0.5, 0.02, 0.02), Vector3(x, 0.3 + 0.07 * n, depth * 0.5 + 0.03), "rubber")
-		k.box(g, "Led", Vector3(0.12, 0.03, 0.02), Vector3(x, h * 0.86, depth * 0.5 + 0.03), "glow_tech")
+		k.box(g, "LedFrame", Vector3(0.14, 0.04, 0.012), Vector3(x, h * 0.86, depth * 0.5 + 0.024), "rubber")
+		k.box(g, "Led", Vector3(0.12, 0.02, 0.012), Vector3(x, h * 0.86, depth * 0.5 + 0.027), "glow_tech")
 	k.block(g, Vector3(w, h, depth + 0.06), Vector3(0, h * 0.5, 0.0))
 
 
-func _fan(xf: Transform3D, r: float) -> void:
-	var g := k.group("VentFan", xf)
-	k.ring(g, "Rim", r, 0.07, Vector3.ZERO, "metal", Vector3(90, 0, 0))
-	k.cyl(g, "Back", r, 0.04, Vector3(0, 0, -0.1), "rubber", Vector3(90, 0, 0))
-	k.cyl(g, "Axle", 0.12, 0.14, Vector3.ZERO, "accent_tech", Vector3(90, 0, 0))
+## Вентилятор в стенке корпуса: обечайка, крыльчатка (крутит fan_rotor.gd) и решётка.
+func _fan(parent: Node3D, pos: Vector3, r: float) -> void:
+	var g := k.add(parent, Node3D.new(), "Fan") as Node3D
+	g.position = pos
+	k.cyl(g, "Well", r, 0.012, Vector3(0, 0, 0.004), "rubber", Vector3(90, 0, 0), -1.0, 48)
+	k.ring(g, "Cowl", r + 0.02, 0.045, Vector3(0, 0, 0.05), "metal", Vector3(90, 0, 0))
+	var rotor := k.add(g, Node3D.new(), "Rotor") as Node3D
+	rotor.position.z = 0.05
+	rotor.set_script(load(DIR + "scripts/fan_rotor.gd"))
 	for i in 5:
-		k.box(g, "Blade", Vector3(0.2, r * 0.82, 0.02), Basis(Vector3.BACK, TAU * i / 5) * Vector3(0, r * 0.5, -0.02), "hull_mid", Vector3(0, 25, 72.0 * i))
+		# Лопасть начинается у ступицы и повёрнута вокруг своей оси: соседние не пересекаются.
+		var blade := k.box(rotor, "Blade", Vector3(0.15, r * 0.74, 0.012), Vector3.ZERO, "hull_mid")
+		blade.transform = Transform3D(Basis(Vector3.BACK, TAU * i / 5), Vector3.ZERO) * Transform3D(Basis(Vector3.UP, deg_to_rad(24)), Vector3(0, r * 0.56, 0))
+		blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.cyl(rotor, "Hub", r * 0.22, 0.07, Vector3.ZERO, "accent_tech", Vector3(90, 0, 0), r * 0.18, 24)
+	for i in 2:
+		k.ring(g, "Grille", r * (0.45 + 0.3 * i), 0.009, Vector3(0, 0, 0.115), "metal_dark", Vector3(90, 0, 0))
+	for i in 4:
+		var dir := Basis(Vector3.BACK, PI * i / 4 + PI / 8) * Vector3.RIGHT
+		k.pipe(g, "Spoke", [dir * -(r + 0.02) + Vector3(0, 0, 0.11), dir * (r + 0.02) + Vector3(0, 0, 0.11)], 0.009, "metal_dark")
 
 
 # =============================================================== переходы
@@ -744,7 +849,7 @@ func _passage_bridge() -> void:
 	var section := _octagon(1.35, 2.75)
 	k.tube("Tube", section, [[0.0, 0.0], [LENGTH * 0.5, 0.0], [LENGTH, 0.0]], _skin("floor", "hull_mid", "hull_light", section), {}, {}, [true, true])
 	_bulkheads(section, LENGTH, 0.0, "hull_light")
-	_hatch_leaf(1.15, -1.24, 0.0, "bridge")
+	_hatch_leaf(1.2, -1.3, "bridge")
 	_guide(Vector3(0, 0, -0.35), Vector3(0, 0, -LENGTH + 0.35), "bridge")
 	var rails := k.group("Handrails", Transform3D.IDENTITY)
 	_handrail(rails, Vector3(1.3, 1.05, -0.8), Vector3(1.3, 1.05, -LENGTH + 0.8), Vector3(-0.08, 0, 0))
@@ -845,16 +950,21 @@ func _exterior() -> void:
 				k.box(truss, "Panel", Vector3(5.5, 0.08, 15.0), Vector3(x, 0, wing * 9.2), "solar")
 				k.box(truss, "Spine", Vector3(0.2, 0.14, 15.4), Vector3(x, 0, wing * 9.2), "foil")
 				for line in 5:
-					k.box(truss, "Cell", Vector3(5.5, 0.1, 0.06), Vector3(x, 0, wing * (3.4 + 2.9 * line)), "metal")
+					k.box(truss, "Cell", Vector3(5.46, 0.1, 0.06), Vector3(x, 0, wing * (3.4 + 2.9 * line)), "metal")
 	k.bar(truss, "Mast", Vector3(0, -5.2, -1.8), Vector3(0, 0, 0), 0.5, 0.5, "hull_mid")
 	# Антенна связи видна из рубки слева от терминала.
 	var dish := k.add(k.root, Node3D.new(), "CommsDish") as Node3D
 	dish.position = Vector3(-8.5, 2.2, -22.5)
 	dish.rotation_degrees = Vector3(-38, 28, 0)
-	k.cyl(dish, "Bowl", 0.4, 0.9, Vector3(0, 0, 0), "white", Vector3.ZERO, 2.1, 32)
-	k.cyl(dish, "Feed", 0.05, 1.6, Vector3(0, 1.1, 0), "metal")
-	k.ball(dish, "Horn", 0.18, Vector3(0, 1.9, 0), "foil")
-	k.bar(dish, "Arm", Vector3(0, -0.4, 0), Vector3(2.2, -3.6, 1.2), 0.22, 0.22, "metal")
+	k.dish(dish, "Bowl", 2.1, 0.75, "white")
+	k.cyl(dish, "Hub", 0.34, 0.34, Vector3(0, -0.16, 0), "frame_blue", Vector3.ZERO, 0.42)
+	k.cyl(dish, "Core", 0.16, 0.1, Vector3(0, 0.05, 0), "metal_dark")
+	for i in 3:      # облучатель на трёх ногах
+		var leg := Vector3(sin(TAU * i / 3), 0, cos(TAU * i / 3))
+		k.bar(dish, "Leg", leg * 1.35 + Vector3(0, 0.31, 0), leg * 0.1 + Vector3(0, 1.62, 0), 0.035, 0.035, "metal")
+	k.cyl(dish, "Feed", 0.12, 0.26, Vector3(0, 1.66, 0), "foil", Vector3.ZERO, 0.17)
+	k.cyl(dish, "Horn", 0.1, 0.1, Vector3(0, 1.49, 0), "metal_dark", Vector3.ZERO, 0.06)
+	k.bar(dish, "Arm", Vector3(0, -0.3, 0), Vector3(2.2, -3.6, 1.2), 0.22, 0.22, "metal")
 	k.save("modules/exterior.tscn")
 
 

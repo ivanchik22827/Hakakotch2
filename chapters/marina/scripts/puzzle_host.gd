@@ -21,6 +21,16 @@ signal closed(puzzle_id: StringName, completed: bool)
 var current: Control
 
 
+func _ready() -> void:
+	if OS.is_debug_build():
+		add_child(preload("res://chapters/marina/scripts/puzzle_skip.gd").new(_skippable))
+
+
+## Что можно засчитать клавишами отладки. Пока окно едет, нельзя — как и выйти по Esc.
+func _skippable() -> Control:
+	return current if is_processing_unhandled_key_input() else null
+
+
 func is_open() -> bool:
 	return current != null
 

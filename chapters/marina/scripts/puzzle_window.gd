@@ -131,3 +131,5 @@ func _match_quality() -> void:
 	_echo.msaa_3d = main.msaa_3d
 	_echo.mesh_lod_threshold = main.mesh_lod_threshold
 	_echo.use_occlusion_culling = main.use_occlusion_culling
+	for i in 4:
+		_echo.set_positional_shadow_atlas_quadrant_subdiv(i, main.get_positional_shadow_atlas_quadrant_subdiv(i))

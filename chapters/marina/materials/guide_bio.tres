@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/materials/station_light.gdshader" id="1_4gsne"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/guide_emission.png" id="2_6gide"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_4gsne")
+shader_parameter/tile = 0.4
+shader_parameter/edge_radius = null
+shader_parameter/tint = Color(0.4, 1, 0.45, 1)
+shader_parameter/emission_map = ExtResource("2_6gide")
+shader_parameter/energy = 1.6
+shader_parameter/flow = null
+shader_parameter/only_top = true

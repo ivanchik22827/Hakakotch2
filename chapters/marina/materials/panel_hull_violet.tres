@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://chapters/marina/materials/station_panel.gdshader" id="1_wegdq"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/hull_albedo.png" id="2_qmpsp"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/hull_normal.png" id="3_u3pt5"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/hull_orm.png" id="4_ihxmd"]
+[ext_resource type="Texture2D" path="res://chapters/marina/textures/wear_mask.png" id="5_tl3db"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wegdq")
+shader_parameter/tint = Color(0.48198456, 0.48198456, 0.6402537, 1)
+shader_parameter/albedo_map = ExtResource("2_qmpsp")
+shader_parameter/normal_map = ExtResource("3_u3pt5")
+shader_parameter/orm_map = ExtResource("4_ihxmd")
+shader_parameter/wear_map = ExtResource("5_tl3db")
+shader_parameter/grid = Vector2i(4, 2)
+shader_parameter/roughness_scale = 0.92
+shader_parameter/relief = null
+shader_parameter/grime = null
