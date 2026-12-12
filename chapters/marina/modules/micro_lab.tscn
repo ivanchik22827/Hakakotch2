@@ -2407,7 +2407,13 @@ radius = 1.4
 prompt_height = 1.75
 
 [node name="Grip" type="Marker3D" parent="Interaction/I_microbiology" unique_id=1226877989]
-transform = Transform3D(1, 0, 0, 0, 0.98768836, 0.15643448, 0, -0.15643448, 0.98768836, 0, 0.011234701, 0.21337116)
+transform = Transform3D(1, 0, 0, 0, 0.9876883, 0.1564345, 0, -0.1564345, 0.9876883, 0, 0.1912347, 0.4333712)
+
+[node name="HandL" type="Marker3D" parent="Interaction/I_microbiology/Grip"]
+transform = Transform3D(1, 0, 0, 0, 0.898794, 0.4383711, 0, -0.4383711, 0.898794, -0.16, 0.8083528, -0.7967259)
+
+[node name="HandR" type="Marker3D" parent="Interaction/I_microbiology/Grip"]
+transform = Transform3D(1, 0, 0, 0, 0.898794, 0.4383711, 0, -0.4383711, 0.898794, 0.16, 0.8083528, -0.7967259)
 
 [node name="Beacon" type="Node3D" parent="Interaction/I_microbiology" unique_id=1909555789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -0.95)

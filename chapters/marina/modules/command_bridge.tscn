@@ -1461,7 +1461,13 @@ id = "comms"
 prompt_height = 1.55
 
 [node name="Grip" type="Marker3D" parent="Interaction/I_comms" unique_id=1848929313]
-transform = Transform3D(1, 0, 0, 0, 0.9563048, 0.2923717, 0, -0.2923717, 0.9563048, 0, 0.019200206, 0.27361488)
+transform = Transform3D(1, 0, 0, 0, 0.9563048, 0.2923717, 0, -0.2923717, 0.9563048, 0, 0.1592003, 0.4436149)
+
+[node name="HandL" type="Marker3D" parent="Interaction/I_comms/Grip"]
+transform = Transform3D(1, 0, 0, 0, 0.9510565, 0.309017, 0, -0.309017, 0.9510565, -0.16, 0.8284266, -0.8223386)
+
+[node name="HandR" type="Marker3D" parent="Interaction/I_comms/Grip"]
+transform = Transform3D(1, 0, 0, 0, 0.9510565, 0.309017, 0, -0.309017, 0.9510565, 0.16, 0.8284266, -0.8223386)
 
 [node name="Beacon" type="Node3D" parent="Interaction/I_comms" unique_id=566940295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -1.55)

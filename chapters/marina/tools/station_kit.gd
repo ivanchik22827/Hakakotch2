@@ -442,7 +442,7 @@ func zone(pos: Vector3, size: Vector3) -> void:
 
 
 ## Точка взаимодействия: игрок стоит в pos, терминал впереди него (−Z точки).
-func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, glow: String, beacon: Vector3, grip: Transform3D) -> void:
+func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, glow: String, beacon: Vector3, grip: Array[Transform3D], look := Vector3.INF) -> void:
 	var point := Node3D.new()
 	point.set_script(load(INTERACT_SCRIPT))
 	point.set("id", id)
@@ -450,9 +450,14 @@ func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, 
 	point.set("prompt_height", prompt_height)
 	point.transform = frame * xf
 	add(root.get_node("Interaction"), point, "I_" + id)
-	# Место тела, когда Марина держится за край терминала (marina_body.gd, approach).
+	# Место тела и кистей, когда Марина держится за ручку терминала (marina_body.gd, approach).
 	var hold := add(point, Marker3D.new(), "Grip") as Node3D
-	hold.transform = grip
+	hold.transform = grip[0]
+	for i in 2:
+		var hand := add(hold, Marker3D.new(), ["HandL", "HandR"][i]) as Node3D
+		hand.transform = grip[0].affine_inverse() * grip[i + 1]
+	if look != Vector3.INF:   # куда она при этом смотрит
+		(add(hold, Marker3D.new(), "Look") as Node3D).position = grip[0].affine_inverse() * look
 	var mark := add(point, Node3D.new(), "Beacon") as Node3D
 	mark.position = beacon
 	ball(mark, "Gem", 0.085, Vector3.ZERO, glow, 1.7, 4)
