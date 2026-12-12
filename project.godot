@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+GraphicsSettings="*res://core/graphics_settings.gd"
 
 [display]
 
@@ -43,12 +44,9 @@ import/blender/enabled=false
 [rendering]
 
 rendering_device/driver.windows="d3d12"
-environment/ssao/quality=3
-environment/ssao/half_size=false
-environment/ssil/quality=3
-environment/ssil/half_size=false
-anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/msaa_3d=1
 anti_aliasing/quality/use_debanding=true
 environment/screen_space_reflection/half_size=false
 global_illumination/sdfgi/probe_ray_count=2
 global_illumination/sdfgi/frames_to_converge=4
+occlusion_culling/use_occlusion_culling=true

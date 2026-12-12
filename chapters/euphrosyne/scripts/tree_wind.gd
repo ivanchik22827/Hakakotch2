@@ -1,7 +1,8 @@
 @tool
 extends Node3D
 
-const WIND := preload("res://chapters/euphrosyne/shaders/tree_wind.gdshader")
+const LEAVES := preload("res://chapters/euphrosyne/shaders/tree_wind.gdshader")
+const BARK := preload("res://chapters/euphrosyne/shaders/tree_wind_bark.gdshader")
 
 func _ready() -> void:
 	var cache := {}
@@ -18,8 +19,9 @@ func _ready() -> void:
 				var key := Vector2i(mesh_node.mesh.get_instance_id(), i)
 				if not cache.has(key):
 					var mat := ShaderMaterial.new()
-					mat.shader = WIND
-					mat.set_shader_parameter("foliage", "leav" in original.albedo_texture.resource_path.to_lower())
+					var foliage := "leav" in original.albedo_texture.resource_path.to_lower()
+					mat.shader = LEAVES if foliage else BARK
+					mat.set_shader_parameter("foliage", foliage)
 					mat.set_shader_parameter("diffuse", original.albedo_texture)
 					mat.set_shader_parameter("bark_normal", original.normal_texture)
 					mat.set_shader_parameter("cutoff", original.alpha_scissor_threshold)

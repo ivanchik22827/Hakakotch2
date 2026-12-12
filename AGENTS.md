@@ -42,3 +42,4 @@ unzip -o /tmp/godot-ai/godot-ai-v4-plugin.zip -d .
 
 - Не коммитьте `addons/godot_ai/`.
 - Изменение версии MCP отражайте в этом файле.
+- Качество графики задаётся только через `core/graphics_settings.gd` и действует на все основные сцены. Правила, замеры и планы: `docs/optimization.md`.

@@ -1,9 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c34plm0vu32ns"]
 
-[ext_resource type="Script" path="res://chapters/marina/marina.gd" id="1_vh8eh"]
-[ext_resource type="Environment" path="res://chapters/marina/marina_environment.tres" id="2_t7mfg"]
+[ext_resource type="Script" uid="uid://cfjqg4uexc846" path="res://chapters/marina/marina.gd" id="1_vh8eh"]
+[ext_resource type="Environment" uid="uid://dtpt6apato0gh" path="res://chapters/marina/marina_environment.tres" id="2_t7mfg"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/hub.tscn" id="3_5i0he"]
-[ext_resource type="Script" path="res://chapters/marina/scripts/station_module.gd" id="4_qr3oj"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/passage_bridge.tscn" id="5_1pwj4"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/command_bridge.tscn" id="6_uc0hp"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/passage_bio.tscn" id="7_8ttmf"]
@@ -13,16 +12,14 @@
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/passage_micro.tscn" id="11_j046v"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/micro_lab.tscn" id="12_nmfmh"]
 [ext_resource type="PackedScene" path="res://chapters/marina/modules/exterior.tscn" id="13_hnwte"]
-[ext_resource type="Script" path="res://chapters/euphrosyne/scripts/player.gd" id="14_8xcsc"]
+[ext_resource type="Script" uid="uid://de1ao5613iof1" path="res://chapters/marina/scripts/float_player.gd" id="13_tgkip"]
 [ext_resource type="PackedScene" path="res://chapters/marina/actors/marina_body.tscn" id="15_5vrlk"]
-[ext_resource type="Script" path="res://chapters/marina/actors/marina_body.gd" id="16_fluwn"]
-[ext_resource type="Script" path="res://chapters/euphrosyne/scripts/camera_rig.gd" id="17_kvoqp"]
-[ext_resource type="Script" path="res://chapters/marina/scripts/station_progress.gd" id="18_x0lxk"]
-[ext_resource type="Script" path="res://chapters/marina/scripts/puzzle_host.gd" id="19_jrd5p"]
-[ext_resource type="Shader" path="res://chapters/euphrosyne/shaders/glitch.gdshader" id="20_evn3d"]
-[ext_resource type="Texture2D" path="res://chapters/intro/belarusian_glyphs.png" id="21_2ffyp"]
+[ext_resource type="Script" uid="uid://cu5toiv2dcm0e" path="res://chapters/marina/scripts/float_camera.gd" id="15_tyu8p"]
+[ext_resource type="Script" uid="uid://b6wjky4uvhedy" path="res://chapters/marina/scripts/station_progress.gd" id="18_x0lxk"]
+[ext_resource type="Script" uid="uid://by8ee7xc8ht2h" path="res://chapters/marina/scripts/puzzle_host.gd" id="19_jrd5p"]
+[ext_resource type="Shader" uid="uid://bp7no4q625dkf" path="res://chapters/euphrosyne/shaders/glitch.gdshader" id="20_evn3d"]
+[ext_resource type="Texture2D" uid="uid://bec1y2mr147pm" path="res://chapters/intro/belarusian_glyphs.png" id="21_2ffyp"]
 [ext_resource type="PackedScene" path="res://chapters/marina/scripts/hud.tscn" id="22_7jiky"]
-[ext_resource type="Script" path="res://chapters/marina/scripts/hud.gd" id="23_jwffq"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_c3508"]
 radius = 0.28
@@ -31,10 +28,10 @@ height = 1.68
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_t0p3w"]
 shader = ExtResource("20_evn3d")
 shader_parameter/glyph_atlas = ExtResource("21_2ffyp")
-shader_parameter/intensity = null
-shader_parameter/rupture = null
-shader_parameter/pulse = null
-shader_parameter/break_lvl = null
+shader_parameter/intensity = 0.0
+shader_parameter/rupture = 0.0
+shader_parameter/pulse = 0.0
+shader_parameter/break_lvl = 0.0
 
 [node name="Marina" type="Node3D" unique_id=1982530887]
 script = ExtResource("1_vh8eh")
@@ -51,74 +48,59 @@ directional_shadow_max_distance = 45.0
 
 [node name="Station" type="Node3D" parent="." unique_id=925140821]
 
-[node name="Hub" type="Node3D" parent="Station" unique_id=234840067 instance=ExtResource("3_5i0he")]
-script = ExtResource("4_qr3oj")
-display_name = "Центральный модуль"
+[node name="Hub" parent="Station" unique_id=234840067 instance=ExtResource("3_5i0he")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007221699, 0.01476419, -0.003581047)
 
-[node name="PassageBridge" type="Node3D" parent="Station" unique_id=1196755917 instance=ExtResource("5_1pwj4")]
+[node name="PassageBridge" parent="Station" unique_id=1196755917 instance=ExtResource("5_1pwj4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.5)
-script = ExtResource("4_qr3oj")
 
-[node name="CommandBridge" type="Node3D" parent="Station" unique_id=1481279339 instance=ExtResource("6_uc0hp")]
+[node name="CommandBridge" parent="Station" unique_id=1481279339 instance=ExtResource("6_uc0hp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.5)
-script = ExtResource("4_qr3oj")
-display_name = "Командная рубка"
 
-[node name="PassageBio" type="Node3D" parent="Station" unique_id=737634258 instance=ExtResource("7_8ttmf")]
+[node name="PassageBio" parent="Station" unique_id=737634258 instance=ExtResource("7_8ttmf")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.5, 0, -2.7553643e-16)
-script = ExtResource("4_qr3oj")
 
-[node name="BioLab" type="Node3D" parent="Station" unique_id=2122722120 instance=ExtResource("8_6ydiw")]
+[node name="BioLab" parent="Station" unique_id=2122722120 instance=ExtResource("8_6ydiw")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.5, 0, 2.6226832e-07)
-script = ExtResource("4_qr3oj")
-display_name = "Биологическая лаборатория"
 
-[node name="PassageTech" type="Node3D" parent="Station" unique_id=662972538 instance=ExtResource("9_rpbhs")]
+[node name="PassageTech" parent="Station" unique_id=662972538 instance=ExtResource("9_rpbhs")]
 transform = Transform3D(-0.8660254, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660254, 2.25, 0, 3.8971143)
-script = ExtResource("4_qr3oj")
 
-[node name="TechModule" type="Node3D" parent="Station" unique_id=23842231 instance=ExtResource("10_2gu3u")]
+[node name="TechModule" parent="Station" unique_id=23842231 instance=ExtResource("10_2gu3u")]
 transform = Transform3D(-0.8660254, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660254, 5.2500005, -1.2, 9.0932665)
-script = ExtResource("4_qr3oj")
-display_name = "Технический модуль"
 
-[node name="PassageMicro" type="Node3D" parent="Station" unique_id=279920273 instance=ExtResource("11_j046v")]
+[node name="PassageMicro" parent="Station" unique_id=279920273 instance=ExtResource("11_j046v")]
 transform = Transform3D(-0.4999999, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, -0.4999999, -3.8971143, 0, 2.25)
-script = ExtResource("4_qr3oj")
 
-[node name="MicroLab" type="Node3D" parent="Station" unique_id=34690890 instance=ExtResource("12_nmfmh")]
+[node name="MicroLab" parent="Station" unique_id=34690890 instance=ExtResource("12_nmfmh")]
 transform = Transform3D(-0.4999999, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, -0.4999999, -8.660254, 0.8, 4.9999995)
-script = ExtResource("4_qr3oj")
-display_name = "Микробиологическая лаборатория"
 
-[node name="Exterior" type="Node3D" parent="." unique_id=912714270 instance=ExtResource("13_hnwte")]
+[node name="Exterior" parent="." unique_id=912714270 instance=ExtResource("13_hnwte")]
 
 [node name="Markers" type="Node3D" parent="." unique_id=1125653737]
 
 [node name="PlayerSpawn" type="Marker3D" parent="Markers" unique_id=207910922]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -12.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -12.8)
 
 [node name="Actors" type="Node3D" parent="." unique_id=1803659428]
 
 [node name="Player" type="CharacterBody3D" parent="Actors" unique_id=347827277]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -12.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -12.8)
 collision_layer = 4
 collision_mask = 3
-script = ExtResource("14_8xcsc")
-speed = 3.0
+script = ExtResource("13_tgkip")
 
 [node name="Collision" type="CollisionShape3D" parent="Actors/Player" unique_id=1982152462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
 shape = SubResource("CapsuleShape3D_c3508")
 
-[node name="Body" type="Node3D" parent="Actors/Player" unique_id=1474834232 instance=ExtResource("15_5vrlk")]
-script = ExtResource("16_fluwn")
+[node name="Body" parent="Actors/Player" unique_id=1474834232 instance=ExtResource("15_5vrlk")]
 
 [node name="Camera" type="Camera3D" parent="." unique_id=1104589865]
 current = true
 fov = 66.0
 far = 600.0
-script = ExtResource("17_kvoqp")
+script = ExtResource("15_tyu8p")
 distance = 2.9
 min_distance = 0.2
 
@@ -140,6 +122,4 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1960486777 instance=ExtResource("22_7jiky")]
-layer = 60
-script = ExtResource("23_jwffq")
+[node name="HUD" parent="." unique_id=1960486777 instance=ExtResource("22_7jiky")]

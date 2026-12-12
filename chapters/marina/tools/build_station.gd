@@ -1027,15 +1027,15 @@ func _level() -> void:
 
 	var markers := k.add(root, Node3D.new(), "Markers")
 	var spawn := k.add(markers, Marker3D.new(), "PlayerSpawn") as Marker3D
-	spawn.position = Vector3(0, 0.02, -(HUB_R + LINKS["bridge"][1] + 3.3))
+	spawn.position = Vector3(0, 0.3, -(HUB_R + LINKS["bridge"][1] + 3.3))
 
-	# Контроллер и камера — общие с главой Евфросинии.
+	# Свой контроллер невесомости; камера расширяет общую из главы Евфросинии.
 	var actors := k.add(root, Node3D.new(), "Actors")
 	var player := CharacterBody3D.new()
 	player.position = spawn.position
 	player.collision_layer = Kit.LAYER_PLAYER
 	player.collision_mask = 3
-	player.set_script(load("res://chapters/euphrosyne/scripts/player.gd"))
+	player.set_script(load("res://chapters/marina/scripts/float_player.gd"))
 	player.set("speed", 3.0)
 	k.add(actors, player, "Player")
 	var capsule := CapsuleShape3D.new()
@@ -1048,7 +1048,7 @@ func _level() -> void:
 	_instance(player, "Body", "actors/marina_body.tscn", Transform3D.IDENTITY)
 
 	var camera := Camera3D.new()
-	camera.set_script(load("res://chapters/euphrosyne/scripts/camera_rig.gd"))
+	camera.set_script(load("res://chapters/marina/scripts/float_camera.gd"))
 	camera.set("distance", 2.9)
 	# Помещения тесные: спиной к стене от плеч до неё 0,28 м, обычные 0,7 м
 	# вынесли бы камеру наружу.

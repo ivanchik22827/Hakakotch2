@@ -3,7 +3,7 @@ extends SceneTree
 ##
 ##   GODOT --headless --fixed-fps 60 --path . --script res://chapters/marina/tools/smoke_test.gd
 ##
-## Ходит по станции настоящим контроллером (клавиша W), открывает терминалы
+## Плавает по станции настоящим контроллером (клавиша W), открывает терминалы
 ## клавишей E, нажимает тестовые кнопки мышью. Проверяет проходимость, камеру,
 ## обе последовательности заданий, аварию и финал. Удобство игры не оценивает.
 
@@ -25,6 +25,7 @@ const ROUTES := {
 }
 const BUTTONS := {"CompleteButton": "complete", "ExitButton": "exit", "StageButton": "finish_stage"}
 const CELL := 0.25
+const HOVER := 0.35     ## высота ступней над полом на маршрутах
 
 var level: Node3D
 var fails := 0
@@ -45,6 +46,8 @@ func _run() -> void:
 	_check_progress()
 	await _start_level()
 	await _check_space()
+	await _check_flight()
+	await _start_level()
 	print("— Прохождение: сначала биология")
 	await _playthrough(&"biology", &"microbiology", true)
 	await _start_level()
@@ -136,6 +139,7 @@ func _check_space() -> void:
 	query.shape = capsule
 	query.collision_mask = 3
 	var start: Vector3 = level.player.global_position
+	start.y = 0.0   # пол рубки, игрок появляется над ним
 	var seen := {Vector2i.ZERO: start.y}
 	var queue: Array[Vector2i] = [Vector2i.ZERO]
 	var holes := 0
@@ -172,12 +176,84 @@ func _check_space() -> void:
 				reached = true
 				break
 		ok(reached, "модуль %s доступен" % module.name)
+	_check_volume(space, start)
 	await _check_camera(seen, start)
+
+
+## То же в объёме: компактное тело заливает станцию по всем высотам. Прямой между
+## соседними ячейками не должно быть выхода наружу через потолок, окно или купол.
+func _check_volume(space: PhysicsDirectSpaceState3D, start: Vector3) -> void:
+	const STEP := 0.3
+	var ball := SphereShape3D.new()
+	ball.radius = 0.26
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.collision_mask = 3
+	var origin := start + Vector3.UP * 0.9
+	var seen := {Vector3i.ZERO: true}
+	var queue: Array[Vector3i] = [Vector3i.ZERO]
+	var outside := 0
+	var top := -INF
+	while not queue.is_empty() and outside == 0:
+		var cell: Vector3i = queue.pop_back()
+		for step: Vector3i in [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.UP, Vector3i.DOWN, Vector3i.FORWARD, Vector3i.BACK]:
+			var next := cell + step
+			if seen.has(next):
+				continue
+			var from := origin + Vector3(cell) * STEP
+			var at := origin + Vector3(next) * STEP
+			query.transform.origin = at
+			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 3)).is_empty() or not space.intersect_shape(query, 1).is_empty():
+				continue
+			if Vector2(at.x, at.z).length() > 24.0 or at.y > 7.0 or at.y < -2.0:
+				outside += 1
+				break
+			top = maxf(top, at.y)
+			seen[next] = true
+			queue.append(next)
+	ok(outside == 0 and top > 4.5, "полёт не выводит за оболочку (%d м³, до высоты %.1f м)" % [roundi(seen.size() * pow(STEP, 3)), top])
+
+
+## Невесомость: висит, держит инерцию, плывёт вверх и вниз, стены останавливают.
+func _check_flight() -> void:
+	print("— Невесомость")
+	var player: CharacterBody3D = level.player
+	var at := Vector3(0, 0.6, 2.2)   # центральный модуль, в стороне от стола
+	player.place(at, 0.0)
+	await seconds(2.0)
+	ok(player.global_position.distance_to(at) < 0.01, "без ввода висит на месте и не падает")
+	await key(KEY_SPACE, true)
+	await seconds(0.6)
+	await key(KEY_SPACE, false)
+	var released := player.global_position.y
+	await seconds(0.5)
+	ok(released > at.y + 0.3 and player.global_position.y > released + 0.3, "Пробел поднимает, дальше летит по инерции")
+	await key(KEY_SPACE, true)
+	await seconds(4.0)
+	await key(KEY_SPACE, false)
+	ok(player.global_position.y + 0.84 < 5.8, "купол останавливает (ступни на %.2f м)" % player.global_position.y)
+	await key(KEY_CTRL, true)
+	await seconds(4.0)
+	await key(KEY_CTRL, false)
+	ok(absf(player.global_position.y) < 0.1, "Ctrl опускает до пола, не глубже (%.2f м)" % player.global_position.y)
+	player.place(at, 0.0)
+	level.camera.yaw = 0.0
+	level.camera.pitch = _view_pitch(deg_to_rad(45.0))
+	await key(KEY_W, true)
+	await seconds(0.8)
+	ok(player.global_position.y > at.y + 0.3 and player.lean_amount() > 0.1, "W ведёт по взгляду вверх, тело наклоняется")
+	await key(KEY_W, false)
 
 
 ## Камера в случайных местах и под случайными углами, в том числе спиной к стене.
 func _check_camera(floor_cells: Dictionary, start: Vector3) -> void:
 	const SAMPLES := 3000
+	# Под скосами потолка тело может не поместиться: такие места игроку недоступны.
+	var fit := PhysicsShapeQueryParameters3D.new()
+	fit.shape = level.player.get_node("Collision").shape
+	fit.collision_mask = 3
+	fit.margin = -0.02
+	var tested := 0
 	var random := RandomNumberGenerator.new()
 	random.seed = 1
 	var cells := floor_cells.keys()
@@ -187,11 +263,22 @@ func _check_camera(floor_cells: Dictionary, start: Vector3) -> void:
 	camera_inside = 0
 	for i in SAMPLES:
 		var cell: Vector2i = cells[random.randi() % cells.size()]
-		level.player.place(Vector3(start.x + cell.x * CELL, floor_cells[cell], start.z + cell.y * CELL), random.randf() * TAU)
-		level.camera.pitch = random.randf_range(deg_to_rad(-55), deg_to_rad(12))
+		var spot := Vector3(start.x + cell.x * CELL, floor_cells[cell], start.z + cell.y * CELL)
+		# Половина ракурсов — под самым потолком этого места.
+		if i % 2:
+			var up := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.84, spot + Vector3.UP * 8.0, 1)
+			var hit: Dictionary = level.get_world_3d().direct_space_state.intersect_ray(up)
+			if not hit.is_empty():
+				spot.y = maxf(spot.y, hit.position.y - 1.7)
+		fit.transform.origin = spot + Vector3.UP * 0.84
+		if not level.get_world_3d().direct_space_state.intersect_shape(fit, 1).is_empty():
+			continue
+		tested += 1
+		level.player.place(spot, random.randf() * TAU)
+		level.camera.pitch = random.randf_range(level.camera.MIN_PITCH, level.camera.MAX_PITCH)
 		level.camera.snap()
 		_sample_camera()
-	ok(camera_inside == 0, "камера не проходит сквозь стены (%d случайных ракурсов, в стене %d)" % [SAMPLES, camera_inside])
+	ok(camera_inside == 0 and tested > SAMPLES / 2, "камера не проходит сквозь стены (%d случайных ракурсов, в стене %d)" % [tested, camera_inside])
 	camera_inside = 0
 	camera_samples = 0
 	level.player.place(spawn, 0.0)
@@ -235,16 +322,25 @@ func click(button_name: String) -> void:
 	await process_frame
 
 
-## Дойти до точки своими ногами: камера смотрит на цель, зажата W.
+## Наклон камеры, при котором W поведёт под этим углом к горизонту.
+func _view_pitch(angle: float) -> float:
+	var player: CharacterBody3D = level.player
+	if absf(angle) < 0.01:
+		return player.level_pitch
+	return player.level_pitch + signf(angle) * (player.level_zone + absf(angle) / player.pitch_gain)
+
+
+## Доплыть до точки на полу: камера смотрит на цель, зажата W.
 func walk_to(target: Vector3, stop := 0.25) -> bool:
 	var player: CharacterBody3D = level.player
-	var limit: float = player.global_position.distance_to(target) / player.speed * 2.0 + 1.0
+	var limit: float = player.global_position.distance_to(target) / player.speed * 2.5 + 2.0
 	await key(KEY_W, true)
 	var time := 0.0
 	var arrived := false
 	while time < limit and not arrived:
 		var to := target - player.global_position
 		level.camera.yaw = atan2(-to.x, -to.z)
+		level.camera.pitch = _view_pitch(clampf(atan2(to.y + HOVER, Vector2(to.x, to.z).length()), -1.0, 1.0))
 		await physics_frame
 		time += 1.0 / 60.0
 		_sample_camera()
@@ -282,7 +378,7 @@ func go(task: StringName) -> void:
 		reached = await walk_to(_passage(route[0])) and reached
 		where = route[1]
 	reached = await walk_to(_point(route[2]).global_position) and reached
-	ok(reached, "дошли до «%s» за %.1f с" % [task, (Engine.get_physics_frames() - began) / 60.0])
+	ok(reached, "доплыли до «%s» за %.1f с" % [task, (Engine.get_physics_frames() - began) / 60.0])
 
 
 func _passage(nm: String) -> Vector3:
@@ -349,7 +445,7 @@ func _solve(task: StringName) -> void:
 func _check_interface() -> void:
 	var host: CanvasLayer = level.host
 	var player: CharacterBody3D = level.player
-	await seconds(0.3)
+	await seconds(4.0)   # инерция после прилёта гаснет
 	var before := player.global_transform
 	var view: float = level.camera.yaw
 	await tap(KEY_E)
