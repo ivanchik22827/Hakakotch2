@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://chapters/marina/puzzles/puzzle_theme.tres" id="1_eew78"]
+[ext_resource type="Script" path="res://chapters/marina/puzzles/final_communication/final_communication.gd" id="2_ivufa"]
+
+[node name="FinalCommunication" type="Control" unique_id=151372577]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_eew78")
+script = ExtResource("2_ivufa")
+puzzle_id = &"final"
+
+[node name="Background" type="ColorRect" parent="." unique_id=1789144250]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.03, 0.045, 0.94)
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=888732051]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Rows" type="VBoxContainer" parent="Layout" unique_id=1425914273]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Layout/Rows" unique_id=823518305]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Layout/Rows/Header" unique_id=1071868487]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "СЕАНС СВЯЗИ С ЗЕМЛЁЙ"
+
+[node name="Body" type="HBoxContainer" parent="Layout/Rows" unique_id=1112290271]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Main" type="VBoxContainer" parent="Layout/Rows/Body" unique_id=1967775585]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="WorkArea" type="Panel" parent="Layout/Rows/Body/Main" unique_id=561497994]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Placeholder" type="Label" parent="Layout/Rows/Body/Main/WorkArea" unique_id=1646465179]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"HintLabel"
+text = "РАБОЧАЯ ОБЛАСТЬ
+речь и QTE"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="StageLabel" type="Label" parent="Layout/Rows/Body/Main" unique_id=1767176242]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Этап 1 из 3"
+horizontal_alignment = 1
+
+[node name="SidePanel" type="Panel" parent="Layout/Rows/Body" unique_id=1370702431]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 0)
+clip_contents = true
+layout_mode = 2
+
+[node name="Placeholder" type="Label" parent="Layout/Rows/Body/SidePanel" unique_id=1781931618]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"HintLabel"
+text = "УПРАВЛЕНИЕ
+И ИНФОРМАЦИЯ"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TestFooter" type="HBoxContainer" parent="Layout/Rows" unique_id=803230186]
+layout_mode = 2
+
+[node name="Note" type="Label" parent="Layout/Rows/TestFooter" unique_id=331858304]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HintLabel"
+text = "Блокинг: тестовые кнопки"
+
+[node name="ExitButton" type="Button" parent="Layout/Rows/TestFooter" unique_id=2005760990]
+layout_mode = 2
+focus_mode = 1
+text = "Выйти без результата (Esc)"
+
+[node name="StageButton" type="Button" parent="Layout/Rows/TestFooter" unique_id=649037808]
+layout_mode = 2
+focus_mode = 1
+text = "Этап пройден (тест)"
+
+[node name="CompleteButton" type="Button" parent="Layout/Rows/TestFooter" unique_id=1766243871]
+layout_mode = 2
+focus_mode = 1
+text = "Завершить (тест)"
+
+[connection signal="pressed" from="Layout/Rows/TestFooter/ExitButton" to="." method="exit"]
+[connection signal="pressed" from="Layout/Rows/TestFooter/StageButton" to="." method="finish_stage"]
+[connection signal="pressed" from="Layout/Rows/TestFooter/CompleteButton" to="." method="complete"]

@@ -1,0 +1,132 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="1_lltvk"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5ohcl"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.85, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fsvov"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.23, 0.3, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.85, 1, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qe25e"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.09, 0.15, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.85, 1, 0.35)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ksans"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.2, 0.4, 0.5, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.85, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8rpef"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.03, 0.055, 0.08, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.85, 1, 0.45)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jcvv0"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.085, 0.12, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.85, 1, 0.28)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="FontVariation" id="FontVariation_eyqad"]
+base_font = ExtResource("1_lltvk")
+variation_opentype = {
+&"wght": 650
+}
+spacing_glyph = 2
+
+[sub_resource type="FontVariation" id="FontVariation_kobg4"]
+base_font = ExtResource("1_lltvk")
+variation_opentype = {
+&"wght": 550
+}
+
+[resource]
+default_font = SubResource("FontVariation_kobg4")
+default_font_size = 18
+Button/colors/font_color = Color(0.86, 0.93, 0.97, 1)
+Button/styles/focus = SubResource("StyleBoxFlat_5ohcl")
+Button/styles/hover = SubResource("StyleBoxFlat_fsvov")
+Button/styles/normal = SubResource("StyleBoxFlat_qe25e")
+Button/styles/pressed = SubResource("StyleBoxFlat_ksans")
+HBoxContainer/constants/separation = 14
+HintLabel/base_type = &"Label"
+HintLabel/colors/font_color = Color(0.52, 0.63, 0.71, 1)
+HintLabel/font_sizes/font_size = 14
+Label/colors/font_color = Color(0.86, 0.93, 0.97, 1)
+Panel/styles/panel = SubResource("StyleBoxFlat_8rpef")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_jcvv0")
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 26
+TitleLabel/fonts/font = SubResource("FontVariation_eyqad")
+VBoxContainer/constants/separation = 14

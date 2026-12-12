@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="Gradient" id="Gradient_mk7wy"]
+offsets = PackedFloat32Array(0, 0.5, 0.56, 0.59, 0.72, 1)
+colors = PackedColorArray(0.02, 0.09, 0.28, 1, 0.04, 0.22, 0.48, 1, 0.12, 0.42, 0.52, 1, 0.22, 0.4, 0.2, 1, 0.45, 0.42, 0.26, 1, 0.75, 0.7, 0.6, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ey8gd"]
+seed = 7
+frequency = 0.006
+fractal_octaves = 6
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pwjel"]
+width = 2048
+height = 1024
+noise = SubResource("FastNoiseLite_ey8gd")
+color_ramp = SubResource("Gradient_mk7wy")
+seamless = true
+
+[resource]
+albedo_texture = SubResource("NoiseTexture2D_pwjel")
+roughness = 0.75
