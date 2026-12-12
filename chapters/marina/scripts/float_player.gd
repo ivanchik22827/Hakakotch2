@@ -5,14 +5,14 @@ extends CharacterBody3D
 ## Снаружи ведёт себя как chapters/euphrosyne/scripts/player.gd (control_enabled,
 ## camera, speed, place, is_moving), поэтому marina.gd и камера от замены не зависят.
 ##
-## Наклон корпуса и покачивание делает контроллер, а не модель: он поворачивает узел
-## Body вокруг центра тела. Модель всегда остаётся «стоя», лицом в −Z, и проигрывает
-## только руки и ноги. Контроллер выставляет ей _swimming: true — гребёт, false — висит.
+## Фигура Body (characters/marina/marina_body.gd) смешивает клипы «висит» и «плывёт».
+## В клипе плавания корпус уже лежит под углом swim_lean, поэтому контроллер передаёт
+## в animate() только долю плавания, покачивание и остаток наклона.
 
 ## Центр тела над узлом игрока: вокруг него поворачиваются фигура и капсула.
 const CENTER := Vector3(0, 0.84, 0)
 
-@export var speed := 3.0              ## предельная скорость, м/с
+@export var speed := 1.3              ## предельная скорость, м/с
 @export var acceleration := 4.5       ## разгон и доворот, м/с²
 ## Сопротивление без ввода, 1/с. Проплывёт по инерции примерно speed / drift_damping метров.
 @export var drift_damping := 1.1
@@ -64,7 +64,7 @@ func place(pos: Vector3, yaw: float) -> void:
 	velocity = Vector3.ZERO
 	_wish = Vector3.ZERO
 	_lean = 0.0
-	_pose()
+	_pose(0.0)
 
 
 func is_moving() -> bool:
@@ -105,9 +105,7 @@ func _physics_process(delta: float) -> void:
 	if flat.length() > 0.2:
 		rotation.y = lerp_angle(rotation.y, atan2(-flat.x, -flat.z), 1.0 - exp(-turn_speed * delta))
 	_lean = lerpf(_lean, _wanted_lean(), 1.0 - exp(-lean_speed * delta))
-	_pose()
-	if body:
-		body.set("_swimming", is_moving())
+	_pose(delta)
 
 
 func _read_wish() -> Vector3:
@@ -146,7 +144,7 @@ func _wanted_lean() -> float:
 	return clampf(swim_lean * along - velocity.y / speed * 0.5 * along, 0.0, deg_to_rad(95.0))
 
 
-func _pose() -> void:
+func _pose(delta: float) -> void:
 	var tilt := Basis(Vector3.RIGHT, -_lean)
 	_shape.transform = Transform3D(tilt, CENTER)
 	if body == null:
@@ -154,5 +152,5 @@ func _pose() -> void:
 	var calm := 1.0 - lean_amount() * 0.6
 	var drift := Vector3(sin(_time * 0.7) * 0.5, sin(_time * 1.1), 0) * sway * calm
 	var roll := Basis.from_euler(Vector3(sin(_time * 0.6) * 0.04, 0, sin(_time * 0.8 + 1.0) * 0.05) * calm)
-	var turn := tilt * roll
-	body.transform = Transform3D(turn, CENTER + drift - turn * CENTER)
+	var swim := smoothstep(0.0, 1.0, lean_amount())
+	body.animate(delta, swim, Basis(Vector3.RIGHT, swim_lean * swim - _lean) * roll, drift)

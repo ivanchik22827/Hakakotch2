@@ -10,7 +10,7 @@ const CONTACT := 5.08
 @export_range(0.5, 3.0) var reach_duration := 1.85
 @export_range(0.0, 70.0) var lift_degrees := 49.0
 @export var idle_rate := 0.53
-@export var swim_rate := 1.0
+@export var swim_rate := 1.25
 
 var _clips: Array[Animation] = []
 var _tracks: Array[PackedInt32Array] = []
@@ -65,7 +65,7 @@ func approach(point: Node3D) -> void:
 	# Wrist midpoint at CONTACT relative to the fixed hips, in model space.
 	var wrist := Vector3(-0.035, 0.135, 0.31)
 	var desk := Vector3(0, 1.03, -0.63)
-	_target = get_parent().global_transform.affine_inverse() * point.global_transform * Transform3D(Basis.IDENTITY, desk - $Model.basis * wrist)
+	_target = point.global_transform * Transform3D(Basis.IDENTITY, desk - $Model.basis * wrist)
 
 
 func release() -> void:
@@ -79,7 +79,8 @@ func animate(delta: float, swim: float, roll: Basis, drift: Vector3) -> void:
 	var reach := smoothstep(0.0, 1.0, _reach)
 	var pose := Transform3D(roll, CENTER + drift)
 	if reach > 0:
-		pose = pose.interpolate_with(_target, reach)
+		# The target stays in world space, so it does not swing when the player turns on release.
+		pose = pose.interpolate_with(get_parent().global_transform.affine_inverse() * _target, reach)
 	if _holding:
 		_edge_time = lerpf(3.25, CONTACT, _reach)
 	transform = Transform3D(pose.basis, pose.origin - pose.basis * CENTER)

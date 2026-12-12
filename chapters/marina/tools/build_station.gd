@@ -238,11 +238,19 @@ func _bench(nm: String, xf: Transform3D, w: float, depth: float, accent: String)
 	return g
 
 
+## Как Марина держится за край: сдвиг от точки взаимодействия к терминалу и по высоте,
+## lean — наклон вокруг рук. Чем ниже край, тем больше наклон, иначе ноги уйдут в пол.
+func _grip(back: float, up: float, lean: float) -> Transform3D:
+	var hands := Vector3(0, 1.03, -0.63)      # руки в позе marina_body.gd
+	var turn := Basis(Vector3.RIGHT, -deg_to_rad(lean))
+	return Transform3D(turn, Vector3(0, up, back) + hands - turn * hands)
+
+
 ## Терминал с заданием: предмет, точка взаимодействия и маркер головоломки.
-func _terminal(nm: String, xf: Transform3D, id: String, puzzle_marker: String, accent: String, file: String) -> void:
+func _terminal(nm: String, xf: Transform3D, id: String, puzzle_marker: String, accent: String, file: String, grip: Transform3D) -> void:
 	_prop(nm, xf, file)
 	var stand := Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.95))
-	k.interact(id, xf * stand, 1.4, 1.75, "glow_" + accent, Vector3(0, 2.3, -0.95))
+	k.interact(id, xf * stand, 1.4, 1.75, "glow_" + accent, Vector3(0, 2.3, -0.95), grip)
 	k.marker(puzzle_marker, (xf * stand).origin, xf * Vector3(0, 0, -0.1))
 
 
@@ -478,7 +486,7 @@ func _comms_terminal() -> void:
 	k.cyl(dais, "Dais", 1.75, 0.04, Vector3(0, 0.02, 0.5), "hull_dark")
 	k.ring(dais, "DaisRing", 1.72, 0.025, Vector3(0, 0.04, 0.5), "glow_bridge")
 	_prop("CommsTerminal", k.at(0, 6.75), "comms_terminal")
-	k.interact("comms", k.at(0, 5.75), 1.5, 1.55, "glow_bridge", Vector3(0, 3.05, -1.55))
+	k.interact("comms", k.at(0, 5.75), 1.5, 1.55, "glow_bridge", Vector3(0, 3.05, -1.55), _grip(0.0, -0.21, 17.0))
 	k.marker("PuzzleSignal", Vector3(0, 0, -5.75), Vector3(0, 1.4, -7.3))
 
 
@@ -497,7 +505,7 @@ func _bio_lab() -> void:
 	_guide(Vector3(0, 0, -0.35), Vector3(0.9, 0, -5.4), "bio")
 
 	_prop("Bioreactor", k.at(-1.15, 5.2), "bioreactor")
-	_terminal("BiologyTerminal", k.at(1.55, 7.0, 0, -16), "biology", "PuzzleBiology", "bio", "lab_terminal_bio")
+	_terminal("BiologyTerminal", k.at(1.55, 7.0, 0, -16), "biology", "PuzzleBiology", "bio", "lab_terminal_bio", _grip(0.06, -0.1, 9.0))
 
 	_prop("SampleStorage", k.at(-3.42, 2.3, 0, 90), "sample_storage")
 	for i in 3:
@@ -567,7 +575,7 @@ func _micro_lab() -> void:
 	_guide(Vector3(0, 0, -0.35), Vector3(1.5, 0, -2.3), "micro")
 
 	_prop("Separator", k.at(0.4, 5.2), "separator")
-	_terminal("MicrobiologyTerminal", k.at(2.35, 3.75, 0, -34), "microbiology", "PuzzleMicrobiology", "micro", "lab_terminal_micro")
+	_terminal("MicrobiologyTerminal", k.at(2.35, 3.75, 0, -34), "microbiology", "PuzzleMicrobiology", "micro", "lab_terminal_micro", _grip(0.06, -0.1, 9.0))
 
 	# Дальний конец: центрифуги и фильтрация. Ближний: холодильник проб.
 	var spin := _bench("CentrifugeBench", k.at(4.9, 0.95, 0, 180), 3.0, 0.65, "micro")
@@ -645,7 +653,7 @@ func _tech_module() -> void:
 		var dir := Vector3(cos(i * PI / 3 + 0.5), 0, sin(i * PI / 3 + 0.5))
 		k.pipe(core, "Cable", [dir * 0.5 + Vector3(0, 3.0, 0), dir * 1.1 + Vector3(0, 3.12, 0), dir * 2.5 + Vector3(0, 3.18, 0)], 0.05, "cable" if i % 2 else "accent_tech")
 	k.block_round(core, 0.85, 3.3, Vector3(0, 1.65, 0))
-	_terminal("ElectricityTerminal", k.at(0, 6.75), "electricity", "PuzzleElectricity", "tech", "electrical_panel")
+	_terminal("ElectricityTerminal", k.at(0, 6.75), "electricity", "PuzzleElectricity", "tech", "electrical_panel", _grip(0.06, 0.0, 3.0))
 
 	for side in [-1.0, 1.0]:
 		_cabinet("CabinetCore", k.at(2.95 * side, 7.7, 0, -90 * side), 1.9, 2.3, 0.42)
