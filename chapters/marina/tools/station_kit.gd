@@ -442,7 +442,7 @@ func zone(pos: Vector3, size: Vector3) -> void:
 
 
 ## Точка взаимодействия: игрок стоит в pos, терминал впереди него (−Z точки).
-func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, glow: String, beacon: Vector3) -> void:
+func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, glow: String, beacon: Vector3, grip: Transform3D) -> void:
 	var point := Node3D.new()
 	point.set_script(load(INTERACT_SCRIPT))
 	point.set("id", id)
@@ -450,6 +450,9 @@ func interact(id: String, xf: Transform3D, radius: float, prompt_height: float, 
 	point.set("prompt_height", prompt_height)
 	point.transform = frame * xf
 	add(root.get_node("Interaction"), point, "I_" + id)
+	# Место тела, когда Марина держится за край терминала (marina_body.gd, approach).
+	var hold := add(point, Marker3D.new(), "Grip") as Node3D
+	hold.transform = grip
 	var mark := add(point, Node3D.new(), "Beacon") as Node3D
 	mark.position = beacon
 	ball(mark, "Gem", 0.085, Vector3.ZERO, glow, 1.7, 4)

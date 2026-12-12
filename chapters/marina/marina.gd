@@ -163,8 +163,23 @@ func _activate(point: Node3D) -> void:
 	var task := task_at(point)
 	if progress.state_of(task) != Progress.State.AVAILABLE:
 		return
+	# Сначала Марина подплывает и берётся за край, потом головоломка закрывает экран.
+	_set_control(false)
+	_body.approach(point.get_node("Grip"))
+	var tween := create_tween()
+	tween.tween_interval(_body.reach_duration)
+	tween.tween_callback(_open_puzzle.bind(task))
+
+
+func _open_puzzle(task: StringName) -> void:
 	if not host.open(task):
 		hud.notice(Lines.NOTICE_BROKEN)
+		_leave_terminal()
+
+
+func _leave_terminal() -> void:
+	_body.release()
+	_set_control(true)
 
 
 # ============================================================= головоломки
@@ -180,7 +195,7 @@ func _on_puzzle_closed(task: StringName, completed: bool) -> void:
 		_run_finale()
 		return
 	_set_glitch(0.0)
-	_set_control(true)
+	_leave_terminal()
 	if not completed:
 		return
 	progress.complete(task)

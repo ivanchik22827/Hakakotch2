@@ -303,6 +303,13 @@ func tap(code: Key) -> void:
 	await key(code, false)
 
 
+## Нажать E и дождаться, пока Марина возьмётся за терминал и головоломка откроется.
+func use_terminal() -> void:
+	await tap(KEY_E)
+	if not level.player.control_enabled:
+		await seconds(level.player.body.reach_duration + 0.2)
+
+
 ## Нажать тестовую кнопку. Если в готовой головоломке её уже убрали,
 ## вызывается метод контракта, который стоял за кнопкой.
 func click(button_name: String) -> void:
@@ -394,7 +401,7 @@ func _playthrough(first: StringName, second: StringName, thorough: bool) -> void
 	var host: CanvasLayer = level.host
 	if thorough:
 		await go(first)
-		await tap(KEY_E)
+		await use_terminal()
 		ok(not host.is_open(), "без связи лаборатория закрыта: «%s»" % level.hud.prompt_text())
 
 	await go(&"signal")
@@ -407,21 +414,21 @@ func _playthrough(first: StringName, second: StringName, thorough: bool) -> void
 	await _solve(first)
 	await seconds(3.2)
 	ok(_lighting(true), "после первого опыта — авария во всех модулях")
-	await tap(KEY_E)
+	await use_terminal()
 	await go(second)
-	await tap(KEY_E)
+	await use_terminal()
 	ok(not host.is_open(), "вторая лаборатория обесточена: «%s»" % level.hud.prompt_text())
 
 	await go(&"electricity")
 	await _solve(&"electricity")
 	await seconds(1.2)
 	ok(_lighting(false), "питание восстановлено")
-	await tap(KEY_E)
+	await use_terminal()
 	ok(not host.is_open(), "электрощит второй раз не открывается")
 
 	if thorough:
 		await go(&"signal")
-		await tap(KEY_E)
+		await use_terminal()
 		ok(not host.is_open(), "финал закрыт до конца программы: «%s»" % level.hud.prompt_text())
 	await go(second)
 	await _solve(second)
@@ -434,7 +441,7 @@ func _playthrough(first: StringName, second: StringName, thorough: bool) -> void
 
 
 func _solve(task: StringName) -> void:
-	await tap(KEY_E)
+	await use_terminal()
 	ok(level.host.is_open() and level.host.current.puzzle_id == task, "E открывает «%s»" % task)
 	if level.host.is_open():
 		await click("CompleteButton")
@@ -448,7 +455,7 @@ func _check_interface() -> void:
 	await seconds(4.0)   # инерция после прилёта гаснет
 	var before := player.global_transform
 	var view: float = level.camera.yaw
-	await tap(KEY_E)
+	await use_terminal()
 	ok(host.is_open() and not host.open(&"biology") and host.get_child_count() == 1, "вторая головоломка поверх первой не открывается")
 	await key(KEY_W, true)
 	await seconds(0.5)
@@ -457,7 +464,7 @@ func _check_interface() -> void:
 	await click("ExitButton")
 	ok(not host.is_open() and not level.progress.is_done(&"signal"), "выход кнопкой не засчитывает задание")
 	await seconds(0.4)
-	await tap(KEY_E)
+	await use_terminal()
 	await tap(KEY_ESCAPE)
 	ok(not host.is_open() and not level.progress.is_done(&"signal"), "выход по Esc не засчитывает задание")
 	ok(player.global_position.distance_to(before.origin) < 0.01 and is_equal_approx(view, level.camera.yaw), "положение игрока и камера сохранены")
@@ -466,7 +473,7 @@ func _check_interface() -> void:
 	host.scene_paths[&"signal"] = "res://нет_такой_сцены.tscn"
 	print("  (следующая ошибка в журнале — ожидаемая)")
 	await seconds(0.4)
-	await tap(KEY_E)
+	await use_terminal()
 	ok(not host.is_open() and player.control_enabled, "сломанная головоломка не ломает уровень")
 	host.scene_paths[&"signal"] = path
 	await seconds(0.4)
@@ -488,7 +495,7 @@ func _glitch() -> float:
 
 
 func _finale(by_stages: bool) -> void:
-	await tap(KEY_E)
+	await use_terminal()
 	ok(level.host.is_open() and level.host.current.puzzle_id == &"final", "открылся финальный сеанс")
 	if by_stages:
 		await click("StageButton")
@@ -499,7 +506,7 @@ func _finale(by_stages: bool) -> void:
 		await click("ExitButton")
 		ok(_glitch() == 0.0 and not level.progress.is_done(&"final"), "выход из сеанса сбрасывает глитчи")
 		await seconds(0.4)
-		await tap(KEY_E)
+		await use_terminal()
 		for i in 3:
 			await click("StageButton")
 	else:
@@ -507,7 +514,7 @@ func _finale(by_stages: bool) -> void:
 	await seconds(4.0)
 	ok(finished_count == 1, "chapter_finished испущен один раз")
 	var end: Vector3 = level.player.global_position
-	await tap(KEY_E)
+	await use_terminal()
 	await key(KEY_W, true)
 	await seconds(0.5)
 	await key(KEY_W, false)

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bur27pdqsqq55"]
 
 [ext_resource type="Script" path="res://chapters/marina/animation_preview.gd" id="1"]
-[ext_resource type="PackedScene" path="res://chapters/marina/actors/marina_body.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://characters/marina/marina_body.tscn" id="2"]
 
 [sub_resource type="Environment" id="Studio"]
 background_mode = 1

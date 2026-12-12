@@ -3186,6 +3186,9 @@ id = "electricity"
 radius = 1.4
 prompt_height = 1.75
 
+[node name="Grip" type="Marker3D" parent="Interaction/I_electricity" unique_id=852134990]
+transform = Transform3D(1, 0, 0, 0, 0.9986295, 0.05233596, 0, -0.05233596, 0.9986295, 0, 0.034383237, 0.11304259)
+
 [node name="Beacon" type="Node3D" parent="Interaction/I_electricity" unique_id=1780157050]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -0.95)
 
