@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/marina/marina_body.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/marina/Treading Water.fbx" id="2"]
+[ext_resource type="Texture2D" path="res://characters/marina/Image_0 (8).png" id="3"]
+[ext_resource type="Texture2D" path="res://characters/marina/Image_1 (9).png" id="4"]
+[ext_resource type="Texture2D" path="res://characters/marina/Image_2 (9).png" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="Suit"]
+albedo_texture = ExtResource("3")
+roughness_texture = ExtResource("4")
+roughness_texture_channel = 1
+metallic = 1.0
+metallic_texture = ExtResource("4")
+metallic_texture_channel = 2
+normal_enabled = true
+normal_texture = ExtResource("5")
+
+[node name="Body" type="Node3D"]
+script = ExtResource("1")
+suit = SubResource("Suit")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, 0, 0, 0)

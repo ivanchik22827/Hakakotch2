@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/marina/marina_character.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/marina/marina_body.tscn" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.29
+height = 1.68
+
+[node name="Marina" type="CharacterBody3D"]
+script = ExtResource("1")
+collision_layer = 2
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.84, 0)
+shape = SubResource("Capsule")
+
+[node name="Body" parent="." instance=ExtResource("2")]
+
+[node name="Camera" type="Camera3D" parent="."]
+top_level = true
+current = true
+fov = 48.0
