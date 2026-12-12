@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/marina/preview.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/marina/marina_character.tscn" id="2"]
+
+[sub_resource type="Environment" id="Studio"]
+background_mode = 1
+background_color = Color(0.045, 0.07, 0.105, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.82, 1, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Floor"]
+albedo_color = Color(0.09, 0.14, 0.21, 1)
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+albedo_color = Color(0.18, 0.76, 0.92, 1)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("Floor")
+size = Vector3(36, 0.2, 36)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(36, 0.2, 36)
+
+[sub_resource type="BoxMesh" id="Line"]
+material = SubResource("Trim")
+size = Vector3(36, 0.005, 0.018)
+
+[sub_resource type="BoxMesh" id="Desk"]
+size = Vector3(1.25, 0.07, 0.55)
+
+[sub_resource type="BoxMesh" id="Display"]
+material = SubResource("Trim")
+size = Vector3(1.15, 0.65, 0.08)
+
+[sub_resource type="BoxMesh" id="Base"]
+material = SubResource("Floor")
+size = Vector3(0.85, 2, 0.4)
+
+[sub_resource type="BoxShape3D" id="PanelShape"]
+size = Vector3(1.25, 2.9, 0.5)
+
+[node name="MarinaPreview" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Marina" parent="." instance=ExtResource("2")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Studio")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-40, 125, 0)
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-20, -40, 0)
+light_color = Color(0.53, 0.76, 1, 1)
+light_energy = 0.7
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 20.0
+theme_override_font_sizes/font_size = 19
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -1.1, 0)
+
+[node name="Surface" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="GridLine" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, 0.101, 0)
+mesh = SubResource("Line")
+
+[node name="Terminal" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -5)
+
+[node name="Desk" type="MeshInstance3D" parent="Terminal"]
+position = Vector3(0, 0.96, 0.12)
+rotation_degrees = Vector3(14, 0, 0)
+mesh = SubResource("Desk")
+
+[node name="Screen" type="MeshInstance3D" parent="Terminal"]
+position = Vector3(0, 1.53, -0.1)
+mesh = SubResource("Display")
+
+[node name="Base" type="MeshInstance3D" parent="Terminal"]
+position = Vector3(0, -0.05, -0.06)
+mesh = SubResource("Base")
+
+[node name="Collision" type="CollisionShape3D" parent="Terminal"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("PanelShape")
+
+[node name="Contact" type="Marker3D" parent="Terminal"]
+position = Vector3(0, 0, 0.95)
