@@ -57,7 +57,7 @@ func play_2d(id: String, volume: float) -> void:
 	audio.finished.connect(audio.queue_free)
 
 func fire_final_shot() -> void:
-	play_2d("pistol_final", 4.0)
+	play_2d("pistol_final", 0.0)
 
 func silence_all() -> void:
 	for audio in $Sfx.get_children():

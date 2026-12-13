@@ -2126,7 +2126,7 @@ func silence_all() -> void:
 
 func fire_final_shot() -> void:
 	final_shot_time = play_time
-	play_2d("pistol_final", 4.0)
+	play_2d("pistol_final", 0.0)
 
 
 func muzzle_flash(pos: Vector3, automatic := false) -> void:
