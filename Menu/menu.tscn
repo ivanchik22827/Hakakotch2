@@ -195,7 +195,7 @@ volume_db = -11.0
 
 [node name="Hum" type="AudioStreamPlayer" parent="." unique_id=1978449130]
 stream = ExtResource("hum")
-volume_db = -29.0
+volume_db = -35.0206
 
 [node name="Wind" type="AudioStreamPlayer" parent="." unique_id=1092209586]
 stream = ExtResource("wind")
