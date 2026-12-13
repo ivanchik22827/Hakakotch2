@@ -159,6 +159,9 @@ func _open(path: String) -> void:
 		return
 	_loading = true
 	var tree := get_tree()
+	# Меню лёгкое. Начинаем чтение уже во время затемнения, без второго
+	# запроса к тому же ресурсу. Две игровые главы здесь не совмещаем.
+	var requested := in_menu() and ResourceLoader.load_threaded_request(path, "PackedScene") == OK
 	await _screen.cover()
 	_pause.dismiss()
 	# Старая глава уходит до загрузки новой: вместе они могут не поместиться в память.
@@ -171,7 +174,7 @@ func _open(path: String) -> void:
 	await tree.process_frame
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	var packed := await load_scene(path, _screen.set_progress)
+	var packed := await load_scene(path, _screen.set_progress, requested)
 	if packed == null:
 		push_error("Не удалось открыть сцену " + path)
 		packed = load(MENU)
@@ -189,8 +192,8 @@ func _open(path: String) -> void:
 
 
 ## Загрузка в фоне: окно продолжает отвечать. progress(0..1) вызывается каждый кадр.
-func load_scene(path: String, progress := Callable()) -> PackedScene:
-	if ResourceLoader.load_threaded_request(path) != OK:
+func load_scene(path: String, progress := Callable(), requested := false) -> PackedScene:
+	if not requested and ResourceLoader.load_threaded_request(path) != OK:
 		return load(path) as PackedScene
 	var done := []
 	while ResourceLoader.load_threaded_get_status(path, done) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
