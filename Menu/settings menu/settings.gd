@@ -1,16 +1,22 @@
 extends Control
-## Standalone screen. Only Save commits the draft. There are no scene transitions.
+## Only Save commits the draft; Cancel and Esc drop it and emit closed.
+## Whoever opened the screen removes it. Run alone with F6, it stays open.
+## The Game autoload calls apply_saved() at startup, so saved keys and volume
+## work without opening this screen.
+
+signal closed
 
 const PATH := "user://ona_settings.cfg"
 const ACTIONS := [&"ona_forward", &"ona_left", &"ona_backward", &"ona_right", &"ona_sprint", &"ona_interact"]
 const DEFAULTS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_E]
 const LABELS := ["Вперёд", "Влево", "Назад", "Вправо", "Бег", "Действие"]
+## Taken by the chapters themselves: jump, crouch, reload, hint.
+const RESERVED := [KEY_SPACE, KEY_CTRL, KEY_C, KEY_R, KEY_H]
 const PRESETS := [GraphicsSettings.Preset.PERFORMANCE, GraphicsSettings.Preset.NORMAL]
 
 @onready var panel := $Panel
 @onready var mode: HSlider = $Panel/Mode
 @onready var volume: HSlider = $Panel/Volume
-@onready var master := AudioServer.get_bus_index("Master")
 
 var controls: Array[Control] = []
 var keys := DEFAULTS.duplicate()
@@ -19,10 +25,10 @@ var saved_volume: int
 var listening := -1
 var sound_delay := 0.0
 
-func _ready() -> void:
+static func apply_saved() -> void:
 	var file := ConfigFile.new()
-	var loaded := file.load(PATH) == OK
-	if loaded:
+	var bound := DEFAULTS.duplicate()
+	if file.load(PATH) == OK:
 		var candidate: Array = []
 		for i in ACTIONS.size():
 			var code = file.get_value("keys", ACTIONS[i], DEFAULTS[i])
@@ -30,13 +36,22 @@ func _ready() -> void:
 				break
 			candidate.append(code)
 		if candidate.size() == ACTIONS.size():
-			keys = candidate
+			bound = candidate
 		var level = file.get_value("audio", "volume", 100)
 		if typeof(level) == TYPE_INT:
 			_set_volume(clampi(level,0,100))
-	saved_volume = roundi(AudioServer.get_bus_volume_linear(master)*100.)
+	_apply_keys(bound)
+
+static func _bound_key(action: StringName) -> int:
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			return event.physical_keycode
+	return KEY_NONE
+
+func _ready() -> void:
+	keys.assign(ACTIONS.map(_bound_key))
+	saved_volume = roundi(AudioServer.get_bus_volume_linear(0)*100.)
 	saved_keys = keys.duplicate()
-	_apply_keys()
 	mode.value = PRESETS.find(GraphicsSettings.preset)
 	$Evening.material.set_shader_parameter("ascii_amount", 1.0 - mode.value)
 	volume.value = saved_volume
@@ -89,8 +104,9 @@ func _mode_changed(_value: float) -> void:
 	panel.glitch = .32
 	$Click.play()
 
-func _set_volume(value: float) -> void:
-	AudioServer.set_bus_volume_linear(master, value / 100.)
+## Bus 0 is always Master.
+static func _set_volume(value: float) -> void:
+	AudioServer.set_bus_volume_linear(0, value / 100.)
 
 func _volume_changed(value: float) -> void:
 	_set_volume(value)
@@ -129,8 +145,8 @@ func _stop_listening() -> void:
 	listening = -1
 	panel.notify("")
 
-func _valid_key(code: int) -> bool:
-	return code > 0 and code not in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_TAB,KEY_META,KEY_ALT,KEY_UNKNOWN] and not OS.get_keycode_string(code).is_empty()
+static func _valid_key(code: int) -> bool:
+	return code > 0 and code not in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_TAB,KEY_META,KEY_ALT,KEY_UNKNOWN] and code not in RESERVED and not OS.get_keycode_string(code).is_empty()
 
 func _capture(event: InputEventKey) -> void:
 	var code := event.physical_keycode if event.physical_keycode else event.keycode
@@ -149,8 +165,8 @@ func _capture(event: InputEventKey) -> void:
 	_stop_listening()
 	$Click.play()
 
-func _apply_keys() -> void:
-	# The six names are private to this screen until chapter controllers adopt them.
+## Every chapter reads these actions, so a new key works everywhere at once.
+static func _apply_keys(codes: Array) -> void:
 	for i in ACTIONS.size():
 		var action: StringName = ACTIONS[i]
 		if not InputMap.has_action(action):
@@ -159,7 +175,7 @@ func _apply_keys() -> void:
 			if old is InputEventKey:
 				InputMap.action_erase_event(action,old)
 		var event := InputEventKey.new()
-		event.physical_keycode = keys[i]
+		event.physical_keycode = codes[i]
 		InputMap.action_add_event(action,event)
 
 func _save() -> void:
@@ -172,7 +188,7 @@ func _save() -> void:
 		return
 	saved_volume = int(volume.value)
 	saved_keys = keys.duplicate()
-	_apply_keys()
+	_apply_keys(keys)
 	var preset: int = PRESETS[int(mode.value)]
 	if GraphicsSettings.preset != preset:
 		GraphicsSettings.apply_preset(preset)
@@ -185,11 +201,14 @@ func _cancel() -> void:
 	mode.value = PRESETS.find(GraphicsSettings.preset)
 	volume.value = saved_volume
 	$Click.play()
-	panel.notify("Изменения отменены")
+	if get_tree().current_scene == self:
+		panel.notify("Изменения отменены")
+	else:
+		closed.emit()
 
 func _reset() -> void:
 	keys = DEFAULTS.duplicate()
-	mode.value = PRESETS.find(GraphicsSettings.DEFAULT_PRESET)
+	mode.value = PRESETS.find(GraphicsSettings.recommended)
 	volume.value = 100
 	$Click.play()
 	panel.notify("Исходные значения восстановлены   ·   Сохраните изменения")

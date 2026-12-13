@@ -8,8 +8,6 @@ extends PanelContainer
 signal finished   ## разговор закончился или его прервали
 
 const REVEAL_CPS := 52.0    ## скорость печати, знаков в секунду
-const READ_CPS := 22.0      ## с какой скоростью успевают дочитать
-const READ_MIN := 1.6       ## пауза после самой короткой реплики, с
 const COLORS := {
 	"Марина": Color(0.6, 0.87, 1.0),
 	"Земля": Color(0.98, 0.82, 0.55),
@@ -62,11 +60,6 @@ func stop() -> void:
 		_next()
 
 
-## Какая клавиша сейчас листает: у доступного терминала E занята.
-func set_key(text: String) -> void:
-	_next_key.text = text
-
-
 func _typing() -> bool:
 	return _shown < _line.text.length()
 
@@ -88,7 +81,8 @@ func _next() -> void:
 	_line.text = line[1]
 	_line.visible_characters = 0
 	_shown = 0.0
-	_hold = line[2] if line.size() > 2 else maxf(READ_MIN, line[1].length() / READ_CPS)
+	_next_key.text = Game.key_label(&"ona_interact")
+	_hold = line[2] if line.size() > 2 else Game.read_time(line[1]) - line[1].length() / REVEAL_CPS
 	_blip.play()
 
 

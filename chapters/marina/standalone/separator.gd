@@ -217,10 +217,10 @@ func _process(delta: float) -> void:
 			failures += 1
 			mode = CLOSING if failures >= ATTEMPTS else FAILED
 			if mode == CLOSING:
-				get_tree().create_timer(1.2).timeout.connect(_exit_game)
+				get_tree().create_timer(1.2, false).timeout.connect(_exit_game)
 		elif game.state == Round.CLEAR:
 			mode = FINISHED
-			get_tree().create_timer(CLEAR_PAUSE).timeout.connect(complete)
+			get_tree().create_timer(CLEAR_PAUSE, false).timeout.connect(complete)
 		audio.flow(mode == RUNNING)
 	if mode != PAUSED:
 		for i in 2:

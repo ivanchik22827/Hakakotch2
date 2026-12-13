@@ -1,25 +1,49 @@
 extends Control
-## Standalone presentation only. The four Buttons have no game actions.
+## The game starts here. Scene changes and the save file belong to the Game autoload.
+
+const SettingsScreen := preload("res://Menu/settings menu/settings.tscn")
+const Benchmark := preload("res://core/benchmark.gd")
+const RESTART := "НАЧАТЬ ЗАНОВО?"
 
 @onready var art := $Print
 @onready var choices := $Print/Actions.get_children()
+@onready var new_game: Button = $Print/Actions/NewGame
+@onready var resume: Button = $Print/Actions/Continue
+@onready var new_game_text := new_game.text
 @onready var screen: ShaderMaterial = $Signal.material
 
 var selected := -1
 var pulse: Tween
 var reveal: Tween
+var settings: Control
 
 
 func _ready() -> void:
+	if Benchmark.needed():
+		var test := Benchmark.new()
+		add_child(test)
+		await test.finished
+		test.queue_free()
+	resume.disabled = not Game.has_save()
+	var open := choices.filter(func(button: Button) -> bool: return not button.disabled)
 	for i in choices.size():
 		var button: Button = choices[i]
+		if button.disabled:
+			button.focus_mode = Control.FOCUS_NONE
+			continue
+		var place := open.find(button)
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.focus_neighbor_top = button.get_path_to(choices[i - 1])
-		button.focus_neighbor_bottom = button.get_path_to(choices[(i + 1) % choices.size()])
+		button.focus_neighbor_top = button.get_path_to(open[place - 1])
+		button.focus_neighbor_bottom = button.get_path_to(open[(place + 1) % open.size()])
 		button.mouse_entered.connect(button.grab_focus)
 		button.focus_entered.connect(_highlight.bind(i))
 		button.button_down.connect(_press_effect)
-	choices[0].grab_focus()
+	new_game.pressed.connect(_start_new)
+	new_game.focus_exited.connect(func() -> void: new_game.text = new_game_text)
+	resume.pressed.connect(Game.continue_saved)
+	$Print/Actions/Settings.pressed.connect(_open_settings)
+	$Print/Actions/Quit.pressed.connect(get_tree().quit)
+	(new_game if resume.disabled else resume).grab_focus()
 	$Wind.finished.connect($Wind.play)
 	$Hum.finished.connect($Hum.play)
 	_play($Wind)
@@ -34,6 +58,28 @@ func _exit_tree() -> void:
 	for player in [$Wind, $Hum, $Click, $Tick, $Break]:
 		player.stop()
 		player.stream = null
+
+
+## A new game erases the save, so the first press only asks.
+func _start_new() -> void:
+	if not resume.disabled and new_game.text != RESTART:
+		new_game.text = RESTART
+		return
+	Game.start_new()
+
+
+func _open_settings() -> void:
+	settings = SettingsScreen.instantiate()
+	settings.closed.connect(_close_settings)
+	art.hide()
+	add_child(settings)
+
+
+func _close_settings() -> void:
+	settings.queue_free()
+	settings = null
+	art.show()
+	$Print/Actions/Settings.grab_focus()
 
 
 func _play(player: AudioStreamPlayer) -> void:

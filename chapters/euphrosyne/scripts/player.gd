@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## Евфросиния под управлением игрока. Ввод без InputMap (глава не зависит от
-## настроек ввода проекта): WASD / стрелки, направление — от камеры.
+## Евфросиния под управлением игрока: клавиши из настроек (по умолчанию WASD)
+## или стрелки, направление — от камеры.
 
 @export var speed := 2.7
 @export var turn_speed := 10.0
@@ -27,13 +27,13 @@ func place(pos: Vector3, yaw: float) -> void:
 func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if control_enabled:
-		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+		if Input.is_action_pressed(&"ona_forward") or Input.is_physical_key_pressed(KEY_UP):
 			input.y += 1
-		if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+		if Input.is_action_pressed(&"ona_backward") or Input.is_physical_key_pressed(KEY_DOWN):
 			input.y -= 1
-		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		if Input.is_action_pressed(&"ona_left") or Input.is_physical_key_pressed(KEY_LEFT):
 			input.x -= 1
-		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		if Input.is_action_pressed(&"ona_right") or Input.is_physical_key_pressed(KEY_RIGHT):
 			input.x += 1
 	var dir := Vector3.ZERO
 	if input != Vector2.ZERO and camera:

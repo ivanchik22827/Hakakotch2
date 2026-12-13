@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 	if settled >= 0.65:
 		won = true
 		%Controls.process_mode = PROCESS_MODE_DISABLED
-		get_tree().create_timer(1.6).timeout.connect(complete)
+		get_tree().create_timer(1.6, false).timeout.connect(complete)
 
 
 func _draw_target() -> void:

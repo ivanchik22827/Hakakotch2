@@ -125,7 +125,7 @@ func _refresh() -> void:
 	%Undo.disabled = game.undo_state.is_empty()
 	if game.result == Dish.WIN:
 		audio.play(Sounds.GLASS)
-		get_tree().create_timer(1.2).timeout.connect(complete)
+		get_tree().create_timer(1.2, false).timeout.connect(complete)
 	elif game.result == Dish.LOSS:
 		failures += 1
 	elif not hinted:

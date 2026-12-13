@@ -25,6 +25,7 @@ var index := 0
 var item: Dictionary
 var seconds := 0.
 var elapsed := 0.
+var skipped := false
 var misses := 0
 var answer := 0
 var step := 0
@@ -61,6 +62,9 @@ func _fit() -> void:
 	hud._dlg.offset_bottom = -18.*k
 	hud._dlg_line.add_theme_font_size_override("normal_font_size",maxi(12,roundi(21*k)))
 	hud._dlg_line.offset_left = 140*k
+	hud._dlg_line.offset_right = -138*k
+	hud._next.offset_left = -127*k
+	hud._next.add_theme_font_size_override("font_size",maxi(10,roundi(14*k)))
 	hud._dlg_div.offset_left = 124*k
 	hud._dlg_div.offset_right = 124*k+1
 	hud._dlg_speaker.offset_right = 116*k
@@ -86,7 +90,28 @@ func _change(next: int) -> void:
 	elapsed = 0.
 	outside = 0.
 	dragging = false
+	skipped = false
+	hud._next.text = Game.next_label("ДАЛЕЕ") if _speaking() else ""
 	display.queue_redraw()
+
+
+## На экране реплика, задания нет: E её листает.
+func _speaking() -> bool:
+	return state in [OPENING,SPEAKING,SIGNED_OFF] or state==RETRY and item.kind==Story.CHOICE
+
+
+## Первое нажатие допечатывает реплику, второе открывает следующую.
+func _skip_line() -> void:
+	if state==SIGNED_OFF or hud._dlg_line.visible_characters<0:
+		skipped = true
+	else:
+		hud.advance_line()
+
+
+func _reading() -> float:
+	if item.kind==Story.HOLD:
+		return Game.read_time(item.lead+item.end,5.6)
+	return Game.read_time(item.lead)
 
 
 func _begin(n: int) -> void:
@@ -205,7 +230,7 @@ func _advance() -> void:
 		hud._dlg_tw.kill()
 		hud._dlg_tw = hud.create_tween()
 		hud._dlg_tw.tween_property(hud._dlg_line,"visible_characters",text.length(),item.end.length()/32.)
-		hud._dlg_tw.tween_callback(hud._type_player.stop)
+		hud._dlg_tw.tween_callback(func(): hud._dlg_line.visible_characters = -1; hud._type_player.stop())
 		audio.cue(Audio.CHIME)
 	elif item.kind==Story.TIMING:
 		_arm()
@@ -244,7 +269,10 @@ func _trace(to: Vector2, previous: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if _speaking() and not paused and Game.is_next(event):
+		get_viewport().set_input_as_handled()
+		_skip_line()
+	elif event.is_action_pressed("ui_cancel") and state not in [SURGE,MOTIF,RETURN,DONE]:
 		get_viewport().set_input_as_handled()
 		if get_tree().current_scene==self or exited.get_connections().size()>0:
 			exit()
@@ -313,14 +341,13 @@ func _process(delta: float) -> void:
 	display.queue_redraw()
 	match state:
 		OPENING:
-			var reading: float = 5.6 if item.kind==Story.HOLD else maxf(1.8,item.lead.length()/31.+.55)
-			if elapsed>=reading:
+			if skipped or elapsed>=_reading():
 				if item.kind==Story.HOLD:
 					hud.clear_subtitle()
 					_change(BUILDUP)
 					post.transition_to(PEAK,.68)
 				elif item.kind==Story.LISTEN:
-					_change(SPEAKING)
+					_begin(index+1)
 				else:
 					_arm()
 		BUILDUP:
@@ -330,13 +357,13 @@ func _process(delta: float) -> void:
 			_play(delta)
 		RETRY:
 			if item.kind==Story.CHOICE:
-				if elapsed>=1.65:
+				if skipped or elapsed>=Game.read_time(hud._dlg_line.text):
 					_change(OPENING)
 					hud._show_dialogue("Марина",item.lead)
 			elif elapsed>=.65:
 				_arm()
 		SPEAKING:
-			if elapsed>=(2.3 if item.kind==Story.LISTEN else 1.55+item.end.length()/26.):
+			if skipped or elapsed>=Game.read_time(item.end):
 				_begin(index+1)
 		SIGNED_OFF:
 			var chars := mini(SIGNOFF.length(),int(elapsed*4.4))
@@ -344,7 +371,7 @@ func _process(delta: float) -> void:
 				sign_chars = chars
 				hud._dlg_line.visible_characters = chars
 				audio.cue(Audio.KEY)
-			if elapsed>SIGNOFF.length()/4.4+.95:
+			if skipped or elapsed>SIGNOFF.length()/4.4+.95:
 				_change(SURGE)
 				hud.clear_subtitle()
 				audio.cue(Audio.STATIC)

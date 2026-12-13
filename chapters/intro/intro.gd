@@ -110,6 +110,7 @@ var pose_blending := false
 var pose_tween: Tween
 var pending_smooth_pose := ""
 var beat := 0
+var read_left := INF   ## до автоматической смены реплики, с
 var line_tween: Tween
 var glitch_tween: Tween
 var reveal_scan_tween: Tween
@@ -156,13 +157,26 @@ func _ready() -> void:
 	doctor_player.add_animation_library("poses", poses)
 	$HUD/Panel/Action.pressed.connect(_advance)
 	$HUD/TitleCard.gui_input.connect(_skip_title_card)
-	_play_title_card()
+	var saved: int = Game.take_resume(&"intro").get("beat", 0)
+	# С середины блока не начать: картинка и поза врача выставляются на его первой реплике.
+	for start: int in MEMORY_CUTS:
+		if start <= saved:
+			beat = start
+	if beat > 0:
+		title_playing = true
+		_finish_title_card()
+	else:
+		_play_title_card()
 
 func _process(delta: float) -> void:
 	_animate_head(delta)
 	_update_broadcast(delta)
 	_update_vitals(delta)
 	_update_audio(delta)
+	if not title_playing and not $MemoryCut.visible and not immersion_cut.visible:
+		read_left -= delta
+		if read_left <= 0.0:
+			_advance(true)
 	var viewport := get_viewport()
 	var target := Vector2.ZERO
 	if not $HUD/Broadcast.visible and get_window().has_focus():
@@ -248,6 +262,8 @@ func _show_line() -> void:
 		spine_rest = skeleton.get_bone_pose_rotation(spine)
 	speech_time = 0.0
 	var entry: Array = LINES[beat]
+	read_left = Game.read_time(entry[1])
+	Game.save_point(&"intro", {"beat": beat})
 	var who: String = entry[0]
 	var was_broadcast: bool = $HUD/Broadcast.visible
 	var is_broadcast: bool = who == "ИИ"
@@ -262,7 +278,7 @@ func _show_line() -> void:
 	speaker_label.add_theme_font_size_override("font_size", 22 if is_broadcast else (20 if who == "НИТЬ" else 18))
 	$HUD/Panel/Divider.color = Color(accent.r, accent.g, accent.b, 0.14 if who == "Она" else 0.42)
 	$HUD/Panel/Line.text = entry[1]
-	$HUD/Panel/Action.text = "Я понимаю" if beat == 21 else ("Погрузиться" if beat == LINES.size() - 1 else "Дальше")
+	$HUD/Panel/Action.text = Game.next_label("Я понимаю" if beat == 21 else ("Погрузиться" if beat == LINES.size() - 1 else "Дальше"))
 	$HUD/Broadcast.visible = is_broadcast
 	vitals.visible = not is_broadcast and not title_playing
 	if is_broadcast:
@@ -393,7 +409,7 @@ func _skip_title_card(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_accept"):
+	if not event.is_action_pressed("ui_accept") and not Game.is_next(event):
 		return
 	if title_playing:
 		click_player.play()
@@ -652,10 +668,12 @@ func _update_broadcast(delta: float) -> void:
 		ticker_scroll = fmod(ticker_scroll + delta * 36.0, ticker_loop_width)
 		ticker_label.position.x = -ticker_scroll
 
-func _advance() -> void:
+## Первое нажатие допечатывает реплику, второе открывает следующую.
+func _advance(automatic := false) -> void:
 	if $MemoryCut.visible or immersion_cut.visible:
 		return
-	click_player.play()
+	if not automatic:
+		click_player.play()
 	if $HUD/Panel/Line.visible_ratio < 1.0:
 		if line_tween:
 			line_tween.kill()
@@ -678,6 +696,7 @@ func _advance() -> void:
 	if beat < LINES.size():
 		_show_line()
 		return
+	read_left = INF
 	_stop_typing_sound()
 	target_sedation = 1.45
 	target_warmth = 0.35
