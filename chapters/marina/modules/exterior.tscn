@@ -342,6 +342,12 @@ rings = 0
 [sub_resource type="BoxMesh" id="BoxMesh_sy7lb"]
 size = Vector3(0.22, 0.2248, 4.25367)
 
+[sub_resource type="BoxMesh" id="BoxMesh_brace"]
+size = Vector3(0.26, 0.26, 3.4133840)
+
+[sub_resource type="BoxMesh" id="BoxMesh_joint"]
+size = Vector3(0.36, 0.36, 0.36)
+
 [node name="Exterior" type="Node3D" unique_id=1265908831]
 
 [node name="Earth" type="Node3D" parent="." unique_id=697008687]
@@ -1306,3 +1312,15 @@ transform = Transform3D(-0.47885212, 0.69915205, -0.53093034, 0, 0.6047762, 0.79
 material_override = ExtResource("4_npgjp")
 instance_shader_parameters/shape = 1
 mesh = SubResource("BoxMesh_sy7lb")
+
+[node name="DishBrace" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.77361841, -0.053659198, -0.63137567, 0, 0.99640799, -0.084682473, 0.63365176, -0.06551192, -0.77083957, -4.0365244, 0.24097746, -19.475481)
+material_override = ExtResource("4_npgjp")
+instance_shader_parameters/shape = 1
+mesh = SubResource("BoxMesh_brace")
+
+[node name="DishJoint" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0730488, 0.10195492, -20.740962)
+material_override = ExtResource("10_c172f")
+instance_shader_parameters/shape = 1
+mesh = SubResource("BoxMesh_joint")

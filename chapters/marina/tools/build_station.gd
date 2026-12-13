@@ -965,6 +965,10 @@ func _exterior() -> void:
 	k.cyl(dish, "Feed", 0.12, 0.26, Vector3(0, 1.66, 0), "foil", Vector3.ZERO, 0.17)
 	k.cyl(dish, "Horn", 0.1, 0.1, Vector3(0, 1.49, 0), "metal_dark", Vector3.ZERO, 0.06)
 	k.bar(dish, "Arm", Vector3(0, -0.3, 0), Vector3(2.2, -3.6, 1.2), 0.22, 0.22, "metal")
+	# Пятка штанги опирается на глухую часть корпуса под левым окном рубки.
+	var joint := dish.transform * Vector3(2.2, -3.6, 1.2)
+	k.bar(k.root, "DishBrace", joint, Vector3(-3.0, 0.38, -18.21), 0.26, 0.26, "metal")
+	k.box(k.root, "DishJoint", Vector3(0.36, 0.36, 0.36), joint, "frame_blue")
 	k.save("modules/exterior.tscn")
 
 
