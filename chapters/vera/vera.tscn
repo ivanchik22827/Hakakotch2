@@ -7402,3 +7402,5 @@ script = ExtResource("38_hdmf8")
 
 [node name="Post" type="CanvasLayer" parent="." unique_id=1354028410]
 script = ExtResource("39_xcyuh")
+cinematic_lift = 0.022
+cinematic_vignette = 0.10
