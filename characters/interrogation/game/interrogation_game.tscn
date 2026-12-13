@@ -16,6 +16,15 @@
 [ext_resource type="Script" uid="uid://cftxs5188n30l" path="res://characters/interrogation/game/seated.gd" id="seated"]
 [ext_resource type="Script" path="res://chapters/vera/scripts/sound_stage.gd" id="stage"]
 [ext_resource type="Texture2D" uid="uid://cshjx6ref7grq" path="res://characters/vera/vera textures/Image_1 (2).png" id="surface"]
+[ext_resource type="PackedScene" uid="uid://dkvol2cnxdf2n" path="res://Artemiy/Lighter/model/lighter.fbx" id="lamp"]
+[ext_resource type="Shader" path="res://characters/interrogation/game/ceiling_lamp.gdshader" id="lamp_shader"]
+[ext_resource type="Texture2D" uid="uid://c7ib6vkwnc4ol" path="res://Artemiy/Lighter/textures/Image_0.jpg" id="lamp_albedo"]
+[ext_resource type="Texture2D" uid="uid://d3v8r1dn4r7w4" path="res://Artemiy/Lighter/textures/Image_1.jpg" id="lamp_orm"]
+
+[sub_resource type="ShaderMaterial" id="Lamp"]
+shader = ExtResource("lamp_shader")
+shader_parameter/albedo_map = ExtResource("lamp_albedo")
+shader_parameter/orm_map = ExtResource("lamp_orm")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_teksx"]
 size = Vector3(5.4, 0.2, 5.4)
@@ -66,23 +75,6 @@ size = Vector3(5.4, 3, 0.2)
 [sub_resource type="BoxMesh" id="BoxMesh_4v37n"]
 size = Vector3(5.4, 3, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x6s5x"]
-albedo_color = Color(0.2, 0.2, 0.2, 1)
-metallic = 0.8
-roughness = 0.4
-
-[sub_resource type="BoxMesh" id="BoxMesh_3xl3r"]
-size = Vector3(0.02, 0.6, 0.02)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_70u46"]
-albedo_color = Color(1, 0.9, 0.7, 1)
-emission_enabled = true
-emission = Color(1, 0.75, 0.4, 1)
-emission_energy_multiplier = 4.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_cb8tj"]
-size = Vector3(0.12, 0.14, 0.12)
-
 [sub_resource type="StandardMaterial3D" id="costume"]
 albedo_texture = ExtResource("albedo")
 metallic = 1.0
@@ -107,6 +99,10 @@ sound_enabled = true
 
 [node name="SoundLevels" type="Node" parent="."]
 script = ExtResource("interro_levels")
+room_db = 4.0
+war_db = 17.0
+blast_db = 17.0
+siren_db = 6.0
 
 [node name="Interrogation" type="Node3D" parent="." unique_id=1712572680]
 script = ExtResource("director")
@@ -186,22 +182,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.635, 1.015)
 transform = Transform3D(-0.23149268, 0.0040407167, -0.08887525, -0.08859929, -0.032973684, 0.22927472, -0.008081089, 0.24576496, 0.032222465, -0.002, 0.041, 0.032)
 rotation_order = 0
 
-[node name="Cord" type="MeshInstance3D" parent="Interrogation" unique_id=2008027444]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.6, 0)
-material_override = SubResource("StandardMaterial3D_x6s5x")
-mesh = SubResource("BoxMesh_3xl3r")
+[node name="Lamp" parent="Interrogation" instance=ExtResource("lamp")]
+transform = Transform3D(0.56, 0, 0.215, 0, 0.6, 0, -0.215, 0, 0.56, 0.2, 2.585, 0)
 
-[node name="BulbMesh" type="MeshInstance3D" parent="Interrogation" unique_id=749863781]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.25, 0)
-material_override = SubResource("StandardMaterial3D_70u46")
-mesh = SubResource("BoxMesh_cb8tj")
+[node name="Mesh_0" parent="Interrogation/Lamp" index="0"]
+material_override = SubResource("Lamp")
+cast_shadow = 0
 
 [node name="Bulb" type="OmniLight3D" parent="Interrogation" unique_id=1540576822]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.55, 0)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.08
 shadow_enabled = true
-omni_range = 7.0
+shadow_bias = 0.08
+omni_range = 8.0
 
 [node name="Cam" type="Camera3D" parent="Interrogation" unique_id=312051093]
 transform = Transform3D(1, 0, 0, 0, 0.99026805, 0.1391731, 0, -0.1391731, 0.99026805, 0, 1.2, 1.31)

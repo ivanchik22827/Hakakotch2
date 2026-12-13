@@ -2,7 +2,6 @@ extends Node3D
 
 signal finished
 @export var sound_enabled := false
-const Audio = preload("res://characters/interrogation/game/audio_bank.gd")
 @onready var hud = $HUD
 @onready var post = $Post
 var play_time := 0.0
@@ -37,8 +36,9 @@ func _input(event: InputEvent) -> void:
 func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
 
-func sound(id: String) -> AudioStream:
-	return Audio.get_sound(id)
+## Звуки даёт наследник: chapters/vera/scripts/sound_stage.gd.
+func sound(_id: String) -> AudioStream:
+	return null
 
 func play_loop_2d(id: String, volume: float) -> AudioStreamPlayer:
 	var audio := AudioStreamPlayer.new()

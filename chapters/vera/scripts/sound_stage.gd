@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 	else:
 		step_left = 0.18
 	if play_time >= next_war and not director.ending:
-		next_war += 23.0 + 3.0 * (war_index % 3)
+		next_war += 15.0 + 2.0 * (war_index % 3)
 		if war_index % 3 == 1:
 			play_2d("siren", -35)
 		else:
