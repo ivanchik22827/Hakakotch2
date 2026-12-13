@@ -29,6 +29,7 @@ const MAIN_POWER := &"marina_main_power"
 func _ready() -> void:
 	_apply_power()
 	if not Engine.is_editor_hint():
+		_add_hull_occluder()
 		$Triggers/Zone.body_entered.connect(func(_body: Node3D) -> void: player_entered.emit(self))
 
 
@@ -38,3 +39,31 @@ func _apply_power() -> void:
 	for node in find_children("*", "Node3D", true, false):
 		if node.is_in_group(MAIN_POWER):
 			node.visible = not emergency
+
+
+## Одна заслонка на отсек. Берём только лицевые треугольники сплошной
+## основы из station_kit._skin. Проёмы и стёкла не имеют такой основы.
+func _add_hull_occluder() -> void:
+	var vertices := PackedVector3Array()
+	for panel in $Geometry.get_children():
+		var base := panel.get_node_or_null("Base") as MeshInstance3D
+		if not base or not base.mesh or not base.is_visible_in_tree():
+			continue
+		if not base.material_override or base.material_override.resource_path.get_file() != "panel_skin.tres":
+			continue
+		var xf: Transform3D = panel.transform * base.transform
+		var front := base.mesh.get_aabb().end.z - 0.001
+		var faces := base.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			if minf(faces[i].z, minf(faces[i + 1].z, faces[i + 2].z)) < front:
+				continue
+			for j in 3:
+				vertices.append(xf * faces[i + j])
+	if vertices.is_empty():
+		return
+	var shape := ArrayOccluder3D.new()
+	shape.set_arrays(vertices, PackedInt32Array(range(vertices.size())))
+	var instance := OccluderInstance3D.new()
+	instance.name = "HullOccluder"
+	instance.occluder = shape
+	$Geometry.add_child(instance)
