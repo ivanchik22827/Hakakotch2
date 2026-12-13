@@ -6,6 +6,7 @@ extends PanelContainer
 ## Формат реплик — lines_ru.gd.
 
 signal finished   ## разговор закончился или его прервали
+signal spoke(who: String)   ## началась реплика
 
 const REVEAL_CPS := 52.0    ## скорость печати, знаков в секунду
 const COLORS := {
@@ -84,6 +85,7 @@ func _next() -> void:
 	_next_key.text = Game.key_label(&"ona_interact")
 	_hold = line[2] if line.size() > 2 else Game.read_time(line[1]) - line[1].length() / REVEAL_CPS
 	_blip.play()
+	spoke.emit(line[0])
 
 
 func _process(delta: float) -> void:

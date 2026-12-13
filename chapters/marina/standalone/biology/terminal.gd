@@ -121,6 +121,7 @@ func _step() -> float:
 
 
 func _divide() -> void:
+	audio.play(Sounds.BUTTON)
 	freezing = false
 	_refresh()
 

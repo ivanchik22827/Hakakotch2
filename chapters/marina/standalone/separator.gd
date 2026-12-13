@@ -111,6 +111,7 @@ func _action() -> void:
 		FINISHED:
 			complete()
 			return
+	audio.play(Sound.BUTTON)
 	mode = RUNNING
 	audio.flow(true)
 
@@ -213,13 +214,16 @@ func _process(delta: float) -> void:
 		game.step(delta)
 		if game.wave != old_wave:
 			wave_flash = 1.15
+			audio.play(Sound.WAVE)
 		if game.state == Round.TIMEOUT:
 			failures += 1
+			audio.play(Sound.LOST)
 			mode = CLOSING if failures >= ATTEMPTS else FAILED
 			if mode == CLOSING:
 				get_tree().create_timer(1.2, false).timeout.connect(_exit_game)
 		elif game.state == Round.CLEAR:
 			mode = FINISHED
+			audio.play(Sound.WON)
 			get_tree().create_timer(CLEAR_PAUSE, false).timeout.connect(complete)
 		audio.flow(mode == RUNNING)
 	if mode != PAUSED:

@@ -20,6 +20,8 @@ const Puzzle := preload("res://chapters/marina/puzzles/puzzle.gd")
 
 var active := false
 var _puzzle: Puzzle
+var _fill := 0.0      ## 0 — окно с тающим краем, 1 — сцена закрывает экран целиком
+var _fill_tween: Tween
 var phase := 0.0: set = _set_phase
 
 
@@ -43,6 +45,9 @@ func _exit_tree() -> void:
 func open(puzzle: Puzzle) -> void:
 	active = true
 	_puzzle = puzzle
+	if _fill_tween:
+		_fill_tween.kill()
+	_fill = 0.0
 	_layout()
 	_echo_camera.global_transform = scene_camera.global_transform
 	_echo_camera.fov = scene_camera.fov
@@ -71,13 +76,18 @@ func close() -> void:
 	active = false
 
 
-## Сцена плавно занимает весь экран: тающий край уходит.
+## Сцена плавно занимает весь экран, какой бы формы он ни был: тающий край и поля
+## по бокам уходят. Повторный вызов ничего не меняет.
 func fill_screen(seconds := 0.6) -> void:
-	_puzzle.frame_margin = 0.0
-	var tween := _puzzle.create_tween()
-	tween.tween_method(func(feather: float) -> void:
-		_puzzle.frame_feather = feather
-		_layout(), _puzzle.frame_feather, 0.5, seconds)
+	if _fill > 0.0 or _puzzle == null:
+		return
+	_fill_tween = _puzzle.create_tween()
+	_fill_tween.tween_method(_set_fill, 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE)
+
+
+func _set_fill(value: float) -> void:
+	_fill = value
+	_layout()
 
 
 func _play(to: float) -> void:
@@ -114,14 +124,19 @@ func _layout() -> void:
 	var canvas := Vector2(_puzzle.frame_size)
 	var area := get_viewport().get_visible_rect().size
 	var pixel := get_viewport().get_final_transform().get_scale()
-	var room := (area - Vector2.ONE * 2.0 * _puzzle.frame_margin * area.y).max(Vector2(64, 64))
+	# На весь экран холст дорастает до его пропорций, иначе остались бы поля.
+	var cover := Vector2(maxf(canvas.x, canvas.y * area.x / area.y), maxf(canvas.y, canvas.x * area.y / area.x))
+	canvas = canvas.lerp(cover, _fill).round()
+	var room := (area - Vector2.ONE * 2.0 * _puzzle.frame_margin * (1.0 - _fill) * area.y).max(Vector2(64, 64))
 	var zoom := minf(room.x / canvas.x, room.y / canvas.y)
-	screen.size_2d_override = _puzzle.frame_size
+	screen.size_2d_override = Vector2i(canvas)
 	screen.size = Vector2i((canvas * zoom * pixel).round())
+	if _fill >= 1.0:
+		screen.size = Vector2i((area * pixel).ceil()) + Vector2i(2, 2)   # с запасом: край не должен мелькнуть
 	_frame.size = screen.size
 	_frame.scale = Vector2.ONE / pixel
-	_effect.set_shader_parameter("feather", _puzzle.frame_feather * zoom * pixel.y)
-	_effect.set_shader_parameter("creep_reach", _puzzle.frame_creep * zoom * pixel.y)
+	_effect.set_shader_parameter("feather", lerpf(_puzzle.frame_feather, 0.5, _fill) * zoom * pixel.y)
+	_effect.set_shader_parameter("creep_reach", _puzzle.frame_creep * (1.0 - _fill) * zoom * pixel.y)
 	_set_phase(phase)
 
 

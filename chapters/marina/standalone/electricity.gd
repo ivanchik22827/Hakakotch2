@@ -111,6 +111,7 @@ func _press(i: int) -> void:
 	if powered == ALL:
 		phase = 0
 		state = NEXT if stage == 0 else WON
+		audio.play(Audio.PASSED if state == NEXT else Audio.WON)
 		if state == WON:
 			audio.play(Audio.VENT)
 	elif remaining == 0:
@@ -175,7 +176,7 @@ func _pointer(event: InputEventMouse) -> void:
 		if hover == 9:
 			reset_motion = 1.
 			_start(0)
-			audio.play(Audio.TRIP)
+			audio.play(Audio.RESET)
 		else:
 			_press(hover)
 

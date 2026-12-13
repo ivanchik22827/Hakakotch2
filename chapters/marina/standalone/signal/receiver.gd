@@ -119,8 +119,7 @@ func _update_rings() -> void:
 
 func _detent() -> void:
 	if click_delay <= 0.0:
-		radio.tick()
-		radio.click.volume_db = -25
+		radio.play(Radio.KNOB)
 		click_delay = .065
 
 

@@ -19,6 +19,79 @@
 [ext_resource type="Script" uid="uid://by8ee7xc8ht2h" path="res://chapters/marina/scripts/puzzle_host.gd" id="19_jrd5p"]
 [ext_resource type="PackedScene" path="res://chapters/marina/scripts/hud.tscn" id="22_7jiky"]
 [ext_resource type="PackedScene" path="res://chapters/marina/scripts/puzzle_window.tscn" id="23_pwin"]
+[ext_resource type="Script" path="res://chapters/marina/scripts/station_sound.gd" id="station_sound"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/station_calm.ogg" id="snd_station_calm"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/station_dark.ogg" id="snd_station_dark"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/space.ogg" id="snd_space"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/drift.ogg" id="snd_drift"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/push.ogg" id="snd_push"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/grip_1.wav" id="snd_grip_1"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/grip_2.wav" id="snd_grip_2"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/grip_3.wav" id="snd_grip_3"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/power_down.ogg" id="snd_power_down"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/power_up.ogg" id="snd_power_up"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/relay_1.ogg" id="snd_relay_1"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/relay_2.ogg" id="snd_relay_2"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/relay_3.ogg" id="snd_relay_3"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/alarm.ogg" id="snd_alarm"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/creak_1.ogg" id="snd_creak_1"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/creak_2.ogg" id="snd_creak_2"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/creak_3.ogg" id="snd_creak_3"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/creak_4.ogg" id="snd_creak_4"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/spark_1.ogg" id="snd_spark_1"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/spark_2.ogg" id="snd_spark_2"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/spark_3.ogg" id="snd_spark_3"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/radio_noise.ogg" id="snd_radio_noise"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/bioreactor.ogg" id="snd_bioreactor"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/freezer.ogg" id="snd_freezer"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/fan.ogg" id="snd_fan"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/power_core.ogg" id="snd_power_core"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/centrifuge.ogg" id="snd_centrifuge"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/window_open.ogg" id="snd_window_open"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/window_close.ogg" id="snd_window_close"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/terminal_on.ogg" id="snd_terminal_on"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/terminal_off.ogg" id="snd_terminal_off"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/notice.ogg" id="snd_notice"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/denied.ogg" id="snd_denied"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/earth_in.ogg" id="snd_earth_in"]
+[ext_resource type="AudioStream" path="res://chapters/marina/sounds/earth_cut.ogg" id="snd_earth_cut"]
+
+[sub_resource type="AudioStreamRandomizer" id="Push"]
+random_pitch = 1.14
+streams_count = 1
+stream_0/stream = ExtResource("snd_push")
+
+[sub_resource type="AudioStreamRandomizer" id="Grip"]
+random_pitch = 1.06
+streams_count = 3
+stream_0/stream = ExtResource("snd_grip_1")
+stream_1/stream = ExtResource("snd_grip_2")
+stream_2/stream = ExtResource("snd_grip_3")
+
+[sub_resource type="AudioStreamRandomizer" id="Relay"]
+random_pitch = 1.12
+random_volume_offset_db = 3.0
+streams_count = 3
+stream_0/stream = ExtResource("snd_relay_1")
+stream_1/stream = ExtResource("snd_relay_2")
+stream_2/stream = ExtResource("snd_relay_3")
+
+[sub_resource type="AudioStreamRandomizer" id="Creaks"]
+random_pitch = 1.12
+random_volume_offset_db = 3.0
+streams_count = 4
+stream_0/stream = ExtResource("snd_creak_1")
+stream_1/stream = ExtResource("snd_creak_2")
+stream_2/stream = ExtResource("snd_creak_3")
+stream_3/stream = ExtResource("snd_creak_4")
+
+[sub_resource type="AudioStreamRandomizer" id="Sparks"]
+random_pitch = 1.15
+random_volume_offset_db = 3.0
+streams_count = 3
+stream_0/stream = ExtResource("snd_spark_1")
+stream_1/stream = ExtResource("snd_spark_2")
+stream_2/stream = ExtResource("snd_spark_3")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_c3508"]
 radius = 0.28
@@ -105,3 +178,157 @@ layer = 40
 script = ExtResource("19_jrd5p")
 
 [node name="HUD" parent="." unique_id=1960486777 instance=ExtResource("22_7jiky")]
+
+[node name="Audio" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("station_sound")
+player = NodePath("../Actors/Player")
+
+[node name="Station" type="Node3D" parent="Audio"]
+
+[node name="Calm" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = ExtResource("snd_station_calm")
+volume_db = -8.0
+
+[node name="Dark" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = ExtResource("snd_station_dark")
+volume_db = -6.0
+
+[node name="Space" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = ExtResource("snd_space")
+volume_db = -15.0
+
+[node name="Drift" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = ExtResource("snd_drift")
+volume_db = -13.0
+
+[node name="Push" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = SubResource("Push")
+volume_db = -8.0
+max_polyphony = 2
+
+[node name="Grip" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = SubResource("Grip")
+volume_db = -9.0
+
+[node name="PowerDown" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = ExtResource("snd_power_down")
+volume_db = -3.0
+
+[node name="PowerUp" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = ExtResource("snd_power_up")
+volume_db = -6.0
+
+[node name="Relay" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = SubResource("Relay")
+volume_db = -8.0
+max_polyphony = 6
+
+[node name="Alarm" type="AudioStreamPlayer" parent="Audio/Station"]
+stream = ExtResource("snd_alarm")
+volume_db = -8.0
+
+[node name="Creaks" type="AudioStreamPlayer3D" parent="Audio/Station"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+stream = SubResource("Creaks")
+volume_db = 0.0
+unit_size = 4.0
+max_distance = 30.0
+
+[node name="Sparks" type="AudioStreamPlayer3D" parent="Audio/Station"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 0.2, 17.6)
+stream = SubResource("Sparks")
+volume_db = -5.0
+unit_size = 2.5
+max_distance = 16.0
+
+[node name="Radio" type="AudioStreamPlayer3D" parent="Audio/Station"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -16)
+stream = ExtResource("snd_radio_noise")
+volume_db = -9.0
+unit_size = 1.8
+max_distance = 12.0
+
+[node name="Machines" type="Node3D" parent="Audio/Station"]
+
+[node name="Bioreactor" type="AudioStreamPlayer3D" parent="Audio/Station/Machines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 1.1, -1.1)
+stream = ExtResource("snd_bioreactor")
+volume_db = -4.0
+unit_size = 2.0
+max_distance = 11.0
+
+[node name="Incubators" type="AudioStreamPlayer3D" parent="Audio/Station/Machines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0.8, 3.4)
+stream = ExtResource("snd_freezer")
+volume_db = -9.0
+unit_size = 2.0
+max_distance = 9.0
+
+[node name="Fans" type="AudioStreamPlayer3D" parent="Audio/Station/Machines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.2, 17.1)
+stream = ExtResource("snd_fan")
+volume_db = -5.0
+unit_size = 2.5
+max_distance = 13.0
+
+[node name="PowerCore" type="AudioStreamPlayer3D" parent="Audio/Station/Machines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 0, 14.6)
+stream = ExtResource("snd_power_core")
+volume_db = -5.0
+unit_size = 2.5
+max_distance = 12.0
+
+[node name="Centrifuge" type="AudioStreamPlayer3D" parent="Audio/Station/Machines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 1.8, 1.2)
+stream = ExtResource("snd_centrifuge")
+volume_db = -8.0
+unit_size = 2.0
+max_distance = 11.0
+
+[node name="FilterTank" type="AudioStreamPlayer3D" parent="Audio/Station/Machines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 1.8, 1.8)
+stream = ExtResource("snd_bioreactor")
+volume_db = -9.0
+unit_size = 1.8
+max_distance = 8.0
+
+[node name="Freezer" type="AudioStreamPlayer3D" parent="Audio/Station/Machines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.5, 10.1)
+stream = ExtResource("snd_freezer")
+volume_db = -8.0
+unit_size = 2.0
+max_distance = 9.0
+
+[node name="Events" type="Node" parent="Audio"]
+
+[node name="WindowOpen" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_window_open")
+volume_db = -7.0
+
+[node name="WindowClose" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_window_close")
+volume_db = -8.0
+
+[node name="TerminalOn" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_terminal_on")
+volume_db = -9.0
+
+[node name="TerminalOff" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_terminal_off")
+volume_db = -10.0
+
+[node name="Notice" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_notice")
+volume_db = -9.0
+
+[node name="Denied" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_denied")
+volume_db = -9.0
+
+[node name="EarthIn" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_earth_in")
+volume_db = -12.0
+
+[node name="EarthCut" type="AudioStreamPlayer" parent="Audio/Events"]
+stream = ExtResource("snd_earth_cut")
+volume_db = -7.0

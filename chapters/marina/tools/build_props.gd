@@ -1416,7 +1416,8 @@ func _map_model() -> void:
 	k.cyl("hull_mid", 0.45, 4.2, Vector3(0, -2.0, 0), Vector3.ZERO, -1.0, 10)
 	for x: float in [-10.6, -7.2, 7.2, 10.6]:
 		for wing: float in [-1.0, 1.0]:
-			k.box("solar", Vector3(2.7, 0.14, 6.6), Vector3(x, 0, wing * 4.2), Vector3.ZERO, 0.0)
+			k.solar_sheet("solar_map", Vector3(2.7, 0.14, 6.45), Vector3(x, 0, wing * 4.225), Vector2i(4, 9))
+			k.box("metal_dark", Vector3(2.78, 0.1, 6.53), Vector3(x, 0, wing * 4.225), Vector3.ZERO, 0.0)
 			k.box("foil", Vector3(0.16, 0.24, 7.0), Vector3(x, 0, wing * 4.0), Vector3.ZERO, 0.0)
 			for line in 4:
 				k.box("metal", Vector3(2.7, 0.2, 0.09), Vector3(x, 0, wing * (1.0 + 2.15 * line)), Vector3.ZERO, 0.0)

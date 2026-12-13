@@ -1,6 +1,7 @@
 extends "res://chapters/marina/puzzles/puzzle.gd"
 
 const Channel := preload("res://chapters/marina/puzzles/signal/channel.gd")
+const Radio := preload("res://chapters/marina/puzzles/signal/radio.gd")
 const COLORS := [Color("63dcff"), Color("ffc485"), Color("ba9bff")]
 const NAMES := ["А    Несущая", "Б    Голос", "В    Данные"]
 const MOUNTS := [-18, 12, 24]
@@ -60,6 +61,8 @@ func _update_rings() -> void:
 	var quality := Vector3.ZERO
 	for i in 3:
 		var error := channels[i].deviation()
+		if error == Vector3.ZERO and not aligned[i]:
+			radio.play(Radio.LOCK)
 		aligned[i] = error == Vector3.ZERO
 		rings.update_ring(i, error, COLORS[i])
 		quality[i] = 1.0 - (absf(error.x) / 45 + absf(error.y) / 84 + absf(error.z) * 2) / 3
@@ -79,6 +82,7 @@ func _process(delta: float) -> void:
 	settled += delta
 	if settled >= 0.65:
 		won = true
+		radio.play(Radio.WON)
 		%Controls.process_mode = PROCESS_MODE_DISABLED
 		get_tree().create_timer(1.6, false).timeout.connect(complete)
 

@@ -29,6 +29,7 @@ func _ready() -> void:
 	%Undo.pressed.connect(_undo)
 	%Next.pressed.connect(_advance)
 	%Retry.pressed.connect(_restart)
+	%Retry.pressed.connect(audio.play.bind(Sounds.BUTTON))
 	_restart()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
@@ -95,17 +96,20 @@ func _mouse(event: InputEvent) -> void:
 
 
 func _toggle() -> void:
+	audio.play(Sounds.BUTTON)
 	freezing = not freezing and game.doses > 0
 	_refresh()
 
 
 func _undo() -> void:
+	audio.play(Sounds.BUTTON)
 	game.undo()
 	freezing = false
 	_refresh()
 
 
 func _advance() -> void:
+	audio.play(Sounds.BUTTON)
 	var amount := game.mold.size()
 	game.advance()
 	if game.mold.size() > amount:
@@ -124,10 +128,11 @@ func _refresh() -> void:
 	%Freeze.set_pressed_no_signal(freezing)
 	%Undo.disabled = game.undo_state.is_empty()
 	if game.result == Dish.WIN:
-		audio.play(Sounds.GLASS)
+		audio.play(Sounds.WON)
 		get_tree().create_timer(1.2, false).timeout.connect(complete)
 	elif game.result == Dish.LOSS:
 		failures += 1
+		audio.play(Sounds.LOST)
 	elif not hinted:
 		for p in game.mold:
 			if game.neighbors(p) == game.threshold - 1:
