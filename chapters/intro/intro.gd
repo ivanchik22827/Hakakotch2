@@ -133,6 +133,7 @@ var current_sedation := 0.62
 var current_warmth := 0.0
 var title_tween: Tween
 var title_playing := false
+var title_closing := false
 var room_player: AudioStreamPlayer
 var hum_player: AudioStreamPlayer
 var ekg_player: AudioStreamPlayer
@@ -158,7 +159,6 @@ func _ready() -> void:
 	call_deferred("_sync_photo_pivot")
 	doctor_player.add_animation_library("poses", poses)
 	$HUD/Panel/Action.pressed.connect(_advance)
-	$HUD/TitleCard.gui_input.connect(_skip_title_card)
 	var saved: int = Game.take_resume(&"intro").get("beat", 0)
 	# С середины блока не начать: картинка и поза врача выставляются на его первой реплике.
 	for start: int in MEMORY_CUTS:
@@ -372,6 +372,7 @@ func _play_title_card() -> void:
 	var card: Control = $HUD/TitleCard
 	title_playing = true
 	$HUD/Panel/Action.disabled = true
+	$HUD/TitleCard/Footer.text = Game.next_label("Начать просмотр")
 	card.visible = true
 	card.modulate.a = 0.0
 	var title: Label = card.get_node("Title")
@@ -389,10 +390,6 @@ func _play_title_card() -> void:
 	title_tween.parallel().tween_property(rule, "scale:x", 1.0, 0.55).set_delay(0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	title_tween.parallel().tween_property(date, "modulate:a", 1.0, 0.4).set_delay(0.35)
 	title_tween.parallel().tween_property(place, "modulate:a", 1.0, 0.4).set_delay(0.45)
-	title_tween.tween_interval(1.1)
-	title_tween.tween_callback(_prepare_first_broadcast)
-	title_tween.tween_property(card, "modulate:a", 0.0, 0.4)
-	title_tween.finished.connect(_finish_title_card)
 
 
 func _finish_title_card() -> void:
@@ -419,26 +416,24 @@ func _prepare_first_broadcast() -> void:
 		show_broadcast_image(spec[0], float(spec[1]), float(spec[2]))
 
 
-func _skip_title_card(event: InputEvent) -> void:
-	if not title_playing:
-		return
-	if event is InputEventMouseButton and event.pressed:
-		click_player.play()
-		if title_tween:
-			title_tween.kill()
-		_finish_title_card()
-
-
 func _unhandled_input(event: InputEvent) -> void:
+	if title_playing:
+		if not event.is_action_pressed(&"ona_interact"):
+			return
+		get_viewport().set_input_as_handled()
+		if title_closing:
+			return
+		title_closing = true
+		click_player.play()
+		title_tween.kill()
+		_prepare_first_broadcast()
+		title_tween = create_tween()
+		title_tween.tween_property($HUD/TitleCard, "modulate:a", 0.0, 0.4)
+		title_tween.finished.connect(_finish_title_card)
+		return
 	if not event.is_action_pressed("ui_accept") and not Game.is_next(event):
 		return
-	if title_playing:
-		click_player.play()
-		if title_tween:
-			title_tween.kill()
-		_finish_title_card()
-		get_viewport().set_input_as_handled()
-	elif not $HUD/Panel/Action.disabled and not $MemoryCut.visible and not immersion_cut.visible:
+	if not $HUD/Panel/Action.disabled and not $MemoryCut.visible and not immersion_cut.visible:
 		_advance()
 		get_viewport().set_input_as_handled()
 

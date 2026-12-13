@@ -114,8 +114,8 @@ func _check_progress() -> void:
 
 
 func _start_level() -> void:
-	if level:
-		level.queue_free()
+	if is_instance_valid(current_scene):
+		current_scene.queue_free()
 		await process_frame
 	level = load(DIR + "marina.tscn").instantiate()
 	finished_count = 0
@@ -490,7 +490,12 @@ func _skip(first := KEY_SHIFT, second := KEY_TAB) -> void:
 	await key(second, true)
 	await key(second, false)
 	await key(first, false)
-	await leave_window()
+	var left := 120.0
+	while is_instance_valid(level) and level.host.is_open() and left > 0.0:
+		await seconds(0.25)
+		left -= 0.25
+	if is_instance_valid(level):
+		await leave_window()
 
 
 ## Открытие и закрытие: ввод, положение игрока, выход без результата.
@@ -562,11 +567,10 @@ func _finale(by_stages: bool) -> void:
 		await _skip(KEY_TAB, KEY_SHIFT)
 	else:
 		await click("CompleteButton")
-	await seconds(4.0)
+	# Фоновая загрузка эпилога идёт в реальном времени даже при --fixed-fps.
+	var deadline := Time.get_ticks_msec() + 20000
+	while (is_instance_valid(level) or not current_scene) and Time.get_ticks_msec() < deadline:
+		await process_frame
 	ok(finished_count == 1, "chapter_finished испущен один раз")
-	var end: Vector3 = level.player.global_position
-	await use_terminal()
-	await key(KEY_W, true)
-	await seconds(0.5)
-	await key(KEY_W, false)
-	ok(not level.host.is_open() and level.player.global_position.distance_to(end) < 0.01, "после финала ввод не принимается")
+	ok(not is_instance_valid(level) and current_scene != null and current_scene.scene_file_path == "res://chapters/outro/outro.tscn",
+			"станция выгружена, управление перешло в эпилог")

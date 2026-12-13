@@ -13,6 +13,7 @@ var previous_focus: Control
 var transition: Tween
 var settings: Control
 var leaving := false
+var highlight := 0.0
 
 func _ready() -> void:
 	for i in actions.size():
@@ -25,6 +26,9 @@ func _ready() -> void:
 		button.pressed.connect(_press.bind(i))
 	$Hum.finished.connect($Hum.play)
 	noise.toggled.connect(_mute_noise)
+	for button in actions:
+		button.focus_neighbor_right = button.get_path_to(noise)
+	noise.focus_neighbor_left = noise.get_path_to(actions[0])
 	noise.draw.connect(_draw_noise_icon)
 	if get_tree().current_scene == self:
 		# Only F6 gets a moving backdrop. The overlay never samples a predefined image.
@@ -70,19 +74,36 @@ func freeze() -> void:
 	transition.tween_property(still.material, "shader_parameter/reveal", 1.0, .52)
 	transition.tween_property(loom, "modulate:a", 1.0, .32).set_delay(.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+func _process(delta: float) -> void:
+	if not noise.is_visible_in_tree():
+		return
+	var target := float(noise.is_hovered() or noise.has_focus())
+	if highlight != target:
+		highlight = move_toward(highlight, target, delta * 8.0)
+		noise.queue_redraw()
+
+
 func _draw_noise_icon() -> void:
-	var ink := Color("eee2c5")
 	var c := noise.size * 0.5
-	noise.draw_polyline(PackedVector2Array([
-		c + Vector2(-9, -3), c + Vector2(-5, -3), c + Vector2(0, -7),
-		c + Vector2(0, 7), c + Vector2(-5, 3), c + Vector2(-9, 3), c + Vector2(-9, -3)
-	]), ink, 1.6, true)
+	var ink := Color("f6ead0bf").lerp(Color("fff3dc"), highlight)
+	var r := 13.0 + highlight * 3.0
+	var x := Vector2(r, 0)
+	var y := Vector2(0, r)
+	var diamond := PackedVector2Array([c-y, c+x, c+y, c-x])
+	noise.draw_colored_polygon(diamond, Color("100f0a99").lerp(Color("972c1feb"), highlight))
+	diamond.append(c-y)
+	noise.draw_polyline(diamond, Color(ink, .24 + highlight * .6), 1.0, true)
+	noise.draw_colored_polygon(PackedVector2Array([
+		c + Vector2(-6,-2), c + Vector2(-3,-2), c + Vector2(0,-5),
+		c + Vector2(0,5), c + Vector2(-3,2), c + Vector2(-6,2)
+	]), ink)
 	if noise.button_pressed:
 		for side in [-1, 1]:
-			noise.draw_line(c + Vector2(4, -3 * side), c + Vector2(10, 3 * side), Color("ff927a"), 1.8, true)
+			noise.draw_line(c + Vector2(2,-2*side), c + Vector2(6,2*side),
+					Color("ff927a").lerp(ink, highlight), 1.4, true)
 	else:
-		for radius in [5, 9]:
-			noise.draw_arc(c, radius, -0.75, 0.75, 12, ink, 1.6, true)
+		for radius in [3, 6]:
+			noise.draw_arc(c, radius, -.72, .72, 10, ink, 1.25, true)
 
 
 func _mute_noise(muted: bool) -> void:

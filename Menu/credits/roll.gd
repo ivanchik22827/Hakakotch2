@@ -7,7 +7,6 @@ const TOP := 118.0
 const BOTTOM := 520.0
 const FADE := 58.0
 const TITLE := Vector2(106.0, 170.0)   ## верх и высота слова «ОНА» в начале
-const CLOSING_Y := 432.0    ## подпись под «ОНА» на последнем экране
 
 var scroll := 0.0: set = _set_scroll
 var finish := 0.0           ## scroll, на котором лента вся ушла вверх
@@ -18,7 +17,6 @@ var finale := 0.0           ## 0…1, последний экран
 var headings: Array[Dictionary] = []
 var _lit: Array[float] = []
 var _tail := 0.0            ## последняя строка ленты
-var _closing := 0           ## номер подписи, она не едет с лентой
 
 
 func _ready() -> void:
@@ -40,8 +38,6 @@ func _ready() -> void:
 		y += 46.0
 	_tail = _rows[-1].y
 	finish = _tail - (TOP - FADE)
-	_closing = _rows.size()
-	_row(Text.CLOSING, CLOSING_Y, name_font, 19, LINEN)
 
 
 func _heading(text: String, y: float) -> void:
@@ -86,7 +82,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	for i in _closing:
+	for i in _rows.size():
 		var y: float = _rows[i].y - scroll
 		_draw_row(i, y, _shown(i, y))
 	for i in headings.size():
@@ -97,6 +93,3 @@ func _draw() -> void:
 		if _lit[i] > 0.0:
 			_draw_row(headings[i].row, y, whole, Color(LIGHT, _lit[i]))
 		_draw_mark(Vector2(26.0, y), _lit[i], Color(IDLE.lerp(LIGHT, _lit[i]), whole))
-	# Подпись собирается последней, когда слово уже читается.
-	for i in range(_closing, _rows.size()):
-		_draw_row(i, _rows[i].y, clampf(finale * 2.5 - 1.5, 0.0, 1.0))
