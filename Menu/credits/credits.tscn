@@ -9,7 +9,7 @@
 [ext_resource type="AudioStream" uid="uid://b6ehmrjlii2ij" path="res://chapters/intro/sounds/503850__geoffaturax__glitch_0048.wav" id="glitch"]
 [ext_resource type="AudioStream" uid="uid://41why6mobogy" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="hum"]
 [ext_resource type="Shader" uid="uid://bdfrv0tixx4pe" path="res://Menu/letters.gdshader" id="letters"]
-[ext_resource type="AudioStream" uid="uid://dqf74r6s6sb2k" path="res://music/main.wav" id="music"]
+[ext_resource type="AudioStream" uid="uid://rvrw67q7np3o" path="res://music/main_final.wav" id="music"]
 [ext_resource type="Shader" uid="uid://dvmpiaw4d128o" path="res://Menu/rushnik.gdshader" id="rushnik"]
 [ext_resource type="AudioStream" uid="uid://c5kbv5hpqm3ox" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="tick"]
 [ext_resource type="AudioStream" uid="uid://c717v4cwoyehc" path="res://chapters/intro/sounds/784341__newlocknew__winddsgn_before-the-stormwild-fielddist-treesstrong-windguststhunder-rollsbirds.mp3" id="wind"]
