@@ -1614,8 +1614,8 @@ mesh = SubResource("BoxMesh_m81n0")
 [node name="Main" type="OmniLight3D" parent="Lighting/Normal" unique_id=1822550968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -3.2)
 light_color = Color(0.78, 0.9, 1, 1)
-light_energy = 2.2
-light_specular = 0.4
+light_energy = 1.75
+light_specular = 0.025
 shadow_enabled = true
 shadow_blur = 0.8
 omni_range = 8.5
@@ -1627,25 +1627,25 @@ light_color = Color(0.45, 0.85, 1, 1)
 light_energy = 1.1
 light_specular = 0.4
 shadow_blur = 0.8
-omni_range = 4.0
+omni_range = 5.25
 omni_attenuation = 1.1
 
 [node name="Right" type="OmniLight3D" parent="Lighting/Normal" unique_id=1158916664]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.3, -3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2.25, -2.95)
 light_color = Color(0.78, 0.9, 1, 1)
-light_energy = 0.8
-light_specular = 0.4
+light_energy = 0.9
+light_specular = 0.12
 shadow_blur = 0.8
-omni_range = 4.0
+omni_range = 5.25
 omni_attenuation = 1.1
 
 [node name="Left" type="OmniLight3D" parent="Lighting/Normal" unique_id=2117287170]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.3, -3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 2.25, -2.95)
 light_color = Color(0.78, 0.9, 1, 1)
-light_energy = 0.8
-light_specular = 0.4
+light_energy = 0.9
+light_specular = 0.12
 shadow_blur = 0.8
-omni_range = 4.0
+omni_range = 5.25
 omni_attenuation = 1.1
 
 [node name="Emergency" type="Node3D" parent="Lighting" unique_id=223007259]

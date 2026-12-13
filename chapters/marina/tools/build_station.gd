@@ -441,10 +441,10 @@ func _command_bridge() -> void:
 
 	for x in [-1.5, 1.5]:
 		k.strip("Normal", Vector3(x * 0.8, ceiling.call(0, 1.0) - 0.08, -1.0), Vector3(x, ceiling.call(0, 4.6) - 0.08, -4.6), 0.14)
-	k.lamp("Normal", "Main", Vector3(0, 2.75, -3.2), COOL, 2.2, 8.5, true)
-	k.lamp("Normal", "Console", Vector3(0, 1.9, -6.2), Color(0.45, 0.85, 1.0), 1.1, 4.0)
-	k.lamp("Normal", "Right", Vector3(3.2, 2.3, -3.4), COOL, 0.8, 4.0)
-	k.lamp("Normal", "Left", Vector3(-3.2, 2.3, -3.4), COOL, 0.8, 4.0)
+	k.lamp("Normal", "Main", Vector3(0, 2.75, -3.2), COOL, 1.75, 8.5, true).light_specular = 0.025
+	k.lamp("Normal", "Console", Vector3(0, 1.9, -6.2), Color(0.45, 0.85, 1.0), 1.1, 5.25)
+	k.lamp("Normal", "Right", Vector3(2.75, 2.25, -2.95), COOL, 0.9, 5.25).light_specular = 0.12
+	k.lamp("Normal", "Left", Vector3(-2.75, 2.25, -2.95), COOL, 0.9, 5.25).light_specular = 0.12
 	for side in [-1.0, 1.0]:
 		k.strip("Emergency", Vector3(1.95 * side, 0.1, -0.3), Vector3(4.95 * side, 0.1, -3.4), 0.06)
 	k.lamp("Emergency", "Main", Vector3(0, 2.8, -3.0), ALARM, 1.9, 8.0)
