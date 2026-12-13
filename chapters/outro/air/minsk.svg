@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="252" viewBox="0 0 1920 252">
+  <!-- Horizon cut in two planes. Green is the roof-line, red the lit windows. -->
+  <defs>
+    <pattern id="grid" width="12" height="13" patternUnits="userSpaceOnUse">
+      <path d="M1 0h5v7H1z" fill="#408060"/>
+    </pattern>
+    <pattern id="floor" width="30" height="18" patternUnits="userSpaceOnUse">
+      <path d="M3 1h4v8H3zm9 0h4v8h-4zm9 0h4v8h-4z" fill="#438888"/>
+    </pattern>
+    <g id="gate">
+      <path fill="#124b60" stroke="#50dbf5" stroke-width="1.5" d="M1 211V103h15V80h6V57h-3v-6h8v-9h6V32h5v10h6v9h29v-9h5V32h5v10h7v9h8v6h-4v23h5v23h14v108"/>
+      <path d="M18 105h81M22 80h72M27 58h62M25 67h12m40 0h12M0 113h113M2 181h109M16 93h83M17 79v102m82-102v102" stroke="#52c0dd" stroke-width="2" fill="none"/>
+      <path fill="url(#grid)" d="M25 116h70v61H25zM19 97h77v8H19z"/>
+      <path d="M24 124v49m14-49v49m13-49v49m12-49v49m13-49v49m14-49v49" stroke="#4b9cab" stroke-width="2"/>
+      <path fill="#ed956e" d="M43 149h5v8h-5zm36-26h5v8h-5zm-25-3h4v9h-4zm16 47h4v9h-4zM30 90h4v8h-4z"/>
+      <path fill="#123046" d="M23 210v-18a6 6 0 0112 0v18m18 0v-18a6 6 0 0112 0v18m18 0v-18a6 6 0 0112 0v18"/>
+    </g>
+    <g id="tower">
+      <path fill="#165673" stroke="#64e3f0" stroke-width="1.8" d="M1 180V88h-2v-6H3V61h-2v-5l4-8V36q10-2 10-17q0 15 10 17v12l4 8v5h-2v21h4v6h-3v92"/>
+      <path fill="none" stroke="#94ccd3" stroke-width="1.2" d="M15 22V7m-5 5h10M4 50h22M3 60h24M2 88h28M3 94h24"/>
+      <path fill="#ffa987" d="M12 79V68a3 3 0 016 0v11zm-2 43v-17a5 5 0 0110 0v17z"/>
+    </g>
+    <g id="town">
+      <path fill="#184357" stroke="#59a9b5" stroke-width="1.4" d="M0 70V24l7-1L22 4h35l8 13h8l6 10v43M56 70V35l16-20h35l10 14 15 1 4 6v34m0 0V30l17-26 20 24 6 1v41"/>
+      <path fill="url(#floor)" d="M4 30h47v37H4zm55 9h71v28H59zm83-7h42v35h-42z"/>
+      <path d="M5 26h46M56 36h76m6-7h48m-35-9h6" fill="none" stroke="#95d9d3"/>
+      <path d="M26 38h5v8h-5zm65 10h4v8h-4zm12 0h4v8h-4zm51-11h4v8h-4z" fill="#ed966e"/>
+    </g>
+  </defs>
+  <g fill="#20516b" stroke="#30a7bc" stroke-width="1.2">
+    <path d="M-5 210V142h40v-35h24V92h23v55h18V98h48v52h36v-14h26V85h13V73h39v42h22v-9h43v23h73V98h69v30h62v-21h41v28h22v-13h12v-19h32V80h19v51h70v-22h79v41h51V97h19V78h10v19h19v46h59v-7h30v-33h25v18h34v42h90v-38h53v-20h26v27h41v41h30v-43h54V87h35v38h37v13h76v-37h37v32h106V80h40v54h100v-21h96v97"/>
+    <path fill="url(#grid)" d="M103 103h40v62h-40zM221 86h35v92h-35zm66 23h36v61h-36zm122-6h47v61h-47zm208 11h30v60h-30zm48 24h48v40h-48zm79-18h54v51h-54zm121-14h30v79h-30zm683 14h37v52h-37z"/>
+  </g>
+  <!-- Minsk gates and the clock. -->
+  <use href="#gate" x="257" y="12"/>
+  <use href="#gate" x="433" y="12"/>
+  <g fill="#296a7c" stroke="#f4b58a" stroke-width="2">
+    <circle cx="315" cy="82" r="13"/>
+    <path d="M315 73v9l6 4" fill="none"/>
+  </g>
+  <path d="M491 65l3 9 10 1-8 6 3 10-8-6-8 6 3-10-8-6 10-1z" fill="#9adcdd"/>
+  <use href="#town" x="22" y="137"/>
+  <use href="#town" x="114" y="149"/>
+  <use href="#town" x="499" y="150"/>
+  <!-- Cathedral and town hall. -->
+  <path d="M672 206V104q18-6 26-24l8-5 8 5q8 18 26 24v102" stroke="#75c5ca" stroke-width="2" fill="#1b4858"/>
+  <circle cx="706" cy="116" r="6" stroke="#ebac6c" stroke-width="2" fill="#1a4160"/>
+  <path d="M680 133h56m-51 8v59m41-59v59" fill="none" stroke="#75c5ca" stroke-width="2"/>
+  <use href="#tower" x="647" y="36"/>
+  <use href="#tower" x="735" y="36"/>
+  <g stroke="#62c6cd" stroke-width="2" fill="#134153">
+    <path d="M795 210v-51l39-29h33l-4-10h4V75h-3l11-12 8-17 8 17 10 12h-2v45h4l-3 10h28l33 29v51"/>
+    <path d="M857 153l26-18 25 18zM865 77h36m-36 32h36m-38 12h40M883 46V22m-83 139h155m-153 8h153m-104 34v-34m15 34v-34m15 34v-34m15 34v-34m15 34v-34" fill="none"/>
+    <circle cx="883" cy="92" r="8" stroke="#f4b58a"/>
+  </g>
+  <use href="#town" x="952" y="141"/>
+  <use href="#town" x="1107" y="155"/>
+  <use href="#town" x="1262" y="147"/>
+  <!-- Faceted reading room. -->
+  <g stroke="#64d8e6" fill="#195065" stroke-width="2">
+    <path d="M1442 210v-23h47l21-17-25-25-20-35 22-35 36-20h41l37 20 21 35-20 35-26 25 21 17h42v23"/>
+    <path d="M1487 75l55 10 59-10m-136 35l49-2 28-23-20-30m42 0l-22 30 29 23h51m-137 37 29-37-27-33m27 33 28 37 29-37 30 37m-30-37 30-33m-116 70h58l-33 25h66l-33-25h59m-160 42h197" fill="none"/>
+  </g>
+  <path d="M1475 111l37 1-26 27zm45-4 22-18 22 17-22 31z" fill="#328597"/>
+  <use href="#town" x="1620" y="146"/>
+  <use href="#town" x="1770" y="136"/>
+  <path d="M0 210h1920v42H0z" fill="#09242c"/>
+  <path d="M0 211h1920M67 218h287m59 0h149m162 0h272m207 0h430m-201 7h182m-1162 0h109m34 0h248" stroke="#47a2ae" stroke-width="2"/>
+</svg>

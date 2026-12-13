@@ -276,6 +276,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _watch_report() -> void:
 	watching = true
 	create_tween().tween_property(room_player, "volume_db", -45.0, 3.7)
+	$Report/ReportStudio.on_air.tune_in()
 	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var right := Basis(Vector3.UP, -PI / 2.0) * resting_basis
 	turn.tween_property(camera, "quaternion", right.get_rotation_quaternion(), 1.05)

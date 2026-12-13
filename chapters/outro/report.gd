@@ -2,11 +2,10 @@ extends Node3D
 
 signal finished
 
-@export var frames: Array[Texture2D] = [
-	preload("res://chapters/intro/broadcast/square.jpg"),
-	preload("res://chapters/intro/broadcast/route.jpg"),
-	preload("res://chapters/intro/broadcast/family.jpg"),
-]
+## Готовый сюжет вместо праздничной заставки. Сюда можно положить ролик .ogv со звуком.
+@export var report_clip: VideoStream
+## Слайды для репортажа без видео. Пустой список включает встроенную заставку.
+@export var frames: Array[Texture2D] = []
 @export_range(10.0, 80.0) var letters_per_second := 40.0
 @export_range(0.5, 60.0) var frame_seconds := 4.0
 
@@ -26,6 +25,8 @@ const DIALOGUE := [
 ]
 
 @onready var caption: Panel = $Broadcast/Caption
+@onready var on_air := $Broadcast/OnAir
+@onready var bed: AudioStreamPlayer = $Studio/Bed
 @onready var line: Label = $Broadcast/Caption/Line
 var line_index := -1
 var typing_time := 0.0
@@ -52,10 +53,40 @@ func _ready() -> void:
 	typing_sound.volume_db = -9.0
 	typing_sound.finished.connect(typing_sound.play)
 	set_process(false)
+	_prepare_print_filter()
+	on_air.studio_covered.connect(_close_studio)
+	on_air.resized.connect(_fit_broadcast)
+	get_window().size_changed.connect(_fit_broadcast)
+	_fit_broadcast()
 	caption.get_node("Action").pressed.connect(advance)
 	if get_tree().current_scene == self:
 		start_studio()
 		play_report()
+
+
+func _prepare_print_filter() -> void:
+	# Keep individual letters intact under the TV glass only during the ASCII insert.
+	var screen: ColorRect = $Broadcast/Frame
+	var film: ColorRect = $Broadcast/OnAir/Film
+	var original := screen.material
+	var print_filter := original.duplicate() as ShaderMaterial
+	print_filter.set_shader_parameter("chroma_shift", 0.00026)
+	print_filter.set_shader_parameter("grille_strength", 0.23)
+	film.visibility_changed.connect(func() -> void:
+		screen.material = print_filter if film.is_visible_in_tree() else original
+	)
+
+
+func _fit_broadcast() -> void:
+	# FullReport fills the window by cropping the 16:9 TV image on the longer axis.
+	var screen := get_window().get_visible_rect().size
+	var feed: Vector2 = on_air.size
+	if minf(feed.x, feed.y) <= 0.0 or minf(screen.x, screen.y) <= 0.0:
+		return
+	var visible_area := screen / maxf(screen.x / feed.x, screen.y / feed.y)
+	$Broadcast/StationMarks.size = visible_area
+	$Broadcast/StationMarks.position = (feed - visible_area) * 0.5
+	on_air.fit_to(visible_area)
 
 
 func _mirror_talk(source: Animation) -> Animation:
@@ -79,6 +110,8 @@ func _mirror_talk(source: Animation) -> Animation:
 
 
 func start_studio() -> void:
+	if players[0].has_animation_library("news"):
+		return
 	var gesture := GESTURE.instantiate()
 	var library := AnimationLibrary.new()
 	var talk: Animation = players[0].get_animation("mixamo_com").duplicate()
@@ -95,7 +128,14 @@ func start_studio() -> void:
 		player.play("news/idle")
 	players[1].seek(1.7, true)
 	players[0].mixer_applied.connect(_face_camera)
+	$Studio.hide()
+	on_air.stand_by()
 	set_process(true)
+
+
+func _close_studio() -> void:
+	$Studio.hide()
+	$Studio.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _face_camera() -> void:
@@ -113,7 +153,7 @@ func _face_camera() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	var seconds := int(elapsed)
-	$Broadcast/Timecode.text = "%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60]
+	$Broadcast/StationMarks/Timecode.text = "%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60]
 	if not caption.visible:
 		return
 	if pause_host >= 0:
@@ -124,6 +164,9 @@ func _process(delta: float) -> void:
 	if finale_time >= 0.0:
 		finale_time += delta
 		$Studio/Camera.rotation.x = camera_pitch + deg_to_rad(3.5) * smoothstep(0.0, 0.77, finale_time)
+	# Follow the presenters, including when a player advances ahead of the scheduled cut.
+	if bed.playing:
+		bed.volume_linear = minf(bed.volume_linear + delta * 1.5, 1.0 - smoothstep(0.1, 2.6, finale_time))
 	if line.visible_ratio < 1.0:
 		typing_time += delta
 		line.visible_ratio = minf(1.0, typing_time * letters_per_second / line.text.length())
@@ -168,7 +211,7 @@ func _show_line() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if get_tree().current_scene != self or not caption.visible:
+	if get_tree().current_scene != self or not started:
 		return
 	if event.is_action_pressed("ui_accept") or Game.is_next(event):
 		get_viewport().set_input_as_handled()
@@ -182,12 +225,21 @@ func play_report(hud: CanvasLayer = null) -> void:
 	# Keep the dialogue at native UI resolution, above the TV image.
 	if hud:
 		caption.reparent(hud, false)
+	$Studio.show()
+	on_air.opening()
+	await on_air.finished
+	if DisplayServer.get_name() != "headless":
+		bed.volume_linear = 0.0
+		bed.play()
 	caption.show()
 	line_index = 0
 	_show_line()
 
 
 func advance() -> void:
+	if on_air.playing:
+		on_air.skip()
+		return
 	if not caption.visible:
 		return
 	if line.visible_ratio < 1.0:
@@ -199,6 +251,12 @@ func advance() -> void:
 		_show_line()
 		return
 	caption.hide()
+	bed.stop()
+	if report_clip or frames.is_empty():
+		on_air.story(report_clip)
+		await on_air.finished
+		finished.emit()
+		return
 	var photo: TextureRect = $Broadcast/Photo
 	for frame in frames:
 		if frame == null:
@@ -210,8 +268,7 @@ func advance() -> void:
 			photo.modulate.a = 0.0
 			photo.show()
 			await create_tween().tween_property(photo, "modulate:a", 1.0, 0.35).finished
-			$Studio.hide()
-			$Studio.process_mode = Node.PROCESS_MODE_DISABLED
+			_close_studio()
 		await create_tween().tween_property(photo, "scale", Vector2.ONE * 1.045, frame_seconds).finished
 	finished.emit()
 
