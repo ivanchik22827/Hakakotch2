@@ -2,14 +2,14 @@ extends Node
 ## Один запрос за раз. Удерживаем зависимости до сборки PackedScene,
 ## иначе кэш Godot может освободить их между кадрами.
 const Veil := preload("res://chapters/transitions/vera_reveal.gd")
-const GROUP_FRAMES := 6
+const GROUP_BUDGET_USEC := 1500
 var _next: Node
 var _busy := false
 var _switching := false
 
 
-static func load_groups(tree: SceneTree, path: String) -> PackedScene:
-	await tree.process_frame
+static func load_groups(_tree: SceneTree, path: String) -> PackedScene:
+	await Game.frame()
 	var resources: Array[Resource] = []
 	var paths := PackedStringArray()
 	for dep in ResourceLoader.get_dependencies(path):
@@ -19,13 +19,17 @@ static func load_groups(tree: SceneTree, path: String) -> PackedScene:
 			file = ResourceUID.get_id_path(ResourceUID.text_to_id(parts[0]))
 		if not paths.has(file) and not ResourceLoader.has_cached(file):
 			paths.append(file)
+	var slice_start := Time.get_ticks_usec()
 	for file in paths:
-		var resource := await _load_one(tree, file)
+		var resource := await _load_one(file)
 		if resource:
 			resources.append(resource)
-		for frame in GROUP_FRAMES:
-			await tree.process_frame
-	return await _load_one(tree, path) as PackedScene
+		# Не ждём по шесть кадров на файл. После тяжёлой загрузки
+		# отдаём кадр рендеру, мелкие зависимости забираем вместе.
+		if Time.get_ticks_usec() - slice_start >= GROUP_BUDGET_USEC:
+			await Game.frame()
+			slice_start = Time.get_ticks_usec()
+	return await _load_one(path) as PackedScene
 
 
 func prepare(path: String, factory := Callable()) -> void:
@@ -35,18 +39,18 @@ func prepare(path: String, factory := Callable()) -> void:
 	var tree := get_tree()
 	var scene := await load_groups(tree, path)
 	if scene:
-		await tree.process_frame
+		await Game.frame()
 		_next = factory.call(scene) if factory.is_valid() else scene.instantiate()
 		if _next and _next.has_method("prepare_chapter"):
 			await _next.prepare_chapter(tree)
 	_busy = false
 
 
-static func _load_one(tree: SceneTree, path: String) -> Resource:
+static func _load_one(path: String) -> Resource:
 	if ResourceLoader.load_threaded_request(path, "", false) != OK:
 		return null
 	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		await tree.process_frame
+		await Game.frame()
 	return ResourceLoader.load_threaded_get(path)
 
 
@@ -62,7 +66,7 @@ func advance(path: String, use_veil := true) -> void:
 		tree.root.add_child(veil)
 		await veil.cover()
 	while _busy:
-		await tree.process_frame
+		await Game.frame()
 	if tree.paused:
 		await Game.frame()
 	if _next:
