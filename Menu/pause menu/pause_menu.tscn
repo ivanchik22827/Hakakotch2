@@ -100,6 +100,23 @@ layout_mode = 2
 text = "ВЫХОД В ГЛАВНОЕ МЕНЮ"
 alignment = 0
 
+[node name="Noise" type="Button" parent="Still/Loom"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -253.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 62.0
+grow_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Empty")
+toggle_mode = true
+text = "ЗВУК ПАУЗЫ  ·  ВКЛ"
+tooltip_text = "Отключить или включить фоновый шум паузы"
+
 [node name="Tick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("tick")
 volume_db = -16.0
@@ -114,4 +131,4 @@ volume_db = -12.0
 
 [node name="Hum" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("hum")
-volume_db = -29.0
+volume_db = -30.5

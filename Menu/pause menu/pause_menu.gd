@@ -23,6 +23,7 @@ func _ready() -> void:
 		button.focus_entered.connect(_select.bind(i))
 		button.pressed.connect(_press.bind(i))
 	$Hum.finished.connect($Hum.play)
+	$Still/Loom/Noise.toggled.connect(_mute_noise)
 	if get_tree().current_scene == self:
 		# Only F6 gets a moving backdrop. The overlay never samples a predefined image.
 		var preview := load("res://Menu/pause menu/preview.gd").new() as ColorRect
@@ -59,12 +60,20 @@ func freeze() -> void:
 	loom.reset()
 	actions[0].grab_focus()
 	$Cut.play()
-	$Hum.play()
+	if not $Still/Loom/Noise.button_pressed:
+		$Hum.play()
 	still.material.set_shader_parameter("reveal", 0.0)
 	loom.modulate.a = 0.0
 	transition = create_tween().set_parallel()
 	transition.tween_property(still.material, "shader_parameter/reveal", 1.0, .52)
 	transition.tween_property(loom, "modulate:a", 1.0, .32).set_delay(.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _mute_noise(muted: bool) -> void:
+	$Still/Loom/Noise.text = "ЗВУК ПАУЗЫ  ·  ВЫКЛ" if muted else "ЗВУК ПАУЗЫ  ·  ВКЛ"
+	if muted:
+		$Hum.stop()
+	elif still.visible and loom.visible:
+		$Hum.play()
 
 func _select(index: int) -> void:
 	if index == loom.selected:
@@ -99,7 +108,8 @@ func _close_settings() -> void:
 	settings.queue_free()
 	settings = null
 	loom.show()
-	$Hum.play()
+	if not $Still/Loom/Noise.button_pressed:
+		$Hum.play()
 	actions[1].grab_focus()
 
 ## Drops the overlay without sound: the Game autoload is already changing scenes.
