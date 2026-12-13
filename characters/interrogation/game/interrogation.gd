@@ -223,6 +223,8 @@ func _intro(hud, post) -> void:
 	_view_pitch = _pitch
 	await hud.fade_to(0.0, 0.0)
 	await level.wait(2.2)
+	if level.has_method("ascii_exit"):
+		level.play_2d("breath_recover", -13)
 	# Веки: приоткрыть, закрыть, моргнуть, открыть.
 	var tw := create_tween()
 	tw.tween_property(post, "eyes_open", 0.3, 1.3)
@@ -337,6 +339,8 @@ func _finale(hud, post, shot_only: bool) -> void:
 	hud.set_hud_visible(false)
 	_daze = false
 	post.eyes_enabled = false
+	if level.has_method("ascii_exit"):
+		level.ascii_exit()
 	post.transition_to(Vector3(0.96, 0.8, 1.0), 0.52)
 	await level.wait(0.55)
 	_room.stop()
@@ -382,13 +386,21 @@ func _qte_chain(qi: int, steps: Array) -> String:
 	return "ok"
 
 
+func _play_qte_result(result: String, step: int, steps: int, volume := -4.0) -> void:
+	if result != "ok":
+		level.play_2d("qte_miss", volume)
+	elif step + 1 >= steps:
+		level.play_2d("qte_ok", volume)
+	else:
+		level.play_2d("qte_step", volume)
+
+
 func _post_step(qi: int, f: float) -> void:
 	var post = level.post
 	var bi: float = [0.12, 0.30, 0.50, 0.68][qi]
 	var gi: float = [0.16, 0.20, 0.18, 0.18][qi]
 	post.set_rupture(clampf(post.rupture_intensity + 0.025, 0.0, 0.5), 0.0, clampf(bi + gi * f, 0.0, 0.9))
 	post.pulse_rupture(0.82 + 0.18 * f, 0.30)
-	level.play_2d("glitch", -10.0 + f * 4.0)
 	_shake(0.3 + f * 0.4)
 
 
@@ -408,6 +420,7 @@ func _qte_shake(need: int, time_limit: float, step: int, steps: int) -> String:
 	qte_p = 0.0
 	level.play_2d("qte_tick", -6.0)
 	var t := 0.0
+	var sounded := 0
 	var res := "slow"
 	while t < time_limit:
 		await Game.frame()
@@ -421,11 +434,14 @@ func _qte_shake(need: int, time_limit: float, step: int, steps: int) -> String:
 		if _shake_n >= need:
 			res = "ok"
 			break
+		if sounded != _shake_n:
+			sounded = _shake_n
+			level.play_2d("qte_step", -10.0)
 	shake_active = false
 	qte_active = false
 	shake_need_dir = 0
 	hud.qte_result("ok" if res == "ok" else "miss")
-	level.play_2d("qte_ok" if res == "ok" else "qte_miss", -4.0)
+	_play_qte_result(res, step, steps)
 	# Голова возвращается к центру.
 	var tw := create_tween()
 	tw.tween_property(self, "_yaw", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
@@ -479,7 +495,7 @@ func _qte_retort() -> String:
 			return res
 		said += String(parts[i])
 		hud.qte_result("ok")
-		level.play_2d("qte_ok", -6.0)
+		_play_qte_result("ok", i, keys.size(), -6.0)
 		var remaining := 1.0 - float(i + 1) / keys.size()
 		_impact = 1.0
 		level.post.repel(PEAK * lerpf(residual_glitch, 1.0, remaining), PEAK * residual_glitch)
@@ -509,7 +525,6 @@ func _shake_motion(dx: float) -> void:
 		_shake_last = side
 		_shake_n += 1
 		shake_need_dir = -side
-		level.play_2d("qte_tick", -8.0)
 		var post = level.post
 		post.pulse_rupture(0.45, 0.2)
 
@@ -547,7 +562,7 @@ func _qte(duration: float, window: Vector2, step := 0, steps := 0) -> String:
 	qte_active = false
 	_qte_pressed = false
 	hud.qte_result("ok" if res == "ok" else "miss")
-	level.play_2d("qte_ok" if res == "ok" else "qte_miss", -4.0)
+	_play_qte_result(res, step, steps)
 	await level.wait(0.45)
 	hud.qte_hide()
 	return res

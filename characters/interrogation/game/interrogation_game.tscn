@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bk326g1n83hcf"]
 
+[ext_resource type="Script" path="res://characters/interrogation/game/sound_levels.gd" id="interro_levels"]
 [ext_resource type="PackedScene" uid="uid://b68k5vol5drd1" path="res://characters/interrogation/game/chair.glb" id="15_pihkc"]
 [ext_resource type="Script" uid="uid://dca7tx28v0eyi" path="res://characters/interrogation/game/post.gd" id="27_nolcr"]
 [ext_resource type="Texture2D" uid="uid://db3hsdqww0tbf" path="res://characters/vera/vera textures/Image_0 (2).png" id="albedo"]
@@ -13,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://cf4k18pmcnbr6" path="res://characters/interrogation/game/20261212081203_07f7f7a6.glb" id="prop"]
 [ext_resource type="PackedScene" uid="uid://dbllydxaxmcac" path="res://characters/vera/animations/Idle.fbx" id="rig"]
 [ext_resource type="Script" uid="uid://cftxs5188n30l" path="res://characters/interrogation/game/seated.gd" id="seated"]
-[ext_resource type="Script" uid="uid://dlsoy2lkxl3eo" path="res://characters/interrogation/game/stage.gd" id="stage"]
+[ext_resource type="Script" path="res://chapters/vera/scripts/sound_stage.gd" id="stage"]
 [ext_resource type="Texture2D" uid="uid://cshjx6ref7grq" path="res://characters/vera/vera textures/Image_1 (2).png" id="surface"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_teksx"]
@@ -102,6 +103,10 @@ tonemap_mode = 2
 
 [node name="InterrogationGame" type="Node3D" unique_id=1819209216]
 script = ExtResource("stage")
+sound_enabled = true
+
+[node name="SoundLevels" type="Node" parent="."]
+script = ExtResource("interro_levels")
 
 [node name="Interrogation" type="Node3D" parent="." unique_id=1712572680]
 script = ExtResource("director")

@@ -1,12 +1,33 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://d2xxb50bukfep"]
 
-[ext_resource type="FontFile" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="1_jura"]
+[ext_resource type="FontFile" uid="uid://xmevchwugriu" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="1_jura"]
 
-[sub_resource type="FontVariation" id="body"]
-base_font = ExtResource("1_jura")
-variation_opentype = {
-2003265652: 500
-}
+[sub_resource type="StyleBoxFlat" id="hint"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.01, 0.02, 0.04, 0.6)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="key"]
+content_margin_left = 7.0
+content_margin_top = 1.0
+content_margin_right = 7.0
+content_margin_bottom = 2.0
+bg_color = Color(0.45, 0.74, 0.96, 0.14)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.6, 0.86, 1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="FontVariation" id="tag"]
 base_font = ExtResource("1_jura")
@@ -14,13 +35,6 @@ variation_opentype = {
 2003265652: 600
 }
 spacing_glyph = 1
-
-[sub_resource type="FontVariation" id="wide"]
-base_font = ExtResource("1_jura")
-variation_opentype = {
-2003265652: 600
-}
-spacing_glyph = 4
 
 [sub_resource type="StyleBoxFlat" id="plate"]
 content_margin_left = 14.0
@@ -58,32 +72,18 @@ corner_radius_bottom_left = 2
 shadow_color = Color(0, 0, 0, 0.22)
 shadow_size = 5
 
-[sub_resource type="StyleBoxFlat" id="hint"]
-content_margin_left = 10.0
-content_margin_top = 2.0
-content_margin_right = 10.0
-content_margin_bottom = 3.0
-bg_color = Color(0.01, 0.02, 0.04, 0.6)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="FontVariation" id="wide"]
+base_font = ExtResource("1_jura")
+variation_opentype = {
+2003265652: 600
+}
+spacing_glyph = 4
 
-[sub_resource type="StyleBoxFlat" id="key"]
-content_margin_left = 7.0
-content_margin_top = 1.0
-content_margin_right = 7.0
-content_margin_bottom = 2.0
-bg_color = Color(0.45, 0.74, 0.96, 0.14)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 2
-border_color = Color(0.6, 0.86, 1, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+[sub_resource type="FontVariation" id="body"]
+base_font = ExtResource("1_jura")
+variation_opentype = {
+2003265652: 500
+}
 
 [resource]
 default_font = SubResource("body")

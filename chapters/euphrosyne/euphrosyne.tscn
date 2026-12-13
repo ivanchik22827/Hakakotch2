@@ -229,7 +229,7 @@ func _run_slide_board() -> void:
 	player.face_toward(board.global_position)
 	eu().arm_pose(\"r\", \"forward\", 0.3)
 	await _wait(0.35)
-	_sfx(\"slide\", -6.0)
+	_cue(\"Board\")
 	var target := mark(\"BoardSlid\")
 	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(board, \"global_position\", target.global_position, 0.9)
@@ -241,7 +241,7 @@ func _run_slide_board() -> void:
 	u.set_pose(\"sit\", 0.5)
 	await tw.finished
 	u.gesture(\"write\")
-	_sfx(\"scratch\", -8.0)
+	_cue(\"Writing\")
 	await _wait(0.35)
 	u.look_at_point(eu().head_top())
 	flags[\"poi_ulita\"] = true
@@ -4642,15 +4642,26 @@ script = ExtResource("8_u10gg")
 
 [node name="Kids" type="AudioStreamPlayer" parent="Audio" unique_id=1322643825]
 
-[node name="Hum" type="AudioStreamPlayer" parent="Audio" unique_id=1890375286]
+[node name="Crowd" type="AudioStreamPlayer" parent="Audio"]
+volume_db = 0.0
 
-[node name="Crowd" type="AudioStreamPlayer3D" parent="Audio" unique_id=987550169]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.5, 2.6)
-
-[node name="Birds" type="AudioStreamPlayer3D" parent="Audio" unique_id=1856382078]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4, 0)
+[node name="Board" type="AudioStreamPlayer" parent="Audio"]
 volume_db = -8.0
-unit_size = 6.0
+
+[node name="Writing" type="AudioStreamPlayer" parent="Audio"]
+volume_db = -10.0
+
+[node name="Loom" type="AudioStreamPlayer" parent="Audio"]
+volume_db = -10.0
+
+[node name="QteHit" type="AudioStreamPlayer" parent="Audio"]
+volume_db = -10.0
+
+[node name="QteMiss" type="AudioStreamPlayer" parent="Audio"]
+volume_db = -10.0
+
+[node name="Rupture" type="AudioStreamPlayer" parent="Audio"]
+volume_db = -7.0
 
 [node name="Glitch" type="CanvasLayer" parent="." unique_id=74925576]
 layer = 50

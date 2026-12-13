@@ -1,52 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brkrlivtm8ypc"]
 
-[ext_resource type="Script" path="res://Menu/menu.gd" id="1"]
-[ext_resource type="Script" path="res://Menu/print.gd" id="2"]
-[ext_resource type="Script" path="res://Menu/choice.gd" id="3"]
-[ext_resource type="Shader" path="res://Menu/memory.gdshader" id="4"]
-[ext_resource type="Shader" path="res://Menu/signal.gdshader" id="5"]
-[ext_resource type="Shader" path="res://Menu/letters.gdshader" id="letters"]
-[ext_resource type="Shader" path="res://Menu/rushnik.gdshader" id="rushnik"]
-[ext_resource type="Texture2D" path="res://Menu/stork.png" id="6"]
-[ext_resource type="Texture2D" path="res://chapters/intro/belarusian_glyphs.png" id="7"]
-[ext_resource type="FontFile" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="8"]
-[ext_resource type="AudioStream" path="res://chapters/intro/sounds/677861__el_boss__ui-button-click.wav" id="click"]
-[ext_resource type="AudioStream" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="tick"]
-[ext_resource type="AudioStream" path="res://chapters/intro/sounds/503850__geoffaturax__glitch_0048.wav" id="glitch"]
-[ext_resource type="AudioStream" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="hum"]
-[ext_resource type="AudioStream" path="res://chapters/intro/sounds/784341__newlocknew__winddsgn_before-the-stormwild-fielddist-treesstrong-windguststhunder-rollsbirds.mp3" id="wind"]
-[ext_resource type="AudioStream" path="res://music/main.wav" id="music"]
-[ext_resource type="Script" path="res://Menu/volume_controller.gd" id="volume"]
-
-[sub_resource type="ShaderMaterial" id="Memory"]
-resource_local_to_scene = true
-shader = ExtResource("4")
-shader_parameter/stork = ExtResource("6")
-shader_parameter/glyph_atlas = ExtResource("7")
-
-[sub_resource type="ShaderMaterial" id="Signal"]
-resource_local_to_scene = true
-shader = ExtResource("5")
-shader_parameter/glyph_atlas = ExtResource("7")
-
-[sub_resource type="ShaderMaterial" id="Letters"]
-resource_local_to_scene = true
-shader = ExtResource("letters")
-shader_parameter/glyph_atlas = ExtResource("7")
-
-[sub_resource type="ShaderMaterial" id="Rushnik"]
-resource_local_to_scene = true
-shader = ExtResource("rushnik")
-shader_parameter/glyph_atlas = ExtResource("7")
-
-[sub_resource type="FontVariation" id="Jura"]
-base_font = ExtResource("8")
-variation_opentype = {&"wght": 700}
-variation_embolden = 0.47
-spacing_glyph = 1
+[ext_resource type="Script" uid="uid://conogt6j0oej0" path="res://Menu/menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://l7tyxektnpfu" path="res://Menu/print.gd" id="2"]
+[ext_resource type="Script" uid="uid://ccx7k0q4jkkfp" path="res://Menu/choice.gd" id="3"]
+[ext_resource type="Shader" uid="uid://dvjavrw3xx3x3" path="res://Menu/memory.gdshader" id="4"]
+[ext_resource type="Shader" uid="uid://bhkg7ueyxbmwg" path="res://Menu/signal.gdshader" id="5"]
+[ext_resource type="Texture2D" uid="uid://c87v0oulppgi8" path="res://Menu/stork.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://bec1y2mr147pm" path="res://chapters/intro/belarusian_glyphs.png" id="7"]
+[ext_resource type="FontFile" uid="uid://xmevchwugriu" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="8"]
+[ext_resource type="AudioStream" uid="uid://brjbyx2gll0ym" path="res://chapters/intro/sounds/677861__el_boss__ui-button-click.wav" id="click"]
+[ext_resource type="AudioStream" uid="uid://b6ehmrjlii2ij" path="res://chapters/intro/sounds/503850__geoffaturax__glitch_0048.wav" id="glitch"]
+[ext_resource type="AudioStream" uid="uid://41why6mobogy" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="hum"]
+[ext_resource type="Shader" uid="uid://bdfrv0tixx4pe" path="res://Menu/letters.gdshader" id="letters"]
+[ext_resource type="AudioStream" uid="uid://dqf74r6s6sb2k" path="res://music/main.wav" id="music"]
+[ext_resource type="Shader" uid="uid://dvmpiaw4d128o" path="res://Menu/rushnik.gdshader" id="rushnik"]
+[ext_resource type="AudioStream" uid="uid://c5kbv5hpqm3ox" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="tick"]
+[ext_resource type="Script" uid="uid://c25nh5f4j1qke" path="res://Menu/volume_controller.gd" id="volume"]
+[ext_resource type="AudioStream" uid="uid://c717v4cwoyehc" path="res://chapters/intro/sounds/784341__newlocknew__winddsgn_before-the-stormwild-fielddist-treesstrong-windguststhunder-rollsbirds.mp3" id="wind"]
 
 [sub_resource type="StyleBoxEmpty" id="Flat"]
 content_margin_left = 51.0
+
+[sub_resource type="FontVariation" id="Jura"]
+base_font = ExtResource("8")
+variation_opentype = {
+&"wght": 700
+}
+variation_embolden = 0.47
+spacing_glyph = 1
 
 [sub_resource type="Theme" id="Menu"]
 default_font = SubResource("Jura")
@@ -62,7 +43,39 @@ Button/styles/hover = SubResource("Flat")
 Button/styles/normal = SubResource("Flat")
 Button/styles/pressed = SubResource("Flat")
 
-[node name="Menu" type="Control"]
+[sub_resource type="ShaderMaterial" id="Memory"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/stork = ExtResource("6")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/page = Vector2(1152, 648)
+shader_parameter/centre = Vector2(791, 330)
+shader_parameter/span = 527.0
+shader_parameter/disturbance = 0.0
+shader_parameter/clock = 0.0
+
+[sub_resource type="ShaderMaterial" id="Letters"]
+resource_local_to_scene = true
+shader = ExtResource("letters")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/glitch = 7.102716852169787e-17
+
+[sub_resource type="ShaderMaterial" id="Rushnik"]
+resource_local_to_scene = true
+shader = ExtResource("rushnik")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/opacity = 0.68
+shader_parameter/pointer = Vector2(0, 0)
+shader_parameter/extent = Vector2(272, 272)
+
+[sub_resource type="ShaderMaterial" id="Signal"]
+resource_local_to_scene = true
+shader = ExtResource("5")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/glitch = 0.0
+shader_parameter/dissolve = 0.0
+
+[node name="Menu" type="Control" unique_id=1909182349]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,22 +85,24 @@ grow_vertical = 2
 theme = SubResource("Menu")
 script = ExtResource("1")
 
-[node name="Memory" type="ColorRect" parent="."]
+[node name="Memory" type="ColorRect" parent="." unique_id=565026812]
 material = SubResource("Memory")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Print" type="Control" parent="."]
-layout_mode = 0
+[node name="Print" type="Control" parent="." unique_id=214097083]
+anchors_preset = 0
 offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 script = ExtResource("2")
 
-[node name="Title" type="ColorRect" parent="Print"]
+[node name="Title" type="ColorRect" parent="Print" unique_id=1982359841]
 material = SubResource("Letters")
 layout_mode = 0
 offset_left = 113.0
@@ -96,7 +111,7 @@ offset_right = 485.75
 offset_bottom = 254.0
 mouse_filter = 2
 
-[node name="LeftRibbon" type="ColorRect" parent="Print"]
+[node name="LeftRibbon" type="ColorRect" parent="Print" unique_id=1691651397]
 material = SubResource("Rushnik")
 instance_shader_parameters/reversed = true
 layout_mode = 0
@@ -104,7 +119,7 @@ offset_right = 272.0
 offset_bottom = 272.0
 mouse_filter = 2
 
-[node name="Ribbon" type="ColorRect" parent="Print"]
+[node name="Ribbon" type="ColorRect" parent="Print" unique_id=1360339105]
 material = SubResource("Rushnik")
 layout_mode = 0
 offset_left = 880.0
@@ -113,7 +128,7 @@ offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 
-[node name="Actions" type="VBoxContainer" parent="Print"]
+[node name="Actions" type="VBoxContainer" parent="Print" unique_id=225545919]
 layout_mode = 0
 offset_left = 134.0
 offset_top = 289.0
@@ -121,65 +136,67 @@ offset_right = 428.0
 offset_bottom = 499.0
 theme_override_constants/separation = 6
 
-[node name="NewGame" type="Button" parent="Print/Actions"]
+[node name="NewGame" type="Button" parent="Print/Actions" unique_id=1408650140]
 custom_minimum_size = Vector2(294, 48)
 layout_mode = 2
 text = "НОВАЯ ИГРА"
 alignment = 0
 script = ExtResource("3")
 
-[node name="Continue" type="Button" parent="Print/Actions"]
+[node name="Continue" type="Button" parent="Print/Actions" unique_id=25971126]
 custom_minimum_size = Vector2(294, 48)
 layout_mode = 2
 text = "ПРОДОЛЖИТЬ"
 alignment = 0
 script = ExtResource("3")
 
-[node name="Settings" type="Button" parent="Print/Actions"]
+[node name="Settings" type="Button" parent="Print/Actions" unique_id=730029159]
 custom_minimum_size = Vector2(294, 48)
 layout_mode = 2
 text = "НАСТРОЙКИ"
 alignment = 0
 script = ExtResource("3")
 
-[node name="Quit" type="Button" parent="Print/Actions"]
+[node name="Quit" type="Button" parent="Print/Actions" unique_id=614606833]
 custom_minimum_size = Vector2(294, 48)
 layout_mode = 2
 text = "ВЫХОД"
 alignment = 0
 script = ExtResource("3")
 
-[node name="Signal" type="ColorRect" parent="."]
+[node name="Signal" type="ColorRect" parent="." unique_id=818453461]
 material = SubResource("Signal")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Click" type="AudioStreamPlayer" parent="."]
+[node name="Click" type="AudioStreamPlayer" parent="." unique_id=1215866266]
 stream = ExtResource("click")
 volume_db = -7.0
 
-[node name="Tick" type="AudioStreamPlayer" parent="."]
+[node name="Tick" type="AudioStreamPlayer" parent="." unique_id=740233053]
 stream = ExtResource("tick")
 volume_db = -16.0
 
-[node name="Break" type="AudioStreamPlayer" parent="."]
+[node name="Break" type="AudioStreamPlayer" parent="." unique_id=1781444320]
 stream = ExtResource("glitch")
 volume_db = -11.0
 
-[node name="Hum" type="AudioStreamPlayer" parent="."]
+[node name="Hum" type="AudioStreamPlayer" parent="." unique_id=1978449130]
 stream = ExtResource("hum")
 volume_db = -29.0
 
-[node name="Wind" type="AudioStreamPlayer" parent="."]
+[node name="Wind" type="AudioStreamPlayer" parent="." unique_id=1092209586]
 stream = ExtResource("wind")
 volume_db = -23.0
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1355270109]
 stream = ExtResource("music")
-volume_db = -20.0
+volume_db = -10.0
 
-[node name="VolumeController" type="Node" parent="."]
+[node name="VolumeController" type="Node" parent="." unique_id=316125662]
 script = ExtResource("volume")

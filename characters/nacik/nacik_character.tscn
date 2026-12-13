@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dogv1mcid2ds4" path="res://characters/nacik/textures/Image_2 (3).png" id="normal"]
 [ext_resource type="PackedScene" uid="uid://dbkbdf5kmbvbd" path="res://characters/nacik/nacik_1.fbx" id="rig"]
 [ext_resource type="Texture2D" uid="uid://brcrdm37smnr1" path="res://characters/nacik/textures/Image_1 (3).png" id="surface"]
-[ext_resource type="AnimationNodeBlendTree" uid="uid://cwq1jm7goe7i6" path="res://characters/nacik/nacik_animation_tree.tres" id="tree"]
+[ext_resource type="AnimationNodeBlendTree" uid="uid://dloaba1q4uw3q" path="res://characters/nacik/nacik_animation_tree.tres" id="tree"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.28

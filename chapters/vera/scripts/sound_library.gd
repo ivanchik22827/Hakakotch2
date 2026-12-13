@@ -183,10 +183,10 @@ const SOUNDS := {
 		preload("res://chapters/vera/sounds/user/shell_whistle.wav"),
 	],
 	"thud": [
-		preload("res://chapters/vera/sounds/design/thud.wav"),
+		preload("res://chapters/vera/sounds/user/car_hit.wav"),
 	],
 	"whistle": [
-		preload("res://chapters/vera/sounds/user/whistle.wav"),
+		preload("res://chapters/vera/sounds/user/whistle_echo.wav"),
 	],
 	"breath_pain": [
 		preload("res://chapters/vera/sounds/details/breath_pain_01.wav"),

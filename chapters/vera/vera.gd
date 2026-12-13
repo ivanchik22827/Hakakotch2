@@ -512,6 +512,13 @@ func _s_car() -> void:
 	hud.set_marker(null)
 	silence_all()
 	mix.flat("thud", 0)
+	var reaction := AudioStreamPlayer.new()
+	reaction.stream = mix.pick("hurt")
+	reaction.bus = mix.bus
+	reaction.volume_db = -24.0 + mix.gain("hurt")
+	mix.add_child(reaction)
+	reaction.finished.connect(reaction.queue_free)
+	reaction.create_tween().tween_interval(0.5).finished.connect(reaction.play)
 	mix.active = false
 	hud.set_hud_visible(false)
 	await hud.blackout()
@@ -542,7 +549,6 @@ func _s_interro() -> void:
 		layer.hide()
 	$WorldEnvironment.environment = null
 	stage = preload("res://characters/interrogation/game/interrogation_game.tscn").instantiate()
-	stage.set_script(preload("res://chapters/vera/scripts/sound_stage.gd"))
 	stage.bank = mix
 	stage.sound_enabled = true
 	if OS.is_debug_build() and _debug_final:
@@ -2105,8 +2111,9 @@ func play_3d(nm: String, pos: Vector3, vol := 0.0, max_d := 70.0) -> void:
 	mix.spatial(nm, pos, vol, max_d)
 
 
-func enemy_fall(_pos: Vector3, _head: bool) -> void:
-	pass
+func enemy_fall(_pos: Vector3, head: bool) -> void:
+	if head:
+		play_2d("hit_head", -12)
 
 
 ## Тишина: останавливает все звуки главы.
@@ -2298,8 +2305,9 @@ func _burst(pos: Vector3, axis: Vector3, count: int, radius: float, speed: float
 	pr.restart()
 
 
-func hit_marker(_head: bool) -> void:
-	play_2d("hit_head" if _head else "hit_body", -12)
+func hit_marker(head: bool) -> void:
+	if not head:
+		play_2d("hit_body", -12)
 
 
 # =====================================================================

@@ -146,13 +146,13 @@ func _physics_process(delta: float) -> void:
 		b = 1.0 if run else 0.0
 	_blend = lerpf(_blend, b, 1.0 - exp(-11.0 * delta))
 	tree.set("parameters/exp_mode_locomotion/blend_amount", _blend)
-	tree.set("parameters/explore_speed/scale", clampf(speed / 0.85 / (RUN if run else WALK), 0.7, 1.65) * 0.8 if moving else 1.0)
+	tree.set("parameters/explore_speed/scale", clampf(speed / 0.85 / (RUN if run else WALK), 0.7, 1.65) * 0.8 / (1.0 if run else 1.4) if moving else 1.0)
 	# Пистолет в вытянутых руках поверх ходьбы пригнувшись.
 	_hold = move_toward(_hold, 1.0 if _aiming and want == "sneak" else 0.0, delta * 6.0)
 	tree.set("parameters/aim_walk/blend_amount", _hold)
 	_aim_blend = _aim_blend.lerp((Vector2(local.x, -local.z) / AIM).limit_length(1.0), 1.0 - exp(-20.0 * delta))
 	tree.set("parameters/aim_mode_locomotion/blend_position", _aim_blend)
-	tree.set("parameters/aim_speed/scale", clampf(speed / 0.85 / AIM, 1.0, 1.8) * 0.8 if moving else 1.0)
+	tree.set("parameters/aim_speed/scale", clampf(speed / 0.85 / AIM, 1.0, 1.8) * 0.8 / 1.4 if moving else 1.0)
 	_aim_w = move_toward(_aim_w, 1.0 if _aiming else 0.0, delta * 6.0)
 	spine.pitch = _pitch * _aim_w
 	_settle(delta, v)

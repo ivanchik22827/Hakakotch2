@@ -14,7 +14,7 @@ const CLIPS := [
 	preload("res://chapters/transitions/clips/flax.ogv"),
 ]
 
-const SND_GLITCH := preload("res://chapters/intro/sounds/592341__tieswijnen__glitch-5.wav")
+const SND_GLITCH := preload("res://chapters/transitions/long_ascii.ogg")
 const SND_HUM := preload("res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav")
 const SND_STORM := preload("res://chapters/intro/sounds/784341__newlocknew__winddsgn_before-the-stormwild-fielddist-treesstrong-windguststhunder-rollsbirds.mp3")
 const SND_DATA := preload("res://chapters/intro/sounds/686797__newlocknew__comtelm_data-read-out-with-on-screen-text-6artificial_em.mp3")
