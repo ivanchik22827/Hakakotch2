@@ -89,6 +89,9 @@ var finished_time := -1.0
 
 var _checkpoint: Marker3D
 var _encounters := {}
+# Стабильные ключи не зависят от временных имён экземпляров и порядка shuffle.
+var _defeated := {}
+var _saved_section := ""
 var _patrols: Array = []
 var _interact := {}
 var _interacted := ""
@@ -192,7 +195,10 @@ func _ready() -> void:
 
 
 func _begin() -> void:
-	start_section = Game.take_resume(&"vera").get("section", start_section)
+	var resume := Game.take_resume(&"vera")
+	start_section = resume.get("section", start_section)
+	if resume.get("defeated") is Dictionary:
+		_defeated = resume["defeated"].duplicate()
 	var idx := maxi(0, ORDER.find(start_section)) if start_section != "" else 0
 	mix.start_city()
 	_prepare_from(idx)
@@ -207,7 +213,8 @@ func _run_story(from: int) -> void:
 		var nm: String = ORDER[i]
 		section_log.append([nm, snappedf(play_time, 0.1)])
 		print("VERA: раздел %s, t=%.1f" % [nm, play_time])
-		Game.save_point(&"vera", {"section": nm})
+		_saved_section = nm
+		_save_progress()
 		match nm:
 			"start": await _s_start()
 			"e1": await _s_e1()
@@ -815,14 +822,30 @@ func _on_player_fired(pos: Vector3) -> void:
 # Бои
 # =====================================================================
 
+func _save_progress() -> void:
+	if not _saved_section.is_empty() and not story_done:
+		Game.save_point(&"vera", {"section": _saved_section, "defeated": _defeated})
+
+
+func _remember_defeat(_actor: Node, key: String) -> void:
+	if not _defeated.has(key):
+		_defeated[key] = true
+		_save_progress()
+
+
 func _spawn_encounter(nm: String, activate := true) -> void:
 	if _encounters.has(nm) and _encounters[nm]["cleared"]:
 		return
 	_free_enemies(nm)
 	var list: Array = []
 	for s in get_node("Encounters/" + nm).get_children():
-		list.append(_make_enemy((s as Node3D).global_position, _spawn_points(s, "C"), nm, activate,
-			_spawn_points(s, "V")))
+		var key := "%s/base/%s" % [nm, s.name]
+		if _defeated.has(key):
+			continue
+		var actor := _make_enemy((s as Node3D).global_position, _spawn_points(s, "C"), nm, activate,
+			_spawn_points(s, "V"))
+		actor.died.connect(_remember_defeat.bind(key))
+		list.append(actor)
 	_encounters[nm] = {"enemies": list, "active": true, "cleared": false, "auto": activate,
 		"waves": int(REINFORCE.get(nm, 0)), "reinforced": 0}
 	if activate:
@@ -887,7 +910,14 @@ func _reinforce_tick() -> void:
 			# Подкрепление появляется глубже в том же переулке.
 			var exits := _spawn_points(sp, "V")
 			var back := sp.global_position + Vector3(0, 0, signf(sp.global_position.z) * 3.0)
-			squad.append(_make_enemy(back, _spawn_points(sp, "C", 0.4), nm, true, exits))
+			var key := "%s/reinforce/%d/%d" % [nm, e["reinforced"], i]
+			if _defeated.has(key):
+				continue
+			var actor := _make_enemy(back, _spawn_points(sp, "C", 0.4), nm, true, exits)
+			actor.died.connect(_remember_defeat.bind(key))
+			squad.append(actor)
+		if squad.is_empty():
+			continue
 		e["enemies"].append_array(squad)
 		_taunt(squad, Lines.L_TAUNTS)
 		if nm.begins_with("EA") or randf() < 0.6:
@@ -1234,8 +1264,13 @@ func _spawn_wave() -> void:
 	var squad: Array = []
 	for i in mini(n, spawns.size()):
 		var s: Node3D = spawns[i]
-		squad.append(_make_enemy(s.global_position, _spawn_points(s, "C", 0.25), "Defense", true,
-			_spawn_points(s, "V")))
+		var key := "Defense/%d/%d" % [_def["wave"], i]
+		if _defeated.has(key):
+			continue
+		var actor := _make_enemy(s.global_position, _spawn_points(s, "C", 0.25), "Defense", true,
+			_spawn_points(s, "V"))
+		actor.died.connect(_remember_defeat.bind(key))
+		squad.append(actor)
 	_def_enemies.append_array(squad)
 	_taunt(squad, Lines.L_TAUNTS_TRAIN if int(_def["wave"]) % 2 == 1 else Lines.L_TAUNTS)
 
@@ -1475,7 +1510,11 @@ func _spawn_patrols() -> void:
 			p.queue_free()
 	_patrols.clear()
 	for route in $Patrols.get_children():
+		var key := "Patrol/%s" % route.name
+		if _defeated.has(key):
+			continue
 		var p := Patrol.new()
+		p.died.connect(_remember_defeat.bind(key))
 		p.level = self
 		p.player = player
 		p.lamp_range = float(route.get_meta("lamp_range", 13.0))
