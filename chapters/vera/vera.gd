@@ -352,7 +352,11 @@ func _s_e3() -> void:
 	_fade_sky(0.66, 14.0)
 	hud.set_objective(Lines.OBJ_TO_CONTACT)
 	hud.set_marker($Marks/Contact.global_position + Vector3(0, 1.8, 0))
-	await _wait_trigger("T_E3")
+	# Пока гражданские уходят, игрок может пересечь всю зону до начала раздела.
+	# Единый выход из цикла исключает двойной запуск. play_time стоит на паузе.
+	var deadline := play_time + 4.0
+	while _respawning or (not $Triggers/T_E3.overlaps_body(player) and play_time < deadline):
+		await _tick
 	_set_checkpoint("CP_E3")
 	_spawn_encounter("E3")
 	await _wait_cleared("E3")
