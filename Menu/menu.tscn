@@ -160,7 +160,7 @@ script = ExtResource("3")
 [node name="Credits" type="Button" parent="Print/Actions"]
 custom_minimum_size = Vector2(294, 48)
 layout_mode = 2
-text = "ТИТРЫ"
+text = "ДОПОЛНИТЕЛЬНО"
 alignment = 0
 script = ExtResource("3")
 
