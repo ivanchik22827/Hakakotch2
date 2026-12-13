@@ -58,6 +58,7 @@ var _inv_dir := Vector3.FORWARD
 var _wait_dir := Vector3.FORWARD
 var _inv_arrived := false
 var _alerted := false
+var _questioned := false
 var _fired_detect := false
 var _hit_head := false
 
@@ -234,6 +235,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = hv.x
 	velocity.z = hv.z
 	move_and_slide()
+	if level:
+		level.mix.footsteps(self, "guard")
 	var sp := Vector2(hv.x, hv.z).length()
 	Loco.drive(visual, ("run" if sp > 3.0 else "walk") if sp > 0.2 else "idle", sp)
 	if visual.has_method("set_pitch"):
@@ -296,6 +299,10 @@ func _detect(delta: float) -> void:
 		if suspicion <= 0.0:
 			_last_seen = null
 	suspicion = clampf(suspicion, 0.0, 1.0)
+	if level and suspicion > 0.33 and not _questioned:
+		_questioned = true
+	elif level and _questioned and suspicion <= 0.0:
+		_questioned = false
 	if suspicion >= 1.0 and not _fired_detect:
 		_fired_detect = true
 		state = ALARM
@@ -336,6 +343,8 @@ func take_damage(amount: float, from: Node = null) -> void:
 	if state == DEAD:
 		return
 	health -= amount
+	if health > 0 and level:
+		level.play_3d("enemy_hurt", global_position, -16, 48)
 	if health <= 0.0:
 		state = DEAD
 		suspicion = 0.0
@@ -356,7 +365,7 @@ func take_damage(amount: float, from: Node = null) -> void:
 		if visual.get("lamp") != null:
 			visual.drop_lamp(lamp_pivot)
 		if level:
-			level.play_3d("hurt", global_position, -8.0)
+			level.enemy_fall(global_position, _hit_head)
 		died.emit(self)
 	elif state != ALARM and player:
 		# Ранен, но жив: сразу понимает, откуда стреляли, — почти тревога.

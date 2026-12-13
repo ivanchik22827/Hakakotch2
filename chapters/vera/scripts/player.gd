@@ -150,6 +150,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = hv.x
 	velocity.z = hv.z
 	move_and_slide()
+	if level:
+		level.mix.footsteps(self, "vera")
 
 	# Поворот: в прицеле — по камере, иначе — по движению.
 	_aim_hold = maxf(0.0, _aim_hold - delta)
@@ -183,7 +185,7 @@ func try_fire() -> void:
 		return
 	if mag <= 0:
 		if level:
-			level.play_2d("empty", -6.0)
+			pass
 		start_reload()
 		return
 	mag -= 1
@@ -216,7 +218,7 @@ func try_fire() -> void:
 			if level:
 				level.hit_marker(head)
 		elif level:
-			level.spawn_impact(end, hit["normal"])
+			level.spawn_impact(end, hit["normal"], c)
 	# Ствол модели, если пистолет уже поднят; выстрел навскидку — из точки Muzzle.
 	var tip := muzzle.global_position
 	if visual and visual.has_method("fire"):
@@ -224,7 +226,7 @@ func try_fire() -> void:
 			tip = visual.muzzle_position()
 		visual.fire()
 	if level:
-		level.play_3d("pistol", global_position, 0.0)
+		level.play_2d("pistol", 6.0)
 		level.muzzle_flash(tip)
 	if cam_rig:
 		cam_rig.pitch += deg_to_rad(0.32)
@@ -242,7 +244,7 @@ func start_reload() -> void:
 	if visual and visual.has_method("reload"):
 		visual.reload(reload_time)
 	if level:
-		level.play_2d("reload", -4.0)
+		level.play_2d("reload", -10.0)
 	var tw := create_tween()
 	tw.tween_interval(reload_time)
 	tw.tween_callback(func() -> void:
@@ -264,7 +266,7 @@ func take_damage(amount: float, _from: Node = null) -> void:
 		level.hud.flash_damage(0.25 + amount * 0.01)
 		if level.hud.has_method("blood_hit"):
 			level.hud.blood_hit(clampf(amount / 30.0, 0.35, 1.0))
-		level.play_2d("hurt", -3.0)
+		level.play_2d("hurt", -11.0)
 		if level.has_method("spawn_blood"):
 			level.spawn_blood(global_position + Vector3(0, 1.1 if not crouching else 0.7, 0), false)
 		if cam_rig:

@@ -11,6 +11,8 @@ const C_GOLD := Color(0.95, 0.78, 0.38)
 # ---- Диалоги: панель как у Евфросинии (геометрия, шрифт Jura, печать текста
 # со звуком), но в военной гамме — хаки, олива, выцветшая шинель. ----
 const FONT_JURA := preload("res://chapters/intro/fonts/Jura-Variable.ttf")
+var mix: Node
+var _type_player: AudioStreamPlayer
 const REVEAL_CPS := 52.0
 const D_BG := Color(0.052, 0.056, 0.044, 0.93)        # тёмная олива
 const D_BORDER := Color(0.56, 0.55, 0.38, 0.32)       # хаки
@@ -368,6 +370,8 @@ func _set_fill(f: ColorRect, v: float) -> void:
 # ================= API =================
 
 func set_objective(text: String) -> void:
+	if mix and not text.is_empty() and _obj_label.text != text:
+		mix.flat("objective", -21)
 	_obj_label.text = text
 	_obj_panel.visible = text != ""
 
@@ -589,6 +593,7 @@ func advance_line() -> void:
 	if _dlg_line.visible_characters >= 0:
 		if _dlg_tw:
 			_dlg_tw.kill()
+		_stop_line()
 		_dlg_line.visible_characters = -1
 	else:
 		_advance = true
@@ -652,9 +657,14 @@ func _show_dialogue(speaker: String, text: String, hold := 4.0) -> void:
 	_dlg_line.set_meta("prev", text)
 	_dlg_line.visible_characters = keep
 	var dur := clampf(float(plain_len - keep) / REVEAL_CPS, 0.2, 2.4)
+	_stop_line()
+	if mix and mix.active:
+		_type_player = mix.flat("type", -1)
 	_dlg_tw = create_tween()
 	_dlg_tw.tween_property(_dlg_line, "visible_characters", plain_len, dur)
 	_dlg_tw.tween_callback(func() -> void:
+		if is_instance_valid(_type_player):
+			_type_player.queue_free()
 		_dlg_line.visible_characters = -1)
 
 ## Выкрик врага: «немецкий» — перевод. Новый сменяет старый.
@@ -669,7 +679,15 @@ func bark(de: String, ru: String, dur := 2.6) -> void:
 	_bark_tw.tween_property(_bark, "modulate:a", 0.0, 0.5)
 
 
+func _stop_line() -> void:
+	for p in [_type_player]:
+		if is_instance_valid(p):
+			p.stop()
+			p.queue_free()
+
+
 func _hide_dialogue() -> void:
+	_stop_line()
 	waiting_next = false
 	if _dlg_tw:
 		_dlg_tw.kill()

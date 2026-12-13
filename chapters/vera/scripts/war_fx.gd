@@ -140,7 +140,7 @@ func _distant_hit(cam: Camera3D) -> void:
 	snd.tween_interval(randf_range(0.8, 1.8))
 	snd.tween_callback(func() -> void:
 		if is_instance_valid(cam) and visible:
-			level.play_3d("explosion", cam.global_position + dir * 45.0, -15.0, 200.0))
+			level.play_3d("shell_far", cam.global_position + dir * 45.0, -15.0, 200.0))
 
 
 # ---------------- огонь ----------------

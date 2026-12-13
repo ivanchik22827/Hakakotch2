@@ -67,7 +67,6 @@ var _col: CollisionShape3D
 var _head_col: CollisionShape3D
 var _head_ref: Variant = null
 var visual: Node3D
-var _voice: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -305,6 +304,8 @@ func _physics_process(delta: float) -> void:
 			velocity.z = 0
 			_cover_logic(delta)
 	move_and_slide()
+	if level:
+		level.mix.footsteps(self, "guard")
 	_animate()
 
 
@@ -462,7 +463,7 @@ func _shoot(dist: float) -> void:
 			var query := PhysicsRayQueryParameters3D.create(from, end, Detect.L_WORLD)
 			var surface := get_world_3d().direct_space_state.intersect_ray(query)
 			if not surface.is_empty():
-				level.spawn_impact(surface.position, surface.normal)
+				level.spawn_impact(surface.position, surface.normal, surface.collider)
 				aim = surface.position
 			else:
 				aim = end
@@ -490,6 +491,8 @@ func take_damage(amount: float, from: Node = null, at: Variant = null) -> void:
 		return
 	_hit_from = at if at != null else ((from as Node3D).global_position if from is Node3D else null)
 	health -= amount
+	if health > 0 and level:
+		level.play_3d("enemy_hurt", global_position, -16, 48)
 	if health <= 0.0:
 		_die()
 		return
@@ -507,19 +510,8 @@ func take_damage(amount: float, from: Node = null, at: Variant = null) -> void:
 		_cycle_t = randf_range(0.8, 1.4)
 
 
-## Выкрик на бегу: голос идёт от самого солдата, смерть его обрывает.
-func shout(text: String) -> void:
-	if state == DEAD or level == null:
-		return
-	if is_instance_valid(_voice):
-		_voice.queue_free()
-	_voice = level.voice_3d(self, "soldier_a" if get_instance_id() % 4 < 2 else "soldier_b", text)
-
-
 func _die() -> void:
 	state = DEAD
-	if is_instance_valid(_voice):
-		_voice.queue_free()
 	collision_layer = 0
 	collision_mask = Detect.L_WORLD
 	_col.disabled = true
@@ -530,7 +522,7 @@ func _die() -> void:
 		visual.pose("dead")
 	Loco.drive(visual, "dead")
 	if level:
-		level.play_3d("hurt", global_position, -8.0)
+		level.enemy_fall(global_position, _hit_head)
 	died.emit(self)
 
 

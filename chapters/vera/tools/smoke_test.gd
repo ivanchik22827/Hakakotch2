@@ -234,7 +234,7 @@ func _run() -> void:
 	ok(L.hud.waiting_next, "Manual dialogue stays open")
 	ok(L.hud._vig == 0.0 and L.hud._vignette.visible, "Wound remains after pulse")
 	ok(L.hud.dialogue_visible(), "реплика — в диалоговой панели")
-	ok(L.find_children("*", "AudioStreamPlayer", true, false).is_empty(), "Silent dialogue")
+	ok(L.mix.pick("type") != null, "Звук печати подключён")
 	await tap(KEY_E)
 	await frames(2)
 	ok(not L.hud.dialogue_visible(), "E advances dialogue")
@@ -522,7 +522,7 @@ func _run() -> void:
 			await process_frame
 	ok(ir.retort_log.size() == 2 and ir.retort_log[-1] == "ok", "Вера ответила ему (QTE клавишами)")
 	ok(L.night_lights.size() >= 15, "ночные огни (%d)" % L.night_lights.size())
-	ok(L.find_children("*", "AudioStreamPlayer3D", true, false).is_empty(), "Silent world")
+	ok(not L.mix.active and L.stage.sound_enabled and ir._room.playing, "Город выключен, слышен подвал")
 	ok(L.shelling_count > 0, "внезапные обстрелы были (%d)" % L.shelling_count)
 	await until(func() -> bool: return finished_signals > 0, 90.0, "chapter_finished")
 	await secs(3.0)

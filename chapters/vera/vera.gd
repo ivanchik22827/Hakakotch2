@@ -95,7 +95,7 @@ var _interacted := ""
 var _interact_current := ""
 var _respawning := false
 var _alarm_running := false
-var _loops: Array = []
+@onready var mix: Node3D = $Soundscape
 var _sfx_root: Node3D
 var _runtime: Node3D
 var _facade_mats: Array = []
@@ -133,6 +133,7 @@ func prepare_collision(clock: SceneTree = null) -> void:
 
 
 func _ready() -> void:
+	hud.mix = mix
 	_car_power(false)
 	_sfx_root = Node3D.new()
 	_sfx_root.name = "Sfx"
@@ -192,6 +193,7 @@ func _ready() -> void:
 
 func _begin() -> void:
 	var idx := maxi(0, ORDER.find(start_section)) if start_section != "" else 0
+	mix.start_city()
 	_prepare_from(idx)
 	_running = true
 	_run_story(idx)
@@ -242,6 +244,7 @@ func _prepare_from(idx: int) -> void:
 		_set_active($World/Buildings/Target2, false)
 		_set_active(rubble2, true)
 		_truck_wrecked()
+		mix.loop_at("fire", $World/Rubble2Group/Fire2, -6, 26)
 	_set_checkpoint(JUMP_CP[nm], false)
 	player.respawn(_checkpoint.global_transform)
 	if idx > 0:
@@ -358,6 +361,7 @@ func _s_e3() -> void:
 
 func _s_contact() -> void:
 	section = "contact"
+	play_2d("paper_pass", -10)
 	player.control = false
 	hud.hide_hint()
 	hud.set_marker(null)
@@ -464,6 +468,7 @@ func _s_bomb2() -> void:
 	await wait(0.45)
 	_set_active($World/Buildings/Target2, false)
 	_show_rubble_safely()
+	mix.loop_at("fire", $World/Rubble2Group/Fire2, -6, 26)
 	player.invulnerable = false
 	# Чекпоинт проспекта — только когда дом уже рухнул.
 	_set_checkpoint("CP_Avenue")
@@ -504,6 +509,8 @@ func _s_car() -> void:
 	hud.hide_hint()
 	hud.set_marker(null)
 	silence_all()
+	mix.flat("thud", 0)
+	mix.active = false
 	hud.set_hud_visible(false)
 	await hud.blackout()
 
@@ -516,6 +523,8 @@ var _debug_final := false
 
 func _s_interro() -> void:
 	section = "interro"
+	silence_all()
+	mix.active = false
 	_mouse_wanted = false
 	set_process_input(false)
 	set_process_unhandled_input(false)
@@ -531,7 +540,9 @@ func _s_interro() -> void:
 		layer.hide()
 	$WorldEnvironment.environment = null
 	stage = preload("res://characters/interrogation/game/interrogation_game.tscn").instantiate()
-	stage.sound_enabled = false
+	stage.set_script(preload("res://chapters/vera/scripts/sound_stage.gd"))
+	stage.bank = mix
+	stage.sound_enabled = true
 	if OS.is_debug_build() and _debug_final:
 		stage.debug_start = 4 # Shot
 	interrogation = stage.get_node("Interrogation")
@@ -690,10 +701,14 @@ func _process(delta: float) -> void:
 			sus = maxf(sus, searchlight.suspicion)
 		if not _alarm_running:
 			hud.set_suspicion(sus)
+	if _running:
+		mix.update_city(delta, sus)
 
 
 func _physics_process(delta: float) -> void:
 	_shelling_tick(delta)
+	for ally in [partisan, man, woman, contact]:
+		mix.footsteps(ally, "ally")
 	_defense_tick(delta)
 	_escort_tick(delta)
 	_r1_tick()
@@ -715,6 +730,7 @@ func _set_checkpoint(nm: String, notify := true) -> void:
 		return
 	_checkpoint = m
 	if notify:
+		play_2d("checkpoint", -18)
 		hud.notice(Lines.CHECKPOINT, 1.0, Color(0.7, 0.68, 0.6))
 
 
@@ -738,8 +754,6 @@ func _on_detected(src: Node) -> void:
 	_alarm_running = true
 	alarms += 1
 	hud.set_suspicion(1.0, true)
-	play_3d("alarm", (src as Node3D).global_position, 2.0, 80.0)
-	voice_3d(src as Node3D, "soldier_b", "Halt! Stehen bleiben!")
 	hud.notice(Lines.DETECTED + "\n" + Lines.DETECTED_NOTE, 2.2, Color(0.86, 0.3, 0.22))
 	player.control = false
 	await wait(1.5)
@@ -820,7 +834,6 @@ func _taunt(squad: Array, lines: Array) -> void:
 			bag.shuffle()
 		var line: Array = bag.pop_back()
 		taunts += 1
-		alive.pick_random().shout(line[0])
 		hud.bark(line[0], line[1], 2.2 + String(line[1]).length() * 0.02)
 
 
@@ -1113,7 +1126,7 @@ func _partisan_shift() -> void:
 
 ## Взрыв гранаты из VFX Forge: огонь, дым, осколки и небольшая волна по земле.
 func _grenade_blast(pos: Vector3) -> void:
-	play_3d("explosion", pos, -2.0, 140.0)
+	play_3d("grenade_blast", pos, -2.0, 140.0)
 	_forge_explosion(Vector3(pos.x, 0.02, pos.z), 1.1, 1.5, 0.75)
 	for e in _def_enemies:
 		if is_instance_valid(e) and not e.is_dead():
@@ -1214,8 +1227,9 @@ func _depart_train() -> void:
 	if train_departures > 0:
 		return
 	train_departures += 1
+	mix.depart_train()
 	var loco := train.get_node("Loco") as Node3D
-	play_3d("train_horn", loco.global_position + Vector3(0, 3, 0), 4.0, 150.0)
+	play_3d("train_horn", loco.global_position + Vector3(0, 3, 0), -2.0, 150.0)
 	var smoke := _smoke_emitter(train.find_child("SmokePoint") as Node3D)
 	# Вагоны едут по кривой пути (Railway/Path): прямо на север, потом
 	# поворот за домами — край карты не виден.
@@ -1246,6 +1260,7 @@ func _depart_train() -> void:
 
 
 func _train_gone() -> void:
+	mix.stop_train()
 	_set_active(train, false)
 
 
@@ -1411,6 +1426,7 @@ func _crouch_on_arrival(a: CharacterBody3D) -> void:
 func _esc_enter() -> void:
 	var door: Vector3 = $Marks/A4_Door.global_position
 	await _say_lines(Lines.L_ESCORT_DONE)
+	play_3d("cellar_door", door, -6, 30)
 	man.walk_to(door, 1.5)
 	woman.walk_to(door + Vector3(-0.4, 0, 0), 1.5)
 	await wait(1.6)
@@ -1513,6 +1529,7 @@ func _set_city_state(s: int) -> void:
 	if s != 2 or city_state == 2:
 		return
 	city_state = 2
+	mix.night()
 	_car_power(true)
 	city_state_switches += 1
 	_clear_corpses()
@@ -1709,6 +1726,7 @@ func _fly_plane(from: Vector3, to: Vector3, dur: float, release: float, target: 
 	bomber.global_position = drop - velocity * release
 	bomber.look_at(drop, Vector3.UP)
 	bomber.visible = true
+	mix.fly(dur)
 	var approach := create_tween()
 	approach.tween_property(bomber, "global_position", drop, release)
 	await approach.finished
@@ -1772,8 +1790,7 @@ var _light_blast := false
 
 
 func _explode(pos: Vector3) -> void:
-	play_3d("explosion", pos, 8.0, 400.0)
-	play_3d("collapse", pos, 4.0, 200.0)
+	play_3d("explosion", pos, 3.0, 400.0)
 	var flash := OmniLight3D.new()
 	flash.light_color = Color(1.0, 0.65, 0.3)
 	flash.light_energy = 40.0
@@ -1811,6 +1828,7 @@ func _light_barrels() -> void:
 		fire.position = Vector3(0, 0.52, 0)
 		fire.scale = Vector3.ONE * 0.6
 		b.add_child(fire)
+		mix.loop_at("fire_small", b, -15, 14)
 		var l := OmniLight3D.new()
 		l.name = "FireGlow"
 		l.position = Vector3(0, 0.94, 0)
@@ -1991,7 +2009,6 @@ func _flip_truck() -> void:
 	var from := truck.global_transform
 	var to := _truck_wreck_pose()
 	_forge_explosion(from.origin + Vector3(0.6, 0.4, 2.6), 1.5, 1.3)
-	play_3d("explosion", from.origin, 2.0, 200.0)
 	var q0 := from.basis.get_rotation_quaternion()
 	var q1 := to.basis.get_rotation_quaternion()
 	var fly := func(t: float) -> void:
@@ -2001,7 +2018,6 @@ func _flip_truck() -> void:
 	var tw := create_tween()
 	tw.tween_method(fly, 0.0, 1.0, 0.85)
 	tw.tween_callback(func() -> void:
-		play_3d("collapse", to.origin, 2.0, 120.0)
 		_smoke_cover(to.origin, Vector3(2.6, 0.3, 1.0), 4.0, 5, 0.5))
 	# Ударился, качнулся и лёг.
 	tw.tween_property(truck, "global_position:y", to.origin.y + 0.22, 0.12).set_ease(Tween.EASE_OUT)
@@ -2027,6 +2043,7 @@ func _truck_wrecked() -> void:
 
 
 func _burn_truck(truck: Node3D) -> void:
+	mix.loop_at("fire", truck, -7, 30)
 	WarFX.char_model(truck)
 	var at := truck.global_position
 	for o: Vector3 in [Vector3(-1.9, 0.5, -0.9), Vector3(0.3, 0.9, -1.2), Vector3(2.0, 0.4, -0.6)]:
@@ -2082,17 +2099,16 @@ func _shake_camera(cam: Camera3D, amount: float, dur: float) -> void:
 # Звук и эффекты (используют персонажи)
 # =====================================================================
 
-# Silent hooks for chapter events.
-func play_2d(_nm: String, _vol := 0.0) -> void:
+func play_2d(nm: String, vol := 0.0) -> void:
+	mix.flat(nm, vol)
+
+
+func play_3d(nm: String, pos: Vector3, vol := 0.0, max_d := 70.0) -> void:
+	mix.spatial(nm, pos, vol, max_d)
+
+
+func enemy_fall(_pos: Vector3, _head: bool) -> void:
 	pass
-
-
-func play_3d(_nm: String, _pos: Vector3, _vol := 0.0, _max_d := 70.0) -> void:
-	pass
-
-
-func voice_3d(_who: Node3D, _voice: String, _text: String, _vol := 4.0, _max_d := 90.0) -> AudioStreamPlayer3D:
-	return null
 
 
 ## Тишина: останавливает все звуки главы.
@@ -2145,7 +2161,16 @@ func enemy_streak(start: Vector3, end: Vector3) -> void:
 	tw.tween_callback(streak.queue_free)
 
 
-func spawn_impact(pos: Vector3, normal: Vector3) -> void:
+func spawn_impact(pos: Vector3, normal: Vector3, surface: Node = null) -> void:
+	var material := "stone"
+	if surface:
+		var label := (String(surface.name) + str(surface.get_meta("model", ""))).to_lower()
+		for tag in ["мешк", "sandbag"]:
+			if tag in label:
+				material = "sand"
+		for tag in ["car", "auto", "truck", "танк", "бочка", "lamp", "вагон", "panzer", "машин", "грузовик"]:
+			if tag in label:
+				material = "metal"
 	_burst(pos + normal * 0.02, normal, 6, 0.009, 3.5, Color("ffb353"), 0.18, true)
 	_burst(pos + normal * 0.02, normal, 10, 0.014, 2.1, Color("92806b"), 0.28)
 
@@ -2180,10 +2205,10 @@ func _shelling_barrage() -> void:
 		var ang := randf() * TAU
 		var dist := randf_range(35.0, 90.0)
 		var pos := player.global_position + Vector3(cos(ang) * dist, 0, sin(ang) * dist)
-		if randf() < 0.6:
-			play_3d("whistle", pos + Vector3(0, 12, 0), -6.0, 250.0)
+		if i == 0:
+			play_3d("shell_whistle", pos + Vector3(0, 12, 0), -12.0, 250.0)
 			await wait(randf_range(0.7, 1.1))
-		play_3d("explosion", pos, lerpf(2.0, -6.0, (dist - 35.0) / 55.0), 400.0)
+		play_3d("shell_far", pos, lerpf(2.0, -6.0, (dist - 35.0) / 55.0), 400.0)
 		if cam_rig and cam_rig.camera.current:
 			cam_rig.shake(lerpf(0.9, 0.35, (dist - 35.0) / 55.0))
 		await wait(randf_range(0.5, 1.6))
@@ -2276,7 +2301,7 @@ func _burst(pos: Vector3, axis: Vector3, count: int, radius: float, speed: float
 
 
 func hit_marker(_head: bool) -> void:
-	play_2d("qte_tick", -18.0)
+	play_2d("hit_head" if _head else "hit_body", -12)
 
 
 # =====================================================================

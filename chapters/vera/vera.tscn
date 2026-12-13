@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://8j40yi80bhtk"]
 
 [ext_resource type="PackedScene" path="res://chapters/vera/sky/backdrop.tscn" id="skyline_png"]
+[ext_resource type="Script" path="res://chapters/vera/scripts/audio_bank.gd" id="vera_audio_settings"]
 [ext_resource type="Script" uid="uid://bdxyftc3egnw5" path="res://chapters/vera/vera.gd" id="1_ci3wb"]
 [ext_resource type="Material" path="res://chapters/vera/sky/war_dusk.tres" id="2_rj10o"]
 [ext_resource type="Texture2D" uid="uid://dijehujv2nuoa" path="res://chapters/vera/textures/dirt_albedo.png" id="3_crbmx"]
@@ -1488,6 +1489,9 @@ size = Vector3(0.12, 0.14, 0.12)
 script = ExtResource("1_ci3wb")
 soldier_visual = ExtResource("act_nacik")
 patrol_visual = ExtResource("act_nacik_lamp")
+
+[node name="Soundscape" type="Node3D" parent="."]
+script = ExtResource("vera_audio_settings")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1537802206]
 environment = SubResource("Environment_i0lns")
