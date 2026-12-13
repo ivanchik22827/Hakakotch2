@@ -30,6 +30,19 @@ spacing_glyph = 1
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 content_margin_left = 48.0
 
+[sub_resource type="StyleBoxFlat" id="NoiseFrame"]
+bg_color = Color(0.045, 0.04, 0.033, 0.88)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64, 0.53, 0.37, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="NoiseHover"]
+bg_color = Color(0.31, 0.075, 0.045, 0.94)
+border_width_left = 3
+border_color = Color(1, 0.29, 0.2, 1)
+
 [sub_resource type="Theme" id="Options"]
 default_font = SubResource("Heavy")
 default_font_size = 21
@@ -112,7 +125,11 @@ offset_bottom = 62.0
 grow_horizontal = 0
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("Empty")
+theme_override_styles/normal = SubResource("NoiseFrame")
+theme_override_styles/pressed = SubResource("NoiseFrame")
+theme_override_styles/hover = SubResource("NoiseHover")
+theme_override_styles/hover_pressed = SubResource("NoiseHover")
+theme_override_styles/focus = SubResource("NoiseHover")
 toggle_mode = true
 text = "ЗВУК ПАУЗЫ  ·  ВКЛ"
 tooltip_text = "Отключить или включить фоновый шум паузы"
