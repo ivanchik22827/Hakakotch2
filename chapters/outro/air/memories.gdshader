@@ -7,6 +7,7 @@ uniform sampler2D shot : source_color, repeat_disable, filter_linear;
 uniform sampler2D letters : repeat_disable, filter_linear;
 uniform vec2 page = vec2(1600.0, 900.0);
 uniform vec2 visible_fraction = vec2(1.);
+uniform float caption = 0.0;
 uniform float elapsed = 0.0;
 uniform float local_time = 0.0;
 uniform int index = 0;
@@ -49,15 +50,7 @@ vec4 impressions(sampler2D source, vec2 centre, vec2 stride, vec2 local) {
 
 void fragment() {
 	vec2 display = 1.0 / SCREEN_PIXEL_SIZE;
-	// Stable groups of glyphs keep fine detail in the middle of the screen.
-	// Four small letters take the same space as a single display character.
-	vec2 block = vec2(12., 16.);
-	vec2 tile = floor(UV * display / block);
-	vec2 pos = (tile + 0.5) * block / display;
-	float focus = smoothstep(0.16, 0.36, pos.y) * (1.0 - smoothstep(0.47, 0.82, pos.y));
-	focus *= 1.0 - smoothstep(0.19, 0.46, abs(pos.x - 0.5));
-	float use_small = step(hash(tile + 0.5), smoothstep(0.07, 0.95, focus));
-	vec2 pitch = block * (1.0 - 0.5 * use_small);
+	vec2 pitch = vec2(6.0, 8.0);
 	vec2 grid = UV * display / pitch;
 	vec2 cell = floor(grid);
 	vec2 local = fract(grid);
@@ -72,7 +65,7 @@ void fragment() {
 	float coverage = smoothstep(0.0, 0.23, wave) * smoothstep(0.01, 0.13, elapsed);
 
 	// Transfer each cell to the next reel on the same staggered diagonal as the ident.
-	float blend = smoothstep(0.015, 0.29, local_time);
+	float blend = smoothstep(0.015, 0.49, local_time);
 	float across = (index % 2 == 0 ? 1.0 - uv.x : uv.x);
 	float front = blend * 1.38 - 0.77 * across - uv.y * 0.21 + (seed - 0.5) * 0.14;
 	float amount = index == 0 ? 1.0 : smoothstep(0.10, 0.31, front);
@@ -89,7 +82,7 @@ void fragment() {
 	float intensity = clamp(value * 1.06 + (value - value * value) * 0.42 - 0.045, 0.0, 1.0);
 	float weights = intensity * 0.855 + 0.04 + (seed - 0.5) * 0.235;
 	weights += seam * 0.23 * (hash(cell + floor(elapsed * 12.0)) - 0.5);
-	float ink = glyph(weights, local, pitch) * (1.0 - 0.055 * use_small);
+	float ink = glyph(weights, local, pitch);
 
 	// Ink colours follow the embroidery, cornflowers and firelight.
 	vec3 pine = vec3(0.18, 0.72, 0.77);
@@ -103,12 +96,12 @@ void fragment() {
 	thread = mix(thread, vec3(0.57, 0.80, 1.39), blue * 0.86);
 	vec3 ember = mix(vec3(1.60, 0.51, 0.16), vec3(1.31, 1.09, 0.64), smoothstep(0.31, 0.91, intensity));
 	// Keep the bonfire amber as it crosses the woven seam into the water shot.
-	float fire = index == 4 ? amount : (index == 5 ? 1.0 - amount : 0.0);
+	float fire = index == 2 ? amount : (index == 3 ? 1.0 - amount : 0.0);
 	thread = mix(thread, ember, fire * smoothstep(0.055, 0.31, sample_cell.r - sample_cell.b));
 	float light = clamp(0.115 + intensity * 1.34 + sample_cell.a * 1.83, 0.03, 1.45);
 	thread = mix(thread, mix(linen, vec3(1.0, 0.18, 0.065), step(0.64, seed)), seam);
 	vec3 rgb = vec3(0.012, 0.026, 0.028);
-	float glow = 0.34 * intensity * intensity + 0.018 * intensity;
+	float glow = 0.37 * intensity * intensity + 0.14 * intensity;
 	rgb += thread * glow * (1.21 - dot(local - 0.5, local - 0.5));
 	rgb += ink * thread * (light + 0.44 * seam);
 	float column = hash(vec2(cell.x, 190.0));
@@ -116,10 +109,12 @@ void fragment() {
 	rgb += pine * ink * trail * step(0.75, column) * clamp(0.5 - intensity, 0.0, 0.34);
 	rgb *= 1.0 - smoothstep(0.52, 1.07, radius) * 0.14;
 
+	rgb = mix(vec3(dot(rgb, LUMA)), rgb, 0.44);
+
 	// Leave the broadcast graphics and the existing lower third legible.
-	float lower_third = smoothstep(0.6, 1.0, elapsed) * (1.0 - smoothstep(5.5, 6.05, elapsed));
-	float shade = smoothstep(0.565, 0.792, uv.y) * (1.0 - smoothstep(0.43, 0.80, uv.x));
-	rgb *= 1.0 - 0.80 * lower_third * shade;
+	float lower_third = caption;
+	float shade = smoothstep(0.54, 0.735, uv.y) * (1.0 - smoothstep(0.61, 0.95, uv.x));
+	rgb *= 1.0 - 0.91 * lower_third * shade;
 	vec2 safe = (UV - 0.5) / visible_fraction + 0.5;
 	float corners = smoothstep(0.14, 0.41, abs(safe.x - 0.5)) * (1.0 - smoothstep(0.025, 0.235, safe.y));
 	rgb *= 1.0 - 0.77 * corners;

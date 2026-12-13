@@ -10,17 +10,25 @@ const DESIGN := Vector2(1600, 900)
 const BEAK := Vector3(0, 0.04568, 0.42814) # Tip in the supplied mesh's rest space.
 const PLUMAGE := preload("res://chapters/outro/air/plumage.gdshader")
 const OPEN_LENGTH := 3.28
+# Two simultaneous views per story. Adjacent pairs share a half-second wipe.
+const HOLD := 6.4
+const STEP := HOLD - 0.5
 const SHOTS := [
-	preload("res://chapters/transitions/clips/cornflower.ogv"),
-	preload("res://chapters/transitions/clips/belarus_meadow.ogv"),
-	preload("res://chapters/transitions/clips/vyazynka.ogv"),
-	preload("res://chapters/transitions/clips/khorovod.ogv"),
-	preload("res://chapters/transitions/clips/dance.ogv"),
-	preload("res://chapters/transitions/clips/wreath.ogv"),
+	preload("res://chapters/outro/air/meadow.ogv"),
+	preload("res://chapters/outro/air/circle.ogv"),
+	preload("res://chapters/outro/air/night.ogv"),
+	preload("res://chapters/outro/air/forest.ogv"),
+	preload("res://chapters/outro/air/tree.ogv"),
 ]
-const STEP := 1.6 # Each original is two seconds. Leave room for the incoming shot.
-const SIGN_OFF := 9.15
-const DURATION := 12.5
+const TITLES := [
+	["НАСЛЕДИЕ БЕЛАРУСИ", "20 лет институту «ОНА»"],
+	["ВЯЗЫНКА    /    ИЗ АРХИВА «ОНА»", "Бабушки учат внучек хороводу"],
+	["РАКОВ    /    ИЗ АРХИВА «ОНА»", "Купалье в рассказах жительниц"],
+	["БЕЛОВЕЖСКАЯ ПУЩА    /    12 ДЕКАБРЯ", "«ОНА» записывает истории лесничих"],
+	["МИНСК    /    ИНСТИТУТ «ОНА»", "Семейные реликвии на новогодней ёлке"],
+]
+const DURATION := 30.0
+const SIGN_OFF := DURATION - 1.55
 
 @onready var sky: ShaderMaterial = $Sky.material
 @onready var ink: ShaderMaterial = $Design/Stork.material
@@ -35,6 +43,7 @@ var phase := Phase.OFF
 var playing: bool:
 	get: return phase in [Phase.OPEN, Phase.FILM, Phase.FEATURE]
 var clock := 0.0
+var covered := false
 var shot_index := -1
 var spread := 0.0
 var overscan := 1.0
@@ -156,6 +165,7 @@ func story(feature: VideoStream = null) -> void:
 	phase = Phase.FILM
 	clock = 0.0
 	shot_index = -1
+	covered = false
 	$Film.show()
 	$Design/LowerThird.show()
 	sky.set_shader_parameter("sign_off", true)
@@ -172,8 +182,8 @@ func story(feature: VideoStream = null) -> void:
 func _update_film() -> void:
 	var index := mini(floori(clock / STEP), SHOTS.size() - 1)
 	if index != shot_index:
-		if index == 1:
-			studio_covered.emit()
+		$Design/LowerThird/Section.text = TITLES[index][0]
+		$Design/LowerThird/Lead.text = TITLES[index][1]
 		var incoming := decks[index % 2]
 		incoming.stream = SHOTS[index]
 		incoming.play()
@@ -185,7 +195,14 @@ func _update_film() -> void:
 
 	film.set_shader_parameter("elapsed", clock)
 	film.set_shader_parameter("local_time", clock - index * STEP)
-	var label := smoothstep(0.66, 1.16, clock) * (1.0 - smoothstep(5.47, 5.94, clock))
+	var local := clock - index * STEP
+	if not covered and clock >= 0.9:
+		covered = true
+		studio_covered.emit()
+	var end := SIGN_OFF if index == SHOTS.size() - 1 else (index + 1) * STEP
+	var label := smoothstep(0.66 if index == 0 else 0.26, 0.91, local)
+	label *= 1.0 - smoothstep(end - 0.36, end, clock)
+	film.set_shader_parameter("caption", label)
 	$Design/LowerThird.position.x = 125.0 - spread - (1.0 - label) * 75.0
 	$Design/LowerThird.modulate.a = label
 	if clock >= SIGN_OFF:
