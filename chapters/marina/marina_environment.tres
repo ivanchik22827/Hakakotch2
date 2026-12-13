@@ -52,5 +52,5 @@ ssil_enabled = true
 ssil_radius = 3.0
 ssil_intensity = 0.8
 glow_enabled = true
-glow_intensity = 0.5
+glow_intensity = 0.53
 glow_bloom = 0.04
