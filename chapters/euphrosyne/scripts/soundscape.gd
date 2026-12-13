@@ -26,7 +26,6 @@ const STEPS_DISTANCE := 14.0
 @export var player: Node3D
 @export var people: Node3D
 
-var hushed := false                ## перед речью замолкает всё, кроме слов
 var building := true               ## на стройке ещё работают
 
 var _left := {}
@@ -64,17 +63,14 @@ func start_school() -> void:
 	change_ambience(school, 0.05)
 
 
-## Тишина перед речью.
+## Ветер и птицы остаются, голоса деревни уходят вдаль.
 func hush(seconds := 1.6) -> void:
-	hushed = true
 	var tween := create_tween().set_parallel()
-	for node: Node in [$Wind, $Pupils, $Roosters, $Birds, $Dogs]:
-		tween.tween_property(node, "volume_db", node.volume_db - 30.0, seconds)
+	for node: Node in [$Pupils, $Roosters, $Dogs, $Crowd]:
+		tween.tween_property(node, "volume_db", node.volume_db - 14.0, seconds)
 
 
 func _process(delta: float) -> void:
-	if hushed:
-		return
 	for id: String in CALLS:
 		_left[id] -= delta
 		if _left[id] <= 0.0:

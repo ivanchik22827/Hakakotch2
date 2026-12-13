@@ -1633,12 +1633,10 @@ func _run_speech() -> void:
 	for n in ["Ulita", "Ivas", "Ksenya", "Zhdan", "Marylya", "Ioann", "Fekla", "Kid2", "Kid3"]:
 		npc(n).look_at_point(eu().head_top())
 	await say("speech_hush")
-	# Тишина перед речью.
-	_fade_player("Kids", -60.0, 1.6)
-	_fade_player("Ambience", -40.0, 1.6)
+	# Оставляем ветер и птиц под речью.
+	_fade_player("Kids", -19.0, 1.6)
+	_fade_player("Ambience", -12.0, 1.6)
 	audio.hush()
-	_play_loop("Hum", -40.0)
-	_fade_player("Hum", -12.0, 2.0)
 	await _wait(2.0)
 	for i in Lines.SPEECH.size():
 		await _speech_phrase(i)
@@ -1774,7 +1772,6 @@ func _after_phrase(i: int) -> void:
 	_set_glitch([0.10, 0.18, 0.29][i], 0.0, [0.24, 0.52, 0.80][i])
 	_pulse_glitch(1.0, 0.42)
 	_cue("Glitch")
-	_fade_player("Hum", [-8.0, -4.0, 0.0][i], 1.5)
 	hud.set("nit_sync", [88.4, 69.2, 41.8][i])
 	cam.shake(0.45 + i * 0.2)
 	for wall in find_children("NitWall*", "", true, false):
@@ -1823,7 +1820,6 @@ func _run_rupture() -> void:
 	hud.set_objective("")
 	hud.set("nit_alert", "НИТЬ ПАМЯТИ · СБОЙ МАТРИЦЫ")
 	_cue("Rupture")
-	_fade_player("Hum", -40.0, 1.0)
 
 	# Фаза 1 (0..1.4с): напряжение, сбой синхронизации, фигуры начинают мигать в ASCII, камера ближе.
 	for wall in find_children("NitWall*", "", true, false):
