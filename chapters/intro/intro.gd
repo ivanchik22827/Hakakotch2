@@ -301,6 +301,9 @@ func _show_line() -> void:
 	vitals.visible = not is_broadcast and not title_playing
 	if is_broadcast:
 		_sync_broadcast_copy()
+		# В первой сводке игрок сам перелистывает каждую строку.
+		if active_broadcast_block == 0:
+			read_left = INF
 	if is_broadcast and not was_broadcast:
 		_pulse_broadcast_glitch()
 	_update_broadcast_picture(is_broadcast)
