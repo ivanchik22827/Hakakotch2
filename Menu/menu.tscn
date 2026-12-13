@@ -53,6 +53,7 @@ shader_parameter/centre = Vector2(791, 330)
 shader_parameter/span = 527.0
 shader_parameter/disturbance = 0.0
 shader_parameter/clock = 0.0
+shader_parameter/ascii_amount = 0.0
 
 [sub_resource type="ShaderMaterial" id="Letters"]
 resource_local_to_scene = true
@@ -207,7 +208,7 @@ volume_db = -23.0
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1355270109]
 stream = ExtResource("music")
-volume_db = -10.0
+volume_db = -8.0
 
 [node name="VolumeController" type="Node" parent="." unique_id=316125662]
 script = ExtResource("volume")
