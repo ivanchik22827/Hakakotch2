@@ -314,8 +314,11 @@ func _make_air() -> void:
 			var mat := p.process_material.duplicate() as ShaderMaterial
 			mat.set_shader_parameter("shape_scale", Vector3(58, 6, 58))
 			mat.set_shader_parameter("shape_position", Vector3(0, 3.4, 0))
-			mat.set_shader_parameter("start_color_a", Vector4(0.76,0.79,0.85,0.08 if dust else 0.10))
-			mat.set_shader_parameter("start_color_b", Vector4(0.94,0.88,0.8,0.22 if dust else 0.21))
+			# Пепел от холодного серого до тёплого отблеска.
+			var shade := Vector4(0.68, 0.69, 0.74, 0.075) if dust else Vector4(0.76, 0.79, 0.85, 0.10)
+			var light := Vector4(1.0, 0.82, 0.62, 0.24) if dust else Vector4(0.94, 0.88, 0.8, 0.21)
+			mat.set_shader_parameter("start_color_a", shade)
+			mat.set_shader_parameter("start_color_b", light)
 			p.process_material = mat
 			p.amount = 210 if dust else 540
 			p.preprocess = 4.0
