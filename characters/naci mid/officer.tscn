@@ -70,6 +70,7 @@ bone_name = "mixamorig_LeftForeArm"
 bone_idx = 9
 
 [node name="Watch" type="MeshInstance3D" parent="Model/Skeleton3D/Wrist"]
+visible = false
 position = Vector3(0,0.151,0)
 mesh = SubResource("wristband")
 
