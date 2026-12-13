@@ -36,7 +36,8 @@ const LINES := [
 	["Учёный", "Показатели в норме. Погружение начинается."],
 	["НИТЬ", "Связь установлена. Точка входа неизвестна."],
 ]
-const NEXT_CHAPTER := preload("res://chapters/euphrosyne/euphrosyne.tscn")
+var _village: Node
+var _preparing_village := false
 const POSE_SOURCES := [
 	preload("res://Artemiy/Doctor/animations/Male Standing Pose (1).fbx"),
 	preload("res://Artemiy/Doctor/animations/Male Standing Pose (2).fbx"),
@@ -142,6 +143,7 @@ var glitch_tiny_player: AudioStreamPlayer
 @onready var immersion_cut: CanvasLayer = $ImmersionCut
 
 func _ready() -> void:
+	_prepare_village.call_deferred()
 	_setup_audio()
 	var poses := AnimationLibrary.new()
 	var names := ["second", "third", "fourth"]
@@ -167,6 +169,22 @@ func _ready() -> void:
 		_finish_title_card()
 	else:
 		_play_title_card()
+
+## Деревня нужна лишь в конце вступления. Читаем её на фоне диалога,
+## а узлы создаём отдельно от активной сцены, без запуска игры и звуков.
+func _prepare_village() -> void:
+	if get_tree().current_scene != self:
+		return
+	_preparing_village = true
+	while Game.is_loading():
+		await Game.frame()
+	var packed := await Game.load_scene(Game.CHAPTERS[&"euphrosyne"])
+	if packed and is_inside_tree():
+		await Game.frame()
+		if is_inside_tree() and not Game.is_loading():
+			_village = packed.instantiate()
+	_preparing_village = false
+
 
 func _process(delta: float) -> void:
 	_animate_head(delta)
@@ -560,6 +578,9 @@ func _setup_audio() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_village):
+		_village.free()
+		_village = null
 	for p in [room_player, hum_player, ekg_player, type_player, click_player, glitch_tiny_player]:
 		if p:
 			p.stop()
@@ -701,13 +722,24 @@ func _advance(automatic := false) -> void:
 	target_sedation = 1.45
 	target_warmth = 0.35
 	if get_tree().current_scene == self:
+		$HUD/Panel/Action.disabled = true
+		while _preparing_village:
+			await Game.frame()
+		if not _village:
+			push_error("Не удалось подготовить главу Ефросиньи")
+			Game.to_menu()
+			return
 		var cut = $ImmersionCut
 		var tree := get_tree()
 		cut.reparent(tree.root)
 		cut.layer = 120
 		cut.play_immersion(func():
 			chapter_finished.emit()
-			tree.change_scene_to_packed(NEXT_CHAPTER)
+			var next := _village
+			_village = null
+			if tree.change_scene_to_node(next) != OK:
+				next.free()
+				Game.to_menu()
 		)
 		return
 	await $ImmersionCut.play_immersion()
