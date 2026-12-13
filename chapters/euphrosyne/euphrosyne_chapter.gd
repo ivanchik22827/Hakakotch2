@@ -29,7 +29,6 @@ const SND_WALL_SHATTER := preload("res://chapters/intro/sounds/592341__tieswijne
 const SND_WALL_WIND := preload("res://chapters/intro/sounds/784341__newlocknew__winddsgn_before-the-stormwild-fielddist-treesstrong-windguststhunder-rollsbirds.mp3")
 const SND_WALL_BEEP := preload("res://chapters/intro/sounds/ekg_beep.wav")
 
-const ACTION_KEYS := [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
 const IDLE_HINT_TIME := 40.0
 const QTE_WINDOWS := [3.8, 4.4, 5.2]
 const QTE_PULL_TARGET := 90.0
@@ -160,7 +159,12 @@ func _ready() -> void:
 	var jump := int(tree.get_meta("euph_debug_jump", 0))
 	if jump != 0:
 		tree.remove_meta("euph_debug_jump")
+	var saved := Game.take_resume(&"euphrosyne")
+	if not saved.is_empty() and jump == 0:
+		_restore(saved)
+		return
 	if jump == 0:
+		Game.save_point(&"euphrosyne")
 		_run_intro()
 		return
 	hud.fade_to(0.0, 0.0)
@@ -177,6 +181,91 @@ func _ready() -> void:
 		player.set("control_enabled", true)
 		hud.clear_prompt()
 		_update_objective()
+
+
+# =============================================================== сохранение
+## Записываем, когда управление возвращается к игроку. Сцена на площади и речь
+## в школе после загрузки начинаются сначала: в них слишком много расставлено вручную.
+func _save() -> void:
+	if get_tree().current_scene != self or phase not in ["village", "temple_door", "temple", "square", "school"]:
+		return
+	var pos: Vector3 = player.global_position
+	Game.save_point(&"euphrosyne", {
+		"phase": phase,
+		"flags": flags,
+		"last_poi": _last_poi,
+		"talks": _vcount,
+		"pos": [pos.x, pos.y, pos.z],
+		"yaw": player.rotation.y,
+	})
+
+
+func _restore(state: Dictionary) -> void:
+	phase = String(state.get("phase", "village"))
+	flags = state.get("flags", {})
+	_last_poi = String(state.get("last_poi", ""))
+	_vcount = state.get("talks", {})
+	# Это выставит сама сцена, когда до неё снова дойдёт.
+	for key: String in flags.keys():
+		if key in ["beside", "convinced", "ulita_arrived"] or key.begins_with("heard_"):
+			flags.erase(key)
+	if phase == "village":
+		flags.erase("to_temple")
+
+	hud.fade_to(0.0, 0.0)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_play_loop("Ambience", "room", -22.0)
+	if phase == "school":
+		_setup_school()
+	else:
+		_restore_village()
+		var pos: Array = state.get("pos", [])
+		if pos.size() == 3:
+			player.place(Vector3(pos[0], pos[1], pos[2]), float(state.get("yaw", 0.0)))
+	if phase == "square":
+		player.place(mpos("IvasCenter") + Vector3(-3, 0, 3), 0.0)
+		cam.snap()
+		flags["arrived"] = true
+		_run_arrive()
+		return
+	if phase == "temple":
+		_road_from = player.global_position
+		_gather_crowd()
+		_play_loop("Crowd", "crowd", -30.0)
+	cam.snap()
+	player.set("control_enabled", true)
+	hud.clear_prompt()
+	_update_objective()
+
+
+## Люди и предметы там, где их оставили сделанные дела.
+func _restore_village() -> void:
+	if flags.get("poi_ulita", false):
+		var board := prop("SampleBoard")
+		board.global_position = mpos("BoardSlid")
+		board.global_rotation = mark("BoardSlid").global_rotation
+		var u = npc("Ulita")
+		u.set_pose("sit", 0.0)
+		u.look_at_point(board.global_position)
+		u.set("idle_style", "fidget")
+	if flags.get("poi_loom", false):
+		var loom := mpos("LoomCenter")
+		_place("Marylya", "MarylyaAside", "stand")
+		_place("Ksenya", "LoomSeat", "sit")
+		for n in ["Marylya", "Ksenya"]:
+			npc(n).face_toward(loom, 0.0)
+			npc(n).look_at_point(loom + Vector3(0, 0.8, 0))
+		npc("Marylya").arm_pose("r", "down", 0.0)
+		npc("Marylya").arm_pose("l", "down", 0.0)
+		npc("Ksenya").arm_pose("r", "table", 0.0)
+		prop("NewRow").visible = true
+	if flags.get("talked_ioann", false):
+		var built: bool = flags.get("poi_build", false)
+		_place("Ioann", "IoannStake", "stand" if built else "crouch")
+		npc("Ioann").face_toward(mpos("StakeB"), 0.0)
+		npc("Ioann").arm_pose("r", "hold" if built else "forward", 0.0)
+		prop("Rope").visible = built
+		flags["ioann_at_stake"] = true
 
 
 func _input(event: InputEvent) -> void:
@@ -250,6 +339,7 @@ func _seq_end() -> void:
 	if not _finished:
 		player.set("control_enabled", true)
 	_update_objective()
+	_save()
 
 
 ## Одна реплика: печать по буквам + пауза по длине текста, клик/E/Space — дочитать быстрее.
@@ -258,20 +348,20 @@ func _line(sp: String, text: String, extra := 0.0) -> void:
 	_line_gen += 1
 	var gen := _line_gen
 	hud.show_line(sp, text)
-	_line_skip = false
-	var dur := maxf(hud.get_reveal_duration(text) + 1.1, 1.5 + text.length() * 0.055 + extra)
-	var t := 0.0
-	while t < dur:
-		await _wait(0.05)
-		t += 0.05
-		if gen != _line_gen:
-			return
-		if _line_skip and not hud.is_revealing():
-			break
-	_line_skip = false
+	await _hold_line(gen, Game.read_time(text) + extra)
 	if gen == _line_gen:
 		eu().set_speaking(false)
 		hud.hide_line()
+
+
+## Реплика на экране, пока не вышло время, не нажали «дальше» или её не сменила другая.
+func _hold_line(gen: int, dur: float) -> void:
+	_line_skip = false
+	var t := 0.0
+	while t < dur and gen == _line_gen and not _line_skip:
+		await _wait(0.05)
+		t += 0.05
+	_line_skip = false
 
 
 func say(key: String) -> void:
@@ -284,6 +374,7 @@ func say_lines(lines: Array) -> void:
 
 
 ## Реплики «на ходу»: не блокируют игрока; уступают любой новой реплике.
+## E листает их по одной, если рядом нет действия.
 func bark(key: String) -> void:
 	_line_gen += 1
 	var gen := _line_gen
@@ -291,7 +382,7 @@ func bark(key: String) -> void:
 		if gen != _line_gen:
 			return
 		hud.show_line(l[0], l[1])
-		await _wait(1.3 + String(l[1]).length() * 0.05)
+		await _hold_line(gen, Game.read_time(l[1]))
 		if gen != _line_gen:
 			return
 	hud.hide_line()
@@ -396,10 +487,7 @@ func _update_objective() -> void:
 
 # ==================================================================== input
 func _is_action_key(event: InputEvent) -> bool:
-	if not (event is InputEventKey):
-		return false
-	var k := event as InputEventKey
-	return k.pressed and not k.echo and (k.physical_keycode in ACTION_KEYS or k.keycode in ACTION_KEYS)
+	return Game.is_next(event) or event.is_action_pressed("ui_accept")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -409,7 +497,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	if hud.is_title_playing():
-		if not event.is_echo() and (event.is_action_pressed("ui_accept") or _is_action_key(event)):
+		if _is_action_key(event):
 			hud.skip_title_card()
 			get_viewport().set_input_as_handled()
 		return
@@ -468,21 +556,11 @@ func _unhandled_input(event: InputEvent) -> void:
 							get_viewport().set_input_as_handled()
 							_register_qte_miss()
 							return
-	if not event.is_echo() and (event.is_action_pressed("ui_accept") or _is_action_key(event)):
+	if _is_action_key(event):
 		if _qte_state == "window":
 			return
 		get_viewport().set_input_as_handled()
 		_on_action()
-		return
-	if not (event is InputEventKey):
-		return
-	var k := event as InputEventKey
-	if not k.pressed or k.echo:
-		return
-	if k.physical_keycode == KEY_ESCAPE or k.keycode == KEY_ESCAPE:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			get_viewport().set_input_as_handled()
 
 
 func _on_hud_action() -> void:
@@ -497,8 +575,7 @@ func _on_hud_action() -> void:
 		if hud.is_revealing():
 			hud.complete_reveal()
 		else:
-			_line_gen += 1
-			hud.hide_line()
+			_line_skip = true
 
 
 func _on_action() -> void:
@@ -510,20 +587,17 @@ func _on_action() -> void:
 	if _qte_state != "":
 		if _qte_state == "window" and not _qte_pressed:
 			_register_qte_hit()
+		elif _cooldown <= 0.0:
+			_line_skip = true
 		return
 	if hud.line_visible():
 		if hud.is_revealing():
 			hud.play_click()
 			hud.complete_reveal()
 			return
-		if _busy:
+		if _busy or _target == null:
 			hud.play_click()
 			_line_skip = true
-			return
-		if _target == null:
-			hud.play_click()
-			_line_gen += 1
-			hud.hide_line()
 			return
 	if _busy or not bool(player.get("control_enabled")) or _cooldown > 0.0:
 		return
@@ -988,7 +1062,8 @@ func _run_intro() -> void:
 	hud.show_location_caption()
 	if phase != "village" or _busy:
 		return
-	await say("intro")
+	# Не say: если игрок уже с кем-то заговорил, мысли уступят разговору.
+	await bark("intro")
 
 
 # ======================================================= 1. писчая беседка
@@ -1464,6 +1539,21 @@ func _run_timeskip() -> void:
 	_seq_end()
 
 
+## Печать речи по буквам, начиная с from. E допечатывает сразу.
+func _type_speech(text: String, from: int, step: float) -> void:
+	_line_skip = false
+	eu().set_speaking(true)
+	hud.start_typing_sound()
+	for c in range(from, text.length() + 1):
+		if _line_skip:
+			break
+		hud.set_line_text(text, c)
+		await _wait(step)
+	hud.stop_typing_sound()
+	eu().set_speaking(false)
+	hud.set_line_text(text, -1)
+
+
 ## Школа при обители, годы спустя: под открытым небом, на месте кельи —
 ## парты, аналой и полка с работами (Level/Village/SchoolYard).
 func _setup_school() -> void:
@@ -1585,14 +1675,7 @@ func _speech_phrase(i: int) -> void:
 		_qte_state = "typing"
 		_line_gen += 1
 		hud.show_line("eu", first, "")
-		hud.set_line_text(first, 0)
-		eu().set_speaking(true)
-		hud.start_typing_sound()
-		for c in first.length() + 1:
-			hud.set_line_text(first, c)
-			await _wait(0.045)
-		hud.stop_typing_sound()
-		eu().set_speaking(false)
+		await _type_speech(first, 0, 0.045)
 		_qte_state = "pre"
 		await _wait(0.55)
 		# Окно: пауза, знак, колокольчик, золотой цвет строки, гул стихает.
@@ -1620,20 +1703,14 @@ func _speech_phrase(i: int) -> void:
 			await _wait(0.02)
 		if _qte_pressed:
 			_qte_state = "done"
+			_cooldown = 0.5   # последнее нажатие QTE не должно пролистнуть фразу
 			hud.qte_hide(true)
 			_sfx("bell", -16.0, 1.45 + i * 0.12)
 			var second := String(ph["second"])
 			var full := first + " " + second
-			eu().set_speaking(true)
-			hud.start_typing_sound()
-			for c in range(first.length() + 1, full.length() + 1):
-				hud.set_line_text(full, c)
-				await _wait(0.04)
-			hud.stop_typing_sound()
-			eu().set_speaking(false)
-			hud.set_line_text(full, -1)
+			await _type_speech(full, first.length() + 1, 0.04)
 			_after_phrase(i)
-			await _wait(2.4 + second.length() * 0.03)
+			await _hold_line(_line_gen, Game.read_time(full))
 			_qte_state = ""
 			hud.hide_line()
 			return
@@ -1643,7 +1720,7 @@ func _speech_phrase(i: int) -> void:
 		hud.qte_hide(false)
 		hud.show_line("Она", Lines.SPEECH_RETRY_NOTE)
 		_fade_player("Hum", -26.0, 0.8)
-		await _wait(1.5)
+		await _hold_line(_line_gen, Game.read_time(Lines.SPEECH_RETRY_NOTE))
 		attempt += 1
 
 
@@ -1812,7 +1889,7 @@ func _run_rupture() -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if get_tree().current_scene == self:
-		while _preparing:
+		while _preparing or get_tree().paused:
 			await get_tree().process_frame
 		if _vera_pending:
 			var tree := get_tree()

@@ -56,9 +56,9 @@ func set_station(link: bool, power: bool) -> void:
 
 
 # =============================================================== подсказки
-## Клавиша E показана только там, где её можно нажать.
+## Клавиша показана только там, где её можно нажать: во время разговора E листает реплики.
 func show_prompt(text: String, style: StringName) -> void:
-	_prompt.text = ("[E] " if style == &"available" else "") + text
+	_prompt.text = ("[%s] " % Game.key_label(&"ona_interact") if style == &"available" and not dialogue.active else "") + text
 	_prompt.add_theme_color_override("font_color", PROMPT_COLORS[style])
 	_center(_prompt)
 	_prompt.show()
@@ -74,7 +74,7 @@ func prompt_text() -> String:
 
 ## Управление строкой вверху экрана, потом само гаснет.
 func show_controls(text: String, seconds := 10.0) -> void:
-	_controls.text = text
+	_controls.text = Game.with_keys(text)
 	_flash(_controls, seconds)
 
 

@@ -3,8 +3,8 @@ extends Node
 ##
 ## Поменять качество по умолчанию: DEFAULT_PRESET.
 ## Поменять содержимое пресета: таблица PRESETS.
-## Будущий тест железа:    GraphicsSettings.apply_preset(Preset.PERFORMANCE); GraphicsSettings.save()
-## Будущее меню настроек:  GraphicsSettings.set_option("render_scale", 0.85); GraphicsSettings.save()
+## Выбор игрока:           Menu/settings menu/settings.gd
+## Выбор по железу:        core/benchmark.gd — выключен, перед сборкой включить ENABLED
 ## Запуск с пресетом:      godot --path . -- --graphics=performance
 
 signal changed
@@ -39,6 +39,8 @@ const PRESETS := {
 }
 
 var preset: Preset = DEFAULT_PRESET
+## Что вернёт «Сбросить» в настройках: выбор теста железа или DEFAULT_PRESET, если теста не было.
+var recommended: Preset = DEFAULT_PRESET
 var _options: Dictionary = {}
 
 
@@ -73,10 +75,16 @@ func get_option(key: String) -> Variant:
 	return _options[key]
 
 
+## Пресет уже выбирал игрок или тест железа.
+func is_chosen() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
 ## Запомнить выбор для следующих запусков.
 func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value("graphics", "preset", Preset.find_key(preset))
+	file.set_value("graphics", "recommended", Preset.find_key(recommended))
 	for key: String in _options:
 		if _options[key] != PRESETS[preset][key]:
 			file.set_value("overrides", key, _options[key])
@@ -89,6 +97,7 @@ func _load() -> void:
 	var file := ConfigFile.new()
 	if file.load(SAVE_PATH) == OK:
 		preset = Preset.get(file.get_value("graphics", "preset", ""), DEFAULT_PRESET)
+		recommended = Preset.get(file.get_value("graphics", "recommended", ""), DEFAULT_PRESET)
 	_options = PRESETS[preset].duplicate()
 	if file.has_section("overrides"):
 		for key in file.get_section_keys("overrides"):

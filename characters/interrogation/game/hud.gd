@@ -59,6 +59,8 @@ var _combat: Control
 var _controls: Label
 
 var _sub_id := 0
+var _advance := false
+var _next: Label
 var _notice_tw: Tween
 var _vig := 0.0
 var _blood: Control
@@ -537,7 +539,7 @@ func _build_dialogue() -> void:
 	_dlg_line.anchor_right = 1.0
 	_dlg_line.anchor_bottom = 1.0
 	_dlg_line.offset_left = 140
-	_dlg_line.offset_right = -24
+	_dlg_line.offset_right = -138
 	_dlg_line.offset_top = 10
 	_dlg_line.offset_bottom = -8
 	_dlg_line.add_theme_font_override("normal_font", _font_body)
@@ -546,6 +548,19 @@ func _build_dialogue() -> void:
 	_dlg_line.add_theme_color_override("default_color", line_color)
 	_dlg_line.add_theme_constant_override("line_separation", 2)
 	_dlg.add_child(_dlg_line)
+	_next = Label.new()
+	_next.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_next.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_next.offset_left = -127
+	_next.offset_right = -12
+	_next.offset_top = -20
+	_next.offset_bottom = 20
+	_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_next.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_next.add_theme_font_override("font", _font_tag)
+	_next.add_theme_font_size_override("font_size", 14)
+	_next.add_theme_color_override("font_color", Color(line_color, 0.7))
+	_dlg.add_child(_next)
 
 
 static func speaker_color(sp: String) -> Color:
@@ -568,15 +583,30 @@ static func short_name(sp: String) -> String:
 	return sp
 
 
+## Первое нажатие допечатывает реплику, второе открывает следующую.
+func advance_line() -> void:
+	if not _dlg.visible:
+		return
+	if _dlg_line.visible_characters >= 0:
+		_dlg_tw.kill()
+		_dlg_line.visible_characters = -1
+		if _type_player:
+			_type_player.stop()
+	else:
+		_advance = true
+
+
 ## Реплика. «Говорящий|de» + «Немецкий|Перевод» — немецкая реплика с переводом.
 func say(speaker: String, text: String, dur: float) -> void:
 	_sub_id += 1
 	var my := _sub_id
+	_advance = false
+	_next.text = Game.next_label("ДАЛЕЕ")
 	_sub.text = format_line(speaker, text)
 	_show_dialogue(speaker, text)
-	var tw := create_tween()
-	tw.tween_interval(dur)
-	await tw.finished
+	while my == _sub_id and not _advance and dur > 0.0:
+		await Game.frame()
+		dur -= get_process_delta_time()
 	if my == _sub_id:
 		_sub.text = ""
 		_hide_dialogue()

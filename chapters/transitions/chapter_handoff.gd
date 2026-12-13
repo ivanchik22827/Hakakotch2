@@ -63,6 +63,8 @@ func advance(path: String, use_veil := true) -> void:
 		await veil.cover()
 	while _busy:
 		await tree.process_frame
+	if tree.paused:
+		await Game.frame()
 	if _next:
 		var incoming := _next
 		_next = null

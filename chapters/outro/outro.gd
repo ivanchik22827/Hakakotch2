@@ -37,6 +37,7 @@ const LINES := [
 var watching := false
 var beat := 0
 var locked := true
+var read_left := INF   ## до автоматической смены реплики, с
 var fade: Tween
 @onready var lens: ShaderMaterial = $HUD/Lens.material
 @onready var lids: ShaderMaterial = $HUD/Eyelids.material
@@ -56,6 +57,8 @@ func prepare_chapter(tree: SceneTree) -> void:
 func _ready() -> void:
 	if not $Doctor/AnimationPlayer.has_animation_library("poses"):
 		_setup_doctor($Doctor)
+	Game.save_point(&"outro")
+	$Report/ReportStudio.finished.connect(_return_to_menu)
 	show_pose(initial_pose)
 	$HUD/Panel/Action.pressed.connect(_advance)
 	_eye_effect(true)
@@ -114,6 +117,10 @@ func _process(delta: float) -> void:
 	if watching:
 		_update_lens()
 		return
+	if not locked:
+		read_left -= delta
+		if read_left <= 0.0:
+			_advance()
 	var viewport := get_viewport()
 	var target := Vector2.ZERO
 	if get_window().has_focus():
@@ -183,7 +190,8 @@ func _show_line() -> void:
 	var cue: String = line[2] if line.size() > 2 else ""
 	$HUD/Panel/Speaker.text = line[0]
 	$HUD/Panel/Line.text = line[1]
-	$HUD/Panel/Action.text = "Смотреть" if cue == "invite" else "Дальше"
+	read_left = Game.read_time(line[1])
+	$HUD/Panel/Action.text = Game.next_label("Смотреть" if cue == "invite" else "Дальше")
 	$HUD/Panel.show()
 	if fade:
 		fade.kill()
@@ -211,8 +219,7 @@ func _turn_head(rotation: Quaternion) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var next_key: bool = event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_E or event.keycode == KEY_E)
-	if next_key or event.is_action_pressed("ui_accept"):
+	if Game.is_next(event) or event.is_action_pressed("ui_accept"):
 		if watching:
 			$Report/ReportStudio.advance()
 			get_viewport().set_input_as_handled()
@@ -232,6 +239,12 @@ func _watch_report() -> void:
 	$HUD/Lens.hide()
 	$Report/ReportStudio.play_report($HUD)
 	set_process(false)
+
+
+## Репортаж закончился — это конец игры.
+func _return_to_menu() -> void:
+	if get_tree().current_scene == self:
+		Game.finish()
 
 
 func _approach_screen(t: float, start: Vector3) -> void:

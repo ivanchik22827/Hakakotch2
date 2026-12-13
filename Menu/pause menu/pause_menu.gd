@@ -1,5 +1,8 @@
 extends CanvasLayer
-## Esc freezes the last presented viewport. No scene changes or global registrations.
+## Esc freezes the last presented viewport. Instanced once by the Game autoload,
+## which decides when a pause is allowed. F6 runs it alone over a preview.
+
+const SettingsScreen := preload("res://Menu/settings menu/settings.tscn")
 
 @onready var still: TextureRect = $Still
 @onready var loom := $Still/Loom
@@ -7,6 +10,8 @@ extends CanvasLayer
 var previous_mouse: Input.MouseMode
 var previous_focus: Control
 var transition: Tween
+var settings: Control
+var leaving := false
 
 func _ready() -> void:
 	for i in actions.size():
@@ -28,18 +33,21 @@ func _ready() -> void:
 		move_child(preview, 0)
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and (still.visible or not get_tree().paused):
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if still.visible:
+		# The settings screen, when open, takes Esc first.
 		get_viewport().set_input_as_handled()
-		if still.visible:
-			_resume()
-		else:
-			_freeze()
+		_resume()
+	elif get_tree().current_scene == self:
+		get_viewport().set_input_as_handled()
+		freeze()
 
-func _freeze() -> void:
+func freeze() -> void:
+	if still.visible or DisplayServer.get_name() == "headless":
+		return
 	# Synchronous, once per pause, before showing UI or drawing another frame.
 	var image := get_viewport().get_texture().get_image()
-	if image == null or image.is_empty():
-		return
 	if image.get_format() == Image.FORMAT_RGB8:
 		image.convert(Image.FORMAT_RGBA8)
 	still.texture = ImageTexture.create_from_image(image)
@@ -66,16 +74,53 @@ func _select(index: int) -> void:
 	$Tick.play()
 
 func _press(index: int) -> void:
+	if leaving:
+		return
 	if index == 0:
 		_resume()
+		return
+	loom.pulse = 1.0
+	$Click.play()
+	$Cut.play()
+	if index == 1:
+		_open_settings()
 	else:
-		# Local feedback only until the team connects the two destinations.
-		loom.pulse = 1.0
-		$Click.play()
-		$Cut.play()
+		leaving = true
+		Game.to_menu()
+
+func _open_settings() -> void:
+	settings = SettingsScreen.instantiate()
+	settings.closed.connect(_close_settings)
+	loom.hide()
+	$Hum.stop()
+	add_child(settings)
+
+func _close_settings() -> void:
+	settings.queue_free()
+	settings = null
+	loom.show()
+	$Hum.play()
+	actions[1].grab_focus()
+
+## Drops the overlay without sound: the Game autoload is already changing scenes.
+func dismiss() -> void:
+	leaving = false
+	if not still.visible:
+		return
+	if settings:
+		settings.queue_free()
+		settings = null
+		loom.show()
+	transition.kill()
+	for player in [$Hum, $Cut, $Tick]:
+		player.stop()
+	still.hide()
+	still.texture = null
+	previous_focus = null
+	get_tree().paused = false
 
 func _resume() -> void:
-	if not still.visible:
+	if not still.visible or leaving:
 		return
 	transition.kill()
 	$Hum.stop()
