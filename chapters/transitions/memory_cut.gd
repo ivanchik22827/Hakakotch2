@@ -79,7 +79,7 @@ func play_clip(clip: VideoStream, echo: VideoStream, reveal: Callable = Callable
 	var elapsed := 0.0
 	var burst_started := false
 	while elapsed < DURATION:
-		await get_tree().process_frame
+		await Game.frame()
 		var previous := elapsed
 		elapsed += get_process_delta_time()
 		if previous < SECOND_START and elapsed >= SECOND_START:

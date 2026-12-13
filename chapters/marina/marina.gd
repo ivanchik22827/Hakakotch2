@@ -137,6 +137,13 @@ func _ready() -> void:
 	add_child(_story)
 	hud.waypoints.camera = camera
 
+	progress.restore(Game.take_resume(&"marina").get("done", []))
+	if progress.emergency:
+		_blackout = true
+		set_emergency_lighting(true)
+	progress.changed.connect(_save)
+	_save()
+
 	_refresh()
 	if entry_veil:
 		_set_control(false)
@@ -155,6 +162,12 @@ func _ready() -> void:
 	hud.show_location(Lines.PLACE, Lines.PLACE_NOTE)
 	hud.show_controls(Lines.CONTROLS)
 	create_tween().tween_callback(_begin_story).set_delay(INTRO_DELAY)
+
+
+## Запоминаются выполненные задания. После «Продолжить» Марина снова у пульта связи.
+func _save() -> void:
+	if not progress.is_done(Progress.FINAL):
+		Game.save_point(&"marina", {"done": progress.done()})
 
 
 ## Марина начинает у пульта связи: сначала помехи в эфире, затем — что с ними делать.
@@ -226,25 +239,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_ESCAPE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			KEY_H:
-				_story.hint()
-			KEY_ENTER, KEY_KP_ENTER:
-				hud.dialogue.advance()
-			KEY_E when _cooldown <= 0.0:
-				get_viewport().set_input_as_handled()
-				_use()
+	elif Game.is_next(event) and hud.dialogue.active:
+		get_viewport().set_input_as_handled()
+		hud.dialogue.advance()
+	elif event.is_action_pressed(&"ona_interact") and _cooldown <= 0.0:
+		get_viewport().set_input_as_handled()
+		_use()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+		_story.hint()
 
 
-## E: сначала терминал, который ждёт; потом — следующая реплика; потом — почему терминал закрыт.
+## E, когда никто не говорит: терминал, который ждёт, или почему он закрыт.
 func _use() -> void:
 	if _ready_to_use():
 		_activate(_target)
-	elif hud.dialogue.active:
-		hud.dialogue.advance()
 	elif _target and progress.state_of(task_at(_target)) == Progress.State.LOCKED:
 		_story.say(_lock_talk(task_at(_target)))
 
@@ -258,7 +266,6 @@ func _process(delta: float) -> void:
 	if _has_control():
 		_update_target()
 		_update_waypoints()
-		hud.dialogue.set_key("ENTER" if _ready_to_use() else "E")
 		var shoulders: Vector3 = player.global_position + Vector3.UP * camera.pivot_height
 		var eye := camera.global_position
 		_body.visible = eye.distance_to(shoulders) > BODY_HIDE_DISTANCE and player.distance_to_body(eye) > BODY_AXIS_DISTANCE
@@ -524,6 +531,7 @@ func _flicker(tween: Tween, emergency: bool) -> void:
 ## Помехи, разрыв симуляции и обратный переход рисует сама сцена сеанса (standalone/earth_contact.tscn).
 ## Уровень только убирает рамку, когда начинается её концовка.
 func _retire_station() -> void:
+	player.set_physics_process(false)   # тело ещё держится за ручку терминала
 	for module in _modules:
 		await get_tree().process_frame
 		module.queue_free()
@@ -532,6 +540,8 @@ func _retire_station() -> void:
 
 func _on_final_stage(stage: int) -> void:
 	if stage == FINAL_CUT:
+		# Сеанс уже сыгран: отсюда Esc — обычная пауза, а не выход к терминалу.
+		host.set_process_unhandled_key_input(false)
 		window.fill_screen()
 
 

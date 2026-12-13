@@ -101,7 +101,7 @@ func play_immersion(reveal: Callable = Callable()) -> void:
 	var target_mix := 0.0
 
 	while elapsed < DURATION:
-		await get_tree().process_frame
+		await Game.frame()
 		var previous := elapsed
 		var delta := get_process_delta_time()
 		elapsed += delta

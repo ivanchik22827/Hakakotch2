@@ -8,7 +8,6 @@ signal finished
 	preload("res://chapters/intro/broadcast/family.jpg"),
 ]
 @export_range(10.0, 80.0) var letters_per_second := 40.0
-@export_range(2.0, 12.0) var minimum_read_seconds := 3.5
 @export_range(0.5, 60.0) var frame_seconds := 4.0
 
 const GESTURE := preload("res://chapters/outro/репортеры/Cheering While Sitting.fbx")
@@ -137,9 +136,11 @@ func _show_line() -> void:
 	var entry: Array = DIALOGUE[line_index]
 	caption.get_node("Speaker").text = entry[0]
 	line.text = entry[1]
+	caption.get_node("Action").text = Game.next_label("Далее")
 	line.visible_ratio = 0.0
 	typing_time = 0.0
-	read_left = maxf(minimum_read_seconds, line.text.length() / 16.0)
+	# Отсчёт идёт после печати.
+	read_left = Game.read_time(line.text) - line.text.length() / letters_per_second
 	if line_index == 0:
 		_talk(0, 0.0)
 		_talk(1, 22.0)
@@ -158,7 +159,7 @@ func _show_line() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().current_scene != self or not caption.visible:
 		return
-	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_E or event.keycode == KEY_E)):
+	if event.is_action_pressed("ui_accept") or Game.is_next(event):
 		get_viewport().set_input_as_handled()
 		advance()
 

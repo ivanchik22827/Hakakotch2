@@ -111,16 +111,17 @@ func _physics_process(delta: float) -> void:
 func _read_wish() -> Vector3:
 	if camera == null:
 		return Vector3.ZERO
-	var forward := _axis([KEY_W, KEY_UP], [KEY_S, KEY_DOWN])
-	var side := _axis([KEY_D, KEY_RIGHT], [KEY_A, KEY_LEFT])
-	var lift := _axis([KEY_SPACE], [KEY_CTRL, KEY_C])
+	var forward := _held(&"ona_forward", KEY_UP) - _held(&"ona_backward", KEY_DOWN)
+	var side := _held(&"ona_right", KEY_RIGHT) - _held(&"ona_left", KEY_LEFT)
+	var lift := float(Input.is_physical_key_pressed(KEY_SPACE)) \
+			- float(Input.is_physical_key_pressed(KEY_CTRL) or Input.is_physical_key_pressed(KEY_C))
 	var view := camera.global_basis.get_euler()
 	var look := Basis.from_euler(Vector3(swim_pitch(view.x), view.y, 0))
 	return (-look.z * forward + look.x * side + Vector3.UP * lift).limit_length()
 
 
-func _axis(plus: Array[Key], minus: Array[Key]) -> float:
-	return float(plus.any(Input.is_physical_key_pressed)) - float(minus.any(Input.is_physical_key_pressed))
+func _held(action: StringName, arrow: Key) -> float:
+	return float(Input.is_action_pressed(action) or Input.is_physical_key_pressed(arrow))
 
 
 ## Под каким углом к горизонту поплывёт Марина при таком наклоне камеры.

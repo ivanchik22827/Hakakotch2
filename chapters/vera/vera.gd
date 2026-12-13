@@ -192,6 +192,7 @@ func _ready() -> void:
 
 
 func _begin() -> void:
+	start_section = Game.take_resume(&"vera").get("section", start_section)
 	var idx := maxi(0, ORDER.find(start_section)) if start_section != "" else 0
 	mix.start_city()
 	_prepare_from(idx)
@@ -206,6 +207,7 @@ func _run_story(from: int) -> void:
 		var nm: String = ORDER[i]
 		section_log.append([nm, snappedf(play_time, 0.1)])
 		print("VERA: раздел %s, t=%.1f" % [nm, play_time])
+		Game.save_point(&"vera", {"section": nm})
 		match nm:
 			"start": await _s_start()
 			"e1": await _s_e1()
@@ -564,7 +566,7 @@ func _retire_city() -> void:
 			if not is_inside_tree():
 				return
 			child.queue_free()
-			await get_tree().process_frame
+			await Game.frame()
 
 
 func _finish() -> void:
@@ -630,14 +632,10 @@ func _input(event: InputEvent) -> void:
 		set_process_input(false)
 		_debug_restart_at_final.call_deferred()
 		return
-	if hud.waiting_next and _interact_current.is_empty() and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
-		hud.advance_line()
+	if _interact_current.is_empty() and Game.is_next(event) and hud.skip():
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and _mouse_wanted \
+	if event is InputEventMouseButton and event.pressed and _mouse_wanted \
 			and not hud.waiting_next and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
@@ -654,7 +652,7 @@ func _debug_restart_at_final() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+	if event.is_action_pressed(&"ona_interact"):
 		if _interact_current != "" and player.control and not player.dead:
 			var id := _interact_current
 			if id == "car":
@@ -834,7 +832,7 @@ func _taunt(squad: Array, lines: Array) -> void:
 			bag.shuffle()
 		var line: Array = bag.pop_back()
 		taunts += 1
-		hud.bark(line[0], line[1], 2.2 + String(line[1]).length() * 0.02)
+		hud.bark(line[0], line[1])
 
 
 ## Подкрепления: когда в стычке остаётся один живой, из тех же точек
@@ -1778,7 +1776,7 @@ func _drop_bomb(from: Vector3, target: Vector3, cam: Camera3D) -> void:
 		var frame := impact.get_node("Impact Frame") as GPUParticles3D
 		frame.speed_scale = 0.825
 		frame.restart()
-		get_tree().create_timer(0.65).timeout.connect(impact.queue_free)
+		get_tree().create_timer(0.65, false).timeout.connect(impact.queue_free)
 	if cam:
 		_shake_camera(cam, 1.0, 1.6)
 	else:

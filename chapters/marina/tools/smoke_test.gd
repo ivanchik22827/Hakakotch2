@@ -303,8 +303,14 @@ func tap(code: Key) -> void:
 	await key(code, false)
 
 
+## Пока идёт разговор, E листает реплики, а не открывает терминал.
+func _hush() -> void:
+	level.hud.dialogue.stop()
+
+
 ## Нажать E и дождаться, пока Марина возьмётся за терминал и головоломка откроется.
 func use_terminal() -> void:
+	_hush()
 	await tap(KEY_E)
 	if not level.player.control_enabled:
 		await seconds(level.player.body.reach_duration + 0.2)
@@ -503,6 +509,7 @@ func _check_interface() -> void:
 	await click("ExitButton")
 	ok(not host.is_open() and not level.progress.is_done(&"signal"), "выход кнопкой не засчитывает задание")
 	await seconds(0.4)
+	_hush()
 	await tap(KEY_E)
 	await seconds(player.body.reach_duration + 0.5)
 	await tap(KEY_ESCAPE)

@@ -27,6 +27,16 @@ func is_done(task: StringName) -> bool:
 	return task in _done
 
 
+func done() -> Array[StringName]:
+	return _done.duplicate()
+
+
+## Продолжение игры: задания уже выполнены, сигналы об этом не нужны.
+func restore(tasks: Array) -> void:
+	_done.assign(tasks)
+	emergency = SCIENCE.any(is_done) and not is_done(ELECTRICITY)
+
+
 func science_done() -> bool:
 	return SCIENCE.all(is_done)
 

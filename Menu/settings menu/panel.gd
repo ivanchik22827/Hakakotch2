@@ -155,7 +155,7 @@ func _buttons() -> void:
 			_diamond(p+Vector2(19,0),7.,LINEN if selected else MUTED)
 			if selected:
 				draw_circle(p+Vector2(19,0),2.8,LINEN)
-		_text(p+Vector2(52. if i==2 else 35.,6.),["СОХРАНИТЬ","СБРОСИТЬ","ОТМЕНА"][i],17,LINEN if selected or i==0 else MUTED)
+		_text(p+Vector2(52. if i==2 else 35.,6.),["СОХРАНИТЬ","СБРОСИТЬ","НАЗАД"][i],17,LINEN if selected or i==0 else MUTED)
 
 func _draw() -> void:
 	_heading(0,145.,"ГРАФИКА",237.)
@@ -171,9 +171,9 @@ func _draw() -> void:
 	_buttons()
 	var hint := "↑ ↓  Выбор     ← →  Изменить     Enter  Подтвердить"
 	if active >= 8:
-		hint = "← →  Выбор     Enter  Подтвердить     Esc  Отменить"
+		hint = "← →  Выбор     Enter  Подтвердить     Esc  Назад"
 	if active >= 2 and active < 8:
-		hint = "Enter  Назначить клавишу     Esc  Отменить"
+		hint = "Enter  Назначить клавишу     Esc  Назад"
 	if status_time > 0. and status != "":
 		hint = status
 	_text(Vector2(LEFT,600),hint,12,Color("ff7258") if warning and status_time>0. else MUTED,true)

@@ -11,7 +11,10 @@ var cues: Array[float] = []
 var rows := Dialogue.lines(false)
 var missed_rows := Dialogue.lines(true)
 var walking_sideways := false
+var watch_at := INF          ## когда офицер начинает движение к часам
 var watch_started := false
+var line_serial := 0         ## жесты пролистанных реплик не доигрываются
+var queued_point: Variant = null
 var ending := false
 
 func _ready() -> void:
@@ -105,7 +108,7 @@ func wait_for_draw() -> void:
 			# Hold the last clear pose while its silhouette turns into glyphs.
 			$General/AnimationTree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 			return
-		await get_tree().process_frame
+		await Game.frame()
 
 func _process(delta: float) -> void:
 	super._process(delta)
@@ -127,12 +130,26 @@ func _process(delta: float) -> void:
 	$Officer/Model/Skeleton3D/Performance.acknowledge(clock, cues, performance_strength)
 	if walking_sideways:
 		_stride_step(delta)
+	_watch_step(delta)
 	var offset := cam.global_position - general.global_position
 	var yaw := atan2(offset.x, offset.z)
 	general.rotation.y = lerp_angle(general.rotation.y, yaw, 1.0-exp(-delta*7.0))
 	_focus_yaw = lerpf(_focus_yaw, yaw * 0.49, 1.0-exp(-delta*4.5))
 
+## Офицер смотрит на часы к своей реплике (10). Если её открыли раньше, движение ускоряется.
+func _watch_step(delta: float) -> void:
+	if not watch_started:
+		if clock >= minf(watch_at, cues[10]):
+			watch_started = true
+			guard.start(&"watch")
+	elif clock > cues[10] and guard.get_current_node() == &"watch" and guard.get_current_play_position() < watch_lead:
+		$Officer/AnimationTree.advance(delta * 2.0)
+
+
 func _move_to(point: Vector3) -> void:
+	if walking_sideways:
+		queued_point = point
+		return
 	walk_start = general.global_position
 	walk_end = point
 	var distance := absf(point.x - walk_start.x)
@@ -173,6 +190,10 @@ func _stride_step(delta: float) -> void:
 	point.z -= 0.21 * weight * (1.0-weight) * pow(walk_end.x-walk_start.x,2)
 	general.global_position = point
 	walking_sideways = elapsed < duration_walk
+	if not walking_sideways and queued_point != null:
+		var point_next: Vector3 = queued_point
+		queued_point = null
+		_move_to(point_next)
 
 func cue(text: String, duration: float) -> void:
 	if text.is_empty():
@@ -180,6 +201,8 @@ func cue(text: String, duration: float) -> void:
 	if text.begins_with(Lines.RETORT[0]):
 		cues[31] = minf(clock, cues[31])
 		return
+	line_serial += 1
+	var serial := line_serial
 	for i in rows.size():
 		var row: Array = rows[i]
 		if (row[2] == "" or not text.begins_with(row[2])) and text != missed_rows[i][2]:
@@ -190,27 +213,24 @@ func cue(text: String, duration: float) -> void:
 			6: _move_to($GenPath/P0.global_position)
 			8:
 				_move_to($GenPath/P2.global_position)
-				if not watch_started:
-					watch_started = true
-					guard.start(&"watch")
-					$Officer/AnimationTree.advance(maxf(0.0, watch_lead-duration-Lines.L_INTERRO_INTRO[6][2]-0.7))
+				var next: Array = Lines.L_INTERRO_INTRO[6]
+				watch_at = clock + maxf(0.0, duration + Game.read_time(next[1], next[2]) + 0.7 - watch_lead)
 			12: _move_to($GenPath/P1.global_position)
 			14, 28: _move_to($Front.global_position)
 			16, 19, 26: _move_to($GenPath/P2.global_position)
 			22, 27: _move_to($GenPath/P0.global_position)
 			23: _move_to($Front.global_position)
 			36:
-				await get_tree().create_timer(duration).timeout
+				await level.hud.line_over
 				ending = true
 				cues[37] = clock
 				actor.travel(&"turn")
 		if i == 29:
 			cues[30] = clock + duration * 0.5
 		if row.size() == 5:
-			var start := clock
-			await get_tree().create_timer(minf(row[4], duration*0.45)).timeout
+			await level.wait(minf(row[4], duration*0.45))
 			while walking_sideways:
-				await get_tree().process_frame
-			if cues[i] == start:
+				await Game.frame()
+			if line_serial == serial:
 				actor.travel(row[3])
 		return

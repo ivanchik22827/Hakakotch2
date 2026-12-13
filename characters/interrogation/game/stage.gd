@@ -25,9 +25,7 @@ func _process(delta: float) -> void:
 	play_time += delta
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and $Interrogation.running:
+	if event is InputEventMouseButton and event.pressed and $Interrogation.running:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var points := {KEY_F1: 4, KEY_F2: 1, KEY_F3: 2, KEY_F4: 3, KEY_F5: 0}
@@ -37,7 +35,7 @@ func _input(event: InputEvent) -> void:
 			get_tree().reload_current_scene.call_deferred()
 
 func wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, false).timeout
 
 func sound(id: String) -> AudioStream:
 	return Audio.get_sound(id)

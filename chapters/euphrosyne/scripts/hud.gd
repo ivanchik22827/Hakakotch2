@@ -379,7 +379,7 @@ func get_reveal_duration(text: String) -> float:
 	return clampf(maxi(text.length(), 1) / REVEAL_CPS, 0.35, 2.4)
 
 
-func show_line(speaker_id: String, text: String, action_text := "Дальше") -> void:
+func show_line(speaker_id: String, text: String, action_text := Game.next_label()) -> void:
 	var sp: Dictionary = Lines.SPEAKERS.get(speaker_id, Lines.SPEAKERS[""])
 	var sp_name := String(sp.get("name", ""))
 	var is_protagonist_inner := speaker_id.to_lower() == "она" or sp_name == ""
@@ -464,6 +464,7 @@ func _on_action_btn_pressed() -> void:
 func set_prompt(text: String, state: int, screen_pos: Vector2) -> void:
 	# state: 1 доступно, 2 недоступно, 3 завершено
 	_prompt_text.text = text
+	_prompt_key.text = Game.key_label(&"ona_interact")
 	var kb := _prompt_keybox.get_theme_stylebox("panel") as StyleBoxFlat
 	match state:
 		1:
@@ -471,19 +472,16 @@ func set_prompt(text: String, state: int, screen_pos: Vector2) -> void:
 			kb.border_color = Color(COLOR_GOLD, 0.72)
 			_prompt_text.label_settings.font_color = COLOR_LINE
 			_prompt_key.label_settings.font_color = COLOR_GOLD
-			_prompt_key.text = "E"
 		2:
 			kb.bg_color = Color(0.065, 0.052, 0.044, 0.78)
 			kb.border_color = Color(COLOR_BRONZE, 0.25)
 			_prompt_text.label_settings.font_color = Color(0.74, 0.69, 0.61, 0.78)
 			_prompt_key.label_settings.font_color = Color(0.74, 0.69, 0.61, 0.75)
-			_prompt_key.text = "E"
 		3:
 			kb.bg_color = Color(0.065, 0.052, 0.044, 0.92)
 			kb.border_color = Color(0.55, 0.72, 0.48, 0.6)
 			_prompt_text.label_settings.font_color = Color(0.84, 0.90, 0.80)
 			_prompt_key.label_settings.font_color = Color(0.66, 0.82, 0.58)
-			_prompt_key.text = "E"
 	_prompt.visible = true
 	_prompt.reset_size()
 	var sz := _prompt.get_combined_minimum_size()

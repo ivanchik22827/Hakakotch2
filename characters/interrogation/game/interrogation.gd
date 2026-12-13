@@ -120,6 +120,11 @@ func _fix_room_light() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not running:
 		return
+	# Во время QTE буквы — это ответы, а не «дальше».
+	if key_need == 0 and not qte_active and Game.is_next(event):
+		level.hud.advance_line()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion and shake_active:
 		# screen_relative — пиксели экрана, не зависят от растяжения вьюпорта.
 		var mm := event as InputEventMouseMotion
@@ -240,7 +245,7 @@ func _intro(hud, post) -> void:
 	tu.tween_property(self, "_pitch", deg_to_rad(6.0), 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tu.finished
 	while absf(_view_pitch - _pitch) > 0.004:
-		await get_tree().process_frame
+		await Game.frame()
 	_look_enabled = true
 	begin_performance()
 	await level.wait(0.8)
@@ -341,7 +346,7 @@ func _finale(hud, post, shot_only: bool) -> void:
 	await post.final_impact()
 	await level.wait(2.6)
 	level.silence_all()
-	await get_tree().process_frame
+	await Game.frame()
 	set_process(false)
 	running = false
 	finished.emit()
@@ -405,7 +410,7 @@ func _qte_shake(need: int, time_limit: float, step: int, steps: int) -> String:
 	var t := 0.0
 	var res := "slow"
 	while t < time_limit:
-		await get_tree().process_frame
+		await Game.frame()
 		var dt := get_process_delta_time()
 		t += dt
 		qte_p = t / time_limit
@@ -455,7 +460,7 @@ func _qte_retort() -> String:
 		var t := 0.0
 		var got := false
 		while t < retort_key_time:
-			await get_tree().process_frame
+			await Game.frame()
 			t += get_process_delta_time()
 			qte_p = t / retort_key_time
 			hud.qte_progress(clampf(qte_p, 0.0, 1.0), 0.0, 1.0)
@@ -490,6 +495,7 @@ func _qte_retort() -> String:
 ## Показать реплику без ожидания (она висит, пока её не заменят).
 func _say_hold(sp: String, text: String) -> void:
 	level.hud.say(sp, text, 30.0)
+	level.hud._next.text = ""   # во время QTE реплику не пролистать
 
 
 func _shake_motion(dx: float) -> void:
@@ -525,7 +531,7 @@ func _qte(duration: float, window: Vector2, step := 0, steps := 0) -> String:
 	qte_win = window
 	var ticked := false
 	while t < duration:
-		await get_tree().process_frame
+		await Game.frame()
 		# Judge the cursor on the frame the player saw.
 		if _qte_pressed:
 			res = "ok" if a <= qte_p and qte_p <= b else "early" if qte_p < a else "late"

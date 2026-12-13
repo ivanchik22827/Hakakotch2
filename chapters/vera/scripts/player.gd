@@ -92,13 +92,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -0.5
 	var input := Vector2.ZERO
 	if control and not dead:
-		if _key(KEY_W) or _key(KEY_UP):
+		if Input.is_action_pressed(&"ona_forward") or _key(KEY_UP):
 			input.y -= 1
-		if _key(KEY_S) or _key(KEY_DOWN):
+		if Input.is_action_pressed(&"ona_backward") or _key(KEY_DOWN):
 			input.y += 1
-		if _key(KEY_A) or _key(KEY_LEFT):
+		if Input.is_action_pressed(&"ona_left") or _key(KEY_LEFT):
 			input.x -= 1
-		if _key(KEY_D) or _key(KEY_RIGHT):
+		if Input.is_action_pressed(&"ona_right") or _key(KEY_RIGHT):
 			input.x += 1
 	input = input.limit_length(1.0)
 	var aiming := is_aiming()
@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	var dir := (fwd * -input.y + right * input.x)
 	_move_dir = dir
 
-	var want_sprint := control and not dead and (_key(KEY_SHIFT)) and input.length() > 0.1 and not aiming
+	var want_sprint := control and not dead and Input.is_action_pressed(&"ona_sprint") and input.length() > 0.1 and not aiming
 	var want_crouch := control and not dead and (_key(KEY_CTRL) or _key(KEY_SPACE))
 	if want_crouch != crouching:
 		if want_crouch or _can_stand():

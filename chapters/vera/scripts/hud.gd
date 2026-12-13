@@ -422,7 +422,7 @@ func _draw_cross() -> void:
 
 
 func show_hint(text: String) -> void:
-	_hint.text = text
+	_hint.text = Game.with_keys(text)
 	_hint.visible = text != ""
 
 
@@ -541,7 +541,7 @@ func _build_dialogue() -> void:
 	_dlg_line.anchor_right = 1.0
 	_dlg_line.anchor_bottom = 1.0
 	_dlg_line.offset_left = 140
-	_dlg_line.offset_right = -24
+	_dlg_line.offset_right = -138
 	_dlg_line.offset_top = 10
 	_dlg_line.offset_bottom = -8
 	_dlg_line.add_theme_font_override("normal_font", _font_body)
@@ -550,7 +550,6 @@ func _build_dialogue() -> void:
 	_dlg_line.add_theme_constant_override("line_separation", 2)
 	_dlg.add_child(_dlg_line)
 	_next = Button.new()
-	_next.text = "ДАЛЕЕ"
 	_next.focus_mode = Control.FOCUS_NONE
 	_next.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	_next.offset_left = -127
@@ -586,9 +585,22 @@ static func short_name(sp: String) -> String:
 	return sp
 
 
-## Реплика. «Говорящий|de» + «Немецкий|Перевод» — немецкая реплика с переводом.
+## Клавиша «дальше»: листает реплику, а если её нет — убирает выкрик врага.
+## false, если листать нечего.
+func skip() -> bool:
+	if _dlg.visible:
+		advance_line()
+		return true
+	if _bark_tw and _bark_tw.is_running():
+		_bark_tw.kill()
+		_bark.modulate.a = 0.0
+		return true
+	return false
+
+
+## Первое нажатие допечатывает реплику, второе открывает следующую.
 func advance_line() -> void:
-	if not waiting_next:
+	if not _dlg.visible:
 		return
 	if _dlg_line.visible_characters >= 0:
 		if _dlg_tw:
@@ -599,25 +611,23 @@ func advance_line() -> void:
 		_advance = true
 
 
+## Реплика. «Говорящий|de» + «Немецкий|Перевод» — немецкая реплика с переводом.
+## automatic — реплика на ходу, в бою: сюжетную она не перебивает (waiting_next).
 func say(speaker: String, text: String, dur: float, automatic := false) -> void:
 	_sub_id += 1
 	var my := _sub_id
 	_sub.text = format_line(speaker, text)
-	_next.visible = not automatic
+	_next.text = Game.next_label("ДАЛЕЕ")
 	waiting_next = not automatic
 	_advance = false
-	_dlg_line.offset_right = -24 if automatic else -138
 	_show_dialogue(speaker, text, dur)
 	_dlg.offset_top = -maxf(96.0, _dlg_line.get_content_height() + 46.0)
 	_bark.offset_bottom = _dlg.offset_top - 6
 	_bark.offset_top = _bark.offset_bottom - 46
-	if automatic:
-		await get_tree().create_timer(dur).timeout
-	else:
-		var remaining := maxf(dur, float(_dlg_line.get_parsed_text().length()) / REVEAL_CPS + 1.35)
-		while my == _sub_id and not _advance and remaining > 0.0:
-			await get_tree().process_frame
-			remaining -= get_process_delta_time()
+	var remaining := Game.read_time(_dlg_line.get_parsed_text(), dur)
+	while my == _sub_id and not _advance and remaining > 0.0:
+		await Game.frame()
+		remaining -= get_process_delta_time()
 	if my == _sub_id:
 		_sub.text = ""
 		_hide_dialogue()
@@ -668,14 +678,14 @@ func _show_dialogue(speaker: String, text: String, hold := 4.0) -> void:
 		_dlg_line.visible_characters = -1)
 
 ## Выкрик врага: «немецкий» — перевод. Новый сменяет старый.
-func bark(de: String, ru: String, dur := 2.6) -> void:
+func bark(de: String, ru: String) -> void:
 	_bark.text = "[center][color=#%s]Солдат:[/color] «%s» [color=#%s]— %s[/color][/center]" % [
 		D_ENEMY.to_html(false), de, D_TRANSL.to_html(false), ru]
 	if _bark_tw:
 		_bark_tw.kill()
 	_bark_tw = create_tween()
 	_bark_tw.tween_property(_bark, "modulate:a", 1.0, 0.12)
-	_bark_tw.tween_interval(dur)
+	_bark_tw.tween_interval(Game.read_time(ru))
 	_bark_tw.tween_property(_bark, "modulate:a", 0.0, 0.5)
 
 
@@ -737,7 +747,7 @@ func notice(text: String, dur := 2.5, color := C_TEXT) -> void:
 
 
 func show_controls(text: String, dur := 8.0) -> void:
-	_controls.text = text
+	_controls.text = Game.with_keys(text)
 	_controls.size.y = 0
 	var tw := create_tween()
 	tw.tween_property(_controls, "modulate:a", 1.0, 0.5)
