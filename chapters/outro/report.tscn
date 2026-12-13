@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" uid="uid://73d13uasqcda" path="res://chapters/outro/репортеры/Image_1.003.png" id="T31"]
 [ext_resource type="Texture2D" uid="uid://cwo24cig7bsq1" path="res://chapters/outro/репортеры/Image_2.003.png" id="T32"]
 [ext_resource type="Shader" uid="uid://bk78s52bw5dn6" path="res://chapters/outro/studio_wall.gdshader" id="Wall"]
+[ext_resource type="PackedScene" path="res://chapters/outro/air/on_air.tscn" id="OnAir"]
+[ext_resource type="AudioStream" path="res://chapters/outro/air/newsroom.ogg" id="Newsroom"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -179,6 +181,9 @@ script = ExtResource("Script")
 
 [node name="Studio" type="Node3D" parent="." unique_id=155636651]
 
+[node name="Bed" type="AudioStreamPlayer" parent="Studio"]
+stream = ExtResource("Newsroom")
+
 [node name="Environment" type="WorldEnvironment" parent="Studio" unique_id=193559949]
 environment = SubResource("Env")
 
@@ -238,6 +243,10 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
+[node name="OnAir" parent="Broadcast" instance=ExtResource("OnAir")]
+visible = false
+layout_mode = 1
+
 [node name="ScanCopy" type="BackBufferCopy" parent="Broadcast" unique_id=2028393730]
 copy_mode = 2
 
@@ -248,7 +257,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="LiveDot" type="ColorRect" parent="Broadcast" unique_id=1483623174]
+[node name="StationMarks" type="Control" parent="Broadcast"]
+layout_mode = 0
+offset_right = 1600.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="LiveDot" type="ColorRect" parent="Broadcast/StationMarks" unique_id=1483623174]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 43.0
@@ -257,7 +272,7 @@ offset_bottom = 50.0
 mouse_filter = 2
 color = Color(1, 0.35, 0.3, 1)
 
-[node name="Title" type="Label" parent="Broadcast" unique_id=1552544593]
+[node name="Title" type="Label" parent="Broadcast/StationMarks" unique_id=1552544593]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 30.0
@@ -269,7 +284,7 @@ theme_override_font_sizes/font_size = 16
 text = "ПРЯМОЙ ЭФИР"
 vertical_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Broadcast" unique_id=1711911254]
+[node name="Subtitle" type="Label" parent="Broadcast/StationMarks" unique_id=1711911254]
 layout_mode = 0
 offset_left = 81.0
 offset_top = 55.0
@@ -281,7 +296,7 @@ theme_override_font_sizes/font_size = 15
 text = "РЕПОРТАЖ"
 vertical_alignment = 1
 
-[node name="Channel" type="Label" parent="Broadcast" unique_id=603679638]
+[node name="Channel" type="Label" parent="Broadcast/StationMarks" unique_id=603679638]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -296,7 +311,7 @@ text = "КАНАЛ 01"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Timecode" type="Label" parent="Broadcast" unique_id=55413618]
+[node name="Timecode" type="Label" parent="Broadcast/StationMarks" unique_id=55413618]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
