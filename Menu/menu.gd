@@ -42,6 +42,7 @@ func _ready() -> void:
 	new_game.focus_exited.connect(func() -> void: new_game.text = new_game_text)
 	resume.pressed.connect(Game.continue_saved)
 	$Print/Actions/Settings.pressed.connect(_open_settings)
+	$Print/Actions/Credits.pressed.connect(Game.show_credits)
 	$Print/Actions/Quit.pressed.connect(get_tree().quit)
 	(new_game if resume.disabled else resume).grab_focus()
 	$Wind.finished.connect($Wind.play)
