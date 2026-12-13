@@ -8,6 +8,7 @@ uniform vec2 centre = vec2(808., 319.);
 uniform float span = 570.;
 uniform float disturbance = 0.0;
 uniform float clock = 0.0;
+uniform float ascii_amount : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
 	vec3 p3 = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
@@ -96,13 +97,20 @@ void fragment() {
 	float glyph = letter(blocks, .20 + mass.r * .46 + .25 * d + .09 * hash(floor(blocks) + floor(t * 4.)));
 	vec3 type = mass * (.14 + 1.64 * glyph);
 	float mask = smoothstep(.02, .44, decay - d * .31);
-	vec3 bird = mix(feather, type, mask * (.68 + .32 * max(disturbance, burst)));
+	// Keep the original engraving on Quality. The wing dissolves first on Balance.
+	float sweep = smoothstep(.93, 1.07, uv.x + 1.25 * ascii_amount - .125 + (d - .5) * .08);
+	float detail = mask * (.68 + .32 * max(disturbance, burst));
+	vec3 bird = mix(feather, type, ascii_amount > 0.0 ? sweep : detail);
 	bird += feather * vec3(.22,.015,.006) * step(.963, band) * max(burst, disturbance);
 	// Sparse trailing cells break free of the primaries as the signal drifts.
 	vec2 echo = sample_uv - vec2(.02 + .14 * d, .044 * d);
 	float drift = texture(stork, echo).r * smoothstep(.51,.91,uv.x);
 	bird += vec3(.97,.79,.60) * glyph * drift * step(.68,d) * (.67 + .3 * burst);
-	col = max(col * (1. - smoothstep(.04,.40,bird.r) * .8), bird);
+	float cover = smoothstep(.04,.40,bird.r) * .8;
+	if (ascii_amount > 0.0) {
+		cover = mix(cover, smoothstep(.02, .36, mass.r), sweep);
+	}
+	col = max(col * (1. - cover), bird);
 	col *= 1. - .44 * smoothstep(.35, .72, length(UV - .5));
 	col += grain * (.045 + sun * .06);
 	COLOR = vec4(col, 1.);

@@ -18,7 +18,18 @@ var reveal: Tween
 var settings: Control
 
 
+func _sync_stork() -> void:
+	var amount := 0.0
+	if GraphicsSettings.preset == GraphicsSettings.Preset.BALANCED:
+		amount = 0.5
+	elif GraphicsSettings.preset == GraphicsSettings.Preset.PERFORMANCE:
+		amount = 1.0
+	$Memory.material.set_shader_parameter("ascii_amount", amount)
+
+
 func _ready() -> void:
+	GraphicsSettings.changed.connect(_sync_stork)
+	_sync_stork()
 	if Benchmark.needed():
 		var test := Benchmark.new()
 		add_child(test)
