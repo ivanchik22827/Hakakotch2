@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 	$"../Evening".material.set_shader_parameter("drift",drift)
 	var art: ShaderMaterial = $"../Evening".material
 	var amount: float = art.get_shader_parameter("ascii_amount")
-	var target_amount: float = 1.0 - $Mode.value
+	var target_amount: float = 1.0 - $Mode.ratio
 	if amount != target_amount:
 		art.set_shader_parameter("ascii_amount", move_toward(amount,target_amount,delta / .42))
 	glitch = move_toward(glitch,0.,delta*2.7)
@@ -108,8 +108,9 @@ func _slider(item: HSlider, y: float) -> void:
 	_line(first,last,Color(LINEN,.29),2.)
 	_line(first,at,RED,2.)
 	if item == $Mode:
-		# There are exactly two positions, unlike the continuous volume scale.
-		_diamond(last if item.value == 0 else first,5.,MUTED)
+		for i in 3:
+			if i != int(item.value):
+				_diamond(first.lerp(last, i * 0.5), 5., MUTED)
 	for i in range(51 if item == $Volume else 0):
 		var p := first.lerp(last,i/50.)
 		var h := 4. if i%5==0 else 2.
@@ -160,7 +161,8 @@ func _buttons() -> void:
 func _draw() -> void:
 	_heading(0,145.,"ГРАФИКА",237.)
 	_text(Vector2(LEFT,180),"Производительность",17,LINEN if $Mode.value==0 else MUTED)
-	_text(Vector2(LEFT,180),"Качество",17,LINEN if $Mode.value==1 else MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT,WIDTH)
+	_text(Vector2(LEFT,180),"Баланс",17,LINEN if $Mode.value==1 else MUTED,false,HORIZONTAL_ALIGNMENT_CENTER,WIDTH)
+	_text(Vector2(LEFT,180),"Качество",17,LINEN if $Mode.value==2 else MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT,WIDTH)
 	_slider($Mode,202.)
 	_heading(1,248.,"ЗВУК",199.)
 	_text(Vector2(LEFT,248),"%d%%" % int($Volume.value),17,LINEN,true,HORIZONTAL_ALIGNMENT_RIGHT,WIDTH)

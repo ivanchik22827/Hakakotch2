@@ -6,7 +6,7 @@ extends CanvasLayer
 ##
 ## Рисует самую тяжёлую локацию игры (деревня Евфросинии) в разрешении экрана игрока с пресетом
 ## NORMAL и меряет время видеокарты и процессора на кадр. Укладывается в BUDGET_MS — остаётся
-## NORMAL, нет — PERFORMANCE. Выбор запоминается в user://graphics.cfg, второй раз тест не идёт.
+## NORMAL, до двойного бюджета — BALANCED, выше — PERFORMANCE. Выбор запоминается в user://graphics.cfg, второй раз тест не идёт.
 ## Если игрок раньше сам поменял графику в настройках, тест тоже не нужен.
 
 signal finished
@@ -83,7 +83,9 @@ func _run() -> void:
 	frame_ms = worst
 	_view.queue_free()
 
-	var choice := GraphicsSettings.Preset.NORMAL if frame_ms <= BUDGET_MS else GraphicsSettings.Preset.PERFORMANCE
+	var choice := GraphicsSettings.Preset.NORMAL
+	if frame_ms > BUDGET_MS:
+		choice = GraphicsSettings.Preset.BALANCED if frame_ms <= BUDGET_MS * 2.0 else GraphicsSettings.Preset.PERFORMANCE
 	GraphicsSettings.recommended = choice
 	GraphicsSettings.apply_preset(choice)
 	GraphicsSettings.save()

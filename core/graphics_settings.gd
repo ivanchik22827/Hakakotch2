@@ -9,7 +9,7 @@ extends Node
 
 signal changed
 
-enum Preset { PERFORMANCE, NORMAL }
+enum Preset { BALANCED, NORMAL, PERFORMANCE }
 
 const DEFAULT_PRESET := Preset.NORMAL
 const SAVE_PATH := "user://graphics.cfg"
@@ -26,7 +26,7 @@ const PRESETS := {
 		"lod_threshold": 1.0,  # допустимая ошибка LOD в пикселях; больше — быстрее и грубее
 		"occlusion_culling": true,
 	},
-	Preset.PERFORMANCE: {
+	Preset.BALANCED: {
 		"render_scale": 0.77,
 		"msaa": Viewport.MSAA_2X,
 		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_MEDIUM,
@@ -34,6 +34,16 @@ const PRESETS := {
 		"ssil_quality": RenderingServer.ENV_SSIL_QUALITY_MEDIUM,
 		"ssil_half_size": true,
 		"lod_threshold": 2.0,
+		"occlusion_culling": true,
+	},
+	Preset.PERFORMANCE: {
+		"render_scale": 0.55,
+		"msaa": Viewport.MSAA_DISABLED,
+		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_VERY_LOW,
+		"ssao_half_size": true,
+		"ssil_quality": RenderingServer.ENV_SSIL_QUALITY_VERY_LOW,
+		"ssil_half_size": true,
+		"lod_threshold": 4.0,
 		"occlusion_culling": true,
 	},
 }
@@ -83,6 +93,7 @@ func is_chosen() -> bool:
 ## Запомнить выбор для следующих запусков.
 func save() -> void:
 	var file := ConfigFile.new()
+	file.set_value("graphics", "version", 2)
 	file.set_value("graphics", "preset", Preset.find_key(preset))
 	file.set_value("graphics", "recommended", Preset.find_key(recommended))
 	for key: String in _options:
@@ -93,11 +104,19 @@ func save() -> void:
 		push_warning("Не удалось сохранить настройки графики: " + error_string(error))
 
 
+func _saved_preset(file: ConfigFile, field: String) -> Preset:
+	var key: String = file.get_value("graphics", field, "")
+	# Старый PERFORMANCE имел тот же набор параметров, что и нынешний BALANCED.
+	if key == "PERFORMANCE" and file.get_value("graphics", "version", 1) < 2:
+		return Preset.BALANCED
+	return Preset.get(key, DEFAULT_PRESET)
+
+
 func _load() -> void:
 	var file := ConfigFile.new()
 	if file.load(SAVE_PATH) == OK:
-		preset = Preset.get(file.get_value("graphics", "preset", ""), DEFAULT_PRESET)
-		recommended = Preset.get(file.get_value("graphics", "recommended", ""), DEFAULT_PRESET)
+		preset = _saved_preset(file, "preset")
+		recommended = _saved_preset(file, "recommended")
 	_options = PRESETS[preset].duplicate()
 	if file.has_section("overrides"):
 		for key in file.get_section_keys("overrides"):

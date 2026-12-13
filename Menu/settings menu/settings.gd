@@ -12,7 +12,7 @@ const DEFAULTS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_E]
 const LABELS := ["Вперёд", "Влево", "Назад", "Вправо", "Бег", "Действие"]
 ## Taken by the chapters themselves: jump, crouch, reload, hint.
 const RESERVED := [KEY_SPACE, KEY_CTRL, KEY_C, KEY_R, KEY_H]
-const PRESETS := [GraphicsSettings.Preset.PERFORMANCE, GraphicsSettings.Preset.NORMAL]
+const PRESETS := [GraphicsSettings.Preset.PERFORMANCE, GraphicsSettings.Preset.BALANCED, GraphicsSettings.Preset.NORMAL]
 
 @onready var panel := $Panel
 @onready var mode: HSlider = $Panel/Mode
@@ -53,7 +53,7 @@ func _ready() -> void:
 	saved_volume = roundi(AudioServer.get_bus_volume_linear(0)*100.)
 	saved_keys = keys.duplicate()
 	mode.value = PRESETS.find(GraphicsSettings.preset)
-	$Evening.material.set_shader_parameter("ascii_amount", 1.0 - mode.value)
+	$Evening.material.set_shader_parameter("ascii_amount", 1.0 - mode.ratio)
 	volume.value = saved_volume
 	for child in panel.get_children():
 		if child is Button or child is HSlider:
@@ -130,7 +130,7 @@ func _input(event: InputEvent) -> void:
 		_cancel()
 	elif mode.has_focus() and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
-		mode.value = 1. - mode.value
+		mode.value = (int(mode.value) + 1) % PRESETS.size()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var index := keys.find(event.physical_keycode if event.physical_keycode else event.keycode)
 		if index >= 0:
