@@ -149,30 +149,6 @@ text = "ВЫХОД"
 alignment = 0
 script = ExtResource("3")
 
-[node name="VolumeController" type="VBoxContainer" parent="Print"]
-layout_mode = 0
-offset_left = 134.0
-offset_top = 520.0
-offset_right = 428.0
-offset_bottom = 600.0
-theme_override_constants/separation = 4
-script = ExtResource("volume")
-
-[node name="Caption" type="Label" parent="Print/VolumeController"]
-layout_mode = 2
-text = "ГРОМКОСТЬ"
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.86, 0.83, 0.73, 0.65)
-
-[node name="Slider" type="HSlider" parent="Print/VolumeController"]
-custom_minimum_size = Vector2(294, 28)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-max_value = 100.0
-value = 100.0
-step = 1.0
-scrollable = false
-
 [node name="Signal" type="ColorRect" parent="."]
 material = SubResource("Signal")
 layout_mode = 1
@@ -204,3 +180,6 @@ volume_db = -23.0
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("music")
 volume_db = -20.0
+
+[node name="VolumeController" type="Node" parent="."]
+script = ExtResource("volume")

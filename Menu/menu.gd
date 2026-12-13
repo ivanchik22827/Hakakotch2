@@ -81,7 +81,6 @@ func _close_settings() -> void:
 	settings.queue_free()
 	settings = null
 	art.show()
-	$Print/VolumeController.sync_from_bus()
 	$Print/Actions/Settings.grab_focus()
 
 
