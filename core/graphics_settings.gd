@@ -25,6 +25,7 @@ const PRESETS := {
 		"ssil_half_size": true,
 		"lod_threshold": 1.0,  # допустимая ошибка LOD в пикселях; больше — быстрее и грубее
 		"occlusion_culling": true,
+		"reduced_effects": false,
 	},
 	Preset.BALANCED: {
 		"render_scale": 0.77,
@@ -35,6 +36,7 @@ const PRESETS := {
 		"ssil_half_size": true,
 		"lod_threshold": 2.0,
 		"occlusion_culling": true,
+		"reduced_effects": false,
 	},
 	Preset.PERFORMANCE: {
 		"render_scale": 0.55,
@@ -45,6 +47,7 @@ const PRESETS := {
 		"ssil_half_size": true,
 		"lod_threshold": 4.0,
 		"occlusion_culling": true,
+		"reduced_effects": true,
 	},
 }
 
@@ -52,9 +55,16 @@ var preset: Preset = DEFAULT_PRESET
 ## Что вернёт «Сбросить» в настройках: выбор теста железа или DEFAULT_PRESET, если теста не было.
 var recommended: Preset = DEFAULT_PRESET
 var _options: Dictionary = {}
+var _normal_atlas: int
+var _reduced := false
+# Слабые ссылки не удерживают окружения предыдущих глав в памяти.
+var _environments := {}
+const HEAVY_EFFECTS := [&"ssao_enabled", &"ssil_enabled", &"ssr_enabled",
+	&"volumetric_fog_enabled", &"glow_enabled", &"sdfgi_enabled"]
 
 
 func _ready() -> void:
+	_normal_atlas = get_tree().root.positional_shadow_atlas_size
 	_load()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--graphics="):
@@ -135,4 +145,56 @@ func _apply() -> void:
 	# Остальные аргументы — значения Godot по умолчанию.
 	RenderingServer.environment_set_ssao_quality(_options["ssao_quality"], _options["ssao_half_size"], 0.5, 2, 50.0, 300.0)
 	RenderingServer.environment_set_ssil_quality(_options["ssil_quality"], _options["ssil_half_size"], 0.5, 4, 50.0, 300.0)
+	_set_reduced_effects(_options["reduced_effects"])
 	changed.emit()
+
+
+func _set_reduced_effects(enabled: bool) -> void:
+	if enabled == _reduced:
+		return
+	_reduced = enabled
+	var tree := get_tree()
+	var path := "rendering/lights_and_shadows/directional_shadow/"
+	tree.root.positional_shadow_atlas_size = 1024 if enabled else _normal_atlas
+	RenderingServer.directional_shadow_atlas_set_size(
+		1024 if enabled else int(ProjectSettings.get_setting(path + "size")),
+		ProjectSettings.get_setting(path + "16_bits"))
+	if enabled:
+		tree.node_added.connect(_on_added)
+		for kind in ["WorldEnvironment", "Camera3D"]:
+			for node in tree.root.find_children("*", kind, true, false):
+				_trim_environment(node)
+	else:
+		tree.node_added.disconnect(_on_added)
+		for saved in _environments.values():
+			var env: Environment = saved.ref.get_ref()
+			if env:
+				for effect in saved.enabled:
+					env.set(effect, true)
+		_environments.clear()
+
+
+func _on_added(node: Node) -> void:
+	if node is WorldEnvironment or node is Camera3D:
+		# Вера и Марина настраивают окружение в _ready родительской сцены.
+		_trim_environment.call_deferred(node)
+
+
+func _trim_environment(node: Node) -> void:
+	if not _reduced or not is_instance_valid(node) or not node.is_inside_tree():
+		return
+	var env: Environment = node.get("environment")
+	if not env:
+		return
+	var id := env.get_instance_id()
+	if _environments.has(id):
+		return
+	for key in _environments.keys():
+		if not _environments[key].ref.get_ref():
+			_environments.erase(key)
+	var enabled := []
+	for effect in HEAVY_EFFECTS:
+		if env.get(effect):
+			enabled.append(effect)
+			env.set(effect, false)
+	_environments[id] = {"ref": weakref(env), "enabled": enabled}
