@@ -34,6 +34,7 @@ def references(source):
 
 def runtime_roots():
     roots = set((ROOT / "chapters/vera/sounds/voices").glob("*.res"))
+    roots.add(ROOT / "Menu/stork_sun.png")
     roots.update((ROOT / "vfx_baked").rglob("*.gdshaderinc"))
     pending = [ROOT / "chapters/euphrosyne/euphrosyne.tscn"]
     for folder in ("core", "Menu", "characters", "chapters"):

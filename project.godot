@@ -13,7 +13,7 @@ config_version=5
 config/name="hackaton-game"
 run/main_scene="res://Menu/menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://Menu/stork.png"
+config/icon="res://Menu/stork_sun.png"
 config/windows_native_icon="res://Menu/stork.ico"
 
 [autoload]
