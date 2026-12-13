@@ -8,11 +8,13 @@ uniform sampler2D noise_texture;
 uniform sampler2D color_gradient;
 uniform sampler2D wind_texture;
 uniform vec2 wind_velocity = vec2(0.35, 0.16);
+uniform float gust_light : hint_range(0.0, 0.25, 0.01) = 0.09;
 uniform float alpha_cut_start : hint_range(0.0, 1.0, 0.05) = 0.4;
 uniform float alpha_cut_end : hint_range(0.0, 1.0, 0.05) = 0.6;
 
 varying flat int id;
 varying vec3 world_pos;
+varying float tip_light;
 
 #include "res://Artemiy/grass/assets/BinbunGrass/src/shader/util/dither.gdshaderinc"
 
@@ -26,6 +28,8 @@ void vertex() {
 
 	float gust = texture(wind_texture, world_pos.xz * 0.03 - TIME * 0.01 * wind_velocity).r;
 	float bend = (1.0 - UV.y) * (1.0 - UV.y) * gust * 0.25;
+	// На волне ветра тёплый блик идёт только по верхушкам травы.
+	tip_light = gust_light * (1.0 - UV.y) * smoothstep(0.42, 0.73, gust);
 
 	vec3 right = normalize(vec3(MAIN_CAM_INV_VIEW_MATRIX[0].x, 0.0, MAIN_CAM_INV_VIEW_MATRIX[0].z));
 	float height = mix(0.67, 1.34, blade_random(id, 38));
@@ -51,6 +55,7 @@ void fragment() {
 	float patch_tone = texture(noise_texture, world_pos.xz * 0.1).r;
 	ALBEDO = texture(color_gradient, vec2(patch_tone, 0.0)).rgb;
 	ALBEDO *= mix(vec3(0.34, 0.35, 0.23), vec3(0.88, 0.81, 0.56), smoothstep(0.0, 1.0, 1.0 - UV.y));
+	ALBEDO *= 1.0 + vec3(1.0, 0.83, 0.46) * tip_light;
 }
 
 void light() {
