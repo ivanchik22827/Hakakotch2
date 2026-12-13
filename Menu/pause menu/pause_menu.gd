@@ -7,6 +7,7 @@ const SettingsScreen := preload("res://Menu/settings menu/settings.tscn")
 @onready var still: TextureRect = $Still
 @onready var loom := $Still/Loom
 @onready var actions := $Still/Loom/Actions.get_children()
+@onready var noise: Button = $Still/Loom/Noise
 var previous_mouse: Input.MouseMode
 var previous_focus: Control
 var transition: Tween
@@ -23,7 +24,8 @@ func _ready() -> void:
 		button.focus_entered.connect(_select.bind(i))
 		button.pressed.connect(_press.bind(i))
 	$Hum.finished.connect($Hum.play)
-	$Still/Loom/Noise.toggled.connect(_mute_noise)
+	noise.toggled.connect(_mute_noise)
+	noise.draw.connect(_draw_noise_icon)
 	if get_tree().current_scene == self:
 		# Only F6 gets a moving backdrop. The overlay never samples a predefined image.
 		var preview := load("res://Menu/pause menu/preview.gd").new() as ColorRect
@@ -60,7 +62,7 @@ func freeze() -> void:
 	loom.reset()
 	actions[0].grab_focus()
 	$Cut.play()
-	if not $Still/Loom/Noise.button_pressed:
+	if not noise.button_pressed:
 		$Hum.play()
 	still.material.set_shader_parameter("reveal", 0.0)
 	loom.modulate.a = 0.0
@@ -68,8 +70,24 @@ func freeze() -> void:
 	transition.tween_property(still.material, "shader_parameter/reveal", 1.0, .52)
 	transition.tween_property(loom, "modulate:a", 1.0, .32).set_delay(.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+func _draw_noise_icon() -> void:
+	var ink := Color("eee2c5")
+	var c := noise.size * 0.5
+	noise.draw_polyline(PackedVector2Array([
+		c + Vector2(-9, -3), c + Vector2(-5, -3), c + Vector2(0, -7),
+		c + Vector2(0, 7), c + Vector2(-5, 3), c + Vector2(-9, 3), c + Vector2(-9, -3)
+	]), ink, 1.6, true)
+	if noise.button_pressed:
+		for side in [-1, 1]:
+			noise.draw_line(c + Vector2(4, -3 * side), c + Vector2(10, 3 * side), Color("ff927a"), 1.8, true)
+	else:
+		for radius in [5, 9]:
+			noise.draw_arc(c, radius, -0.75, 0.75, 12, ink, 1.6, true)
+
+
 func _mute_noise(muted: bool) -> void:
-	$Still/Loom/Noise.text = "ЗВУК ПАУЗЫ  ·  ВЫКЛ" if muted else "ЗВУК ПАУЗЫ  ·  ВКЛ"
+	noise.tooltip_text = "Включить шум паузы" if muted else "Выключить шум паузы"
+	noise.queue_redraw()
 	if muted:
 		$Hum.stop()
 	elif still.visible and loom.visible:
@@ -108,7 +126,7 @@ func _close_settings() -> void:
 	settings.queue_free()
 	settings = null
 	loom.show()
-	if not $Still/Loom/Noise.button_pressed:
+	if not noise.button_pressed:
 		$Hum.play()
 	actions[1].grab_focus()
 
