@@ -22,7 +22,7 @@ func _ready() -> void:
 	var inside := Rect2(west + 0.75, north + 0.75, east - west - 1.5, south - north - 1.5)
 	var area := footprint(floor_box).intersection(inside)
 	var exclusions: Array[Rect2] = []
-	for label in ["Road", "SquareEarth", "CellPath", "CompoundPath", "SitePatch"]:
+	for label in ["Road", "SquareEarth", "CellPath", "CompoundPath", "SitePatch", "GardenPatch"]:
 		var surface := ground.get_node(NodePath(label)) as MeshInstance3D
 		exclusions.append(footprint(surface.transform * surface.get_aabb()).grow(0.18))
 	var local_frame := global_transform.affine_inverse()

@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/garden_bed_a.res" id="1_0enoa"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/garden_bed_b.res" id="2_4mhq4"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/garden_wattle.res" id="3_y8eej"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/cabbage_a.res" id="4_oyffn"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/cabbage_b.res" id="5_m3x3w"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/cabbage_c.res" id="6_sx4do"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/beet_a.res" id="7_do35a"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/beet_b.res" id="8_mg51o"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/onion_a.res" id="9_tjbrx"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/onion_b.res" id="10_rgkcs"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pdgjl"]
+size = Vector3(3.96, 0.5, 2.86)
+
+[node name="Garden" type="Node3D" unique_id=1280159548]
+
+[node name="BedBack" type="MeshInstance3D" parent="." unique_id=866816551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.7)
+mesh = ExtResource("1_0enoa")
+
+[node name="BedFront" type="MeshInstance3D" parent="." unique_id=559352102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.7)
+mesh = ExtResource("2_4mhq4")
+
+[node name="Wattle" type="MeshInstance3D" parent="." unique_id=2023789264]
+mesh = ExtResource("3_y8eej")
+
+[node name="Plants" type="Node3D" parent="." unique_id=2000711947]
+
+[node name="Cabbage" type="MeshInstance3D" parent="Plants" unique_id=1435673996]
+transform = Transform3D(-0.951264, 0, 0.5334319, 0, 1.0906204, 0, -0.5334319, 0, -0.951264, -1.3252699, 0.13, -0.81)
+mesh = ExtResource("4_oyffn")
+
+[node name="Cabbage2" type="MeshInstance3D" parent="Plants" unique_id=628498396]
+transform = Transform3D(-0.7916631, 0, 0.45381546, 0, 0.9125124, 0, -0.45381546, 0, -0.7916631, -0.79455185, 0.13, -0.59)
+mesh = ExtResource("5_m3x3w")
+
+[node name="Cabbage3" type="MeshInstance3D" parent="Plants" unique_id=1466043871]
+transform = Transform3D(-0.9548456, 0, 0.3983792, 0, 1.0346189, 0, -0.3983792, 0, -0.9548456, -0.20041578, 0.13, -0.81)
+mesh = ExtResource("6_sx4do")
+
+[node name="Cabbage4" type="MeshInstance3D" parent="Plants" unique_id=469084949]
+transform = Transform3D(-0.22131896, 0, 1.0349461, 0, 1.0583457, 0, -1.0349461, 0, -0.22131896, 0.23033024, 0.13, -0.59)
+mesh = ExtResource("4_oyffn")
+
+[node name="Cabbage5" type="MeshInstance3D" parent="Plants" unique_id=1917036560]
+transform = Transform3D(0.44241673, 0, -1.0298222, 0, 1.1208329, 0, 1.0298222, 0, 0.44241673, 0.81076723, 0.13, -0.81)
+mesh = ExtResource("5_m3x3w")
+
+[node name="Cabbage6" type="MeshInstance3D" parent="Plants" unique_id=1479173640]
+transform = Transform3D(0.6570292, 0, -0.845601, 0, 1.0708541, 0, 0.845601, 0, 0.6570292, 1.3110995, 0.13, -0.59)
+mesh = ExtResource("6_sx4do")
+
+[node name="Beet" type="MeshInstance3D" parent="Plants" unique_id=32011670]
+transform = Transform3D(0.26768762, 0, -0.84056515, 0, 0.8821601, 0, 0.84056515, 0, 0.26768762, -1.3308367, 0.145, 0.51)
+mesh = ExtResource("7_do35a")
+
+[node name="Beet2" type="MeshInstance3D" parent="Plants" unique_id=49064156]
+transform = Transform3D(-0.9256446, 0, -0.4183259, 0, 1.0157827, 0, 0.4183259, 0, -0.9256446, -0.9111069, 0.145, 0.51)
+mesh = ExtResource("8_mg51o")
+
+[node name="Beet3" type="MeshInstance3D" parent="Plants" unique_id=1176767040]
+transform = Transform3D(0.95253354, 0, -0.54706985, 0, 1.098456, 0, 0.54706985, 0, 0.95253354, -0.4631508, 0.145, 0.51)
+mesh = ExtResource("7_do35a")
+
+[node name="Beet4" type="MeshInstance3D" parent="Plants" unique_id=1922118917]
+transform = Transform3D(0.08613339, 0, -1.0965402, 0, 1.0999179, 0, 1.0965402, 0, 0.08613339, -0.012091537, 0.145, 0.51)
+mesh = ExtResource("8_mg51o")
+
+[node name="Beet5" type="MeshInstance3D" parent="Plants" unique_id=208305768]
+transform = Transform3D(0.5691531, 0, -1.0134053, 0, 1.1622933, 0, 1.0134053, 0, 0.5691531, 0.45252547, 0.145, 0.51)
+mesh = ExtResource("7_do35a")
+
+[node name="Beet6" type="MeshInstance3D" parent="Plants" unique_id=1362804746]
+transform = Transform3D(0.58693457, 0, -0.9460092, 0, 1.113295, 0, 0.9460092, 0, 0.58693457, 0.8974575, 0.145, 0.51)
+mesh = ExtResource("8_mg51o")
+
+[node name="Beet7" type="MeshInstance3D" parent="Plants" unique_id=1570743597]
+transform = Transform3D(-1.0567553, 0, -0.12900895, 0, 1.064601, 0, 0.12900895, 0, -1.0567553, 1.3638308, 0.145, 0.51)
+mesh = ExtResource("7_do35a")
+
+[node name="Onion" type="MeshInstance3D" parent="Plants" unique_id=942020817]
+transform = Transform3D(-0.81483376, 0, 0.5268394, 0, 0.97031635, 0, -0.5268394, 0, -0.81483376, -1.388533, 0.14, 0.9)
+mesh = ExtResource("9_tjbrx")
+
+[node name="Onion2" type="MeshInstance3D" parent="Plants" unique_id=625262591]
+transform = Transform3D(0.94489336, 0, -0.6269394, 0, 1.1339649, 0, 0.6269394, 0, 0.94489336, -1.0932057, 0.14, 0.9)
+mesh = ExtResource("10_rgkcs")
+
+[node name="Onion3" type="MeshInstance3D" parent="Plants" unique_id=229386664]
+transform = Transform3D(0.18107155, 0, -0.97389066, 0, 0.99058056, 0, 0.97389066, 0, 0.18107155, -0.8442587, 0.14, 0.9)
+mesh = ExtResource("9_tjbrx")
+
+[node name="Onion4" type="MeshInstance3D" parent="Plants" unique_id=1146928555]
+transform = Transform3D(-1.0093995, 0, 0.029932536, 0, 1.0098432, 0, -0.029932536, 0, -1.0093995, -0.5639465, 0.14, 0.9)
+mesh = ExtResource("10_rgkcs")
+
+[node name="Onion5" type="MeshInstance3D" parent="Plants" unique_id=305903357]
+transform = Transform3D(-0.14756632, 0, 1.1088203, 0, 1.1185966, 0, -1.1088203, 0, -0.14756632, -0.27935386, 0.14, 0.9)
+mesh = ExtResource("9_tjbrx")
+
+[node name="Onion6" type="MeshInstance3D" parent="Plants" unique_id=1513213110]
+transform = Transform3D(0.9615337, 0, 0.17449446, 0, 0.97723866, 0, -0.17449446, 0, 0.9615337, -0.0072765984, 0.14, 0.9)
+mesh = ExtResource("10_rgkcs")
+
+[node name="Onion7" type="MeshInstance3D" parent="Plants" unique_id=315531672]
+transform = Transform3D(-0.8013959, 0, -0.3170732, 0, 0.8618415, 0, 0.3170732, 0, -0.8013959, 0.30876243, 0.14, 0.9)
+mesh = ExtResource("9_tjbrx")
+
+[node name="Onion8" type="MeshInstance3D" parent="Plants" unique_id=623505056]
+transform = Transform3D(-0.8777897, 0, -0.34577307, 0, 0.9434372, 0, 0.34577307, 0, -0.8777897, 0.5709339, 0.14, 0.9)
+mesh = ExtResource("10_rgkcs")
+
+[node name="Onion9" type="MeshInstance3D" parent="Plants" unique_id=613730405]
+transform = Transform3D(-0.87646544, 0, 0.08595652, 0, 0.8806703, 0, -0.08595652, 0, -0.87646544, 0.8435421, 0.14, 0.9)
+mesh = ExtResource("9_tjbrx")
+
+[node name="Onion10" type="MeshInstance3D" parent="Plants" unique_id=1167493931]
+transform = Transform3D(-0.9451078, 0, 0.18036532, 0, 0.96216446, 0, -0.18036532, 0, -0.9451078, 1.1094863, 0.14, 0.9)
+mesh = ExtResource("10_rgkcs")
+
+[node name="Onion11" type="MeshInstance3D" parent="Plants" unique_id=772033107]
+transform = Transform3D(-0.050338127, 0, 1.1043326, 0, 1.1054792, 0, -1.1043326, 0, -0.050338127, 1.3967615, 0.14, 0.9)
+mesh = ExtResource("9_tjbrx")
+
+[node name="Col" type="StaticBody3D" parent="." unique_id=509922025]
+
+[node name="Shape" type="CollisionShape3D" parent="Col" unique_id=1596391502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("BoxShape3D_pdgjl")

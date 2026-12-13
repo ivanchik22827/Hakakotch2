@@ -58,7 +58,8 @@
 | Точки постановки (круг у храма `C_*`, `IvasCenter`, школа `S_*`) | узлы `Marks/*` |
 | Деревня / школа во дворе | `Level/Village`, `Level/Village/SchoolYard` |
 | Стена «НИТИ», сбой экрана | `scripts/nit_wall.gd`, `shaders/*.gdshader` |
-| Звуки-заменители (генерируются кодом) | `scripts/audio_bank.gd` |
+| Звук: фон, птицы, петухи, топор, шаги | узел `Audio`, `scripts/soundscape.gd` |
+| Файлы звуков, откуда они и как собраны | `sounds/`, `sounds/SOURCES.md`, `tools/build_sounds.py` |
 
 ## Производительность
 * Качество графики общее для всей игры: `core/graphics_settings.gd` (автозагрузка `GraphicsSettings`, пресеты `NORMAL` и `PERFORMANCE`).
@@ -76,9 +77,8 @@
 3. **Дощечка-образец.** Заменить содержимое `Props/SampleBoard/Visual`.
    Узел `Props/SampleBoard` и слой `BoardTrace` (золотая «А», след пальца Ивася) не трогать: на них опирается постановка.
 
-Звук: положить файл в `stream` узла `Audio/Ambience`, `Audio/Crowd`, `Audio/Kids` или `Audio/Hum`.
-Если `stream` задан, глава не генерирует свой заменитель.
-Разовые звуки подменяются в инспекторе корня, в словаре `sound_overrides`. Ключи: `slide`, `scratch`, `shout`, `bell`, `glitch`, `rupture`, `whoosh`, `room`, `crowd`, `kids`, `hum`; значение — `AudioStream`.
+Звук: у каждого звука свой узел внутри `Audio`. Файл (`stream`) и громкость (`volume_db`) меняются в инспекторе, код трогать не нужно.
+Звук QTE общий для всех глав: `core/qte_sounds.gd`.
 
 ## Длительность
 Автопилот, который нажимает сразу и идёт кратчайшим путём, проходит главу за 6,6–6,9 мин (замер в окне в реальном времени: 6,6 мин).

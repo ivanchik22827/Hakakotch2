@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/euphrosyne/props/textures/clay_albedo.png" id="1_3m5mi"]
+[ext_resource type="Texture2D" path="res://chapters/euphrosyne/props/textures/clay_normal.png" id="2_evybx"]
+
+[resource]
+resource_name = "wattle"
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("1_3m5mi")
+metallic_specular = 0.3
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("2_evybx")
+uv1_scale = Vector3(5, 9, 5)
+uv1_triplanar = true

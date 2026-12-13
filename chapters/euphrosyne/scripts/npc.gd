@@ -422,18 +422,24 @@ func _anim_play(n: String) -> bool:
 	return false
 
 
+var _turn: Tween
+
+
+## Повернуться кратчайшим путём; новый поворот отменяет прошлый.
 func face_toward(point: Vector3, dur := 0.35) -> void:
 	var d := point - global_position
 	d.y = 0
 	if d.length() < 0.01:
 		return
 	var target_yaw := atan2(-d.x, -d.z)
-	var cur := rotation.y
-	target_yaw = cur + wrapf(target_yaw - cur, -PI, PI)
+	if _turn:
+		_turn.kill()
 	if dur <= 0.0:
 		rotation.y = target_yaw
 		return
-	create_tween().tween_property(self, "rotation:y", target_yaw, dur).set_trans(Tween.TRANS_SINE)
+	var from := rotation.y
+	_turn = create_tween()
+	_turn.tween_method(func(k: float) -> void: rotation.y = lerp_angle(from, target_yaw, k), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE)
 
 
 ## Повернуть голову к точке (или вернуть прямо при point == null).
