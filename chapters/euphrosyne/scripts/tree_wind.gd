@@ -22,6 +22,8 @@ func _ready() -> void:
 					var foliage := "leav" in original.albedo_texture.resource_path.to_lower()
 					mat.shader = LEAVES if foliage else BARK
 					mat.set_shader_parameter("foliage", foliage)
+					if foliage:
+						mat.set_shader_parameter("crown_light", 0.85)
 					mat.set_shader_parameter("diffuse", original.albedo_texture)
 					mat.set_shader_parameter("bark_normal", original.normal_texture)
 					mat.set_shader_parameter("cutoff", original.alpha_scissor_threshold)
