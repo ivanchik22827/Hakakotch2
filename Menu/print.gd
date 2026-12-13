@@ -1,6 +1,7 @@
 @tool
 extends Control
 ## Artwork is laid out in 1152 × 648 design units, shared with the memory shader.
+## The main menu and the credits both use it.
 
 const MONO := preload("res://chapters/intro/fonts/JetBrainsMono-Medium.ttf")
 const LINEN := Color("f5eace")
@@ -8,6 +9,17 @@ const RED := Color("f14939")
 const DIM := Color("a6a897")
 const GLYPHS := "АЎІЖЗКЛМНПРСТШЯ×"
 const SYNC_BREAK := .32
+
+## The column the red thread is tied to.
+@export var list_path := ^"Actions"
+## Hints at the bottom. [Square brackets] draw a key cap.
+@export var controls: PackedStringArray = ["[↑]","[↓]","ВЫБОР","[ENTER]","ПОДТВЕРДИТЬ"]
+## Where the stork flies, how big it is, and the edge its drifting letters keep clear of.
+@export var art_centre := Vector2(791, 330)
+@export var art_span := 527.0
+@export var art_left := 442.0
+## The thread's slack: how far it leaves the list, how far it trails the beak, how low it sags.
+@export var thread_slack := Vector3(86, 53, 96)
 
 var rng := RandomNumberGenerator.new()
 var sync_percent := 10
@@ -23,6 +35,9 @@ var page := Vector2(1152,648)
 var thread_y := 313.0
 var target_y := 313.0
 var disturbance := 0.0
+## The credits fade the red band out, and at the very end pull the thread into a line under the title.
+var band := 1.0
+var underline := 0.0
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
@@ -67,8 +82,8 @@ func _process(delta: float) -> void:
 
 func _update_art() -> void:
 	var extra := clampf(page.x - 1152., -112., 440.)
-	span = 527. + minf(extra, 0.) * .36
-	centre = Vector2(791. + extra * .22, 330. + 3. * sin(time * .65)) + cursor * 7.
+	span = art_span + minf(extra, 0.) * .36
+	centre = art_centre + Vector2(extra * .22, 3. * sin(time * .65)) + cursor * 7.
 	var shader: ShaderMaterial = $"../Memory".material
 	shader.set_shader_parameter("centre", centre)
 	shader.set_shader_parameter("span", span)
@@ -113,15 +128,15 @@ func _draw_sync(at: Vector2) -> void:
 		draw_rect(Rect2(start + Vector2(i * 6 - 3, 10), Vector2(4, 3)), ink)
 
 func _draw_controls(at: Vector2) -> void:
-	var keys: Array[String] = ["↑","↓","ВЫБОР","ENTER","ПОДТВЕРДИТЬ"]
-	for i in keys.size():
-		var w := keys[i].length() * 7. + 12.
-		if i in [2,4]:
-			_text(at + Vector2(3,4),keys[i],11,DIM)
+	for hint in controls:
+		var label := hint.trim_prefix("[").trim_suffix("]")
+		var w := label.length() * 7. + 12.
+		if label == hint:
+			_text(at + Vector2(3,4),label,11,DIM)
 			at.x += w + 11.
 		else:
 			draw_rect(Rect2(at - Vector2(0,10),Vector2(w,20)),Color(LINEN,.46),false,1.)
-			_text(at + Vector2(6,4),keys[i],11,LINEN)
+			_text(at + Vector2(6,4),label,11,LINEN)
 			at.x += w + 5.
 
 func _draw_orbit() -> void:
@@ -143,7 +158,7 @@ func _draw_orbit() -> void:
 	for i in 74:
 		var a := i * 2.4 + time * .013
 		var point := c + Vector2.from_angle(a) * (r + 32. + fposmod(59.3 * i + time * 4., 109.))
-		if point.x < 442. or point.y < 62. or point.y > 580.:
+		if point.x < art_left or point.y < 62. or point.y > 580.:
 			continue
 		var alpha := (.5 + .5 * sin(i * 3.3 + time)) * .64
 		var colour := Color(RED if i % 3 == 0 else LINEN,alpha)
@@ -155,22 +170,23 @@ func _draw_orbit() -> void:
 func _draw_thread() -> void:
 	# Draw the moving selection underneath the native button text.
 	var top := thread_y - 24.
-	var left := Color("b82b22",.82)
-	var right := Color("7d1714",.03)
-	var x0: float = $Actions.position.x
-	var x1: float = $Actions.get_rect().end.x
+	var left := Color("b82b22",.82 * band)
+	var right := Color("7d1714",.03 * band)
+	var list: Control = get_node(list_path)
+	var x0 := list.position.x
+	var x1 := list.get_rect().end.x
 	draw_polygon(PackedVector2Array([Vector2(x0,top), Vector2(x1,top),
 		Vector2(x1,top+48), Vector2(x0,top+48)]),PackedColorArray([left,right,right,left]))
 	for h in [top,top + 48.]:
-		draw_line(Vector2(x0,h),Vector2(x1 - 42.,h),Color(RED,.36),1.)
-	draw_rect(Rect2(x0,top,3,48),RED)
+		draw_line(Vector2(x0,h),Vector2(x1 - 42.,h),Color(RED,.36 * band),1.)
+	draw_rect(Rect2(x0,top,3,48),Color(RED,band))
 	var start := Vector2(x1,thread_y)
 	var end := centre + span * Vector2(-.489,.154)
 	var swing := sin(time * 1.34) * 9.
 	var points := PackedVector2Array()
 	for i in 81:
 		var t := i / 80.
-		var pt := start.bezier_interpolate(start + Vector2(86,0),end + Vector2(-53.,96. + swing),end,t)
+		var pt := start.bezier_interpolate(start + Vector2(thread_slack.x,0),end + Vector2(-thread_slack.y,thread_slack.z + swing),end,t)
 		pt.y += 5. * sin(t * TAU + time * 1.7) * sin(t * PI)
 		points.append(pt)
 	draw_polyline(points,Color(RED,.12),5.,true)
@@ -178,8 +194,12 @@ func _draw_thread() -> void:
 	var spark := points[int(fmod(time * 34.,80.))]
 	draw_circle(spark,4.,Color(RED,.24))
 	draw_circle(spark,1.7,LINEN)
-	draw_arc(start,7.,0.,TAU,32,RED,1.,true)
-	draw_circle(start,3.2,RED)
+	if underline > 0.:
+		var tip := Vector2(lerpf(x1,x0,underline),thread_y)
+		draw_line(tip,start,Color(RED,.12),5.,true)
+		draw_line(tip,start,RED,1.65,true)
+	draw_arc(start,7.,0.,TAU,32,Color(RED,1. - underline),1.,true)
+	draw_circle(start,3.2,Color(RED,1. - underline))
 	# The same scattering Belarusian letters that mark a QTE hit.
 	if disturbance > 0.:
 		var phase := clampf(1. - disturbance * 2.4, 0., 1.)

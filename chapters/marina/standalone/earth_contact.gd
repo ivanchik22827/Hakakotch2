@@ -1,15 +1,18 @@
 extends "res://chapters/marina/puzzles/puzzle.gd"
 
 signal stage_completed(number: int)
+signal signing_off    ## звучит «Конец связи»: рамку пора убрать, финальные помехи идут на весь экран
 signal return_finished
 
 const Story := preload("contact_bridge.gd")
 const Audio := preload("earth_audio.gd")
+const Qte := preload("res://core/qte_sounds.gd")
 const PEAK := Vector3(.94,.64,1.)
 const PRESSURE := [0.,0.,0.,0.,.035,.09,.18,.31,.52,1.]
 const SIGNOFF := "Конец связи!.."
 const HOLD_TIME := 5.4
 const SEGMENTS := 6
+const FRAME_LEAVES := .7   ## за это время рамка успевает уйти, раньше финальные помехи не начинаем
 enum { OPENING, INPUT, RETRY, SPEAKING, SIGNED_OFF, SURGE, MOTIF, RETURN, DONE, BUILDUP }
 
 @export_file("*.tscn") var next_scene := ""
@@ -78,8 +81,8 @@ func _pause(value: bool) -> void:
 		dragging = false
 		elapsed = 0.
 		window = limit()
-	for track in audio.tracks:
-		track.stream_paused = value
+	for voice in audio.voices:
+		voice.stream_paused = value
 	film.paused = value
 	for player in [cut.glitch_player,cut.hum_player,cut.data_player]:
 		player.stream_paused = value
@@ -191,11 +194,11 @@ func hold_point(t: float) -> Vector2:
 
 
 func _arm() -> void:
+	var first := state!=INPUT   # следующая точка того же задания сигнала не требует
 	_change(INPUT)
 	window = limit()
-	if item.kind==Story.CHOICE:
-		return
-	audio.cue(Audio.KEY)
+	if first and item.kind!=Story.CHOICE:
+		Qte.play(self,&"tick")
 
 
 func _repel() -> void:
@@ -203,11 +206,15 @@ func _repel() -> void:
 		var level: float = PRESSURE[index]
 		post.repel(PEAK*level*(1.-.44*step/count_steps()),PEAK*level*.56)
 	display.hit()
-	audio.cue(Audio.KEY)
+	if item.kind==Story.CHOICE:
+		audio.play(Audio.CHIME)
+	else:
+		Qte.play(self,&"ok" if step==count_steps() else &"step")
 
 
 func _sign_off() -> void:
 	_change(SIGNED_OFF)
+	signing_off.emit()
 	post.repel(PEAK*.12,PEAK*.12)
 	audio.silence()
 	hud._show_dialogue("Марина",SIGNOFF)
@@ -231,7 +238,6 @@ func _advance() -> void:
 		hud._dlg_tw = hud.create_tween()
 		hud._dlg_tw.tween_property(hud._dlg_line,"visible_characters",text.length(),item.end.length()/32.)
 		hud._dlg_tw.tween_callback(func(): hud._dlg_line.visible_characters = -1; hud._type_player.stop())
-		audio.cue(Audio.CHIME)
 	elif item.kind==Story.TIMING:
 		_arm()
 
@@ -246,11 +252,11 @@ func _miss() -> void:
 	if item.kind==Story.CHOICE:
 		var replies := ["Простите, я сбилась. Ещё раз…", "Секунду, сверюсь с записями…", "Нет, подождите. Я начну сначала…"]
 		hud._show_dialogue("Марина",replies[index])
-		audio.cue(Audio.BREATH)
+		audio.play(Audio.BREATH)
 	else:
 		if PRESSURE[index]>0.:
 			post.transition_to(PEAK*PRESSURE[index],.24)
-		audio.cue(Audio.STATIC)
+		Qte.play(self,&"miss")
 
 
 func _trace(to: Vector2, previous: Vector2) -> void:
@@ -370,11 +376,11 @@ func _process(delta: float) -> void:
 			if chars!=sign_chars:
 				sign_chars = chars
 				hud._dlg_line.visible_characters = chars
-				audio.cue(Audio.KEY)
-			if skipped or elapsed>SIGNOFF.length()/4.4+.95:
+				audio.play(Audio.KEY)
+			if skipped and elapsed>FRAME_LEAVES or elapsed>SIGNOFF.length()/4.4+.95:
 				_change(SURGE)
 				hud.clear_subtitle()
-				audio.cue(Audio.STATIC)
+				audio.play(Audio.STATIC)
 				post.transition_to(Vector3(.96,.8,1.),.48)
 		SURGE:
 			if elapsed>.62:

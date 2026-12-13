@@ -7,3 +7,7 @@ addons/godot_ai/
 
 # VFX Pack Manager: полные паки — локальный инструмент, в игру идут только vfx_baked/
 addons/vfx_pack_manager/packs/
+
+# Исходные записи звуков: в игру идёт нарезка из chapters/*/sounds, её собирают chapters/*/tools/build_sounds.py
+music/Ефросиня/
+music/Марина/

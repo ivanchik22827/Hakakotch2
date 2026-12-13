@@ -106,7 +106,7 @@ script = ExtResource("2")
 material = SubResource("Letters")
 layout_mode = 0
 offset_left = 113.0
-offset_top = 110.0
+offset_top = 84.0
 offset_right = 485.75
 offset_bottom = 254.0
 mouse_filter = 2
@@ -133,7 +133,7 @@ layout_mode = 0
 offset_left = 134.0
 offset_top = 289.0
 offset_right = 428.0
-offset_bottom = 499.0
+offset_bottom = 553.0
 theme_override_constants/separation = 6
 
 [node name="NewGame" type="Button" parent="Print/Actions" unique_id=1408650140]
@@ -154,6 +154,13 @@ script = ExtResource("3")
 custom_minimum_size = Vector2(294, 48)
 layout_mode = 2
 text = "НАСТРОЙКИ"
+alignment = 0
+script = ExtResource("3")
+
+[node name="Credits" type="Button" parent="Print/Actions"]
+custom_minimum_size = Vector2(294, 48)
+layout_mode = 2
+text = "ТИТРЫ"
 alignment = 0
 script = ExtResource("3")
 

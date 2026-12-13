@@ -84,6 +84,128 @@
 [ext_resource type="PackedScene" path="res://vfx_baked/emberset/addons/emberset/effects/fire/campfire.tscn" id="square_campfire"]
 [ext_resource type="Script" uid="uid://bi78ryxvcva8t" path="res://chapters/euphrosyne/scripts/tree_wind.gd" id="tree_wind"]
 [ext_resource type="Script" uid="uid://b2j6nnfwcbgqq" path="res://chapters/euphrosyne/scripts/wind_vfx.gd" id="wind_vfx_config"]
+[ext_resource type="PackedScene" path="res://chapters/euphrosyne/props/garden.tscn" id="garden"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/plinfa_stack_a.res" id="plinfa_a"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/plinfa_stack_b.res" id="plinfa_b"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/plinfa_stack_c.res" id="plinfa_c"]
+[ext_resource type="ArrayMesh" path="res://chapters/euphrosyne/props/plinfa_loose.res" id="plinfa_loose"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/village_morning.ogg" id="snd_village_morning"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/wind_leaves.ogg" id="snd_wind_leaves"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/rooster_01.wav" id="snd_rooster_01"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/rooster_02.wav" id="snd_rooster_02"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/rooster_03.wav" id="snd_rooster_03"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/rooster_04.wav" id="snd_rooster_04"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/rooster_05.wav" id="snd_rooster_05"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/bird_01.wav" id="snd_bird_01"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/bird_02.wav" id="snd_bird_02"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/bird_03.wav" id="snd_bird_03"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/sparrow_01.wav" id="snd_sparrow_01"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/swift_01.wav" id="snd_swift_01"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/details/dog_far_01.wav" id="snd_dog_far_01"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/details/dog_far_02.wav" id="snd_dog_far_02"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/wood_knock_01.wav" id="snd_wood_knock_01"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/wood_knock_02.wav" id="snd_wood_knock_02"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/wood_knock_03.wav" id="snd_wood_knock_03"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/loom_work.ogg" id="snd_loom_work"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/ambience/fire_small_01.ogg" id="snd_fire_small_01"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/step_walk_dirt_01.wav" id="snd_step_walk_dirt_01"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/step_walk_dirt_02.wav" id="snd_step_walk_dirt_02"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/step_walk_dirt_03.wav" id="snd_step_walk_dirt_03"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/step_walk_dirt_04.wav" id="snd_step_walk_dirt_04"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/crowd.ogg" id="snd_crowd"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/crowd_shout.wav" id="snd_crowd_shout"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/bell.ogg" id="snd_bell"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/board_slide.wav" id="snd_board_slide"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/writing_01.wav" id="snd_writing_01"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/writing_02.wav" id="snd_writing_02"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/writing_03.wav" id="snd_writing_03"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/loom_weave.wav" id="snd_loom_weave"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/rope_pull.wav" id="snd_rope_pull"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/cloth_move_01.wav" id="snd_cloth_move_01"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/cloth_move_02.wav" id="snd_cloth_move_02"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/cloth_move_03.wav" id="snd_cloth_move_03"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/foley/cloth_move_04.wav" id="snd_cloth_move_04"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/task_done.wav" id="snd_task_done"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/years_later.ogg" id="snd_years_later"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/school_room.ogg" id="snd_school_room"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/school_writing.ogg" id="snd_school_writing"]
+[ext_resource type="AudioStream" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="snd_799662__lukacafuka__analog-video-hum-2"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/interrogation/pulse0.wav" id="snd_pulse0"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/interrogation/pulse1.wav" id="snd_pulse1"]
+[ext_resource type="AudioStream" path="res://chapters/vera/sounds/interrogation/pulse2.wav" id="snd_pulse2"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/rupture.ogg" id="snd_rupture"]
+[ext_resource type="Script" path="res://chapters/euphrosyne/scripts/soundscape.gd" id="soundscape"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/village_day.ogg" id="snd_village_day"]
+[ext_resource type="AudioStream" path="res://chapters/euphrosyne/sounds/village_school.ogg" id="snd_village_school"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_roosters"]
+random_pitch = 1.03
+streams_count = 5
+stream_0/stream = ExtResource("snd_rooster_01")
+stream_1/stream = ExtResource("snd_rooster_02")
+stream_2/stream = ExtResource("snd_rooster_03")
+stream_3/stream = ExtResource("snd_rooster_04")
+stream_4/stream = ExtResource("snd_rooster_05")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_birds"]
+random_pitch = 1.05
+streams_count = 5
+stream_0/stream = ExtResource("snd_bird_01")
+stream_1/stream = ExtResource("snd_bird_02")
+stream_2/stream = ExtResource("snd_bird_03")
+stream_3/stream = ExtResource("snd_sparrow_01")
+stream_4/stream = ExtResource("snd_swift_01")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_dogs"]
+random_pitch = 1.04
+streams_count = 2
+stream_0/stream = ExtResource("snd_dog_far_01")
+stream_1/stream = ExtResource("snd_dog_far_02")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_axe"]
+random_pitch = 1.06
+streams_count = 3
+stream_0/stream = ExtResource("snd_wood_knock_01")
+stream_1/stream = ExtResource("snd_wood_knock_02")
+stream_2/stream = ExtResource("snd_wood_knock_03")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_steps"]
+random_pitch = 1.08
+streams_count = 4
+stream_0/stream = ExtResource("snd_step_walk_dirt_01")
+stream_1/stream = ExtResource("snd_step_walk_dirt_02")
+stream_2/stream = ExtResource("snd_step_walk_dirt_03")
+stream_3/stream = ExtResource("snd_step_walk_dirt_04")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_steps_near"]
+random_pitch = 1.12
+streams_count = 4
+stream_0/stream = ExtResource("snd_step_walk_dirt_01")
+stream_1/stream = ExtResource("snd_step_walk_dirt_02")
+stream_2/stream = ExtResource("snd_step_walk_dirt_03")
+stream_3/stream = ExtResource("snd_step_walk_dirt_04")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_writing"]
+random_pitch = 1.04
+streams_count = 3
+stream_0/stream = ExtResource("snd_writing_01")
+stream_1/stream = ExtResource("snd_writing_02")
+stream_2/stream = ExtResource("snd_writing_03")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_cloth"]
+random_pitch = 1.06
+streams_count = 4
+stream_0/stream = ExtResource("snd_cloth_move_01")
+stream_1/stream = ExtResource("snd_cloth_move_02")
+stream_2/stream = ExtResource("snd_cloth_move_03")
+stream_3/stream = ExtResource("snd_cloth_move_04")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_glitch"]
+random_pitch = 1.0
+streams_count = 3
+stream_0/stream = ExtResource("snd_pulse0")
+stream_1/stream = ExtResource("snd_pulse1")
+stream_2/stream = ExtResource("snd_pulse2")
 
 [sub_resource type="GDScript" id="TempleDoorChapter"]
 script/source = "extends \"res://chapters/euphrosyne/euphrosyne_chapter.gd\"
@@ -153,16 +275,18 @@ func _run_speech() -> void:
 	var desk := $Level/Village/SchoolYard/Analoy as Node3D
 	eu().set_pose(\"walk\", 0.0)
 	var start := desk.to_local(player.global_position)
-	var behind := mpos(\"SpeechSpot\")
+	# Обходит аналой одной дугой и по дороге поворачивается к детям.
+	var path: Array[Vector3] = []
 	if start.z > -0.65:
 		var side := 1.0 if start.x >= 0.0 else -1.0
-		if start.z > 0.0 and absf(start.x) < 0.85:
-			await player.step_to(desk.to_global(Vector3(side * 0.9, 0, maxf(start.z, 0.65))))
-		await player.step_to(desk.to_global(Vector3(side * 0.9, 0, -0.75)))
-	await player.step_to(behind)
+		if start.z > 0.4 and absf(start.x) < 0.85:
+			path.append(desk.to_global(Vector3(side * 0.75, 0, 0.45)))
+		if start.z > -0.3:
+			path.append(desk.to_global(Vector3(side * 0.8, 0, -0.3)))
+	path.append(mpos(\"SpeechSpot\"))
+	await player.walk_around(path, mpos(\"KidsCenter\"))
 	eu().set_pose(\"stand\", 0.0)
 	player.teaching_audience = mark(\"KidsCenter\")
-	player.face_toward(mpos(\"KidsCenter\"), 0.0)
 	await super()
 	player.teaching_audience = null
 
@@ -246,6 +370,7 @@ func _run_slide_board() -> void:
 	u.look_at_point(eu().head_top())
 	flags[\"poi_ulita\"] = true
 	_last_poi = \"ulita\"
+	_cue(\"TaskDone\")
 	_progress()
 	await say(\"ulita_wrote\")
 	u.look_at_point(prop(\"SampleBoard\").global_position)
@@ -267,6 +392,7 @@ func _run_loom_call() -> void:
 	await _line(lines[2][0], lines[2][1])
 	# Марыля уступает место дочери.
 	m.set_pose(\"stand\", 0.4)
+	_fade_player(\"LoomWork\", -50.0, 0.8)
 	m.arm_pose(\"r\", \"down\", 0.3)
 	m.arm_pose(\"l\", \"down\", 0.3)
 	await _wait(0.4)
@@ -330,6 +456,8 @@ func _run_convince() -> void:
 	await _line(lines[3][0], lines[3][1])
 	await _line(lines[4][0], lines[4][1])
 	flags[\"convinced\"] = true
+	_cue(\"TaskDone\")
+	_fade_player(\"Crowd\", -22.0, 2.5)
 	phase = \"before_school\"
 	_seq_end()
 const SCHOOL_REPLIES := [
@@ -575,6 +703,9 @@ shader_parameter/dry_clay = Color(0.71, 0.575, 0.425, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_c1u51"]
 size = Vector3(9, 0.02, 10)
 
+[sub_resource type="BoxMesh" id="GardenPatch"]
+size = Vector3(3.8, 0.02, 2.7)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_0hhwm"]
 render_priority = 0
 shader = ExtResource("3_7fk3a")
@@ -689,80 +820,6 @@ size = Vector3(1.5, 1, 1.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tk35j"]
 size = Vector3(1.8, 0.45, 0.38)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k4bg0"]
-albedo_color = Color(0.36, 0.27, 0.2, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_pfkf5"]
-size = Vector3(3.2, 0.18, 0.9)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u1qnj"]
-albedo_color = Color(0.45, 0.6, 0.3, 1)
-roughness = 0.9
-
-[sub_resource type="SphereMesh" id="SphereMesh_qx0nk"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_k56lh"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_vm6yh"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_utvk5"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_6gvjs"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="BoxMesh" id="BoxMesh_5ajyf"]
-size = Vector3(3.2, 0.18, 0.9)
-
-[sub_resource type="SphereMesh" id="SphereMesh_kxr72"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_y7vuh"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_os6fh"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_wx73q"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
-
-[sub_resource type="SphereMesh" id="SphereMesh_v8qn6"]
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6cs4v"]
 size = Vector3(1.7, 0.7, 1.2)
@@ -935,96 +992,14 @@ size = Vector3(1.8, 2, 1.8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_j37t6"]
 size = Vector3(1.6, 1.8, 0.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_khydh"]
-albedo_color = Color(0.66, 0.36, 0.26, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_y11v6"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_inf06"]
-albedo_color = Color(0.6, 0.32, 0.23, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_gapcj"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0vsxt"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_v2gmy"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pk2qb"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cov1p"]
-size = Vector3(0.6, 0.065, 0.42)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_eccfa"]
-size = Vector3(0.6, 0.45, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dgg10"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bfuja"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0aou4"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_l0p7x"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bjuxk"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_f4arr"]
-size = Vector3(0.6, 0.065, 0.42)
+size = Vector3(0.62, 0.54, 0.52)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_abcvb"]
-size = Vector3(0.6, 0.45, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_skjj6"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_btfcd"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hrt8n"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8c86x"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ccusn"]
-size = Vector3(0.6, 0.065, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ff4iy"]
-size = Vector3(0.6, 0.065, 0.42)
+size = Vector3(0.62, 0.45, 0.52)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2lkyi"]
-size = Vector3(0.6, 0.45, 0.42)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hehd5"]
-albedo_color = Color(0.52, 0.38, 0.26, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_wccsl"]
-size = Vector3(2.4, 0.15, 0.15)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0ts72"]
-albedo_color = Color(0.36, 0.25, 0.17, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_7gfwf"]
-size = Vector3(0.1, 0.7, 0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_b23gw"]
-size = Vector3(0.1, 0.7, 0.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_jj1gv"]
-size = Vector3(2.4, 0.8, 0.5)
+size = Vector3(0.62, 0.28, 0.52)
 
 [sub_resource type="ConvexPolygonShape3D" id="TrunkHull_26"]
 points = PackedVector3Array(0.555, -0.18, -0.002, 0.521, -0.18, 0.206, 0.175, -0.18, 0.427, -0.025, -0.18, 0.536, -0.555, -0.18, 0.124, -0.339, -0.18, -0.509, 0.297, -0.18, -0.536, 0.441, -0.18, -0.382, 0.559, 1.95, -0.131, 0.53, 1.95, 0.066, 0.31, 1.95, 0.243, 0.184, 1.95, 0.264, 0.031, 1.95, 0.214, -0.162, 1.95, 0.005, -0.162, 1.95, -0.141, -0.116, 1.95, -0.275, -0.013, 1.95, -0.402, 0.203, 1.95, -0.455, 0.382, 1.95, -0.426, 0.515, 1.95, -0.278)
@@ -1510,6 +1485,11 @@ mesh = SubResource("BoxMesh_xbddt")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -0.011, -20.5)
 material_override = SubResource("SiteClay")
 mesh = SubResource("BoxMesh_c1u51")
+
+[node name="GardenPatch" type="MeshInstance3D" parent="Level/Village/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -0.011, 2.3)
+material_override = SubResource("SiteClay")
+mesh = SubResource("GardenPatch")
 
 [node name="WindGrass" type="Node3D" parent="Level/Village/Ground" unique_id=36909746]
 script = ExtResource("grass_patches")
@@ -2604,65 +2584,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, -1.8493314)
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Monastery/ChurchBench/Col" unique_id=923644959]
 shape = SubResource("BoxShape3D_tk35j")
 
-[node name="Bed0" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=171806603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.09, 1.6)
-material_override = SubResource("StandardMaterial3D_k4bg0")
-mesh = SubResource("BoxMesh_pfkf5")
-
-[node name="Cab0_0" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=563230914]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0.3, 1.6)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_qx0nk")
-
-[node name="Cab0_1" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=432314100]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.85, 0.3, 1.6)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_k56lh")
-
-[node name="Cab0_2" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=1326506691]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.3, 1.6)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_vm6yh")
-
-[node name="Cab0_3" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=1601156168]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.15, 0.3, 1.6)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_utvk5")
-
-[node name="Cab0_4" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=298197028]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0.3, 1.6)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_6gvjs")
-
-[node name="Bed1" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=1572419025]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.09, 3)
-material_override = SubResource("StandardMaterial3D_k4bg0")
-mesh = SubResource("BoxMesh_5ajyf")
-
-[node name="Cab1_0" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=408401955]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0.3, 3)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_kxr72")
-
-[node name="Cab1_1" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=353377796]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.85, 0.3, 3)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_y7vuh")
-
-[node name="Cab1_2" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=2012002438]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.3, 3)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_os6fh")
-
-[node name="Cab1_3" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=1271574070]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.15, 0.3, 3)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_wx73q")
-
-[node name="Cab1_4" type="MeshInstance3D" parent="Level/Village/Monastery" unique_id=26324243]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0.3, 3)
-material_override = SubResource("StandardMaterial3D_u1qnj")
-mesh = SubResource("SphereMesh_v8qn6")
+[node name="Garden" parent="Level/Village/Monastery" instance=ExtResource("garden")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 2.3)
 
 [node name="MonWood" type="Node3D" parent="Level/Village/Monastery" unique_id=1773218077]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -17.5, 0, 3.5)
@@ -3475,76 +3398,22 @@ transform = Transform3D(0, -0.44994375, 0, 0.6790762, 0, 0, 0, 0, 0.4132129, -3.
 transform = Transform3D(0, -0.44994375, 0, 0.6790762, 0, 0, 0, 0, 0.4132129, 3.05, 0.3849459, -3.1995182)
 
 [node name="Plinth0" type="Node3D" parent="Level/Village/Street/BuildSite" unique_id=1190618058]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -2.8)
+transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, 5.6, 0, -2.75)
 
-[node name="Row0" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth0" unique_id=1525358125]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_y11v6")
-
-[node name="Row1" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth0" unique_id=2105729453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_gapcj")
-
-[node name="Row2" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth0" unique_id=834613911]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_0vsxt")
-
-[node name="Row3" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth0" unique_id=505835946]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_v2gmy")
-
-[node name="Row4" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth0" unique_id=542452634]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_pk2qb")
-
-[node name="Row5" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth0" unique_id=129964107]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_cov1p")
+[node name="Bricks" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth0"]
+mesh = ExtResource("plinfa_b")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Street/BuildSite/Plinth0" unique_id=793409590]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Street/BuildSite/Plinth0/Col" unique_id=1702077318]
 shape = SubResource("BoxShape3D_eccfa")
 
 [node name="Plinth1" type="Node3D" parent="Level/Village/Street/BuildSite" unique_id=22595439]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -3.55)
+transform = Transform3D(0.998630, 0, -0.052336, 0, 1, 0, 0.052336, 0, 0.998630, 5.6, 0, -3.55)
 
-[node name="Row0" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth1" unique_id=1757043387]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_dgg10")
-
-[node name="Row1" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth1" unique_id=1514475109]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_bfuja")
-
-[node name="Row2" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth1" unique_id=1929771434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_0aou4")
-
-[node name="Row3" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth1" unique_id=797683392]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_l0p7x")
-
-[node name="Row4" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth1" unique_id=1316223440]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_bjuxk")
-
-[node name="Row5" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth1" unique_id=1806252542]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_f4arr")
+[node name="Bricks" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth1"]
+mesh = ExtResource("plinfa_a")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Street/BuildSite/Plinth1" unique_id=929906997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
@@ -3553,67 +3422,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 shape = SubResource("BoxShape3D_abcvb")
 
 [node name="Plinth2" type="Node3D" parent="Level/Village/Street/BuildSite" unique_id=1397542182]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -4.3)
+transform = Transform3D(0.992546, 0, 0.121869, 0, 1, 0, -0.121869, 0, 0.992546, 5.6, 0, -4.35)
 
-[node name="Row0" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth2" unique_id=804545943]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_skjj6")
-
-[node name="Row1" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth2" unique_id=1833724202]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_btfcd")
-
-[node name="Row2" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth2" unique_id=549628055]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_hrt8n")
-
-[node name="Row3" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth2" unique_id=194306870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_8c86x")
-
-[node name="Row4" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth2" unique_id=2060573646]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0)
-material_override = SubResource("StandardMaterial3D_khydh")
-mesh = SubResource("BoxMesh_ccusn")
-
-[node name="Row5" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth2" unique_id=281239310]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
-material_override = SubResource("StandardMaterial3D_inf06")
-mesh = SubResource("BoxMesh_ff4iy")
+[node name="Bricks" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Plinth2"]
+mesh = ExtResource("plinfa_c")
 
 [node name="Col" type="StaticBody3D" parent="Level/Village/Street/BuildSite/Plinth2" unique_id=910678752]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Level/Village/Street/BuildSite/Plinth2/Col" unique_id=1531983489]
 shape = SubResource("BoxShape3D_2lkyi")
 
-[node name="Trestle" type="Node3D" parent="Level/Village/Street/BuildSite" unique_id=567715886]
+[node name="LooseBricks" type="MeshInstance3D" parent="Level/Village/Street/BuildSite"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 0, -4.35)
+mesh = ExtResource("plinfa_loose")
+
+[node name="SiteBench" type="Node3D" parent="Level/Village/Street/BuildSite" unique_id=567715886]
 transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -1, 0, -6.2)
 
-[node name="Beam" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Trestle" unique_id=2079991350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-material_override = SubResource("StandardMaterial3D_hehd5")
-mesh = SubResource("BoxMesh_wccsl")
+[node name="ImportedModel" parent="Level/Village/Street/BuildSite/SiteBench" instance=ExtResource("art_bench_2")]
+transform = Transform3D(1.658497, 0, 0, 0, 1.0912161, 0, 0, 0, 1.0033695, 0.005909203, 0, 0.0012644)
 
-[node name="Leg0" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Trestle" unique_id=852072434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.35, 0)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("BoxMesh_7gfwf")
+[node name="Col" type="StaticBody3D" parent="Level/Village/Street/BuildSite/SiteBench" unique_id=464190926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 
-[node name="Leg1" type="MeshInstance3D" parent="Level/Village/Street/BuildSite/Trestle" unique_id=2002315238]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.35, 0)
-material_override = SubResource("StandardMaterial3D_0ts72")
-mesh = SubResource("BoxMesh_b23gw")
-
-[node name="Col" type="StaticBody3D" parent="Level/Village/Street/BuildSite/Trestle" unique_id=464190926]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Level/Village/Street/BuildSite/Trestle/Col" unique_id=1689546516]
-shape = SubResource("BoxShape3D_jj1gv")
+[node name="Shape" type="CollisionShape3D" parent="Level/Village/Street/BuildSite/SiteBench/Col" unique_id=1689546516]
+shape = SubResource("BoxShape3D_tk35j")
 
 [node name="Trees" type="Node3D" parent="Level/Village/Street" unique_id=1589204194]
 
@@ -4636,32 +4470,134 @@ fov = 60.0
 near = 0.08
 script = ExtResource("8_u10gg")
 
-[node name="Audio" type="Node" parent="." unique_id=713583690]
+[node name="Audio" type="Node" parent="." unique_id=713583690 node_paths=PackedStringArray("player", "people")]
+script = ExtResource("soundscape")
+day = ExtResource("snd_village_day")
+school = ExtResource("snd_village_school")
+player = NodePath("../Actors/Player")
+people = NodePath("../Actors")
 
-[node name="Ambience" type="AudioStreamPlayer" parent="Audio" unique_id=1611556218]
+[node name="Ambience" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_village_morning")
+volume_db = -9.0
 
-[node name="Kids" type="AudioStreamPlayer" parent="Audio" unique_id=1322643825]
+[node name="Wind" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_wind_leaves")
+volume_db = -15.0
+
+[node name="Roosters" type="AudioStreamPlayer3D" parent="Audio"]
+stream = SubResource("AudioStreamRandomizer_roosters")
+volume_db = -19.0
+attenuation_model = 3
+
+[node name="Birds" type="AudioStreamPlayer3D" parent="Audio"]
+stream = SubResource("AudioStreamRandomizer_birds")
+volume_db = -24.0
+attenuation_model = 3
+
+[node name="Dogs" type="AudioStreamPlayer3D" parent="Audio"]
+stream = SubResource("AudioStreamRandomizer_dogs")
+volume_db = -26.0
+attenuation_model = 3
+
+[node name="Axe" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 1.2, -20)
+stream = SubResource("AudioStreamRandomizer_axe")
+volume_db = -6.0
+unit_size = 10.0
+max_distance = 90.0
+
+[node name="LoomWork" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.9, -10.55)
+stream = ExtResource("snd_loom_work")
+volume_db = -8.0
+unit_size = 3.0
+max_distance = 30.0
+
+[node name="Fire" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.4, -53.35)
+stream = ExtResource("snd_fire_small_01")
+volume_db = -9.0
+unit_size = 3.0
+max_distance = 22.0
+
+[node name="Steps" type="AudioStreamPlayer" parent="Audio"]
+stream = SubResource("AudioStreamRandomizer_steps")
+volume_db = -17.0
+max_polyphony = 2
+
+[node name="StepsNear" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = SubResource("AudioStreamRandomizer_steps_near")
+volume_db = -17.0
+unit_size = 4.0
+max_distance = 16.0
+max_polyphony = 2
 
 [node name="Crowd" type="AudioStreamPlayer" parent="Audio"]
-volume_db = 0.0
+stream = ExtResource("snd_crowd")
+volume_db = -2.0
+
+[node name="CrowdShout" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_crowd_shout")
+volume_db = -9.0
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 9, 10)
+stream = ExtResource("snd_bell")
+volume_db = -11.0
+unit_size = 40.0
 
 [node name="Board" type="AudioStreamPlayer" parent="Audio"]
-volume_db = -8.0
+stream = ExtResource("snd_board_slide")
+volume_db = -10.0
 
 [node name="Writing" type="AudioStreamPlayer" parent="Audio"]
-volume_db = -10.0
+stream = SubResource("AudioStreamRandomizer_writing")
+volume_db = -9.0
 
 [node name="Loom" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_loom_weave")
+volume_db = -8.0
+
+[node name="RopePull" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_rope_pull")
 volume_db = -10.0
 
-[node name="QteHit" type="AudioStreamPlayer" parent="Audio"]
-volume_db = -10.0
+[node name="Cloth" type="AudioStreamPlayer" parent="Audio"]
+stream = SubResource("AudioStreamRandomizer_cloth")
+volume_db = -18.0
 
-[node name="QteMiss" type="AudioStreamPlayer" parent="Audio"]
-volume_db = -10.0
+[node name="TaskDone" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_task_done")
+volume_db = -13.0
+
+[node name="YearsLater" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_years_later")
+volume_db = -8.0
+
+[node name="Kids" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_school_room")
+volume_db = -13.0
+
+[node name="Pupils" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.9, 11.3)
+stream = ExtResource("snd_school_writing")
+volume_db = -12.0
+unit_size = 4.0
+max_distance = 26.0
+
+[node name="Hum" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("snd_799662__lukacafuka__analog-video-hum-2")
+volume_db = -18.0
+
+[node name="Glitch" type="AudioStreamPlayer" parent="Audio"]
+stream = SubResource("AudioStreamRandomizer_glitch")
+volume_db = -12.0
 
 [node name="Rupture" type="AudioStreamPlayer" parent="Audio"]
-volume_db = -7.0
+stream = ExtResource("snd_rupture")
+volume_db = -3.0
 
 [node name="Glitch" type="CanvasLayer" parent="." unique_id=74925576]
 layer = 50

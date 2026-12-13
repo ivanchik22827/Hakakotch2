@@ -47,6 +47,7 @@ const INTRO_DELAY := 4.2
 @onready var host: CanvasLayer = $PuzzleHost
 @onready var window: CanvasLayer = $PuzzleWindow
 @onready var progress: Progress = $Progress
+@onready var audio: Node3D = $Audio
 @onready var _environment: Environment = $WorldEnvironment.environment.duplicate()
 @onready var _ambient := _environment.ambient_light_energy
 
@@ -145,6 +146,10 @@ func _ready() -> void:
 	_save()
 
 	_refresh()
+	hud.dialogue.spoke.connect(func(who: String) -> void:
+		if who == Lines.EARTH:
+			audio.earth_speaks())
+	audio.start(progress.emergency, progress.is_done(Progress.SIGNAL))
 	if entry_veil:
 		_set_control(false)
 		hud.fade_to(0.0, 0.0)
@@ -156,7 +161,6 @@ func _ready() -> void:
 	if _debug_final:
 		_debug_play_final.call_deferred()
 		return
-	preload("res://chapters/marina/standalone/earth_audio.gd").prepare_audio(self)
 	if get_tree().current_scene == self:
 		_prefetch_final()
 	hud.show_location(Lines.PLACE, Lines.PLACE_NOTE)
@@ -254,6 +258,7 @@ func _use() -> void:
 	if _ready_to_use():
 		_activate(_target)
 	elif _target and progress.state_of(task_at(_target)) == Progress.State.LOCKED:
+		audio.denied()
 		_story.say(_lock_talk(task_at(_target)))
 
 
@@ -372,7 +377,9 @@ func _activate(point: Node3D) -> void:
 	_set_control(false)
 	_body.approach(point.get_node("Grip"))
 	var tween := create_tween()
-	tween.tween_interval(_body.reach_duration)
+	tween.tween_interval(_body.reach_duration * 0.7)
+	tween.tween_callback(audio.grip)
+	tween.tween_interval(_body.reach_duration * 0.3)
 	tween.tween_callback(_open_puzzle.bind(task))
 
 
@@ -381,6 +388,9 @@ func _open_puzzle(task: StringName) -> void:
 		_leave_terminal()
 		hud.notice(Lines.BROKEN, 5.0)
 		return
+	audio.open_window()
+	if task == Progress.FINAL:
+		audio.hush()
 	# Пока окно едет, Esc не работает.
 	host.set_process_unhandled_key_input(false)
 	await window.open(host.current)
@@ -397,6 +407,7 @@ func _leave_terminal() -> void:
 func _close_window() -> void:
 	if window.active:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		audio.close_window()
 		await window.close()
 
 
@@ -420,6 +431,8 @@ func _on_puzzle_opened(task: StringName, puzzle: Control) -> void:
 	_set_control(false)
 	if puzzle.has_signal("stage_completed"):
 		puzzle.connect("stage_completed", _on_final_stage)
+	if puzzle.has_signal("signing_off"):
+		puzzle.connect("signing_off", window.fill_screen)
 
 
 func _on_puzzle_closed(task: StringName, completed: bool) -> void:
@@ -433,7 +446,9 @@ func _on_puzzle_closed(task: StringName, completed: bool) -> void:
 	progress.complete(task)      # авария и починка запускаются отсюда же
 	if task != Progress.ELECTRICITY:
 		hud.notice(Lines.SAVED[task])
+		audio.notice()
 	if task == Progress.SIGNAL:
+		audio.tuned()
 		_story.say(Lines.LINKED)
 	elif task in Progress.SCIENCE and progress.science_done():
 		_story.say(Lines.LAST[task])
@@ -495,6 +510,8 @@ func _run_power_failure() -> void:
 	_story.say(Lines.FIRST[Progress.BIOLOGY if progress.is_done(Progress.BIOLOGY) else Progress.MICROBIOLOGY])
 	await hud.dialogue.finished
 	_blackout = true
+	audio.earth_lost()
+	audio.power_off()
 	var tween := _new_power_tween()
 	tween.tween_callback(camera.shake.bind(0.7))
 	_flicker(tween, true)
@@ -505,9 +522,11 @@ func _run_power_failure() -> void:
 
 func _run_power_restore() -> void:
 	_blackout = false
+	audio.power_on()
 	var tween := _new_power_tween()
 	_flicker(tween, false)
 	tween.tween_callback(hud.notice.bind(Lines.SAVED[Progress.ELECTRICITY]))
+	tween.tween_callback(audio.notice)
 	tween.tween_callback(_story.say.bind(Lines.POWERED[_science_left()[0]]))
 
 
@@ -522,6 +541,7 @@ func _flicker(tween: Tween, emergency: bool) -> void:
 	var on := emergency
 	for pause: float in FLICKER:
 		tween.tween_callback(set_emergency_lighting.bind(on))
+		tween.tween_callback(audio.flicker)
 		tween.tween_interval(pause)
 		on = not on
 	tween.tween_callback(set_emergency_lighting.bind(emergency))
@@ -529,7 +549,7 @@ func _flicker(tween: Tween, emergency: bool) -> void:
 
 # ==================================================================== финал
 ## Помехи, разрыв симуляции и обратный переход рисует сама сцена сеанса (standalone/earth_contact.tscn).
-## Уровень только убирает рамку, когда начинается её концовка.
+## Уровень только убирает рамку на словах «Конец связи», до финальных помех.
 func _retire_station() -> void:
 	player.set_physics_process(false)   # тело ещё держится за ручку терминала
 	for module in _modules:

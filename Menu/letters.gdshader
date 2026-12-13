@@ -3,6 +3,10 @@ render_mode unshaded;
 
 uniform sampler2D glyph_atlas : filter_linear, repeat_disable;
 uniform float glitch = 0.0;
+// The credits gather the word out of loose letters, and let rows above `edge` fall apart (in UV).
+uniform float gather = 1.0;
+uniform float edge_at = -1.0;
+uniform float edge_depth = 0.5;
 
 float hash(vec2 p) {
 	vec3 v = fract(p.xyx * vec3(.1031, .1030, .0973));
@@ -10,24 +14,24 @@ float hash(vec2 p) {
 	return fract((v.x + v.y) * v.z);
 }
 
-// ОНА on a 63 × 14 character grid. The counter of each letter stays clear.
+// ОНА on a 63 × 16 character grid. The counter of each letter stays clear.
 float word(vec2 cell) {
-	float y = abs(cell.y - 6.5);
-	if (y > 6.5) { return 0.; }
+	float y = abs(cell.y - 7.5);
+	if (y > 7.5) { return 0.; }
 	float x = abs(cell.x - 8.5);
-	bool outer = x <= 8.5 && x + y <= 12.;
-	bool inner = x <= 4.5 && y <= 4.5 && x + y <= 8.;
+	bool outer = x <= 8.5 && x + y <= 13.;
+	bool inner = x <= 4.5 && y <= 5.5 && x + y <= 9.;
 	if (outer && !inner) { return 1.; }
 	x = abs(cell.x - 30.);
 	if (x <= 8. && (x >= 5. || y <= .5)) { return 1.; }
 	x = abs(cell.x - 52.);
-	float leg = floor(cell.y * .62 + .25);
-	if (x <= leg + 2. && (x >= leg - 1. || abs(cell.y - 8.5) < 1.)) { return 1.; }
+	float leg = floor(cell.y * .54 + .25);
+	if (x <= leg + 2. && (x >= leg - 1. || abs(cell.y - 9.5) < 1.)) { return 1.; }
 	return 0.;
 }
 
 void fragment() {
-	vec2 grid = UV * vec2(71., 18.) - vec2(4., 2.);
+	vec2 grid = UV * vec2(71., 20.) - vec2(4., 2.);
 	float tick = floor(TIME * 19.);
 	float band = hash(vec2(floor(grid.y), tick));
 	grid.x += step(.6, band) * round((band - .8) * 18. * glitch);
@@ -56,5 +60,12 @@ void fragment() {
 	float coverage = body * (.91 + seed * .09 + scan * .24);
 	float noise = max(echo * .65, edge * step(.71 - .45 * glitch,code) * (.44 + .55 * glitch));
 	float alpha = body * (.075 + .09 * scan) + ink * max(coverage,noise);
-	COLOR = vec4(mix(red,dye,body), clamp(alpha,0.,1.));
+	vec3 tint = mix(red,dye,body);
+	float whole = gather * smoothstep(edge_at - edge_depth, edge_at, UV.y);
+	float order = hash(cell + 47.);
+	if (order > whole) {
+		alpha *= whole * .9 * step(.3, hash(cell + 11. + floor(TIME * 14.)));
+		tint = mix(tint, red, step(.6, order));
+	}
+	COLOR = vec4(tint, clamp(alpha,0.,1.));
 }

@@ -58,7 +58,7 @@ var pulse: AudioStreamPlayer
 var tension: AudioStreamPlayer
 var breath: AudioStreamPlayer
 var siren_left := 24.0
-var detail_left := 14.0
+var detail_left := 9.0
 var walking := {}
 var was_aiming := false
 var was_low := false
@@ -261,5 +261,5 @@ func update_city(dt: float, suspicion: float) -> void:
 	if siren_left <= 0 and level.shelling_enabled:
 		siren()
 	if detail_left <= 0:
-		detail_left = rng.randf_range(16, 25)
+		detail_left = rng.randf_range(9, 16)
 		flat("front_far", -25)

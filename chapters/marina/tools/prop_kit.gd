@@ -208,6 +208,23 @@ func box(material: String, size: Vector3, pos: Vector3, rot := Vector3.ZERO, bev
 	prism(material, poly, size.z, pose(pos, rot), bevel)
 
 
+## Солнечная панель макета: cells — сколько ячеек по X и Z. Развёртка своя: текстура
+## solar (4 × 4 ячейки) рассчитана на настоящую ферму в метрах и на макет не годится.
+func solar_sheet(material: String, size: Vector3, pos: Vector3, cells: Vector2i) -> void:
+	var st := _st(material)
+	var xf := tf * pose(pos)
+	var h := size * 0.5
+	var uv := Vector2(cells) / 4.0
+	for side: float in [1.0, -1.0]:
+		var p := [Vector3(-h.x, h.y * side, h.z), Vector3(h.x, h.y * side, h.z), Vector3(h.x, h.y * side, -h.z), Vector3(-h.x, h.y * side, -h.z)]
+		var t := [Vector2(0, uv.y), uv, Vector2(uv.x, 0), Vector2.ZERO]
+		var order := [0, 2, 1, 0, 3, 2] if side > 0.0 else [0, 1, 2, 0, 2, 3]
+		for i: int in order:
+			st.set_normal((xf.basis * Vector3(0, side, 0)).normalized())
+			st.set_uv(t[i])
+			st.add_vertex(xf * p[i])
+
+
 ## Плита со скруглёнными углами в плоскости XY.
 func slab(material: String, size: Vector3, r: float, pos: Vector3, rot := Vector3.ZERO, bevel := -1.0) -> void:
 	prism(material, rounded(size.x, size.y, r), size.z, pose(pos, rot), minf(0.015, size.z * 0.3) if bevel < 0.0 else bevel)

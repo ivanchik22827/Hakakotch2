@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://chapters/euphrosyne/props/textures/leaf_beet.png" id="1_s04l1"]
+[ext_resource type="Texture2D" path="res://chapters/euphrosyne/props/textures/leaf_beet_normal.png" id="2_8jqrq"]
+
+[resource]
+resource_name = "leaf_beet"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("1_s04l1")
+metallic_specular = 0.3
+roughness = 0.6
+normal_enabled = true
+normal_texture = ExtResource("2_8jqrq")
+backlight_enabled = true
+backlight = Color(0.16, 0.22, 0.06, 1)

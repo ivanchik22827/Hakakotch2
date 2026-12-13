@@ -1,16 +1,18 @@
 extends Node
-## Ход всей игры (автозагрузка Game): меню → главы → меню, сохранение, пауза, экран загрузки.
+## Ход всей игры (автозагрузка Game): меню → главы → титры → меню, сохранение, пауза, экран загрузки.
 ##
 ## Порядок глав задают сами главы. Здесь то, что нужно каждой из них:
 ##   Game.save_point(&"vera", {"section": "lane"})   запомнить место
 ##   Game.take_resume(&"vera")                       состояние, если игрок нажал «Продолжить»
-##   Game.finish()                                   конец игры: сохранение стирается, открывается меню
+##   Game.finish()                                   конец игры: сохранение стирается, идут справки и титры, потом меню
+##   Game.show_credits()                             одни титры, из главного меню
 ##   Game.is_next(event), Game.read_time(text)       реплики: клавиша «дальше» и время до автолистания
 ##   await Game.frame()                              следующий кадр; на паузе ждёт
 ##
 ## Сохранение — user://save.json. Глава, запущенная из редактора по F6, его не трогает.
 
 const MENU := "res://Menu/menu.tscn"
+const CREDITS := "res://Menu/credits/credits.tscn"
 const CHAPTERS := {
 	&"intro": "res://chapters/intro/intro.tscn",
 	&"euphrosyne": "res://chapters/euphrosyne/euphrosyne.tscn",
@@ -31,6 +33,8 @@ const LoadingScreen := preload("res://core/loading_screen.gd")
 
 ## Игра начата из меню: можно сохранять.
 var session := false
+## Показать перед титрами исторические справки. Из главного меню — сразу титры.
+var history_first := true
 var _resume := {}
 var _loading := false
 var _screen: LoadingScreen
@@ -130,7 +134,15 @@ func to_menu() -> void:
 func finish() -> void:
 	if session:
 		clear_save()
-	to_menu()
+	session = false
+	_resume = {}
+	history_first = true
+	_open(CREDITS)
+
+
+func show_credits() -> void:
+	history_first = false
+	_open(CREDITS)
 
 
 func in_menu() -> bool:

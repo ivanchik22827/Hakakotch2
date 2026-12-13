@@ -9,6 +9,9 @@ extends CharacterBody3D
 ## В клипе плавания корпус уже лежит под углом swim_lean, поэтому контроллер передаёт
 ## в animate() только долю плавания, покачивание и остаток наклона.
 
+signal bumped(impact: float)            ## ударилась о стену, м/с
+signal pushed_off(direction: Vector3)   ## поплыла с места
+
 ## Центр тела над узлом игрока: вокруг него поворачиваются фигура и капсула.
 const CENTER := Vector3(0, 0.84, 0)
 
@@ -85,7 +88,10 @@ func distance_to_body(point: Vector3) -> float:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	var resting := _wish == Vector3.ZERO and velocity.length() < 0.2
 	_wish = _read_wish() if control_enabled else Vector3.ZERO
+	if resting and _wish != Vector3.ZERO:
+		pushed_off.emit(_wish)
 	if _wish != Vector3.ZERO:
 		velocity = velocity.move_toward(_wish * speed, acceleration * delta)
 	else:
@@ -95,11 +101,13 @@ func _physics_process(delta: float) -> void:
 
 	var before := velocity
 	move_and_slide()
-	if _wish == Vector3.ZERO and get_slide_collision_count() > 0:
+	if get_slide_collision_count() > 0:
 		var normal := get_slide_collision(0).get_normal()
 		var impact := -before.dot(normal)
 		if impact > 0.3:
-			velocity += normal * impact * bounce
+			bumped.emit(impact)
+			if _wish == Vector3.ZERO:
+				velocity += normal * impact * bounce
 
 	var flat := Vector3(_wish.x, 0, _wish.z)
 	if flat.length() > 0.2:

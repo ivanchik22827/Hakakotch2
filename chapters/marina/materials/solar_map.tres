@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://ns8mckopd1u7" path="res://chapters/marina/textures/solar_albedo.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://dgar57ub5s6dk" path="res://chapters/marina/textures/solar_orm.png" id="2"]
+
+[resource]
+resource_name = "solar_map"
+albedo_texture = ExtResource("1")
+metallic = 1.0
+metallic_texture = ExtResource("2")
+metallic_texture_channel = 2
+roughness = 0.9
+roughness_texture = ExtResource("2")
+texture_filter = 5

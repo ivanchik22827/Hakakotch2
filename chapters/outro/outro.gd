@@ -58,7 +58,7 @@ func _ready() -> void:
 	if not $Doctor/AnimationPlayer.has_animation_library("poses"):
 		_setup_doctor($Doctor)
 	Game.save_point(&"outro")
-	$Report/ReportStudio.finished.connect(_return_to_menu)
+	$Report/ReportStudio.finished.connect(_finish_game)
 	show_pose(initial_pose)
 	$HUD/Panel/Action.pressed.connect(_advance)
 	_eye_effect(true)
@@ -241,8 +241,8 @@ func _watch_report() -> void:
 	set_process(false)
 
 
-## Репортаж закончился — это конец игры.
-func _return_to_menu() -> void:
+## Репортаж закончился — это конец игры: дальше титры и меню.
+func _finish_game() -> void:
 	if get_tree().current_scene == self:
 		Game.finish()
 

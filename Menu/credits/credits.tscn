@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://l7tyxektnpfu" path="res://Menu/print.gd" id="2"]
+[ext_resource type="Shader" uid="uid://dvjavrw3xx3x3" path="res://Menu/memory.gdshader" id="4"]
+[ext_resource type="Shader" uid="uid://bhkg7ueyxbmwg" path="res://Menu/signal.gdshader" id="5"]
+[ext_resource type="Texture2D" uid="uid://c87v0oulppgi8" path="res://Menu/stork.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://bec1y2mr147pm" path="res://chapters/intro/belarusian_glyphs.png" id="7"]
+[ext_resource type="FontFile" uid="uid://xmevchwugriu" path="res://chapters/intro/fonts/Jura-Variable.ttf" id="8"]
+[ext_resource type="AudioStream" uid="uid://b6ehmrjlii2ij" path="res://chapters/intro/sounds/503850__geoffaturax__glitch_0048.wav" id="glitch"]
+[ext_resource type="AudioStream" uid="uid://41why6mobogy" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="hum"]
+[ext_resource type="Shader" uid="uid://bdfrv0tixx4pe" path="res://Menu/letters.gdshader" id="letters"]
+[ext_resource type="AudioStream" uid="uid://dqf74r6s6sb2k" path="res://music/main.wav" id="music"]
+[ext_resource type="Shader" uid="uid://dvmpiaw4d128o" path="res://Menu/rushnik.gdshader" id="rushnik"]
+[ext_resource type="AudioStream" uid="uid://c5kbv5hpqm3ox" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="tick"]
+[ext_resource type="AudioStream" uid="uid://c717v4cwoyehc" path="res://chapters/intro/sounds/784341__newlocknew__winddsgn_before-the-stormwild-fielddist-treesstrong-windguststhunder-rollsbirds.mp3" id="wind"]
+[ext_resource type="Script" path="res://Menu/credits/credits.gd" id="credits"]
+[ext_resource type="Script" path="res://Menu/credits/roll.gd" id="roll"]
+[ext_resource type="Script" path="res://Menu/credits/history.gd" id="history"]
+
+[sub_resource type="FontVariation" id="Jura"]
+base_font = ExtResource("8")
+variation_opentype = {
+&"wght": 700
+}
+variation_embolden = 0.47
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="JuraName"]
+base_font = ExtResource("8")
+variation_opentype = {
+&"wght": 600
+}
+variation_embolden = 0.18
+spacing_glyph = 1
+
+[sub_resource type="ShaderMaterial" id="Memory"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/stork = ExtResource("6")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/page = Vector2(1152, 648)
+shader_parameter/centre = Vector2(791, 330)
+shader_parameter/span = 527.0
+shader_parameter/disturbance = 0.0
+shader_parameter/clock = 0.0
+
+[sub_resource type="ShaderMaterial" id="Letters"]
+resource_local_to_scene = true
+shader = ExtResource("letters")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/glitch = 0.0
+
+[sub_resource type="ShaderMaterial" id="Rushnik"]
+resource_local_to_scene = true
+shader = ExtResource("rushnik")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/opacity = 0.68
+shader_parameter/pointer = Vector2(0, 0)
+shader_parameter/extent = Vector2(272, 272)
+
+[sub_resource type="ShaderMaterial" id="Signal"]
+resource_local_to_scene = true
+shader = ExtResource("5")
+shader_parameter/glyph_atlas = ExtResource("7")
+shader_parameter/glitch = 0.0
+shader_parameter/dissolve = 0.0
+
+[node name="Credits" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("credits")
+
+[node name="Memory" type="ColorRect" parent="."]
+material = SubResource("Memory")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Print" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+script = ExtResource("2")
+list_path = NodePath("Roll")
+controls = PackedStringArray("[ПРОБЕЛ]", "БЫСТРЕЕ", "[ESC]", "В МЕНЮ")
+art_centre = Vector2(924, 318)
+thread_slack = Vector3(46, 30, 62)
+art_span = 430.0
+art_left = 672.0
+
+[node name="Title" type="ColorRect" parent="Print"]
+material = SubResource("Letters")
+layout_mode = 0
+offset_left = 83.0
+offset_top = 106.0
+offset_right = 455.75
+offset_bottom = 276.0
+mouse_filter = 2
+
+[node name="LeftRibbon" type="ColorRect" parent="Print"]
+material = SubResource("Rushnik")
+instance_shader_parameters/reversed = true
+layout_mode = 0
+offset_right = 272.0
+offset_bottom = 272.0
+mouse_filter = 2
+
+[node name="Ribbon" type="ColorRect" parent="Print"]
+material = SubResource("Rushnik")
+layout_mode = 0
+offset_left = 880.0
+offset_top = 376.0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Roll" type="Control" parent="Print"]
+layout_mode = 0
+offset_left = 104.0
+offset_right = 644.0
+offset_bottom = 648.0
+mouse_filter = 2
+script = ExtResource("roll")
+heading_font = SubResource("Jura")
+name_font = SubResource("JuraName")
+
+[node name="History" type="Control" parent="Print"]
+layout_mode = 0
+offset_left = 104.0
+offset_right = 652.0
+offset_bottom = 648.0
+mouse_filter = 2
+script = ExtResource("history")
+heading_font = SubResource("Jura")
+name_font = SubResource("JuraName")
+
+[node name="Signal" type="ColorRect" parent="."]
+material = SubResource("Signal")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("tick")
+volume_db = -16.0
+
+[node name="Break" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("glitch")
+volume_db = -11.0
+
+[node name="Hum" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("hum")
+volume_db = -29.0
+
+[node name="Wind" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("wind")
+volume_db = -23.0
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("music")
+volume_db = -10.0

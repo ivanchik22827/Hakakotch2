@@ -550,9 +550,11 @@ func _finale(by_stages: bool) -> void:
 	ok(level.host.is_open() and level.host.current.puzzle_id == &"final", "открылся финальный сеанс")
 	if by_stages:
 		ok(level.host.current.scene_file_path.ends_with("standalone/earth_contact.tscn"), "играет сеанс с Землёй из standalone")
-		level.host.current.stage_completed.emit(3)
+		level.host.current.signing_off.emit()
 		await seconds(0.8)
-		ok(level.host.current.frame_feather < 1.0 and level.window.active, "концовка сеанса занимает весь экран")
+		var shown: Rect2 = level.window.get_node("Frame").get_global_rect()
+		ok(level.window.active and shown.encloses(level.window.get_viewport().get_visible_rect()), "на «Конец связи» сеанс занимает весь экран")
+		level.host.current.stage_completed.emit(3)
 		await click("ExitButton")
 		ok(not level.progress.is_done(&"final"), "выход из сеанса не засчитывает финал")
 		await seconds(0.4)

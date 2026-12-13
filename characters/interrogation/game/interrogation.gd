@@ -88,22 +88,10 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Лампа висела почти у фуражки Краузе: подходя к столу, он закрывал её
-## собой, и тень накрывала полкомнаты чернотой. Лампа — под потолок, фигуры
-## допрашивающих теней не отбрасывают, плюс слабый заполняющий свет.
+## Свет (Bulb) держим под самым потолком, у лампы: ниже Краузе, подходя к столу,
+## закрывал бы его собой. Фигуры допрашивающих теней не отбрасывают, плюс слабый
+## заполняющий свет.
 func _fix_room_light() -> void:
-	var bulb := get_node_or_null("Bulb") as OmniLight3D
-	if bulb:
-		bulb.position.y = 2.62
-		bulb.omni_range = 8.0
-		bulb.shadow_bias = 0.08
-	var bm := get_node_or_null("BulbMesh") as Node3D
-	if bm:
-		bm.position.y = 2.72
-	var cord := get_node_or_null("Cord") as Node3D
-	if cord:
-		cord.position.y = 2.86
-		cord.scale.y = 0.4
 	for fig in [general, officer]:
 		for g in (fig as Node).find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
