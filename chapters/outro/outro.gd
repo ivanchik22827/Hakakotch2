@@ -169,7 +169,7 @@ func _process(delta: float) -> void:
 func _update_lens() -> void:
 	var source: Vector3 = $Room/Glare.global_position
 	var uv := Vector2(-1, -1)
-	if not camera.is_position_behind(source):
+	if $Room/Glare.visible and not camera.is_position_behind(source):
 		uv = camera.unproject_position(source) / get_viewport().get_visible_rect().size
 	$HUD/Lens.material.set_shader_parameter("lamp_uv", uv)
 
@@ -211,6 +211,8 @@ func _advance(manual := true) -> void:
 
 
 func _sit() -> void:
+	# В сидячем ракурсе спрайт ореола пересекает камеру.
+	$Room/Glare.hide()
 	camera.global_transform = $Patient/SeatedView.global_transform
 	resting_basis = camera.basis
 	$Doctor.global_transform = $StandingDoctor.global_transform
