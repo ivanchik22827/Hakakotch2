@@ -46,8 +46,10 @@ func _ready() -> void:
 	(new_game if resume.disabled else resume).grab_focus()
 	$Wind.finished.connect($Wind.play)
 	$Hum.finished.connect($Hum.play)
+	$Music.finished.connect($Music.play)
 	_play($Wind)
 	_play($Hum)
+	_play($Music)
 	_glitch(.85)
 	screen.set_shader_parameter("dissolve", 1.)
 	reveal = create_tween()
@@ -55,7 +57,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	for player in [$Wind, $Hum, $Click, $Tick, $Break]:
+	for player in [$Music, $Wind, $Hum, $Click, $Tick, $Break]:
 		player.stop()
 		player.stream = null
 
@@ -79,6 +81,7 @@ func _close_settings() -> void:
 	settings.queue_free()
 	settings = null
 	art.show()
+	$Print/VolumeController.sync_from_bus()
 	$Print/Actions/Settings.grab_focus()
 
 
