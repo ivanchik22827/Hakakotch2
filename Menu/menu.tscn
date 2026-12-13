@@ -12,7 +12,7 @@
 [ext_resource type="AudioStream" uid="uid://b6ehmrjlii2ij" path="res://chapters/intro/sounds/503850__geoffaturax__glitch_0048.wav" id="glitch"]
 [ext_resource type="AudioStream" uid="uid://41why6mobogy" path="res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav" id="hum"]
 [ext_resource type="Shader" uid="uid://bdfrv0tixx4pe" path="res://Menu/letters.gdshader" id="letters"]
-[ext_resource type="AudioStream" uid="uid://dqf74r6s6sb2k" path="res://music/main.wav" id="music"]
+[ext_resource type="AudioStream" uid="uid://rvrw67q7np3o" path="res://music/main_final.wav" id="music"]
 [ext_resource type="Shader" uid="uid://dvmpiaw4d128o" path="res://Menu/rushnik.gdshader" id="rushnik"]
 [ext_resource type="AudioStream" uid="uid://c5kbv5hpqm3ox" path="res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav" id="tick"]
 [ext_resource type="Script" uid="uid://c25nh5f4j1qke" path="res://Menu/volume_controller.gd" id="volume"]
@@ -59,6 +59,9 @@ resource_local_to_scene = true
 shader = ExtResource("letters")
 shader_parameter/glyph_atlas = ExtResource("7")
 shader_parameter/glitch = 7.102716852169787e-17
+shader_parameter/gather = 1.0
+shader_parameter/edge_at = -1.0
+shader_parameter/edge_depth = 0.5
 
 [sub_resource type="ShaderMaterial" id="Rushnik"]
 resource_local_to_scene = true
@@ -101,6 +104,7 @@ offset_right = 1152.0
 offset_bottom = 648.0
 mouse_filter = 2
 script = ExtResource("2")
+controls = PackedStringArray("[↑]", "[↓]", "ВЫБОР", "[ENTER]", "ПОДТВЕРДИТЬ")
 
 [node name="Title" type="ColorRect" parent="Print" unique_id=1982359841]
 material = SubResource("Letters")
@@ -157,7 +161,7 @@ text = "НАСТРОЙКИ"
 alignment = 0
 script = ExtResource("3")
 
-[node name="Credits" type="Button" parent="Print/Actions"]
+[node name="Credits" type="Button" parent="Print/Actions" unique_id=445843244]
 custom_minimum_size = Vector2(294, 48)
 layout_mode = 2
 text = "ДОПОЛНИТЕЛЬНО"

@@ -27,5 +27,6 @@ shader_parameter/noise_texture = ExtResource("meadow_noise")
 shader_parameter/color_gradient = ExtResource("meadow_palette")
 shader_parameter/wind_texture = SubResource("NoiseTexture2D_7mycd")
 shader_parameter/wind_velocity = Vector2(0.35, 0.16)
+shader_parameter/gust_light = 0.09
 shader_parameter/alpha_cut_start = 0.4
 shader_parameter/alpha_cut_end = 0.6

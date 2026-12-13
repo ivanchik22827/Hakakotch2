@@ -18,19 +18,19 @@ var breathing_time := 0.0
 
 
 const LINES := [
-	["Доктор", "Слышишь меня? С возвращением."],
+	["Доктор К.", "Слышишь меня? С возвращением."],
 	["Она", "Доктор?.. Вы так постарели."],
-	["Доктор", "А ты — ни капли."],
+	["Доктор К.", "А ты — ни капли."],
 	["Она", "Сколько меня не было?"],
-	["Доктор", "Дай мне хоть минуту порадоваться, что ты здесь."],
+	["Доктор К.", "Не спеши. Дай мне хоть минуту порадоваться, что ты здесь."],
 	["Она", "Подождите… У меня опять темнеет в глазах."],
-	["Доктор", "Посиди пока на кушетке. Голова ещё кружится?", "sit"],
-	["Она", "Уже меньше. Я всё ещё слышу, как они поют."],
-	["Доктор", "Та самая песня?"],
-	["Она", "Да. Только теперь я помню, кто её пел."],
-	["Голос", "Доктор Коваль, вы просили напомнить. Репортаж начинается.", "listen"],
-	["Доктор", "Спасибо. Прибавьте, пожалуйста, звук.", "answer"],
-	["Доктор", "Посмотри со мной. Хочу, чтобы ты это увидела.", "invite"],
+	["Доктор К.", "Посиди пока на кушетке. Голова ещё кружится?", "sit"],
+	["Она", "Уже меньше. Я всё ещё помню их лица."],
+	["Доктор К.", "Тех людей из твоего сна?"],
+	["Она", "Да. Теперь я знаю, почему они были мне знакомы."],
+	["Голос", "Доктор К., вы просили напомнить. Репортаж начинается.", "listen"],
+	["Доктор К.", "Спасибо. Прибавьте, пожалуйста, звук.", "answer"],
+	["Доктор К.", "Посмотри со мной. Хочу, чтобы ты это увидела. Это твоя заслуга.", "invite"],
 ]
 
 @onready var screen: MeshInstance3D = $"20261213033400_1b22f9d6/Screen"
@@ -46,6 +46,26 @@ var fade: Tween
 var forward_pose: Quaternion
 
 
+const SND_ROOM := preload("res://chapters/intro/sounds/543953__moulaythami__roomtone-hospital-a.wav")
+const SND_TV_HUM := preload("res://chapters/intro/sounds/799662__lukacafuka__analog-video-hum-2.wav")
+const SND_TYPE_NORMAL := preload("res://chapters/intro/sounds/769733__newlocknew__uidata_on-screen-display-7_em.wav")
+const SND_CLICK := preload("res://chapters/intro/sounds/677861__el_boss__ui-button-click.wav")
+var room_player: AudioStreamPlayer
+var hum_player: AudioStreamPlayer
+var type_player: AudioStreamPlayer
+var click_player: AudioStreamPlayer
+var reveal: Tween
+
+func _make_audio_player(stream: AudioStream, volume_db: float, looped: bool = false) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = volume_db
+	if looped:
+		p.finished.connect(p.play)
+	add_child(p)
+	return p
+
+
 var _from_station := false
 
 
@@ -55,6 +75,12 @@ func prepare_chapter(tree: SceneTree) -> void:
 
 
 func _ready() -> void:
+	room_player = _make_audio_player(SND_ROOM, 4.0, true)
+	hum_player = _make_audio_player(SND_TV_HUM, -45.0, true)
+	type_player = _make_audio_player(SND_TYPE_NORMAL, -5.0, true)
+	click_player = _make_audio_player(SND_CLICK, -4.0)
+	room_player.play()
+	hum_player.play()
 	if not $Doctor/AnimationPlayer.has_animation_library("poses"):
 		_setup_doctor($Doctor)
 	Game.save_point(&"outro")
@@ -120,7 +146,7 @@ func _process(delta: float) -> void:
 	if not locked:
 		read_left -= delta
 		if read_left <= 0.0:
-			_advance()
+			_advance(false)
 	var viewport := get_viewport()
 	var target := Vector2.ZERO
 	if get_window().has_focus():
@@ -153,9 +179,17 @@ func _set_letters(amount: float) -> void:
 	lens.set_shader_parameter("ascii_vignette", 0.255 * amount)
 
 
-func _advance() -> void:
+func _advance(manual := true) -> void:
 	if locked:
 		return
+	if manual:
+		click_player.play()
+	if reveal and reveal.is_running():
+		reveal.kill()
+		type_player.stop()
+		$HUD/Panel/Line.visible_ratio = 1.0
+		if manual:
+			return
 	locked = true
 	beat += 1
 	if beat == LINES.size():
@@ -189,7 +223,18 @@ func _show_line() -> void:
 	var line: Array = LINES[beat]
 	var cue: String = line[2] if line.size() > 2 else ""
 	$HUD/Panel/Speaker.text = line[0]
-	$HUD/Panel/Line.text = line[1]
+	var label: Label = $HUD/Panel/Line
+	label.text = line[1]
+	label.visible_ratio = 0.0
+	type_player.pitch_scale = randf_range(0.96, 1.04)
+	type_player.play()
+	reveal = create_tween()
+	reveal.tween_property(label, "visible_ratio", 1.0, clampf(label.text.length() / 52.0, 0.35, 2.4))
+	reveal.tween_callback(type_player.stop)
+	if cue == "listen":
+		create_tween().tween_property(hum_player, "volume_db", -31.5, 0.5)
+	elif cue == "invite":
+		create_tween().tween_property(hum_player, "volume_db", -20.5, 0.6)
 	read_left = Game.read_time(line[1])
 	$HUD/Panel/Action.text = Game.next_label("Смотреть" if cue == "invite" else "Дальше")
 	$HUD/Panel.show()
@@ -230,6 +275,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _watch_report() -> void:
 	watching = true
+	create_tween().tween_property(room_player, "volume_db", -45.0, 3.7)
 	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var right := Basis(Vector3.UP, -PI / 2.0) * resting_basis
 	turn.tween_property(camera, "quaternion", right.get_rotation_quaternion(), 1.05)
@@ -263,3 +309,10 @@ func _approach_screen(t: float, start: Vector3) -> void:
 	$HUD/FullReport.scale = Vector2.ONE * distance / pos.distance_to(center)
 	$HUD/FullReport.visible = blend > 0.0
 	$HUD/FullReport.modulate.a = blend
+
+
+func _exit_tree() -> void:
+	for player in [room_player, hum_player, type_player, click_player]:
+		if player:
+			player.stop()
+			player.stream = null

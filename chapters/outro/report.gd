@@ -42,7 +42,15 @@ var started := false
 var elapsed := 0.0
 
 
+const SND_TYPE_BROADCAST := preload("res://chapters/intro/sounds/686797__newlocknew__comtelm_data-read-out-with-on-screen-text-6artificial_em.mp3")
+var typing_sound := AudioStreamPlayer.new()
+
+
 func _ready() -> void:
+	add_child(typing_sound)
+	typing_sound.stream = SND_TYPE_BROADCAST
+	typing_sound.volume_db = -9.0
+	typing_sound.finished.connect(typing_sound.play)
 	set_process(false)
 	caption.get_node("Action").pressed.connect(advance)
 	if get_tree().current_scene == self:
@@ -119,6 +127,8 @@ func _process(delta: float) -> void:
 	if line.visible_ratio < 1.0:
 		typing_time += delta
 		line.visible_ratio = minf(1.0, typing_time * letters_per_second / line.text.length())
+		if line.visible_ratio >= 1.0:
+			typing_sound.stop()
 	else:
 		read_left -= delta
 		if read_left <= 0.0:
@@ -139,6 +149,7 @@ func _show_line() -> void:
 	caption.get_node("Action").text = Game.next_label("Далее")
 	line.visible_ratio = 0.0
 	typing_time = 0.0
+	typing_sound.play()
 	# Отсчёт идёт после печати.
 	read_left = Game.read_time(line.text) - line.text.length() / letters_per_second
 	if line_index == 0:
@@ -181,6 +192,7 @@ func advance() -> void:
 		return
 	if line.visible_ratio < 1.0:
 		line.visible_ratio = 1.0
+		typing_sound.stop()
 		return
 	line_index += 1
 	if line_index < DIALOGUE.size():
@@ -202,3 +214,8 @@ func advance() -> void:
 			$Studio.process_mode = Node.PROCESS_MODE_DISABLED
 		await create_tween().tween_property(photo, "scale", Vector2.ONE * 1.045, frame_seconds).finished
 	finished.emit()
+
+
+func _exit_tree() -> void:
+	typing_sound.stop()
+	typing_sound.stream = null
