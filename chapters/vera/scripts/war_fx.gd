@@ -169,6 +169,7 @@ func add_fire(at: Vector3, size := 1.0, smoke := true) -> Node3D:
 		tw.tween_property(l, "light_energy", base * randf_range(0.65, 1.2), randf_range(0.07, 0.2))
 	if smoke:
 		var p := _plume(Vector2(1.6, 1.6) * size, 16, 5.0, 2.4, Color(0.19, 0.17, 0.16, 0.54), Color(0.105, 0.10, 0.12, 0.54))
+		_tint_fire_smoke(p)
 		p.position = Vector3(0, 1.1 * size, 0)
 		p.visibility_range_end = 110.0
 		root.add_child(p)
@@ -271,9 +272,22 @@ func _plume(quad: Vector2, amount: int, life: float, up: float, day: Color, dark
 	return p
 
 
+## Свет у основания пожара сменяется холодной копотью по мере подъёма дыма.
+func _tint_fire_smoke(p: GPUParticles3D) -> void:
+	var pm := p.process_material as ParticleProcessMaterial
+	var ramp := pm.color_ramp as GradientTexture1D
+	ramp.gradient.offsets = PackedFloat32Array([0.0, 0.08, 0.24, 0.55, 1.0])
+	ramp.gradient.colors = PackedColorArray([
+		Color(2.2, 1.1, 0.6, 0.0), Color(1.95, 1.08, 0.68, 0.94),
+		Color(1.0, 0.93, 0.92, 0.87), Color(0.85, 0.91, 1.06, 0.65),
+		Color(0.9, 0.94, 1.1, 0.0)
+	])
+
+
 func _column(at: Vector3, i: int) -> void:
 	var k := 1.0 + 0.35 * sin(i * 2.4)
 	var p := _plume(Vector2(13, 13) * k, 40, 20.0, 3.6 * k, Color(0.245, 0.225, 0.23, 0.78), Color(0.13, 0.13, 0.16, 0.78))
+	_tint_fire_smoke(p)
 	var m := (p.draw_pass_1 as QuadMesh).material as StandardMaterial3D
 	m.disable_fog = true
 	m.proximity_fade_enabled = false
