@@ -511,7 +511,21 @@ func _s_car() -> void:
 	hud.hide_hint()
 	hud.set_marker(null)
 	silence_all()
-	mix.flat("thud", 0)
+	mix.active = false
+	hud.set_hud_visible(false)
+	_car_sounds()
+	await hud.blackout()
+
+
+func _car_sounds() -> void:
+	await wait(1.0)
+	var impact := AudioStreamPlayer.new()
+	impact.stream = mix.pick("thud")
+	impact.bus = mix.bus
+	impact.volume_db = -6.0 + mix.gain("thud")
+	mix.add_child(impact)
+	impact.finished.connect(impact.queue_free)
+	impact.play()
 	var reaction := AudioStreamPlayer.new()
 	reaction.stream = mix.pick("hurt")
 	reaction.bus = mix.bus
@@ -519,9 +533,6 @@ func _s_car() -> void:
 	mix.add_child(reaction)
 	reaction.finished.connect(reaction.queue_free)
 	reaction.create_tween().tween_interval(0.5).finished.connect(reaction.play)
-	mix.active = false
-	hud.set_hud_visible(false)
-	await hud.blackout()
 
 
 const MARINA := "res://chapters/marina/marina.tscn"
