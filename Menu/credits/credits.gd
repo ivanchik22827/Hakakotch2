@@ -15,7 +15,7 @@ const ROLL_HINTS: PackedStringArray = ["[ПРОБЕЛ]", "БЫСТРЕЕ", "[ESC
 const END_HINTS: PackedStringArray = ["[ESC]", "В МЕНЮ"]
 
 const GATHER := 1.5         ## за сколько «ОНА» собирается в начале, с
-const FINALE := 2.4         ## и в конце, вместе с подписью
+const FINALE := 2.4         ## и в конце
 const FINALE_AT := 190.0    ## последняя строка поднялась сюда — пора
 const FINAL_TITLE := 214.0  ## верх «ОНА» на последнем экране
 const FINAL_LINE := 396.0   ## здесь нить становится чертой под словом

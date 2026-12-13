@@ -1044,6 +1044,20 @@ size = Vector3(5, 2.7, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sxutx"]
 size = Vector3(4, 3.2, 3.6)
 
+[sub_resource type="BoxShape3D" id="CowBody1"]
+size = Vector3(1.489, 1.265, 0.673)
+
+[sub_resource type="CylinderShape3D" id="CowHead1"]
+height = 0.796
+radius = 0.306
+
+[sub_resource type="BoxShape3D" id="CowBody2"]
+size = Vector3(1.394, 1.184, 0.630)
+
+[sub_resource type="CylinderShape3D" id="CowHead2"]
+height = 0.745
+radius = 0.286
+
 [sub_resource type="ORMMaterial3D" id="BreadTableMaterial"]
 albedo_texture = ExtResource("bread_table_color")
 orm_texture = ExtResource("bread_table_orm")
@@ -3349,18 +3363,40 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_tmbaf")
 
 [node name="Cow1" type="Node3D" parent="Level/Village/Street" unique_id=590186906]
-transform = Transform3D(1.5862483, 0, 1.2827377, 0, 2.04, 0, -1.2827377, 0, 1.5862483, -20.2, 0, -16.5)
+transform = Transform3D(0.77757270, 0, 0.62879299, 0, 1, 0, -0.62879299, 0, 0.77757270, -20.2, 0, -16.5)
 script = ExtResource("cow_idle")
 breath_seconds = 2.15
 
 [node name="Model" parent="Level/Village/Street/Cow1" unique_id=164408394 instance=ExtResource("cow")]
+transform = Transform3D(2.04, 0, 0, 0, 2.04, 0, 0, 0, 2.04, 0, 0, 0)
+
+[node name="Col" type="StaticBody3D" parent="Level/Village/Street/Cow1"]
+
+[node name="Body" type="CollisionShape3D" parent="Level/Village/Street/Cow1/Col"]
+position = Vector3(0.312, 0.632, -0.102)
+shape = SubResource("CowBody1")
+
+[node name="Head" type="CollisionShape3D" parent="Level/Village/Street/Cow1/Col"]
+position = Vector3(-0.618, 1.000, 0.102)
+shape = SubResource("CowHead1")
 
 [node name="Cow2" type="Node3D" parent="Level/Village/Street" unique_id=451538222]
-transform = Transform3D(0.999629, 0, -1.6275263, 0, 1.91, 0, 1.6275263, 0, 0.999629, -22.7, 0, -19.1)
+transform = Transform3D(0.52336597, 0, -0.85210801, 0, 1, 0, 0.85210801, 0, 0.52336597, -22.7, 0, -19.1)
 script = ExtResource("cow_idle")
 breath_seconds = 2.67
 
 [node name="Model" parent="Level/Village/Street/Cow2" unique_id=580142327 instance=ExtResource("cow")]
+transform = Transform3D(1.91, 0, 0, 0, 1.91, 0, 0, 0, 1.91, 0, 0, 0)
+
+[node name="Col" type="StaticBody3D" parent="Level/Village/Street/Cow2"]
+
+[node name="Body" type="CollisionShape3D" parent="Level/Village/Street/Cow2/Col"]
+position = Vector3(0.292, 0.592, -0.096)
+shape = SubResource("CowBody2")
+
+[node name="Head" type="CollisionShape3D" parent="Level/Village/Street/Cow2/Col"]
+position = Vector3(-0.579, 0.936, 0.096)
+shape = SubResource("CowHead2")
 
 [node name="Loom" type="Node3D" parent="Level/Village/Street" unique_id=1595537761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -10.6)
@@ -3960,7 +3996,7 @@ mesh = SubResource("CylinderMesh_b5mpb")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.6, -46)
 
 [node name="Loaf" parent="Props/Bread" unique_id=1446117397 instance=ExtResource("ivas_loaf")]
-transform = Transform3D(0.205, 0, 0, 0, 0.205, 0, 0, 0, 0.18, 0, -0.056, 0)
+transform = Transform3D(0.188, 0, 0, 0, 0.188, 0, 0, 0, 0.165, 0, -0.051, 0)
 
 [node name="BreadHalf" type="Node3D" parent="Props" unique_id=1803675038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, -43)

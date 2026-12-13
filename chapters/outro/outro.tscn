@@ -1,11 +1,9 @@
 [gd_scene format=3 uid="uid://u7bceu8wgc0i"]
 
-[ext_resource type="PackedScene" path="res://chapters/outro/report.tscn" id="StudioScene"]
 [ext_resource type="Script" uid="uid://d1omddu85fhoj" path="res://chapters/outro/outro.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://dt8jxhm7xqi4f" path="res://chapters/outro/модели/20261213032122_d549f3d1.glb" id="19_m34a6"]
 [ext_resource type="PackedScene" uid="uid://b6sl7uqc10qjw" path="res://chapters/outro/модели/20261213032509_271a47dd.glb" id="20_axue5"]
 [ext_resource type="PackedScene" uid="uid://c4mowtg52k7ql" path="res://chapters/outro/модели/20261213033400_1b22f9d6.glb" id="21_axue5"]
-[ext_resource type="Shader" uid="uid://dnfw1xvf64wsf" path="res://chapters/intro/broadcast_haze.gdshader" id="BroadcastHaze"]
 [ext_resource type="Shader" uid="uid://c80t5wn2m80gb" path="res://chapters/intro/broadcast_scan.gdshader" id="BroadcastScan"]
 [ext_resource type="Texture2D" uid="uid://dtbe3537tad6d" path="res://chapters/outro/ded/Image_0.png" id="DedAlbedo"]
 [ext_resource type="Texture2D" uid="uid://5sjp55pbicvo" path="res://chapters/outro/ded/Image_2.png" id="DedNormal"]
@@ -18,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://dkvol2cnxdf2n" path="res://Artemiy/Lighter/model/lighter.fbx" id="Lamp"]
 [ext_resource type="Shader" uid="uid://q22mywhqy2yl" path="res://chapters/intro/clinical_lens.gdshader" id="LensShader"]
 [ext_resource type="PackedScene" path="res://chapters/transitions/memory_cut.tscn" id="MemoryCut"]
+[ext_resource type="PackedScene" uid="uid://dsyr26lx1pjuu" path="res://chapters/outro/report.tscn" id="StudioScene"]
 [ext_resource type="PackedScene" uid="uid://cl3wattay1r3b" path="res://Artemiy/Chair/model/20261211042827_5aadd5cd.glb" id="Table"]
 [ext_resource type="PackedScene" uid="uid://b1nrsu7c465b6" path="res://Artemiy/Floor/model/20261211043335_84af417f.glb" id="Tiles"]
 [ext_resource type="Shader" uid="uid://cquiyk6vciv8" path="res://chapters/outro/clinical_wall.gdshader" id="WallShader"]
@@ -319,7 +318,7 @@ omni_range = 3.0
 [node name="Doctor" parent="." unique_id=1317046885 instance=ExtResource("Doctor")]
 transform = Transform3D(-0.46082738, -0.27976522, -1.4532273, 0.12686245, 1.5089811, -0.3307274, 1.4744638, -0.21726988, -0.42573452, 0.65384805, 0.042787313, -1.2725265)
 
-[node name="Mesh_0" parent="Doctor/Skeleton3D" parent_id_path=PackedInt32Array(1317046885, 574671132) index="0" unique_id=13230949]
+[node name="Mesh_0" parent="Doctor/Skeleton3D" parent_id_path=PackedInt32Array(1317046885, 190822520) index="0" unique_id=193270648]
 layers = 2
 material_override = SubResource("DoctorMat")
 
@@ -621,7 +620,7 @@ own_world_3d = true
 size = Vector2i(1600, 900)
 render_target_update_mode = 0
 
-[node name="ReportStudio" parent="Report" instance=ExtResource("StudioScene")]
+[node name="ReportStudio" parent="Report" unique_id=2134608145 instance=ExtResource("StudioScene")]
 
 [node name="20261213032122_d549f3d1" parent="." unique_id=1808449892 instance=ExtResource("19_m34a6")]
 transform = Transform3D(-1.95, 0, 2.9444183e-07, 0, 1.95, 0, -2.9444183e-07, 0, -1.95, -0.38, 0, 3.529305)

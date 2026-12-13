@@ -136,7 +136,9 @@ func _ready() -> void:
 		if a != player:
 			_home[String(a.name)] = [a.global_position, a.rotation.y]
 	# Предметы в руках и позы.
-	npc("Ivas").hold_prop(prop("Bread"), Vector3(0, 0.02, -0.05))
+	# В позе square_idle правая ладонь поддерживает каравай снизу, левая — сбоку.
+	npc("Ivas").hold_prop(prop("Bread"), Vector3(0.066, 0.032, -0.071),
+			Vector3(deg_to_rad(60.4), deg_to_rad(52.5), deg_to_rad(-157.3)))
 	npc("Ivas").arm_pose("r", "chest", 0.0)
 	npc("Ulita").arm_pose("r", "table", 0.0)
 	npc("Ioann").hold_prop(prop("Plan"), Vector3(0, 0.0, -0.08), Vector3(deg_to_rad(-60), 0, 0))

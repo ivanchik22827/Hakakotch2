@@ -18,6 +18,7 @@ enum { READY, RUNNING, PAUSED, FAILED, FINISHED, CLOSING }
 
 @onready var audio = $Audio
 var game: Round
+var demo_speed := 1.0
 var mode := READY
 var failures := 0
 var error_flash := 0.
@@ -211,7 +212,7 @@ func _attached(station: int) -> int:
 func _process(delta: float) -> void:
 	if mode == RUNNING:
 		var old_wave := game.wave
-		game.step(delta)
+		game.step(delta if demo_speed == 1.0 else minf(delta * demo_speed, 0.35))
 		if game.wave != old_wave:
 			wave_flash = 1.15
 			audio.play(Sound.WAVE)
