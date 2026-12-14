@@ -1,0 +1,959 @@
+{
+  "bytes": 24646460,
+  "missing": [],
+  "external": [],
+  "links": [
+    [
+      "ppt/slides/_rels/slide1.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide10.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide11.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide12.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide13.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide14.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide15.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide16.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide17.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide18.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide19.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide10.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide33.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide7.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide30.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide3.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide22.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide52.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide16.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide12.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide43.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide20.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide21.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide22.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide23.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide24.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide25.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide26.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide27.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide28.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide29.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide3.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide30.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide31.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide32.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide33.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide34.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide35.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide36.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide37.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide38.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide39.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide4.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide40.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide41.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide42.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide43.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide44.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide45.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide46.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide47.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide48.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide49.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide5.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide50.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide51.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide52.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide53.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide54.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide55.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide55.xml.rels",
+      "ppt/slides/slide1.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide6.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide7.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide8.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide9.xml.rels",
+      "ppt/slides/slide2.xml"
+    ]
+  ],
+  "media": [
+    [
+      "ppt/media/image1.png",
+      777909
+    ],
+    [
+      "ppt/media/image10.png",
+      933384
+    ],
+    [
+      "ppt/media/image11.png",
+      1142120
+    ],
+    [
+      "ppt/media/image12.png",
+      1085525
+    ],
+    [
+      "ppt/media/image13.png",
+      561347
+    ],
+    [
+      "ppt/media/image14.png",
+      886795
+    ],
+    [
+      "ppt/media/image15.png",
+      168623
+    ],
+    [
+      "ppt/media/image16.png",
+      272200
+    ],
+    [
+      "ppt/media/image17.png",
+      416715
+    ],
+    [
+      "ppt/media/image18.png",
+      966561
+    ],
+    [
+      "ppt/media/image19.png",
+      198829
+    ],
+    [
+      "ppt/media/image2.png",
+      110807
+    ],
+    [
+      "ppt/media/image20.png",
+      879331
+    ],
+    [
+      "ppt/media/image21.png",
+      1176037
+    ],
+    [
+      "ppt/media/image22.png",
+      675797
+    ],
+    [
+      "ppt/media/image23.png",
+      1186899
+    ],
+    [
+      "ppt/media/image24.png",
+      582467
+    ],
+    [
+      "ppt/media/image25.png",
+      445925
+    ],
+    [
+      "ppt/media/image26.png",
+      1325924
+    ],
+    [
+      "ppt/media/image27.png",
+      185749
+    ],
+    [
+      "ppt/media/image28.png",
+      188223
+    ],
+    [
+      "ppt/media/image29.png",
+      238840
+    ],
+    [
+      "ppt/media/image3.png",
+      112751
+    ],
+    [
+      "ppt/media/image30.png",
+      355518
+    ],
+    [
+      "ppt/media/image31.png",
+      128296
+    ],
+    [
+      "ppt/media/image32.png",
+      346033
+    ],
+    [
+      "ppt/media/image33.png",
+      253609
+    ],
+    [
+      "ppt/media/image34.png",
+      144596
+    ],
+    [
+      "ppt/media/image35.png",
+      86767
+    ],
+    [
+      "ppt/media/image36.png",
+      368016
+    ],
+    [
+      "ppt/media/image4.png",
+      296949
+    ],
+    [
+      "ppt/media/image5.png",
+      764986
+    ],
+    [
+      "ppt/media/image6.png",
+      674165
+    ],
+    [
+      "ppt/media/image7.png",
+      656981
+    ],
+    [
+      "ppt/media/image8.png",
+      256754
+    ],
+    [
+      "ppt/media/image9.png",
+      346302
+    ],
+    [
+      "ppt/media/media1.mp3",
+      529807
+    ],
+    [
+      "ppt/media/media2.mp4",
+      864289
+    ],
+    [
+      "ppt/media/media3.mp4",
+      556050
+    ],
+    [
+      "ppt/media/media4.mp4",
+      980248
+    ],
+    [
+      "ppt/media/media5.mp3",
+      601905
+    ],
+    [
+      "ppt/media/media6.mp3",
+      385611
+    ],
+    [
+      "ppt/media/media7.mp3",
+      385611
+    ],
+    [
+      "ppt/media/media8.mp3",
+      385611
+    ],
+    [
+      "ppt/media/media9.mp3",
+      385611
+    ]
+  ],
+  "fonts": [
+    "ppt/fonts/font1.fntdata",
+    "ppt/fonts/font2.fntdata",
+    "ppt/fonts/font3.fntdata"
+  ],
+  "macros": false,
+  "sha256": "a203393f135f4f69803815d54097c2a60c73a72629cf5d8dc51936eb57a3d34f",
+  "font_status": {
+    "JetBrains Mono": false,
+    "Golos Text": false,
+    "Aptos": false
+  },
+  "slides": 55,
+  "bounds": [],
+  "actions": [
+    [
+      1,
+      "ОНА",
+      "257,2, "
+    ],
+    [
+      2,
+      "03",
+      "258,3, "
+    ],
+    [
+      2,
+      "Игра и аудитория",
+      "258,3, "
+    ],
+    [
+      2,
+      "07",
+      "262,7, "
+    ],
+    [
+      2,
+      "Механики и мир",
+      "262,7, "
+    ],
+    [
+      2,
+      "10",
+      "265,10, "
+    ],
+    [
+      2,
+      "Меню и настройки",
+      "265,10, "
+    ],
+    [
+      2,
+      "12",
+      "267,12, "
+    ],
+    [
+      2,
+      "Евфросиния Полоцкая",
+      "267,12, "
+    ],
+    [
+      2,
+      "16",
+      "271,16, "
+    ],
+    [
+      2,
+      "Вера Хоружая",
+      "271,16, "
+    ],
+    [
+      2,
+      "22",
+      "277,22, "
+    ],
+    [
+      2,
+      "Марина Василевская",
+      "277,22, "
+    ],
+    [
+      2,
+      "30",
+      "285,30, "
+    ],
+    [
+      2,
+      "Возвращение и финал",
+      "285,30, "
+    ],
+    [
+      2,
+      "33",
+      "288,33, "
+    ],
+    [
+      2,
+      "Искусство и звук",
+      "288,33, "
+    ],
+    [
+      2,
+      "43",
+      "298,43, "
+    ],
+    [
+      2,
+      "Технологии и код",
+      "298,43, "
+    ],
+    [
+      2,
+      "52",
+      "307,52, "
+    ],
+    [
+      2,
+      "Производство и команда",
+      "307,52, "
+    ],
+    [
+      3,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      4,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      5,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      6,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      7,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      8,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      9,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      10,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      11,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      12,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      13,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      14,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      15,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      16,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      17,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      18,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      19,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      20,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      21,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      22,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      23,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      24,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      25,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      26,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      27,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      28,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      29,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      30,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      31,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      32,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      33,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      34,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      35,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      36,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      37,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      38,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      39,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      40,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      41,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      42,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      43,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      44,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      45,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      46,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      47,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      48,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      49,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      50,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      51,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      52,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      53,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      54,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      55,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      55,
+      "ВЕРНУТЬСЯ К НАЧАЛУ",
+      "256,1, "
+    ]
+  ],
+  "playback": [
+    {
+      "slide": 2,
+      "key": "MENU",
+      "play_ms": 1251,
+      "pause_ms": [
+        1361,
+        1361
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3011,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 41,
+      "key": "THEME",
+      "play_ms": 1242,
+      "pause_ms": [
+        1351,
+        1351
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3023,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 8,
+      "key": "CITY1",
+      "play_ms": 1323,
+      "pause_ms": [
+        1415,
+        1415
+      ],
+      "seek_ms": 1200,
+      "resume_ms": 1821,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 8,
+      "key": "CITY2",
+      "play_ms": 1321,
+      "pause_ms": [
+        1413,
+        1413
+      ],
+      "seek_ms": 1200,
+      "resume_ms": 1823,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 8,
+      "key": "CITY3",
+      "play_ms": 1317,
+      "pause_ms": [
+        1410,
+        1410
+      ],
+      "seek_ms": 1200,
+      "resume_ms": 1825,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 42,
+      "key": "air",
+      "play_ms": 1246,
+      "pause_ms": [
+        1351,
+        1351
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3015,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 42,
+      "key": "pad",
+      "play_ms": 1252,
+      "pause_ms": [
+        1361,
+        1361
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3022,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 42,
+      "key": "pulse",
+      "play_ms": 1249,
+      "pause_ms": [
+        1361,
+        1361
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3019,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 42,
+      "key": "melody",
+      "play_ms": 1245,
+      "pause_ms": [
+        1351,
+        1351
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3015,
+      "left_for": 1,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,490 @@
+{
+  "scope": "Read-only inventory of the hackathon project and filename-matched project candidates in Documents, Videos, Downloads, Desktop; no files copied from user folders.",
+  "generated_date": "2026-12-14",
+  "git": {
+    "tracked_files": 4966,
+    "revision_count": 175,
+    "tracked_files_by_extension": {
+      ".html": 1,
+      ".import": 1623,
+      ".gdshader": 129,
+      ".gitattributes": 1,
+      ".tres": 211,
+      ".py": 6,
+      ".editorconfig": 1,
+      ".uid": 398,
+      ".svg": 3,
+      ".gdshaderinc": 19,
+      ".res": 89,
+      "[no_extension]": 2,
+      ".zip": 1,
+      ".wav": 268,
+      ".ogg": 83,
+      ".jpg": 22,
+      ".ini": 2,
+      ".godot": 1,
+      ".mp3": 4,
+      ".tga": 18,
+      ".ttf": 5,
+      ".gltf": 136,
+      ".gif": 3,
+      ".gitignore": 2,
+      ".gd": 231,
+      ".jpeg": 1,
+      ".glb": 56,
+      ".blend1": 58,
+      ".mtl": 68,
+      ".md": 58,
+      ".tscn": 127,
+      ".png": 612,
+      ".ps1": 2,
+      ".ogv": 22,
+      ".gitkeep": 6,
+      ".fbx": 320,
+      ".obj": 68,
+      ".gdignore": 1,
+      ".blend": 64,
+      ".scn": 20,
+      ".cfg": 5,
+      ".txt": 7,
+      ".ico": 1,
+      ".xcf": 1,
+      ".bin": 136,
+      ".json": 74
+    },
+    "source_counts": {
+      ".gdshader": {
+        "addons_nonempty_lines": 1201,
+        "tracked_files": 129,
+        "nonempty_lines_total": 9991,
+        "project_non_addons_nonempty_lines": 8790
+      },
+      ".gd": {
+        "addons_nonempty_lines": 7804,
+        "tracked_files": 231,
+        "nonempty_lines_total": 41539,
+        "project_non_addons_nonempty_lines": 33735
+      }
+    }
+  },
+  "media": {
+    "external_project_audio_candidates": [
+      {
+        "size_bytes": 31313036,
+        "duration_seconds": 177.51,
+        "path": "C:\\Users\\woneshot\\Documents\\FL Projects\\ОНА\\main\\main.wav"
+      },
+      {
+        "size_bytes": 4261360,
+        "duration_seconds": 177.554,
+        "path": "C:\\Users\\woneshot\\Documents\\FL Projects\\ОНА\\main\\main.mp3"
+      },
+      {
+        "size_bytes": 1546089,
+        "duration_seconds": 64.418,
+        "path": "C:\\Users\\woneshot\\Documents\\FL Projects\\ОНА\\main\\test.mp3"
+      }
+    ],
+    "music": [
+      {
+        "size_bytes": 31313036,
+        "duration_seconds": 177.51,
+        "path": "music/main.wav"
+      },
+      {
+        "size_bytes": 33758920,
+        "duration_seconds": 191.376,
+        "path": "music/main_final.wav"
+      },
+      {
+        "size_bytes": 4594265,
+        "duration_seconds": 191.425,
+        "path": "music/main_final.mp3"
+      }
+    ],
+    "videos": [
+      {
+        "size_bytes": 3115280,
+        "duration_seconds": 10.0,
+        "path": "chapters/marina/standalone/contact_return.ogv"
+      },
+      {
+        "size_bytes": 1051665,
+        "duration_seconds": 6.5,
+        "path": "chapters/outro/air/circle.ogv"
+      },
+      {
+        "size_bytes": 1962689,
+        "duration_seconds": 6.5,
+        "path": "chapters/outro/air/forest.ogv"
+      },
+      {
+        "size_bytes": 1037817,
+        "duration_seconds": 6.5,
+        "path": "chapters/outro/air/meadow.ogv"
+      },
+      {
+        "size_bytes": 552086,
+        "duration_seconds": 6.5,
+        "path": "chapters/outro/air/night.ogv"
+      },
+      {
+        "size_bytes": 704764,
+        "duration_seconds": 6.5,
+        "path": "chapters/outro/air/tree.ogv"
+      },
+      {
+        "size_bytes": 2666771,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/belarus_meadow.ogv"
+      },
+      {
+        "size_bytes": 524408,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/bison.ogv"
+      },
+      {
+        "size_bytes": 1714815,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/cornflower.ogv"
+      },
+      {
+        "size_bytes": 1078828,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/dance.ogv"
+      },
+      {
+        "size_bytes": 2394494,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/field.ogv"
+      },
+      {
+        "size_bytes": 1787576,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/flax.ogv"
+      },
+      {
+        "size_bytes": 3294282,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/khorovod.ogv"
+      },
+      {
+        "size_bytes": 980256,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/kupalle.ogv"
+      },
+      {
+        "size_bytes": 391399,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/loom.ogv"
+      },
+      {
+        "size_bytes": 1110587,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/ornament.ogv"
+      },
+      {
+        "size_bytes": 935711,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/rakov_fire.ogv"
+      },
+      {
+        "size_bytes": 87816,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/stork_flight.ogv"
+      },
+      {
+        "size_bytes": 1819340,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/stork.ogv"
+      },
+      {
+        "size_bytes": 99068,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/storks_sky.ogv"
+      },
+      {
+        "size_bytes": 2217336,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/vyazynka.ogv"
+      },
+      {
+        "size_bytes": 1733610,
+        "duration_seconds": 2.0,
+        "path": "chapters/transitions/clips/wreath.ogv"
+      }
+    ],
+    "ambient": [
+      {
+        "size_bytes": 98696,
+        "duration_seconds": 9.3,
+        "path": "chapters/vera/sounds/ambience/drone.ogg"
+      },
+      {
+        "size_bytes": 45091,
+        "duration_seconds": 3.9,
+        "path": "chapters/vera/sounds/ambience/engine.ogg"
+      },
+      {
+        "size_bytes": 145524,
+        "duration_seconds": 10.6,
+        "path": "chapters/vera/sounds/ambience/fire_01.ogg"
+      },
+      {
+        "size_bytes": 148762,
+        "duration_seconds": 10.6,
+        "path": "chapters/vera/sounds/ambience/fire_02.ogg"
+      },
+      {
+        "size_bytes": 113397,
+        "duration_seconds": 8.1,
+        "path": "chapters/vera/sounds/ambience/fire_small_01.ogg"
+      },
+      {
+        "size_bytes": 114292,
+        "duration_seconds": 8.1,
+        "path": "chapters/vera/sounds/ambience/fire_small_02.ogg"
+      },
+      {
+        "size_bytes": 367632,
+        "duration_seconds": 21.2,
+        "path": "chapters/vera/sounds/ambience/room.ogg"
+      },
+      {
+        "size_bytes": 39077,
+        "duration_seconds": 3.5,
+        "path": "chapters/vera/sounds/ambience/train_chug.ogg"
+      },
+      {
+        "size_bytes": 34966,
+        "duration_seconds": 2.5,
+        "path": "chapters/vera/sounds/ambience/train_horn.ogg"
+      },
+      {
+        "size_bytes": 92847,
+        "duration_seconds": 7.5,
+        "path": "chapters/vera/sounds/ambience/train_idle.ogg"
+      },
+      {
+        "size_bytes": 42779,
+        "duration_seconds": 4.7,
+        "path": "chapters/vera/sounds/ambience/train_wheels.ogg"
+      },
+      {
+        "size_bytes": 454059,
+        "duration_seconds": 37.0,
+        "path": "chapters/vera/sounds/ambience/wind_day.ogg"
+      },
+      {
+        "size_bytes": 427906,
+        "duration_seconds": 37.0,
+        "path": "chapters/vera/sounds/ambience/wind_night.ogg"
+      }
+    ]
+  },
+  "artwork_and_docs": {
+    "logo_candidates": [
+      {
+        "path": "icon.svg",
+        "size_bytes": 995
+      },
+      {
+        "path": "Menu/stork.png",
+        "size_bytes": 2266666
+      },
+      {
+        "path": "Menu/stork_sun.png",
+        "size_bytes": 112751
+      },
+      {
+        "path": "Menu/stork.ico",
+        "size_bytes": 164779
+      }
+    ],
+    "fonts": [
+      {
+        "size_bytes": 180364,
+        "path": "chapters/intro/fonts/GolosText-Variable.ttf"
+      },
+      {
+        "size_bytes": 270316,
+        "path": "chapters/intro/fonts/JetBrainsMono-Medium.ttf"
+      },
+      {
+        "size_bytes": 270224,
+        "path": "chapters/intro/fonts/JetBrainsMono-Regular.ttf"
+      },
+      {
+        "size_bytes": 258404,
+        "path": "chapters/intro/fonts/Jura-Variable.ttf"
+      },
+      {
+        "size_bytes": 258404,
+        "path": "chapters/marina/fonts/Jura-Signs.ttf"
+      }
+    ],
+    "concepts_and_project_docs": [
+      {
+        "size_bytes": 425844,
+        "path": "presentation/ONA.md"
+      },
+      {
+        "size_bytes": 84372,
+        "path": "presentation/ONA_PRESENTATION_MASTER_PLAN.md"
+      },
+      {
+        "size_bytes": 40794,
+        "path": "presentation/MASTER_PROMPT.md"
+      },
+      {
+        "size_bytes": 60797,
+        "path": "presentation/ONA_CAPTURE_AGENT_PROMPTS.md"
+      },
+      {
+        "size_bytes": 425844,
+        "path": "docs/ONA.md"
+      },
+      {
+        "size_bytes": 13521,
+        "path": "presentation/Задание на хакатон.docx"
+      },
+      {
+        "size_bytes": 48253,
+        "path": "presentation/Шаблон_Цифровое_прототипирование.pptx"
+      }
+    ],
+    "capture_frame_groups": [
+      {
+        "sample_first": "presentation/assets/menu00000000.png",
+        "sample_last": "presentation/assets/menu00000015.png",
+        "frames": 16,
+        "prefix": "presentation/assets/menu"
+      },
+      {
+        "sample_first": "presentation/assets/puzzles/signal00000000.png",
+        "frames": 3,
+        "prefix": "presentation/assets/puzzles/signal"
+      },
+      {
+        "sample_first": "presentation/assets/puzzles/signal_framed00000000.png",
+        "frames": 3,
+        "prefix": "presentation/assets/puzzles/signal_framed"
+      }
+    ],
+    "credits": [
+      {
+        "size_bytes": 5822,
+        "path": "Menu/credits/credits.tscn"
+      },
+      {
+        "size_bytes": 7018,
+        "path": "chapters/transitions/clips/CREDITS.md"
+      },
+      {
+        "size_bytes": 8129,
+        "path": "Menu/credits/credits.gd"
+      },
+      {
+        "size_bytes": 8335,
+        "path": "Menu/credits/credits_text.gd"
+      }
+    ],
+    "screenshot_candidates": [
+      {
+        "size_bytes": 995,
+        "path": "icon.svg"
+      },
+      {
+        "size_bytes": 2266666,
+        "path": "Menu/stork.png"
+      },
+      {
+        "size_bytes": 112751,
+        "path": "Menu/stork_sun.png"
+      },
+      {
+        "size_bytes": 164779,
+        "path": "Menu/stork.ico"
+      },
+      {
+        "size_bytes": 47550,
+        "path": "presentation/CURATOR_GAMEPLAY.webp"
+      },
+      {
+        "size_bytes": 204991,
+        "path": "presentation/qa/CURATOR_GAMEPLAY.png"
+      },
+      {
+        "size_bytes": 1197248,
+        "path": "presentation/qa/menu.png"
+      },
+      {
+        "size_bytes": 350787,
+        "path": "presentation/qa/panel.png"
+      },
+      {
+        "size_bytes": 80309,
+        "path": "presentation/qa/return.jpg"
+      },
+      {
+        "size_bytes": 791090,
+        "path": "presentation/qa/stork.png"
+      },
+      {
+        "size_bytes": 112020,
+        "path": "presentation/qa/stork_sun.png"
+      },
+      {
+        "size_bytes": 365484,
+        "path": "presentation/assets/menu00000000.png"
+      },
+      {
+        "size_bytes": 1142120,
+        "path": "presentation/assets/menu00000015.png"
+      },
+      {
+        "size_bytes": 1029231,
+        "path": "presentation/assets/puzzles/signal00000000.png"
+      },
+      {
+        "size_bytes": 870868,
+        "path": "presentation/assets/puzzles/signal_framed00000000.png"
+      }
+    ]
+  },
+  "external_search": {
+    "roots": [
+      "Documents",
+      "Videos",
+      "Downloads",
+      "Desktop"
+    ],
+    "other_roots": "No filename/path matches judged relevant to ОНА, trailer, FULL, W00 or Зарево.",
+    "relevant_results": [
+      {
+        "note": "Candidate audio source based on directory name only; track identity not verified.",
+        "directory": "FL Projects/ОНА/main",
+        "root": "Documents",
+        "audio_candidates": [
+          "main.wav",
+          "main.mp3",
+          "test.mp3"
+        ]
+      }
+    ]
+  },
+  "availability": {
+    "named_zarevo_asset": "No project asset filename contains Зарево/Zarevo; the three main-track candidates above are unverified.",
+    "named_trailer_full_w00_assets": "No in-project T01/trailer, FULL.mp4 or W00–W17 capture files found by filename; references in presentation docs are requirements."
+  },
+  "generated_reference_frame": {
+    "note": "Unmodified frame from a 32-frame hidden windowed capture; first clear post-title village view with the player at the courtyard well.",
+    "size_bytes": 296687,
+    "source_frame_index": 14,
+    "source_revision": "2355405",
+    "path": "presentation/assets/before/village.png",
+    "frame_resolution": "1152x648",
+    "source_scene": "res://chapters/euphrosyne/euphrosyne.tscn",
+    "capture_fps": 3
+  }
+}

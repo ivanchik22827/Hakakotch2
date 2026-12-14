@@ -1,0 +1,1676 @@
+{
+  "revision": "a736cdf",
+  "capture_contract": "presentation/ONA_CAPTURE_AGENT_PROMPTS.md",
+  "base": "repository root",
+  "items": [
+    {
+      "id": "A01",
+      "description": "«Зарево», короткий фрагмент.",
+      "file": "presentation/media/THEME.mp3",
+      "required": true,
+      "slides": [
+        "AUDIO"
+      ],
+      "assets": [
+        {
+          "path": "presentation/media/THEME.mp3",
+          "sha256": "f3ec8b16f83124a6cd427f7d03782bce5ac18fc1aa93b0c239ef26fdbcab2db5",
+          "package": "ppt/media/media5.mp3",
+          "seconds": 25.0
+        }
+      ],
+      "status": "embedded"
+    },
+    {
+      "id": "A02",
+      "description": "Ambient/цифровые глитчи из игры, при наличии.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S73"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B01",
+      "description": "аист, солнце, нить, ASCII/glitch меню (использовать M02).",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S24",
+        "TX07"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B02",
+      "description": "клиника: доктор, медицинский HUD, смена оптики/пульса/синхронизации; отдельные кадры начала и конца игры.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S61"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B03",
+      "description": "погружение в НИТЬ: орнамент, смена кадра, память и глитч.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S18"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B04",
+      "description": "Сельцо: живой широкий план, растительность и ветер, жители, ремесло, корова, мельница и стройка при наличии. Атмосферный клип 10–20 секунд с пространственным звуком. Важны жители, а не только панорама.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S32",
+        "S38"
+      ],
+      "assets": [],
+      "status": "missing",
+      "aliases": [
+        "E03"
+      ]
+    },
+    {
+      "id": "B05",
+      "description": "Сельцо: Улита и дощечка, кросны, стройка, толпа и школа. Сделай кадры до/после школы, желательно одинаковый угол камеры.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S36"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B06",
+      "description": "Витебск: сильный широкий план улицы до и после налёта, максимально совпадающие ракурсы. Не подгоняй фон искусственно.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S42",
+        "ART02"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B07",
+      "description": "Витебск: поезд, постановка партизана, стрельба, сопровождаемые NPC, реакции противников; взять наиболее удачные естественные фрагменты FULL или F04/F05.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S46"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B08",
+      "description": "Витебск: реальные взрывы, огонь, дым, разрушения и смена света. Захватить развитие эффектов до конца. Разделить собственные VFX Forge и сторонние эффекты по коду/ресурсам, если происхождение подтверждается.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S42"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B09",
+      "description": "Допрос: выразительные крупные планы, лицо, руки, жесты, часы, дым и игровой интерфейс; ключевые реплики — скрин с читаемым текстом.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S44"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B10",
+      "description": "Орбита: цветовые люки, рубка, лаборатории, Земля и атмосфера за иллюминатором. Снять невесомость, инерцию при остановке и вертикальное движение отдельным коротким клипом. Не называть физику научно точной.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S48",
+        "S49",
+        "ART03"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B11",
+      "description": "Все пять приборов: по 2–4 PNG и по одному короткому клипу с видимой интерактивностью для каждого: связь, культура, сепаратор, щит, финальный сеанс. Кадры должны показывать читаемый UI в 1080p; выбирай до/во время/после действия, а не только успех.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S50",
+        "S51",
+        "S52",
+        "S53",
+        "S54",
+        "S56"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B12",
+      "description": "Станция: до аварии/после аварии/после восстановления, визуальные и звуковые изменения, желательно одинаковый ракурс.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S48"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B13",
+      "description": "Финал: доктор, студия, орнамент и эфир, аист, ключевые кадры репортажа, финальная фраза. Сопоставить с прологом.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S61"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B14",
+      "description": "Все три исторические карточки: отдельный полноразмерный PNG каждой, на котором текст полностью появился; чистые кадры титров и финального экрана.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S62"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "B15",
+      "description": "Шейдеры в действии: несколько коротких примеров из уже снятых материалов (ASCII, память, ветер, космос, студийная стена, экран прибора). Отметить точный эффект и соответствующий ресурс/файл, если проверено.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S69"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "C01",
+      "description": "Концепт и финальная модель: взять реальные исходные концепты главных героинь, реальные модели и игровой кадр. Подписать генеративное происхождение и фактическую ручную доработку, если доказуема. Не генерировать новые концепты задним числом.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S65",
+        "S67"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "C02",
+      "description": "Риг, AnimationTree, клипы и переходы: один-два сильных персонажа, чистые кадры дерева, скелета и реальных анимаций. Короткий клип смены состояний в предпросмотре или игре. Не обещать, что весь риг/все клипы вручную созданы командой; Mixamo отмечается. Не показывать плохую UV-развёртку просто для галочки.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S66",
+        "S67",
+        "S78",
+        "TX01"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "C03",
+      "description": "Опционально короткие turntable главных героинь в Blender или уже существующем предпросмотре (6–10 секунд на героя, нейтральный фон, без новых моделей/текстур/изменения игры). Если нет быстрого способа — статичные кадры с двух ракурсов.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S66"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "E01",
+      "description": "Блокинг: по возможности извлечь исходную версию Сельца, Витебска, станции из истории Git отдельным worktree/копией. Не checkout/reset текущей ветки. Получить пары PNG с близкими ракурсами блокинг/финал. Не править старые уровни, чтобы они выглядели как финальные. Если сцена не открывается без дорогостоящей миграции — отметить блокер, взять доступный реальный ранний скрин, не строить фальшивый блокинг.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S68",
+        "ART02",
+        "ART03"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "E02",
+      "description": "Витебск до/после.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S42"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "F01",
+      "description": "Евфросиния: один намеренно пропущенный/неверно выполненный QTE в сцене речи. Показать реакцию, сценическую паузу, повтор/продолжение при наличии и успешное выполнение. Не утверждать, что есть смерть или ветка, если её нет.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "RX01"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F01.mp4",
+      "integration": {
+        "after": "RX01",
+        "title": "Пауза в речи Евфросинии",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F01.mp4"
+      }
+    },
+    {
+      "id": "F02",
+      "description": "Вера: получить урон и один раз действительно умереть/проиграть бой в штатной игровой ситуации. Дождаться реальной реакции, восстановления/respawn или экрана поражения (что реализовано), показать чекпоинт и возврат управления, затем начать действовать успешно. Не показывать отладочную кнопку смерти. Не повторять много раз.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "RX02"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F02.mp4",
+      "integration": {
+        "after": "RX02",
+        "title": "Гибель и возврат к контрольной точке",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F02.mp4"
+      }
+    },
+    {
+      "id": "F03",
+      "description": "Допрос: намеренно промахнуться в одном интерактивном действии (например преждевременная реакция/опоздание или неверное действие — сверить правила конкретного QTE), показать, как сцена отвечает, затем корректное действие. Если нет отдельного визуального сообщения, зафиксировать реальную реакцию, не придумывать UI.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "RX03"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F03.mp4",
+      "integration": {
+        "after": "44",
+        "title": "Ошибка во время допроса",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F03.mp4"
+      }
+    },
+    {
+      "id": "F04",
+      "description": "Вера: стрельба, прицеливание, перезарядка, приседание, реакция противников и получение урона; короткий чистый клип. В актуальной книге проекта указаны эти действия, реальные клавиши проверь в InputMap. Используй этот же клип для слайда об ИИ и анимациях, не дублируй материал без причины.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S13",
+        "S78"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F04.mp4",
+      "integration": {
+        "after": "39",
+        "title": "Движение по городу",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F04.mp4"
+      }
+    },
+    {
+      "id": "F05",
+      "description": "Сопровождение: отойти от пары до штатной реакции/остановки, вернуться, дождаться возобновления сопровождения. Покажи, что NPC нельзя просто оставить за собой.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S13",
+        "S78"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F05.mp4",
+      "integration": {
+        "after": "41",
+        "title": "Что происходит, если отстать",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F05.mp4"
+      }
+    },
+    {
+      "id": "F06",
+      "description": "Витебск: штатное продолжение после смерти или повторного запуска в изменившемся городе, если можно получить без многочасового повтора. Показать сохранение состояния/ориентиров.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "RX02"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F06.mp4",
+      "integration": {
+        "after": "RX02",
+        "title": "Повторное прохождение участка",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F06.mp4"
+      }
+    },
+    {
+      "id": "F07",
+      "description": "Приёмник: неверная настройка одного канала и корректировка до успешного сигнала.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S50"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F07.mp4",
+      "integration": {
+        "after": "50",
+        "title": "Как исправить настройку канала",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F07.mp4"
+      }
+    },
+    {
+      "id": "F08",
+      "description": "Культура: неверный ход и отмена, либо реальное поражение с повтором, если доступно; показать эффект инструмента заморозки, если он есть и полезен для объяснения.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S51"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F08.mp4",
+      "integration": {
+        "after": "51",
+        "title": "Ошибка в биолаборатории",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F08.mp4"
+      }
+    },
+    {
+      "id": "F09",
+      "description": "Сепаратор/щит: один реальный провал или неверный выбор, обратная связь, штатный повтор/исправление. Если удобно, записать F09A и F09B отдельно. Не жди полного таймера только ради ещё одного дубликата, если хватает короткого доказательства.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S52",
+        "S53"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F09.mp4",
+      "integration": {
+        "after": "53",
+        "title": "Ошибка при работе с прибором",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F09.mp4"
+      }
+    },
+    {
+      "id": "F09A",
+      "description": "Сепаратор/щит: отдельная запись F09, если удобно.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S52",
+        "S53"
+      ],
+      "alternative_for": "F09",
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F09A.mp4",
+      "integration": {
+        "after": "53",
+        "title": "Повторная попытка в лаборатории",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F09A.mp4"
+      }
+    },
+    {
+      "id": "F09B",
+      "description": "Сепаратор/щит: отдельная запись F09, если удобно.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S52",
+        "S53"
+      ],
+      "alternative_for": "F09",
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F09B.mp4",
+      "integration": {
+        "after": "53",
+        "title": "Повторная попытка на станции",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F09B.mp4"
+      }
+    },
+    {
+      "id": "F10",
+      "description": "Финальный сеанс: ошибочный вывод по научному опыту и штатная корректировка; один пропуск действия в финальном QTE, только если система действительно обрабатывает его и это легко записать. Альтернативный порядок лабораторий — факультативно, если не требует заново проходить половину игры; отдельный F11.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S54"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F10.mp4",
+      "integration": {
+        "after": "55",
+        "title": "Ошибка в отчёте",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F10.mp4"
+      }
+    },
+    {
+      "id": "F11",
+      "description": "Альтернативный порядок лабораторий, факультативно.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S57"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "F11.mp4",
+      "integration": {
+        "after": "57",
+        "title": "Другой порядок опытов",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "F11.mp4"
+      }
+    },
+    {
+      "id": "FULL",
+      "description": "Непрерывная запись всей игры от меню до завершения титров, с оригинальным звуком.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S84"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "FULL.mp4",
+      "integration": {
+        "after": "END",
+        "title": "Полное прохождение",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "FULL.mp4"
+      }
+    },
+    {
+      "id": "H01",
+      "description": "Исторические карточки и титры.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S62",
+        "S83"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "M01",
+      "description": "Menu Showcase: пункты меню, настройки, пауза, продолжение и дополнительный раздел.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S25",
+        "S26",
+        "S27"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "M01.mp4",
+      "integration": {
+        "after": "26",
+        "title": "Настройки, пауза и продолжение игры",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "M01.mp4"
+      }
+    },
+    {
+      "id": "M02",
+      "description": "Аист/солнце/глитч; варианты качества A/B/C.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S24"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "M02.mp4",
+      "integration": {
+        "after": "24",
+        "title": "Аист и нить в трёх режимах графики",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "M02.mp4"
+      }
+    },
+    {
+      "id": "P01",
+      "description": "Интеграция приборов: кадры исходной рамки/экрана/слоёв, реального работающего UI, структуры узлов/viewport или инспектора. Приложить путь к коду хоста и преобразованию ввода. Использовать B11 вместо повторной записи всех игр.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S58",
+        "S79"
+      ],
+      "assets": [],
+      "status": "missing",
+      "note": "Интеграция прибора. Чистые скриншоты соответствуют B11."
+    },
+    {
+      "id": "Q01",
+      "description": "выбери 2–3 показательных игровых ракурса: меню (аист), Сельцо с растительностью, Витебск или станция. Для каждого сними Качество / Баланс / Производительность при одном разрешении и максимально одинаковой позиции/направлении камеры. Применяй режимы штатными настройками. Убедись в реальном изменении. Если для переключения надо вернуться в меню, воспроизведи точку обычным продолжением/управлением, а не телепортацией. Сохрани PNG и короткий клип изменения меню. Не используй динамический ракурс как строгое сравнение картинки.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S76"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "Q02",
+      "description": "если доступна GTX 1650 — измерь одинаковый игровой отрезок на трёх режимах. Если нет, можно измерить фактическую доступную карту и точно её назвать. Используй доступный проверяемый инструмент захвата frame times (PresentMon/CapFrameX или иной реально установленный), либо штатный профайлер с корректной интерпретацией. Не меряй FPS по 30 FPS записи. Прогрей сцену, зафиксируй одинаковые условия, VSync/ограничение FPS, повтори по возможности 2–3 раза. Сохрани сырой CSV и таблицу среднего FPS/1% low/времени кадра только для реально доступных метрик. Лучше измерять без включённой записи OBS, чтобы не смешивать нагрузку; отдельно снять визуальный пример.",
+      "file": null,
+      "required": false,
+      "slides": [
+        "S77"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "Q03",
+      "description": "найди исходный optimisation report из MASTER_PLAN/ONA.md; приложи проверенные старые измерения с их условиями и отличиями. Не сравнивай разные GPU/разрешения как одну серию. Не обещай отсутствие фризов только по коду предзагрузки; если записал конкретный переход — приложи его как иллюстрацию, не как универсальный бенчмарк.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S77"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "S01",
+      "description": "Шейдеры: реальные файлы и кадры результата, не нужна запись прокрутки сотен строк. Подобрать 2D, 3D, постпроцесс, окружение; аист/память, растительность, Земля, студия. Приложить путь к шейдеру, а не только его название.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S69",
+        "TX07"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "S02",
+      "description": "Процедурная Земля и материалы: подготовленные Albedo/Normal/ORM и другие реально присутствующие карты, исходный генератор, финальный кадр из B10. Если генератор не требуется запускать — не запускать. Не заменять реальную игровую Землю новой картинкой.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "TX08"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "T01",
+      "description": "Готовый кинематографический трейлер Blender.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S02"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "T01.mp4",
+      "integration": {
+        "after": "03",
+        "title": "Кинематографический трейлер",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "T01.mp4"
+      }
+    },
+    {
+      "id": "V01",
+      "description": "VFX Forge. Открой именно собственный аддон команды в Godot. Покажи UI, существующий эффект, изменение одного-двух параметров и видимый результат, генерацию/предпросмотр, если эта функция реально работает. Работай на безопасной копии/временном ресурсе, не изменяй оригинальный эффект. Запиши 15–40 секунд; отдельный кадр интерфейса и эффект в готовой игре (из B08). Зафиксируй происхождение эффекта по проекту. Не приписывай VFX Forge весь импортированный контент Emberset/Vefects и других паков.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S70"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "V02",
+      "description": "Эффекты в игре: из B08/B04 собрать несколько сильных коротких фрагментов огня, взрывов, ветра, частиц. Указать источник каждого по факту; не выдавать чужие эффекты за собственные.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S71"
+      ],
+      "assets": [],
+      "status": "missing"
+    },
+    {
+      "id": "W00",
+      "description": "Главное меню. Дай аисту/солнцу/нити и музыке несколько секунд; выбери новую игру. Не трать время здесь на все настройки — для них отдельный ролик.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S24"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W00.mp4",
+      "integration": {
+        "after": "24",
+        "title": "Главное меню",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W00.mp4"
+      }
+    },
+    {
+      "id": "W01",
+      "description": "Пролог. Все сводки, разговор с доктором К., сны, объяснение НИТИ и согласие героини; не пропусти первую реплику и художественные изменения оптики.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S30"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W01.mp4",
+      "integration": {
+        "after": "23",
+        "title": "Сводка дня и разговор с доктором",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W01.mp4"
+      }
+    },
+    {
+      "id": "W02",
+      "description": "Погружение. Полностью запиши монтаж памяти, орнамент, глитч/смену главы, появление Сельца.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S31"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W02.mp4",
+      "integration": {
+        "after": "23",
+        "title": "Погружение в общую память",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W02.mp4"
+      }
+    },
+    {
+      "id": "W03",
+      "description": "Сельцо. Улита и буква; Марыля/Ксеня и кросны; Иоанн и стройка. Штатно выполни все три дела, поговори с необязательными жителями хотя бы там, где раскрывается жизнь деревни. Двигайся уверенно, но оставь время увидеть окружение, работу NPC, животное, растительность и услышать атмосферу. Не теряй сюжетный переход к поиску ребёнка.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S34"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W03.mp4",
+      "integration": {
+        "after": "32",
+        "title": "Три встречи в Сельце",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W03.mp4"
+      }
+    },
+    {
+      "id": "W04",
+      "description": "Площадь и Ивась. Найди ребёнка, выслушай его и пекаря, выполни все обязательные взаимодействия и сцену разрешения конфликта. Покажи дощечку и передачу знания, где это находится по фактическому сценарию.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S35"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W04.mp4",
+      "integration": {
+        "after": "35",
+        "title": "Ивась на площади",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W04.mp4"
+      }
+    },
+    {
+      "id": "W05",
+      "description": "Школа и речь. Покажи изменившееся пространство, работы детей, финальные интерактивные реплики. Выполни QTE штатно и сохрани сбой/переход к Вере.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S37"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W05.mp4",
+      "integration": {
+        "after": "38",
+        "title": "Школа и речь Евфросинии",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W05.mp4"
+      }
+    },
+    {
+      "id": "W06",
+      "description": "Витебск. Вступление, движение, обычная стрельба/прицеливание/перезарядка и другие реально доступные действия по ситуации. Пройди обязательные встречи, поезд и сцену с партизаном; не пропускай постановку и звуковые эффекты.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S40"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W06.mp4",
+      "integration": {
+        "after": "39",
+        "title": "Витебск и дорога к железной дороге",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W06.mp4"
+      }
+    },
+    {
+      "id": "W07",
+      "description": "Сопровождение. Помоги паре, двигайся с ней, доведи до нужной точки, передай сведения связному. Покажи смену цели на обратный путь.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S41"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W07.mp4",
+      "integration": {
+        "after": "41",
+        "title": "Путь со спутниками",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W07.mp4"
+      }
+    },
+    {
+      "id": "W08",
+      "description": "Возвращение. Запиши изменение освещения и города, налёт, последствия, новые препятствия, скрытное перемещение и обязательные события до машины. Не пропускай художественные переходы. По возможности естественно повтори вид проспекта из W06 для сравнения до/после, не ломая прохождение.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S43"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W08.mp4",
+      "integration": {
+        "after": "42",
+        "title": "Возвращение через город",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W08.mp4"
+      }
+    },
+    {
+      "id": "W09",
+      "description": "Допрос. Вся сцена целиком: диалог, анимации, интерактивное молчание, отрицательный жест мышью, набор/открытие частей фразы и переход на орбиту. Не ускоряй ключевые строки. Не проваливай специально в основном проходе.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S45"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W09.mp4",
+      "integration": {
+        "after": "44",
+        "title": "Допрос Веры",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W09.mp4"
+      }
+    },
+    {
+      "id": "W10",
+      "description": "Марина. Вход на станцию, движение в невесомости, подлёт к приёмнику, все три канала связи. Покажи регуляторы, живые волны, обратную связь и успешное завершение.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S50"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W10.mp4",
+      "integration": {
+        "after": "50",
+        "title": "Первый выход на связь",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W10.mp4"
+      }
+    },
+    {
+      "id": "W11",
+      "description": "Первый научный опыт. Предпочтительно культура, затем сепаратор во втором опыте. Если актуальная игра ведёт иначе, подчиняйся реальному порядку, запиши его. Для культуры покажи действия, необходимые по правилам, споры/инструменты/ходы и результат. Для сепаратора — управление двумя узлами, волны и результат. Не обходи игру отладкой.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S51"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W11.mp4",
+      "integration": {
+        "after": "51",
+        "title": "Первый опыт",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W11.mp4"
+      }
+    },
+    {
+      "id": "W12",
+      "description": "Авария и щит. Дойди до технического модуля, запиши изменение среды и звука, два этапа щита (если актуальны), восстановление питания и реакцию станции.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S52"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W12.mp4",
+      "integration": {
+        "after": "52",
+        "title": "Восстановление питания",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W12.mp4"
+      }
+    },
+    {
+      "id": "W13",
+      "description": "Второй опыт. Пройди оставшуюся лабораторию целиком; все обязательные действия, штатный успех. Если порядок отличается от принятого, отметь это в манифесте.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S53"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W13.mp4",
+      "integration": {
+        "after": "53",
+        "title": "Второй опыт",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W13.mp4"
+      }
+    },
+    {
+      "id": "W14",
+      "description": "Финальный сеанс. Все отчёты по экспериментам, интерактивные действия, обращение к детям, фраза о кухне/стуле, финальный ambient, возврат из памяти. Не говори поверх записи и не заменяй звук.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S55"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W14.mp4",
+      "integration": {
+        "after": "55",
+        "title": "Сеанс связи с Землёй",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W14.mp4"
+      }
+    },
+    {
+      "id": "W15",
+      "description": "Возвращение к доктору. Все реплики, контраст с началом, приглашение смотреть телевизор.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S59"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W15.mp4",
+      "integration": {
+        "after": "59",
+        "title": "Встреча с доктором",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W15.mp4"
+      }
+    },
+    {
+      "id": "W16",
+      "description": "Репортаж. Студия, юбилей, все части сюжета, завершение эфира. Не нажимай кнопку пропуска до окончания реального материала.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S60"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W16.mp4",
+      "integration": {
+        "after": "60",
+        "title": "Репортаж об обществе «ОНА»",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W16.mp4"
+      }
+    },
+    {
+      "id": "W17",
+      "description": "Все три исторические справки целиком, затем титры до последнего экрана. Дай нормально прочитать тексты. Не ускоряй FULL. Зафиксируй завершение и финальный экран.",
+      "file": null,
+      "required": true,
+      "slides": [
+        "S63"
+      ],
+      "assets": [],
+      "status": "missing",
+      "expected_file": "W17.mp4",
+      "integration": {
+        "after": "62",
+        "title": "Истории героинь и титры",
+        "box_pt": [
+          48,
+          47,
+          864,
+          486
+        ],
+        "start": "manual",
+        "expected_file": "W17.mp4"
+      }
+    },
+    {
+      "id": "MARK",
+      "description": "assets/mark.png",
+      "required": false,
+      "slides": [
+        "S01"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/mark.png",
+          "bytes": 110807,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            356,
+            156
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/mark.png"
+    },
+    {
+      "id": "COVER",
+      "description": "assets/cover.png",
+      "required": false,
+      "slides": [
+        "S01"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/cover.png",
+          "bytes": 777909,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            682,
+            588
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/cover.png"
+    },
+    {
+      "id": "MENU",
+      "description": "22 секунды из main_final.wav, только по клику.",
+      "required": false,
+      "slides": [
+        "S03"
+      ],
+      "assets": [
+        {
+          "path": "presentation/media/MENU.mp3",
+          "sha256": "369331459f3f774512ccec1561f8b7cebce446c9a0533c15a52814395c064dfc",
+          "package": "ppt/media/media1.mp3",
+          "seconds": 22.0
+        }
+      ],
+      "status": "embedded",
+      "file": "presentation/media/MENU.mp3"
+    },
+    {
+      "id": "EARLY",
+      "description": "Вид из раннего блокинга, Git 2355405.",
+      "required": false,
+      "slides": [
+        "S68"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/before/village.png",
+          "bytes": 296687,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/before/village.png"
+    },
+    {
+      "id": "RADIO",
+      "description": "assets/puzzles/signal_framed.png",
+      "required": false,
+      "slides": [
+        "S50"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/puzzles/signal_framed.png",
+          "bytes": 870572,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/puzzles/signal_framed.png"
+    },
+    {
+      "id": "PANEL",
+      "description": "assets/puzzles/electricity.png",
+      "required": false,
+      "slides": [
+        "S52",
+        "TX09"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/puzzles/electricity.png",
+          "bytes": 381919,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/puzzles/electricity.png"
+    },
+    {
+      "id": "CULTURE",
+      "description": "assets/puzzles/biology.png",
+      "required": false,
+      "slides": [
+        "S51"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/puzzles/biology.png",
+          "bytes": 1176037,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/puzzles/biology.png"
+    },
+    {
+      "id": "SEP",
+      "description": "assets/puzzles/separator.png",
+      "required": false,
+      "slides": [
+        "S53"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/puzzles/separator.png",
+          "bytes": 1186899,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/puzzles/separator.png"
+    },
+    {
+      "id": "EARTH",
+      "description": "assets/puzzles/earth_contact.png",
+      "required": false,
+      "slides": [
+        "S54"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/puzzles/earth_contact.png",
+          "bytes": 691261,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/puzzles/earth_contact.png"
+    },
+    {
+      "id": "VILLAGE",
+      "description": "assets/chapters/euphrosyne.png",
+      "required": false,
+      "slides": [
+        "S05",
+        "S08",
+        "S68"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/chapters/euphrosyne.png",
+          "bytes": 1085525,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/chapters/euphrosyne.png"
+    },
+    {
+      "id": "CITY",
+      "description": "assets/chapters/vera.png",
+      "required": false,
+      "slides": [
+        "S05",
+        "S08"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/chapters/vera.png",
+          "bytes": 886795,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/chapters/vera.png"
+    },
+    {
+      "id": "ORBIT",
+      "description": "assets/chapters/marina.png",
+      "required": false,
+      "slides": [
+        "S05",
+        "S08"
+      ],
+      "assets": [
+        {
+          "path": "presentation/assets/chapters/marina.png",
+          "bytes": 966561,
+          "format": "png",
+          "duration_s": null,
+          "pixels": [
+            1152,
+            648
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "presentation/assets/chapters/marina.png"
+    },
+    {
+      "id": "TRACK",
+      "description": "Тема меню. Отождествление с «Заревом» не подтверждено по имени файла.",
+      "required": false,
+      "slides": [
+        "S72"
+      ],
+      "assets": [
+        {
+          "path": "music/main_final.wav",
+          "bytes": 33758920,
+          "format": "wav",
+          "duration_s": 191.376054,
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "r_frame_rate": "0/0"
+            }
+          ]
+        }
+      ],
+      "status": "local",
+      "file": "music/main_final.wav"
+    },
+    {
+      "id": "G01",
+      "description": "Инвентаризация Git на a736cdf.",
+      "required": false,
+      "slides": [
+        "S81"
+      ],
+      "assets": [
+        {
+          "path": "presentation/qa/inventory.json",
+          "bytes": 13444,
+          "format": "json",
+          "duration_s": null
+        }
+      ],
+      "status": "local",
+      "file": "presentation/qa/inventory.json"
+    },
+    {
+      "id": "AIR",
+      "description": "../chapters/marina/sounds/contact_air.ogg",
+      "required": false,
+      "slides": [
+        "S73"
+      ],
+      "assets": [
+        {
+          "path": "presentation/media/air.mp3",
+          "sha256": "afa89fab56ef2d88bae51e7e9094606840b8cf825488059d2b3e3f1f02cab324",
+          "package": "ppt/media/media6.mp3",
+          "seconds": 16.0
+        }
+      ],
+      "status": "embedded",
+      "file": "presentation/media/air.mp3"
+    },
+    {
+      "id": "PAD",
+      "description": "../chapters/marina/sounds/contact_pad.ogg",
+      "required": false,
+      "slides": [
+        "S73"
+      ],
+      "assets": [
+        {
+          "path": "presentation/media/pad.mp3",
+          "sha256": "5e9c039b2a1500f9ee8af0594c91d1bfa2cddc257092fa476ea25e42ec9b510d",
+          "package": "ppt/media/media7.mp3",
+          "seconds": 16.0
+        }
+      ],
+      "status": "embedded",
+      "file": "presentation/media/pad.mp3"
+    },
+    {
+      "id": "PULSE",
+      "description": "../chapters/marina/sounds/contact_pulse.ogg",
+      "required": false,
+      "slides": [
+        "S73"
+      ],
+      "assets": [
+        {
+          "path": "presentation/media/pulse.mp3",
+          "sha256": "599b029578d4282dd6dc5c0a1f02b70977295b2f53e160854428971a6af19b8a",
+          "package": "ppt/media/media8.mp3",
+          "seconds": 16.0
+        }
+      ],
+      "status": "embedded",
+      "file": "presentation/media/pulse.mp3"
+    },
+    {
+      "id": "MELODY",
+      "description": "../chapters/marina/sounds/contact_melody.ogg",
+      "required": false,
+      "slides": [
+        "S73"
+      ],
+      "assets": [
+        {
+          "path": "presentation/media/melody.mp3",
+          "sha256": "32921c763da744163a37d5eb3e9ddd79a3906d566f3586063ec75acaf67713cc",
+          "package": "ppt/media/media9.mp3",
+          "seconds": 16.0
+        }
+      ],
+      "status": "embedded",
+      "file": "presentation/media/melody.mp3"
+    },
+    {
+      "id": "CITY1",
+      "description": "Анимация городской сводки из пролога",
+      "required": false,
+      "status": "embedded",
+      "slides": [
+        "S17"
+      ],
+      "file": "presentation/media/CITY1.mp4",
+      "assets": [
+        {
+          "path": "presentation/media/CITY1.mp4",
+          "sha256": "ac1ccaaa73bfa1f5d295f4831cd8781af32e623d0325ae8b8e520b308adeadfe",
+          "package": "ppt/media/media2.mp4",
+          "seconds": 3.0
+        }
+      ]
+    },
+    {
+      "id": "CITY2",
+      "description": "Анимация городской сводки из пролога",
+      "required": false,
+      "status": "embedded",
+      "slides": [
+        "S17"
+      ],
+      "file": "presentation/media/CITY2.mp4",
+      "assets": [
+        {
+          "path": "presentation/media/CITY2.mp4",
+          "sha256": "6f1b24af0c92befad148ccff87506e4ae088d860067f283b83c652b99b56aabf",
+          "package": "ppt/media/media3.mp4",
+          "seconds": 3.0
+        }
+      ]
+    },
+    {
+      "id": "CITY3",
+      "description": "Анимация городской сводки из пролога",
+      "required": false,
+      "status": "embedded",
+      "slides": [
+        "S17"
+      ],
+      "file": "presentation/media/CITY3.mp4",
+      "assets": [
+        {
+          "path": "presentation/media/CITY3.mp4",
+          "sha256": "7b825839ac1ce204d677286ec21c5e1ae8e22433da01d31b9c606b6ca30e0aa3",
+          "package": "ppt/media/media4.mp4",
+          "seconds": 3.0
+        }
+      ]
+    }
+  ],
+  "handoff": {
+    "MANIFEST.csv": null,
+    "WALKTHROUGH_TIMECODES.csv": null,
+    "COVERAGE.md": null
+  },
+  "decoded": [
+    "ppt/media/media1.mp3",
+    "ppt/media/media4.mp4",
+    "ppt/media/media3.mp4",
+    "ppt/media/media5.mp3",
+    "ppt/media/media2.mp4",
+    "ppt/media/media6.mp3",
+    "ppt/media/media7.mp3",
+    "ppt/media/media8.mp3",
+    "ppt/media/media9.mp3"
+  ]
+}

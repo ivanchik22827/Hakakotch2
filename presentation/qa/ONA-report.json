@@ -1,0 +1,242 @@
+{
+  "bytes": 11324627,
+  "missing": [],
+  "external": [],
+  "links": [
+    [
+      "ppt/slides/_rels/slide1.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide4.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide3.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide1.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide7.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide6.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide5.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide3.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide4.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide5.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide6.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide7.xml.rels",
+      "ppt/slides/slide2.xml"
+    ]
+  ],
+  "media": [
+    [
+      "ppt/media/image1.png",
+      777909
+    ],
+    [
+      "ppt/media/image10.png",
+      238840
+    ],
+    [
+      "ppt/media/image11.png",
+      561347
+    ],
+    [
+      "ppt/media/image12.png",
+      368016
+    ],
+    [
+      "ppt/media/image2.png",
+      110807
+    ],
+    [
+      "ppt/media/image3.png",
+      856065
+    ],
+    [
+      "ppt/media/image4.png",
+      112751
+    ],
+    [
+      "ppt/media/image5.png",
+      764986
+    ],
+    [
+      "ppt/media/image6.png",
+      674165
+    ],
+    [
+      "ppt/media/image7.png",
+      656981
+    ],
+    [
+      "ppt/media/image8.png",
+      274351
+    ],
+    [
+      "ppt/media/image9.png",
+      879331
+    ],
+    [
+      "ppt/media/media1.mp3",
+      529807
+    ],
+    [
+      "ppt/media/media2.mp4",
+      4347830
+    ]
+  ],
+  "fonts": [
+    "ppt/fonts/font1.fntdata",
+    "ppt/fonts/font2.fntdata",
+    "ppt/fonts/font3.fntdata"
+  ],
+  "macros": false,
+  "sha256": "83a6727c70a6406e79e6ced9d85da7efcbce994892b96f5872af45c99851d431",
+  "font_status": {
+    "JetBrains Mono": false,
+    "Golos Text": false,
+    "Aptos": false
+  },
+  "slides": 7,
+  "bounds": [],
+  "actions": [
+    [
+      1,
+      "ОНА",
+      "257,2, "
+    ],
+    [
+      2,
+      "ОНА   /   НА ОБЛОЖКУ",
+      "256,1, "
+    ],
+    [
+      2,
+      "03",
+      "258,3, "
+    ],
+    [
+      2,
+      "Три истории в одной игре",
+      "258,3, "
+    ],
+    [
+      2,
+      "04",
+      "259,4, "
+    ],
+    [
+      2,
+      "Послание с орбиты",
+      "259,4, "
+    ],
+    [
+      2,
+      "05",
+      "260,5, "
+    ],
+    [
+      2,
+      "Настройка приёмника",
+      "260,5, "
+    ],
+    [
+      2,
+      "06",
+      "261,6, "
+    ],
+    [
+      2,
+      "Как менялся двор в Сельце",
+      "261,6, "
+    ],
+    [
+      2,
+      "07",
+      "262,7, "
+    ],
+    [
+      2,
+      "Код аварийного щита",
+      "262,7, "
+    ],
+    [
+      3,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      4,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      5,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      6,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ],
+    [
+      7,
+      "К ОГЛАВЛЕНИЮ",
+      "257,2, "
+    ]
+  ],
+  "playback": [
+    {
+      "slide": 2,
+      "key": "MENU",
+      "play_ms": 1251,
+      "pause_ms": [
+        1361,
+        1361
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3021,
+      "left_for": 1,
+      "passed": true
+    },
+    {
+      "slide": 4,
+      "key": "RETURN",
+      "play_ms": 1321,
+      "pause_ms": [
+        1419,
+        1419
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3035,
+      "left_for": 1,
+      "passed": true
+    }
+  ]
+}

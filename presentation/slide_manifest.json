@@ -1,0 +1,3562 @@
+{
+  "revision": "a736cdf",
+  "stage": "working",
+  "order_of_labs": "biology",
+  "canvas_pt": [
+    960,
+    540
+  ],
+  "slides": [
+    {
+      "id": "S01",
+      "number": 1,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "ОНА",
+      "text": "ЦИФРОВОЕ ПРОТОТИПИРОВАНИЕ\nИгра о белорусских\nженщинах\nХАКАТОН  2026\n«Шустрый хог 2.6»",
+      "brief": "Существующий логотип, название команды, хакатон, тема, фирменная композиция с аистом/нитью. COVER",
+      "layout": "COVER",
+      "priority": "P0",
+      "sources": [
+        "Menu/menu.tscn",
+        "Menu/print.gd"
+      ],
+      "media": [
+        "MARK",
+        "COVER"
+      ],
+      "status": "working",
+      "review_page": 1,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S02",
+      "number": 2,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Кинематографический трейлер",
+      "text": null,
+      "brief": "Готовый Blender-трейлер, превью и длительность. VIDEO",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [],
+      "media": [
+        "T01"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "T01"
+      ],
+      "slots": [
+        {
+          "id": "T01",
+          "after": "03",
+          "title": "Кинематографический трейлер",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "T01.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "number": 3,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Оглавление",
+      "text": "Оглавление\n03\nИгра и аудитория\n07\nМеханики и мир\n10\nМеню и настройки\n12\nЕвфросиния Полоцкая\n16\nВера Хоружая\n22\nМарина Василевская\n30\nВозвращение и финал\n33\nИскусство и звук\n43\nТехнологии и код\n52\nПроизводство и команда\nНажмите на аиста в режиме показа, чтобы услышать тему меню.",
+      "brief": "Кликабельная навигация: концепция, механики, мир/сюжет, прохождение, художественное производство, музыка, технологии, команда, полное видео. INDEX",
+      "layout": "INDEX",
+      "priority": "P0",
+      "sources": [
+        "presentation/ONA_PRESENTATION_MASTER_PLAN.md"
+      ],
+      "media": [
+        "MENU"
+      ],
+      "status": "working",
+      "review_page": 2,
+      "missing": [],
+      "slots": [
+        {
+          "id": "MENU",
+          "box_pt": [
+            344.0,
+            456.0,
+            43.0,
+            43.0
+          ],
+          "start": "manual"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "number": 4,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Игра в одном экране",
+      "text": "03\nОБ ИГРЕ   /   ПК\nК ОГЛАВЛЕНИЮ\nДевушка из будущего входит в общую память\nСюжетное приключение для\nодного игрока\nВ городе будущего людям больше\nне нужно встречаться. Одной\nдевушке снятся незнакомые лица.\nДоктор К. предлагает ей войти в\nобщую память. Сможет ли она\nвернуться, он не знает.",
+      "brief": "Жанр, платформа, ~30 мин по фактической записи, 3 эпохи, 5 сюжетных сцен/глав по структуре проекта. Лучшие игровые кадры. EDITORIAL",
+      "layout": "EDITORIAL",
+      "priority": "P0",
+      "sources": [
+        "presentation/ONA.md",
+        "chapters/intro/intro.tscn",
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/vera/vera.tscn",
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 3,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S05",
+      "number": 5,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Краткое описание концепта",
+      "text": "04\nКОНЦЕПЦИЯ   /   ПРИКЛЮЧЕНИЕ ДЛЯ ОДНОГО ИГРОКА НА ПК\nК ОГЛАВЛЕНИЮ\nТри истории в одной игре\nДевушке из будущего снятся незнакомые люди. Система «НИТЬ» даёт ей доступ\nк общей памяти, и игрок проживает эпизоды из жизни трёх белорусских женщин.\nСЕЛЬЦО   /   \nXII \nВЕК\nЕвфросиния Полоцкая\nПомогите Ивасю выучить\nпервую букву. Передайте ему\nдощечку другой ученицы.\nВИТЕБСК   /   1942\nВера Хоружая\nПередайте сведения связному.\nНа допросе двигайте мышью,\nчтобы Вера покачала головой.\nОРБИТА   /   2024\nМарина Василевская\nВ невесомости доберитесь\nдо пульта, настройте связь\nи передайте послание детям.",
+      "brief": "Научно-фантастическая рамка, НИТЬ, коллективная память; что именно переживает игрок. Без раскрытия финала пока. EDITORIAL",
+      "layout": "EDITORIAL",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/intro/intro.gd",
+        "chapters/transitions/immersion_cut.tscn"
+      ],
+      "media": [
+        "VILLAGE",
+        "CITY",
+        "ORBIT"
+      ],
+      "status": "working",
+      "review_page": 4,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S06",
+      "number": 6,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Почему три женщины и три эпохи",
+      "text": null,
+      "brief": "Три героини, хронология, узнаваемость, разные формы человеческого вклада. Не претендовать на исчерпывающую историю страны. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/vera/vera.tscn",
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S07",
+      "number": 7,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Целевая аудитория",
+      "text": "05\nКОНЦЕПЦИЯ   /   ЦЕЛЕВАЯ АУДИТОРИЯ\nК ОГЛАВЛЕНИЮ\nКому адресована «ОНА»\nТем, кто любит сюжетные\nприключения\nИгра рассчитана и на тех, кто\nинтересуется историей Беларуси,\nи на тех, кто впервые услышит\nимена героинь.\nПостановочные сцены дают\nпрожить историю. После финала\nможно прочитать биографии всех\nтрёх женщин.",
+      "brief": "Широкая аудитория сюжетных приключений, интерес к истории и культуре. Художественное произведение, а не документалистика. EDITORIAL",
+      "layout": "EDITORIAL",
+      "priority": "P0",
+      "sources": [
+        "presentation/ONA.md"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 5,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S08",
+      "number": 8,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Основная фишка игры",
+      "text": "06\nКОНЦЕПЦИЯ   /   НИТЬ\nК ОГЛАВЛЕНИЮ\nКак передать то,\nчто знаешь сам?\nНаучить\nЕвфросиния ждёт, пока ребёнок сам\nпрочтёт букву.\nПромолчать\nВера передаёт сведения связному.\nНа допросе их нужно сохранить в\nтайне.\nДоговорить\nМарина удерживает связь, чтобы\nдети на Земле услышали конец\nистории.",
+      "brief": "Разные игровые опыты в единой сюжетной линии. Схема «связь → действие → передача опыта», подкрепить тремя кадрами. EDITORIAL",
+      "layout": "EDITORIAL",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/vera/vera.tscn",
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [
+        "VILLAGE",
+        "CITY",
+        "ORBIT"
+      ],
+      "status": "working",
+      "review_page": 6,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S09",
+      "number": 9,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Три игровых ритма",
+      "text": null,
+      "brief": "Сельцо — исследование/диалоги; Витебск — движение/экшен/драма; орбита — невесомость/приборы/связь. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/vera/vera.tscn",
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S10",
+      "number": 10,
+      "section": "A. Вход, концепция, аудитория, уникальность",
+      "thesis": "Масштаб проекта",
+      "text": null,
+      "brief": "Только проверенные показатели: длительность, главы, приборы, режимы графики; исходные ресурсы и код — по пересчитанной статистике, с ясными категориями. DATA",
+      "layout": "DATA",
+      "priority": "P0",
+      "sources": [
+        "presentation/ONA.md",
+        "core/graphics_settings.gd",
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S11",
+      "number": 11,
+      "section": "B. Основные игровые механики",
+      "thesis": "Основной игровой цикл",
+      "text": "07\nМЕХАНИКИ\nК ОГЛАВЛЕНИЮ\nОсновные игровые механики\n01\nИсследование\nВ Сельце можно самому выбрать порядок встреч. На станции\nприходится учитывать инерцию, чтобы остановиться у прибора.\n02\nДействия в диалоге\nДвижением мыши игрок воспроизводит жест Веры. Во время\nсеанса с Землёй он ведёт курсор по траектории и удерживает\nсигнал.\n03\nЗадачи с разным\nтемпом\nВ биолаборатории можно обдумать ход и отменить его. У\nсепаратора образцы движутся непрерывно.",
+      "brief": "Ситуация → исследование/действие → изменение мира → новая задача. Показать различия глав, не придумывать глобальный одинаковый core loop. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne_chapter.gd",
+        "chapters/vera/vera.gd",
+        "chapters/marina/marina.gd"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 7,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S12",
+      "number": 12,
+      "section": "B. Основные игровые механики",
+      "thesis": "Управление и взаимодействие",
+      "text": null,
+      "brief": "Наземное движение, камера, диалоги, действия, контекстные подсказки. Реальные HUD и видео. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/scripts/player.gd",
+        "chapters/vera/scripts/player.gd",
+        "chapters/marina/scripts/float_player.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S13",
+      "number": 13,
+      "section": "B. Основные игровые механики",
+      "thesis": "Экшен и сопровождение",
+      "text": null,
+      "brief": "Стрельба, поведение противников, сопровождение NPC, скрытное перемещение — только фактически используемые в релизе действия. Короткий ролик. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/scripts/player.gd",
+        "chapters/vera/scripts/enemy.gd",
+        "chapters/vera/scripts/ally.gd"
+      ],
+      "media": [
+        "F04",
+        "F05"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "F04",
+        "F05"
+      ],
+      "slots": [
+        {
+          "id": "F04",
+          "after": "39",
+          "title": "Движение по городу",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F04.mp4"
+        },
+        {
+          "id": "F05",
+          "after": "41",
+          "title": "Что происходит, если отстать",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F05.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "number": 14,
+      "section": "B. Основные игровые механики",
+      "thesis": "Интерактивная драматургия",
+      "text": null,
+      "brief": "Три смысловые формы QTE: договорить, выдержать молчание/ответить, сохранить контакт. Не раскрывать все реплики. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne_chapter.gd",
+        "characters/interrogation/game/interrogation.gd",
+        "chapters/marina/standalone/earth_contact.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S15",
+      "number": 15,
+      "section": "B. Основные игровые механики",
+      "thesis": "Невесомость и приборы",
+      "text": null,
+      "brief": "Инерционное перемещение, ориентация по отсекам, переход из 3D в интерфейс 2D. Художественная интерпретация, не симулятор реальной физики. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/scripts/float_player.gd",
+        "chapters/marina/scripts/puzzle_host.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S16",
+      "number": 16,
+      "section": "B. Основные игровые механики",
+      "thesis": "Разнообразие головоломок",
+      "text": null,
+      "brief": "5 приборов/интерактивных задач: связь, культура, сепаратор, щит, финальный сеанс. Дальше каждый подробно. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/framed/signal_framed.tscn",
+        "chapters/marina/framed/biology_framed.tscn",
+        "chapters/marina/framed/separator_framed.tscn",
+        "chapters/marina/framed/electricity_framed.tscn",
+        "chapters/marina/standalone/earth_contact.tscn"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S17",
+      "number": 17,
+      "section": "C. Сеттинг и сюжетная рамка",
+      "thesis": "Сеттинг",
+      "text": "08\nСЕТТИНГ   /   ПРОЛОГ\nК ОГЛАВЛЕНИЮ\nГород, в котором больше не встречаются\n01   /   00:03\nУлица\nСистема выбирает каждому\nжителю персональный маршрут.\n02   /   00:03\nДом\nДаже круг общения теперь можно\nзаказать вместе с другими\nуслугами.\n03   /   00:03\nПлощадь\nОбщие встречи признаны\nнеэффективными. Площади\nпереходят в режим тишины.\nНАЖМИТЕ НА ЛЮБОЙ КАДР   /   АНИМАЦИИ ДЛЯ ГОРОДСКОЙ СВОДКИ БЕЗ ЗВУКА",
+      "brief": "Беларусь в разных исторических пространствах + условное будущее. Единый художественный мотив, не карта с вымышленными датами. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/vera/vera.tscn",
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [
+        "CITY1",
+        "CITY2",
+        "CITY3"
+      ],
+      "status": "working",
+      "review_page": 8,
+      "missing": [],
+      "slots": [
+        {
+          "id": "CITY1",
+          "box_pt": [
+            0.0,
+            137.0,
+            318.0,
+            178.875
+          ],
+          "start": "manual"
+        },
+        {
+          "id": "CITY2",
+          "box_pt": [
+            321.0,
+            137.0,
+            318.0,
+            178.875
+          ],
+          "start": "manual"
+        },
+        {
+          "id": "CITY3",
+          "box_pt": [
+            642.0,
+            137.0,
+            318.0,
+            178.875
+          ],
+          "start": "manual"
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "number": 18,
+      "section": "C. Сеттинг и сюжетная рамка",
+      "thesis": "Будущее и НИТЬ",
+      "text": null,
+      "brief": "Удобство автономного города и отчуждение, эксперимент с общей памятью; кадры клиники. EDITORIAL",
+      "layout": "EDITORIAL",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/intro/intro.gd"
+      ],
+      "media": [
+        "B03"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "B03"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S19",
+      "number": 19,
+      "section": "C. Сеттинг и сюжетная рамка",
+      "thesis": "Евфросиния Полоцкая",
+      "text": null,
+      "brief": "Сельцо, XII век, атмосфера, просвещение; кадры деревни и героини. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S20",
+      "number": 20,
+      "section": "C. Сеттинг и сюжетная рамка",
+      "thesis": "Вера Хоружая",
+      "text": null,
+      "brief": "Витебск, осень 1942 года, художественная постановка по мотивам подполья; город и героиня. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/vera.tscn",
+        "chapters/vera/vera.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S21",
+      "number": 21,
+      "section": "C. Сеттинг и сюжетная рамка",
+      "thesis": "Марина Василевская",
+      "text": null,
+      "brief": "Орбитальная станция, 2024, научная работа и связь с Землёй. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/marina.tscn",
+        "chapters/marina/marina.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S22",
+      "number": 22,
+      "section": "C. Сеттинг и сюжетная рамка",
+      "thesis": "Кто такие ОНА и доктор К.",
+      "text": null,
+      "brief": "Обобщённые образы героини и учёного; объяснить их функцию в нарративе, без придуманного лора. EDITORIAL",
+      "layout": "EDITORIAL",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/outro/outro.tscn",
+        "chapters/intro/intro.gd",
+        "chapters/outro/outro.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S23",
+      "number": 23,
+      "section": "C. Сеттинг и сюжетная рамка",
+      "thesis": "Сюжет / мир: завязка",
+      "text": "09\nСЮЖЕТ   /   ПРОЛОГ\nК ОГЛАВЛЕНИЮ\nРешение героини\n«Понимаю. Я всё равно\nпойду».\nВ городской сводке звучит\nобещание хранить память вместо\nлюдей. Доктор предлагает\nдевушке проверить, осталась ли у\nнеё живая связь с прошлым.\nОна закрывает глаза. НИТЬ\nсообщает, что точка входа\nнеизвестна.",
+      "brief": "Городской эфир → сон → эксперимент → вход в память. Приглашение к последовательному прохождению. Не пересказывать кульминацию заранее. STORY",
+      "layout": "STORY",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/intro/intro.gd",
+        "chapters/transitions/immersion_cut.tscn"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 9,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S24",
+      "number": 24,
+      "section": "D. Игровой процесс: оболочка",
+      "thesis": "Главное меню",
+      "text": "10\nМЕНЮ\nК ОГЛАВЛЕНИЮ\nПервый контакт с игрой\nКрасная нить следует за\nвыбором\nНить в клюве аиста тянется к\nвыбранному пункту. Если есть\nсохранение, меню предлагает\nпродолжить игру.\nПри попытке начать заново кнопка\nменяет текст. Для удаления старого\nпрогресса нужно подтвердить выбор.",
+      "brief": "Большой кадр аиста, солнца, нити и типографики. Скрин/краткая петля глитча и ASCII. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "Menu/menu.tscn",
+        "Menu/print.gd"
+      ],
+      "media": [
+        "M02",
+        "B01",
+        "W00"
+      ],
+      "status": "working",
+      "review_page": 10,
+      "missing": [
+        "M02",
+        "B01",
+        "W00"
+      ],
+      "slots": [
+        {
+          "id": "W00",
+          "after": "24",
+          "title": "Главное меню",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W00.mp4"
+        },
+        {
+          "id": "M02",
+          "after": "24",
+          "title": "Аист и нить в трёх режимах графики",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "M02.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S25",
+      "number": 25,
+      "section": "D. Игровой процесс: оболочка",
+      "thesis": "Menu Showcase",
+      "text": null,
+      "brief": "Один быстрый полноценный ролик всех пунктов главного меню, реальных переходов, подтверждения, продолжения, настроек и дополнительного раздела. VIDEO",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "Menu/menu.tscn",
+        "Menu/menu.gd"
+      ],
+      "media": [
+        "M01"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "M01"
+      ],
+      "slots": [
+        {
+          "id": "M01",
+          "after": "26",
+          "title": "Настройки, пауза и продолжение игры",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "M01.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S26",
+      "number": 26,
+      "section": "D. Игровой процесс: оболочка",
+      "thesis": "Настройки",
+      "text": "11\nМЕНЮ\nК ОГЛАВЛЕНИЮ\nНастройки и пауза\n01\nГрафика\nТри режима качества меняют оформление уже в меню. На\nкрыльях аиста можно увидеть, как перья уступают место буквам.\n02\nУправление и звук\nВ настройках игрок меняет назначение клавиш и громкость.\nПанель паузы даёт доступ к настройкам во время главы.\n03\nПродолжение\nИгра сохраняет этап главы. На станции при загрузке\nучитываются завершённые опыты и состояние питания.",
+      "brief": "Кадры реальных опций графики, звука, переназначения управления; подписи, что изменение работает. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "Menu/settings menu/settings.tscn",
+        "Menu/settings menu/settings.gd",
+        "core/graphics_settings.gd"
+      ],
+      "media": [
+        "M01"
+      ],
+      "status": "working",
+      "review_page": 11,
+      "missing": [
+        "M01"
+      ],
+      "slots": [
+        {
+          "id": "M01",
+          "after": "26",
+          "title": "Настройки, пауза и продолжение игры",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "M01.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S27",
+      "number": 27,
+      "section": "D. Игровой процесс: оболочка",
+      "thesis": "Пауза и продолжение",
+      "text": null,
+      "brief": "Обязательно показать художественное решение паузы, работающие возврат/продолжение и сохранение. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "Menu/pause menu/pause_menu.tscn",
+        "Menu/pause menu/pause_menu.gd",
+        "core/game.gd"
+      ],
+      "media": [
+        "M01"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "M01"
+      ],
+      "slots": [
+        {
+          "id": "M01",
+          "after": "26",
+          "title": "Настройки, пауза и продолжение игры",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "M01.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S28",
+      "number": 28,
+      "section": "D. Игровой процесс: оболочка",
+      "thesis": "Маршрут прохождения",
+      "text": null,
+      "brief": "Навигация по 5 сюжетным частям, внутри — логические видеофрагменты; указать общий хронометраж по записи. INDEX",
+      "layout": "INDEX",
+      "priority": "P0",
+      "sources": [
+        "core/game.gd",
+        "presentation/ONA.md"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S29",
+      "number": 29,
+      "section": "E. Игровой процесс: пролог",
+      "thesis": "Пролог: город и доктор",
+      "text": null,
+      "brief": "Цель сцены, противоречие между удобством и отсутствием участия; ключевая реплика, реальный кадр. STORY",
+      "layout": "STORY",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/intro/intro.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S30",
+      "number": 30,
+      "section": "E. Игровой процесс: пролог",
+      "thesis": "Видео: пролог",
+      "text": null,
+      "brief": "Полный пролог: городские сводки, беседа, согласие на эксперимент. VIDEO, сегмент W01",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/intro/intro.gd"
+      ],
+      "media": [
+        "W01"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W01"
+      ],
+      "slots": [
+        {
+          "id": "W01",
+          "after": "23",
+          "title": "Сводка дня и разговор с доктором",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W01.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S31",
+      "number": 31,
+      "section": "E. Игровой процесс: пролог",
+      "thesis": "Видео: погружение в НИТЬ",
+      "text": null,
+      "brief": "Монтаж памяти, сбой, вход в XII век; переход не терять при нарезке. Коротко о нити и орнаменте. VIDEO, W02",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/transitions/immersion_cut.tscn",
+        "chapters/transitions/immersion_cut.gd"
+      ],
+      "media": [
+        "W02"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W02"
+      ],
+      "slots": [
+        {
+          "id": "W02",
+          "after": "23",
+          "title": "Погружение в общую память",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W02.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S32",
+      "number": 32,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Сельцо: живая деревня",
+      "text": "12\nЕВФРОСИНИЯ\nК ОГЛАВЛЕНИЮ\nСельцо под Полоцком\nЕвфросиния Полоцкая, \nXII \nвек\nДо обедни нужно заглянуть к Улите,\nпоговорить у ткацкого станка и найти\nИоанна на стройке. В каком порядке\nобойти дворы, решает игрок.\nПока Евфросиния идёт по деревне,\nможно остановиться и поговорить с\nжителями. Для продолжения главы\nобходить всех не нужно.",
+      "brief": "Главный акцент — жизнь окружения: жители, ремесло, животные, ветер, растительность, пространственный звук; реальный ролик атмосферы/кадры из записи. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/scripts/soundscape.gd",
+        "chapters/euphrosyne/terrain/grass_patches.gd"
+      ],
+      "media": [
+        "B04"
+      ],
+      "status": "working",
+      "review_page": 12,
+      "missing": [
+        "B04"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S33",
+      "number": 33,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Три дела одного утра",
+      "text": null,
+      "brief": "Улита, кросны, стройка: что делает игрок и как постепенно складывается история мальчика. Свободу порядка упомянуть одной фразой. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S34",
+      "number": 34,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Видео: обход Сельца",
+      "text": null,
+      "brief": "Цельный отрезок трёх дел и встреч. VIDEO, W03",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [
+        "W03"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W03"
+      ],
+      "slots": [
+        {
+          "id": "W03",
+          "after": "32",
+          "title": "Три встречи в Сельце",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W03.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S35",
+      "number": 35,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Видео: площадь и Ивась",
+      "text": "13\nСЕЛЬЦО   /   ПЛОЩАДЬ\nК ОГЛАВЛЕНИЮ\nПервая буква Ивася\n«Аз. С неё всё начинается».\nУлита запомнила букву и приносит\nдощечку. Игрок кладёт её на лавку\nперед Ивасем. Теперь нужно\nдождаться, пока мальчик сам\nрешится прочитать букву.\nПозже здесь откроется школа.",
+      "brief": "Поиск, конфликт с пекарем, внимание к ребёнку и толпе. VIDEO, W04",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [
+        "W04"
+      ],
+      "status": "working",
+      "review_page": 13,
+      "missing": [
+        "W04"
+      ],
+      "slots": [
+        {
+          "id": "W04",
+          "after": "35",
+          "title": "Ивась на площади",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W04.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S36",
+      "number": 36,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Мир меняется: школа",
+      "text": null,
+      "brief": "Сопоставление площади/обители до и после, обучение ребёнка, роль дощечки. COMPARISON",
+      "layout": "COMPARISON",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [
+        "B05"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "B05"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S37",
+      "number": 37,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Видео: школа и последняя речь",
+      "text": null,
+      "brief": "Полное завершение главы, интерактивная речь, сбой и переход. VIDEO, W05",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [
+        "W05"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W05"
+      ],
+      "slots": [
+        {
+          "id": "W05",
+          "after": "38",
+          "title": "Школа и речь Евфросинии",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W05.mp4"
+        }
+      ]
+    },
+    {
+      "id": "RX01",
+      "number": 38,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Если Евфросиния не успевает закончить речь",
+      "text": "15\nПОСЛЕДСТВИЯ ОШИБКИ   /   СЕЛЬЦО\nК ОГЛАВЛЕНИЮ\n«Евфросиния переводит\nдыхание…»\nНа площади игрок помогает Евфросинии\nзакончить речь. Последняя фраза требует\nдвойного нажатия F, а затем ещё двух\nдействий.\nЕсли время истекло, речь обрывается. После\nкороткой паузы игра возвращает ту же фразу.\nУже сказанное повторять не придётся.",
+      "brief": "Показать пропущенное действие и реакцию сцены без склейки.",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [
+        "F01"
+      ],
+      "status": "working",
+      "review_page": 15,
+      "missing": [
+        "F01"
+      ],
+      "slots": [
+        {
+          "id": "F01",
+          "after": "RX01",
+          "title": "Пауза в речи Евфросинии",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F01.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S38",
+      "number": 39,
+      "section": "F. Игровой процесс: Евфросиния",
+      "thesis": "Постановка жизни деревни",
+      "text": "14\nЕВФРОСИНИЯ\nК ОГЛАВЛЕНИЮ\nКак деревня помнит поступки\n01\nТри встречи\nУ каждой из трёх задач своё состояние. Завершение одного\nдела не закрывает два других, поэтому возможны шесть\nпорядков обхода.\n02\nОбщий сбор\nКогда утренние дела закончены, действие переносится на\nплощадь. Внимание жителей переключается на судьбу Ивася.\n03\nРечь\nВ нужный момент игрок помогает Евфросинии договорить\nфразу. Сбой НИТИ прерывает погружение.",
+      "brief": "Короткий разбор NPC, реакции на этап и расстановка толпы; не углубляться в все шесть порядков. TECH",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/euphrosyne/scripts/npc.gd",
+        "chapters/euphrosyne/euphrosyne_chapter.gd"
+      ],
+      "media": [
+        "B04"
+      ],
+      "status": "working",
+      "review_page": 14,
+      "missing": [
+        "B04"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S39",
+      "number": 40,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Витебск: задача и город",
+      "text": "16\nВЕРА\nК ОГЛАВЛЕНИЮ\nВитебск, осень 1942 года\nВера Хоружая\nЗадача Веры — передать связному\nсведения о складах и составе войск.\nОриентир на проспекте показывает\nрасстояние до цели.\nПо пути появляются люди, которых\nнужно сопроводить. Теперь приходится\nследить и за теми, кто остался позади.",
+      "brief": "Маршрут к связному и обратно, контекст художественной постановки. STORY",
+      "layout": "STORY",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/vera.tscn",
+        "chapters/vera/vera.gd"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 16,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S40",
+      "number": 41,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Видео: проспект и экшен",
+      "text": null,
+      "brief": "Первые игровые столкновения, путь и эпизод у поезда/партизана. VIDEO, W06",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/vera.tscn",
+        "chapters/vera/vera.gd"
+      ],
+      "media": [
+        "W06"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W06"
+      ],
+      "slots": [
+        {
+          "id": "W06",
+          "after": "39",
+          "title": "Витебск и дорога к железной дороге",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W06.mp4"
+        }
+      ]
+    },
+    {
+      "id": "RX02",
+      "number": 42,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Что происходит после гибели Веры",
+      "text": "17\nПОСЛЕДСТВИЯ ОШИБКИ   /   ВИТЕБСК\nК ОГЛАВЛЕНИЮ\nГде Вера окажется после\nгибели?\nЭкран темнеет. Вера возвращается к\nпоследней контрольной точке. Игра заново\nрасставляет участников текущей сцены.\nНа ночном участке патрули занимают исходные\nпозиции, а прожектор начинает обход заново.\nЕсли Веру заметили, игра возвращает её к той же\nточке.",
+      "brief": "Показать штатное восстановление и сохранение состояния города.",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/vera.tscn",
+        "chapters/vera/vera.gd"
+      ],
+      "media": [
+        "F02",
+        "F06"
+      ],
+      "status": "working",
+      "review_page": 17,
+      "missing": [
+        "F02",
+        "F06"
+      ],
+      "slots": [
+        {
+          "id": "F02",
+          "after": "RX02",
+          "title": "Гибель и возврат к контрольной точке",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F02.mp4"
+        },
+        {
+          "id": "F06",
+          "after": "RX02",
+          "title": "Повторное прохождение участка",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F06.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S41",
+      "number": 43,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Видео: сопровождение и связной",
+      "text": "18\nВИТЕБСК   /   СОПРОВОЖДЕНИЕ\nК ОГЛАВЛЕНИЮ\nДорога к связному\nВстреча в тестовой сцене\nСначала Вера держит путь к\nжелезной дороге. Там ей помогает\nпартизан. Дальше важно сохранить\nконтакт с людьми, которых она\nсопровождает.\nУ связного Вера передаёт\nсведения. Теперь ей предстоит\nобратная дорога.",
+      "brief": "Помощь паре, перемещение с NPC, передача сведений, новая цель. VIDEO, W07",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/vera.tscn",
+        "chapters/vera/scripts/ally.gd"
+      ],
+      "media": [
+        "W07"
+      ],
+      "status": "working",
+      "review_page": 18,
+      "missing": [
+        "W07"
+      ],
+      "slots": [
+        {
+          "id": "W07",
+          "after": "41",
+          "title": "Путь со спутниками",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W07.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S42",
+      "number": 44,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Один город, два состояния",
+      "text": "19\nВИТЕБСК   /   ОБРАТНЫЙ ПУТЬ\nК ОГЛАВЛЕНИЮ\nОт проспекта до допроса\nВера приходит в себя\nНа обратном пути меняются свет и\nрасположение завалов. У машины\nгородской интерфейс исчезает.\nВ следующем кадре игрок смотрит\nна собственные руки глазами\nВеры. Теперь всё его внимание\nсосредоточено на голосе\nнапротив.",
+      "brief": "Одинаковый ракурс до/после событий: свет, разрушения, препятствия, изменение маршрута. COMPARISON",
+      "layout": "COMPARISON",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/vera.tscn",
+        "chapters/vera/vera.gd"
+      ],
+      "media": [
+        "E02",
+        "B06",
+        "B08"
+      ],
+      "status": "working",
+      "review_page": 19,
+      "missing": [
+        "E02",
+        "B06",
+        "B08"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S43",
+      "number": 45,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Видео: обратный путь",
+      "text": null,
+      "brief": "Полное возвращение, последствия налёта, изменённые улицы и переход к допросу. VIDEO, W08",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/vera.tscn",
+        "chapters/vera/vera.gd"
+      ],
+      "media": [
+        "W08"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W08"
+      ],
+      "slots": [
+        {
+          "id": "W08",
+          "after": "42",
+          "title": "Возвращение через город",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W08.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S44",
+      "number": 46,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Допрос — интерактивная сцена",
+      "text": "21\nВЕРА\nК ОГЛАВЛЕНИЮ\nДопрос\n01\nВыдержать паузу\nИгроку нужно дождаться нужного момента. Заранее зажатая\nклавиша не заменяет своевременного нажатия.\n02\nОтказаться отвечать\nРезкие движения мыши влево и вправо заставляют Веру качать\nголовой. Если остановиться, голова возвращается в центр.\n03\nНазвать себя\nПоследовательные нажатия открывают ответ Веры по частям.\nКогда ей обещают забвение, она отвечает «Вспомнят».",
+      "brief": "Камера, жесты, диалог, молчание и движение мышью как часть ответа. Подчеркнуть режиссуру. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "characters/interrogation/game/interrogation_game.tscn",
+        "characters/interrogation/game/interrogation.gd",
+        "characters/interrogation/game/director.gd"
+      ],
+      "media": [
+        "B09"
+      ],
+      "status": "working",
+      "review_page": 21,
+      "missing": [
+        "B09"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S45",
+      "number": 47,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Видео: допрос",
+      "text": null,
+      "brief": "Вся сцена без вырезания ключевых реплик и интерактивных действий. VIDEO, W09",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "characters/interrogation/game/interrogation_game.tscn",
+        "characters/interrogation/game/interrogation.gd"
+      ],
+      "media": [
+        "W09"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W09"
+      ],
+      "slots": [
+        {
+          "id": "W09",
+          "after": "44",
+          "title": "Допрос Веры",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W09.mp4"
+        }
+      ]
+    },
+    {
+      "id": "RX03",
+      "number": 48,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Ошибка на допросе",
+      "text": null,
+      "brief": "Сопоставить преждевременное действие и успешный жест.",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "characters/interrogation/game/interrogation_game.tscn",
+        "characters/interrogation/game/interrogation.gd"
+      ],
+      "media": [
+        "F03"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "F03"
+      ],
+      "slots": [
+        {
+          "id": "F03",
+          "after": "44",
+          "title": "Ошибка во время допроса",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F03.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S46",
+      "number": 49,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Постановка и анимация Витебска",
+      "text": "20\nВИТЕБСК   /   ПОСТАНОВКА\nК ОГЛАВЛЕНИЮ\nПо разные стороны стола\nРепетиция в \nGodot\nВ тестовой сцене режиссёр видит\nобоих персонажей и может\nпроверить жесты и паузы. В самой\nигре камера занимает место Веры.\nПоворот головы становится\nответом на вопрос Краузе.",
+      "brief": "Короткие лупы партизана, смены состояния, постановочных жестов, если есть удачные кадры. GRID",
+      "layout": "GRID",
+      "priority": "P1",
+      "sources": [
+        "chapters/vera/actors/partizan_visual.tscn",
+        "chapters/vera/scripts/locomotion.gd"
+      ],
+      "media": [
+        "B07"
+      ],
+      "status": "working",
+      "review_page": 20,
+      "missing": [
+        "B07"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S47",
+      "number": 50,
+      "section": "G. Игровой процесс: Вера",
+      "thesis": "Драматургический итог",
+      "text": null,
+      "brief": "Сильная реплика Веры из фактической игры, связь с памятью. Не выдавать постановочную реплику за историческую цитату. STORY",
+      "layout": "STORY",
+      "priority": "P1",
+      "sources": [
+        "chapters/vera/lines_ru.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S48",
+      "number": 51,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Орбитальная станция",
+      "text": "22\nМАРИНА\nК ОГЛАВЛЕНИЮ\nНа орбите Земли\nМарина Василевская, 2024 год\nСтанция встречает Марину тишиной в\nнаушниках. Первое задание ведёт к\nприёмнику в командном отсеке.\nВ стилизованной невесомости тело\nпродолжает двигаться по инерции. У\nтерминала Марина фиксирует\nположение, чтобы работать с прибором.",
+      "brief": "Цветовые ориентиры, 3D-модули, Земля за иллюминатором, задача связи. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/marina.tscn",
+        "chapters/marina/modules/exterior.tscn"
+      ],
+      "media": [
+        "B10",
+        "B12"
+      ],
+      "status": "working",
+      "review_page": 22,
+      "missing": [
+        "B10",
+        "B12"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S49",
+      "number": 52,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Невесомость",
+      "text": "23\nОРБИТА   /   УПРАВЛЕНИЕ\nК ОГЛАВЛЕНИЮ\nКак остановиться у терминала\nТестовая сцена движения\nЕсли отпустить клавишу, Марина\nпродолжит плыть. У поручня\nсопротивление возрастает, чтобы\nеё не унесло от прибора.\nКонтроллер передаёт скорость\nдвижения в анимацию. Поза\nплавания постепенно сменяется\nзависанием.",
+      "brief": "Короткая демонстрация инерции, подъёма, спуска и взаимодействия с приборами. Не обещать физическую достоверность. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/scripts/float_player.gd",
+        "chapters/marina/scripts/float_camera.gd"
+      ],
+      "media": [
+        "B10"
+      ],
+      "status": "working",
+      "review_page": 23,
+      "missing": [
+        "B10"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S50",
+      "number": 53,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Прибор 1: связь",
+      "text": "24\nИГРОВОЙ ПРОЦЕСС   /   ОРБИТАЛЬНАЯ СТАНЦИЯ\nК ОГЛАВЛЕНИЮ\nКак поймать сигнал Земли\n01   КАНАЛ\nКлавишами 1, 2 и 3\nвыберите несущую,\nголос или данные.\n02   НАСТРОЙКА\nМеняйте поворот,\nнаклон и глубину.\nПомехи на графике\nдолжны исчезнуть.\n03   СВЯЗЬ\nУдержите три чистых\nсигнала 0,65 секунды.\nМарине откроются\nобе лаборатории.",
+      "brief": "Полная демонстрация настройки трёх каналов, волны, управление регуляторами, обратная связь. MECHANIC/VIDEO, W10 включая путь к прибору",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/framed/signal_framed.tscn",
+        "chapters/marina/standalone/signal/receiver.gd"
+      ],
+      "media": [
+        "W10",
+        "B11",
+        "F07",
+        "RADIO"
+      ],
+      "status": "working",
+      "review_page": 24,
+      "missing": [
+        "W10",
+        "B11",
+        "F07"
+      ],
+      "slots": [
+        {
+          "id": "W10",
+          "after": "50",
+          "title": "Первый выход на связь",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W10.mp4"
+        },
+        {
+          "id": "F07",
+          "after": "50",
+          "title": "Как исправить настройку канала",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F07.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S51",
+      "number": 54,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Прибор 2: культура",
+      "text": "25\nМАРИНА\nК ОГЛАВЛЕНИЮ\nКак остановить рост плесени\nБиолаборатория\nНа игровом поле видны культура и\nместа появления спор. Игрок выбирает\nклетки по соседству и старается\nокружить плесень до того, как она\nзаймёт 40% поля.\nЗаморозка действует три хода. Клавиша\nZ отменяет решение, пробел завершает\nход.",
+      "brief": "Окружение плесени, клеточная логика, инструменты и условия победы. MECHANIC/VIDEO, W11 или W13 согласно записи",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/framed/biology_framed.tscn",
+        "chapters/marina/puzzles/biology/biology_puzzle.gd"
+      ],
+      "media": [
+        "W11",
+        "B11",
+        "F08",
+        "CULTURE"
+      ],
+      "status": "working",
+      "review_page": 25,
+      "missing": [
+        "W11",
+        "B11",
+        "F08"
+      ],
+      "slots": [
+        {
+          "id": "W11",
+          "after": "51",
+          "title": "Первый опыт",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W11.mp4"
+        },
+        {
+          "id": "F08",
+          "after": "51",
+          "title": "Ошибка в биолаборатории",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F08.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S52",
+      "number": 55,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Прибор 3: аварийный щит",
+      "text": "26\nОРБИТА   /   АВАРИЙНОЕ ПИТАНИЕ\nК ОГЛАВЛЕНИЮ\nНа станции гаснет свет\nЗемля замолкает\nПосле первого опыта на станции пропадает питание.\nДверь во вторую лабораторию закрыта.\nОдин щелчок меняет несколько ламп\nВместе с выбранным тумблером переключаются его\nсоседи по горизонтали и вертикали.\nСвет возвращается\nМарине нужно зажечь все девять ламп дважды.\nПосле второго этапа можно продолжить опыты.",
+      "brief": "Переключение контуров, визуальное восстановление питания станции. MECHANIC/VIDEO, W12",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/framed/electricity_framed.tscn",
+        "chapters/marina/standalone/electricity.gd"
+      ],
+      "media": [
+        "W12",
+        "B11",
+        "F09",
+        "PANEL"
+      ],
+      "status": "working",
+      "review_page": 26,
+      "missing": [
+        "W12",
+        "B11",
+        "F09"
+      ],
+      "slots": [
+        {
+          "id": "W12",
+          "after": "52",
+          "title": "Восстановление питания",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W12.mp4"
+        },
+        {
+          "id": "F09",
+          "after": "53",
+          "title": "Ошибка при работе с прибором",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F09.mp4"
+        },
+        {
+          "id": "F09A",
+          "after": "53",
+          "title": "Повторная попытка в лаборатории",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F09A.mp4"
+        },
+        {
+          "id": "F09B",
+          "after": "53",
+          "title": "Повторная попытка на станции",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F09B.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S53",
+      "number": 56,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Прибор 4: сепаратор",
+      "text": "27\nМАРИНА\nК ОГЛАВЛЕНИЮ\nДве руки у сепаратора\nСортировка проб\nКлавишами A и D игрок направляет\nобразцы на входе, стрелками управляет\nвыходом. Нужно следить за двумя\nузлами сразу.\nТри волны по восемь образцов. Прибор\nпоказывает, сколько проб каждого вида\nудалось собрать и сколько разбилось.",
+      "brief": "Сортировка трёх видов проб, две руки, таймер и обратная связь. MECHANIC/VIDEO, W13 или W11 согласно записи",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/framed/separator_framed.tscn",
+        "chapters/marina/standalone/separator.gd"
+      ],
+      "media": [
+        "W13",
+        "B11",
+        "F09",
+        "SEP"
+      ],
+      "status": "working",
+      "review_page": 27,
+      "missing": [
+        "W13",
+        "B11",
+        "F09"
+      ],
+      "slots": [
+        {
+          "id": "W13",
+          "after": "53",
+          "title": "Второй опыт",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W13.mp4"
+        },
+        {
+          "id": "F09",
+          "after": "53",
+          "title": "Ошибка при работе с прибором",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F09.mp4"
+        },
+        {
+          "id": "F09A",
+          "after": "53",
+          "title": "Повторная попытка в лаборатории",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F09A.mp4"
+        },
+        {
+          "id": "F09B",
+          "after": "53",
+          "title": "Повторная попытка на станции",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F09B.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S54",
+      "number": 57,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Прибор 5: финальный сеанс",
+      "text": "29\nОРБИТА   /   ПОСЛАНИЕ ЗЕМЛЕ\nК ОГЛАВЛЕНИЮ\n«Подвиньте к себе ещё один стул».\nВ детстве Марина спросила, почему Луна едет\nза автобусом. Мама подвинула стул и ответила\n«Не знаю. Давай выясним вместе».\nТеперь Марина говорит с детьми своих внуков.\nИгрок ведёт курсор за сигналом 5,4 секунды,\nчтобы она успела договорить.",
+      "brief": "Выводы по опытам, границы знания, передача данных и обращение к детям. MECHANIC",
+      "layout": "MECHANIC",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/standalone/earth_contact.tscn",
+        "chapters/marina/standalone/earth_contact.gd"
+      ],
+      "media": [
+        "B11",
+        "F10",
+        "EARTH"
+      ],
+      "status": "working",
+      "review_page": 29,
+      "missing": [
+        "B11",
+        "F10"
+      ],
+      "slots": [
+        {
+          "id": "F10",
+          "after": "55",
+          "title": "Ошибка в отчёте",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F10.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S55",
+      "number": 58,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Полный финальный сеанс с Землёй",
+      "text": "",
+      "brief": "Полный финальный сеанс, интерактивные действия, авторский ambient, возврат из памяти. VIDEO, W14",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/standalone/earth_contact.tscn"
+      ],
+      "media": [
+        "W14"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W14"
+      ],
+      "slots": [
+        {
+          "id": "W14",
+          "after": "55",
+          "title": "Сеанс связи с Землёй",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W14.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S56",
+      "number": 59,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Пять приборов — единый интерфейс",
+      "text": null,
+      "brief": "Большая галерея пяти устройств: рамки, дисплеи, физически читаемые регуляторы, разные композиции. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/framed/signal_framed.tscn",
+        "chapters/marina/framed/biology_framed.tscn",
+        "chapters/marina/framed/separator_framed.tscn",
+        "chapters/marina/framed/electricity_framed.tscn",
+        "chapters/marina/standalone/earth_contact.tscn"
+      ],
+      "media": [
+        "B11"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "B11"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S57",
+      "number": 60,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Два маршрута научной программы",
+      "text": "28\nОРБИТА   /   ПОРЯДОК ОПЫТОВ\nК ОГЛАВЛЕНИЮ\nДва маршрута по станции\nСначала культура\nКУЛЬТУРА\nПИТАНИЕ\nСЕПАРАТОР\nСначала\nсепаратор\nСЕПАРАТОР\nПИТАНИЕ\nКУЛЬТУРА\nМарина сама выбирает первую лабораторию. После первого опыта в обоих случаях гаснет свет.\nКогда питание восстановлено, остаётся завершить второй опыт и выйти на связь с Землёй.",
+      "brief": "Компактная схема двух порядков лабораторий и единственной аварии. TECH",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/marina/scripts/station_progress.gd",
+        "chapters/marina/scripts/story.gd"
+      ],
+      "media": [
+        "F11"
+      ],
+      "status": "working",
+      "review_page": 28,
+      "missing": [
+        "F11"
+      ],
+      "slots": [
+        {
+          "id": "F11",
+          "after": "57",
+          "title": "Другой порядок опытов",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F11.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S58",
+      "number": 61,
+      "section": "H. Игровой процесс: Марина",
+      "thesis": "Изображение прибора по слоям",
+      "text": null,
+      "brief": "Корпус, рамка, экран, интерактивные слои и обратная связь; реальные исходники и итоговый кадр. TECH",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/marina/framed/framed_puzzle.gd",
+        "chapters/marina/scripts/puzzle_host.gd"
+      ],
+      "media": [
+        "P01"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "P01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S59",
+      "number": 62,
+      "section": "I. Игровой процесс: возвращение и финал",
+      "thesis": "Видео: возвращение",
+      "text": "30\nФИНАЛ   /   КЛИНИКА\nК ОГЛАВЛЕНИЮ\nКогда она открывает глаза\n«Слышишь меня? С\nвозвращением».\nЗа время погружения доктор успел\nпостареть. Теперь он предлагает\nпосмотреть телевизор вместе.\nТолько что Марина просила детей\nоставить за столом место для\nдругого человека. Доктор уже\nнашёл такое место рядом с собой.",
+      "brief": "Постаревший доктор, возвращение героини, приглашение смотреть эфир. VIDEO, W15",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/outro/outro.tscn",
+        "chapters/outro/outro.gd"
+      ],
+      "media": [
+        "W15"
+      ],
+      "status": "working",
+      "review_page": 30,
+      "missing": [
+        "W15"
+      ],
+      "slots": [
+        {
+          "id": "W15",
+          "after": "59",
+          "title": "Встреча с доктором",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W15.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S60",
+      "number": 63,
+      "section": "I. Игровой процесс: возвращение и финал",
+      "thesis": "Видео: репортаж",
+      "text": "31\nФИНАЛ   /   РЕПОРТАЖ\nК ОГЛАВЛЕНИЮ\nЧто означает «ОНА»\nОбщество наследия и\nантропологии\nВедущие поздравляют институт с\nдвадцатилетием. Корреспонденты\nездят по Беларуси и собирают\nистории женщин.\nВ прологе система объявляла\nвстречи ненужными. Теперь люди\nсами приходят друг к другу, чтобы\nслушать и рассказывать.",
+      "brief": "Студия, юбилей ОНА, истории жителей, финальный смысл. VIDEO, W16",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "chapters/outro/report.tscn",
+        "chapters/outro/report.gd"
+      ],
+      "media": [
+        "W16"
+      ],
+      "status": "working",
+      "review_page": 31,
+      "missing": [
+        "W16"
+      ],
+      "slots": [
+        {
+          "id": "W16",
+          "after": "60",
+          "title": "Репортаж об обществе «ОНА»",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W16.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S61",
+      "number": 64,
+      "section": "I. Игровой процесс: возвращение и финал",
+      "thesis": "Интро и аутро",
+      "text": null,
+      "brief": "Две параллельные реплики и два кадра: отчуждение ↔ живые встречи. Раскрыть полное название ОНА, сверенное с финальным билдом. COMPARISON",
+      "layout": "COMPARISON",
+      "priority": "P0",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/outro/outro.tscn",
+        "chapters/intro/intro.gd",
+        "chapters/outro/outro.gd"
+      ],
+      "media": [
+        "B02",
+        "B13"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "B02",
+        "B13"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S62",
+      "number": 65,
+      "section": "I. Игровой процесс: возвращение и финал",
+      "thesis": "Три реальные биографии",
+      "text": "32\nФИНАЛ\nК ОГЛАВЛЕНИЮ\nГероини за пределами сюжета\n01\nЕвфросиния Полоцкая\nПросветительница и игуменья. Переписывала книги, основала\nмонастыри в Сельце. При них действовали школы.\n02\nВера Хоружая\nВ 1942 году возглавляла подпольную группу в оккупированном\nВитебске. Группа передавала сведения о немецких войсках.\n03\nМарина Василевская\nПервая белорусская женщина-космонавт. В марте 2024 года\nотправилась на станцию на корабле «Союз МС-25».",
+      "brief": "Три исторические справки из игры. Показать их полностью и читаемо; игровой вымысел отделить. GRID (при необходимости 3 слайда)",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "Menu/credits/history.gd",
+        "Menu/credits/credits.tscn"
+      ],
+      "media": [
+        "H01",
+        "B14"
+      ],
+      "status": "working",
+      "review_page": 32,
+      "missing": [
+        "H01",
+        "B14"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S63",
+      "number": 66,
+      "section": "I. Игровой процесс: возвращение и финал",
+      "thesis": "Видео: справки и титры",
+      "text": null,
+      "brief": "Реальные финальные справки и титры. Полная запись — без ускорения; дополнительный короткий просмотр титров допустим 1.25×, обозначить это. VIDEO, W17",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [
+        "Menu/credits/history.gd",
+        "Menu/credits/credits.tscn"
+      ],
+      "media": [
+        "W17"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "W17"
+      ],
+      "slots": [
+        {
+          "id": "W17",
+          "after": "62",
+          "title": "Истории героинь и титры",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "W17.mp4"
+        }
+      ]
+    },
+    {
+      "id": "S64",
+      "number": 67,
+      "section": "I. Игровой процесс: возвращение и финал",
+      "thesis": "Итоговая сюжетная линия",
+      "text": "55\nОНА   /   ЭПИЛОГ\nК ОГЛАВЛЕНИЮ\nКому вы\nрасскажете эту\nисторию?\nУлита передаёт свою дощечку\nИвасю. Вера называет имя,\nкоторое обещали забыть. Марина\nоставляет место за столом для\nследующего ребёнка.\nВЕРНУТЬСЯ К НАЧАЛУ",
+      "brief": "Схема пролог → три эпохи → возвращение; не пересказ, а смысловое соединение трёх историй. TECH",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/intro/intro.tscn",
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/vera/vera.tscn",
+        "chapters/marina/marina.tscn",
+        "chapters/outro/outro.tscn"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 55,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S65",
+      "number": 68,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Персонажи: от идеи до игры",
+      "text": "33\nАНИМАЦИЯ   /   ПЕРСОНАЖИ\nК ОГЛАВЛЕНИЮ\nКак проверить движение до сборки уровня\nПартизан\nПоза за укрытием и переход к\nжесту.\nВера\nПоворот корпуса и\nнаправление взгляда.\nМарина\nНаклон корпуса при переходе\nот зависания к полёту.\nТЕСТОВЫЕ СЦЕНЫ ПЕРСОНАЖЕЙ В GODOT",
+      "brief": "Реальные исходные концепты, сгенерированная модель, ручная доработка, финальный кадр. 1–3 героя. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "characters/README.md",
+        "characters/vera/vera_character.tscn",
+        "characters/marina/marina_character.tscn"
+      ],
+      "media": [
+        "C01"
+      ],
+      "status": "working",
+      "review_page": 33,
+      "missing": [
+        "C01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S66",
+      "number": 69,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Галерея персонажей и анимаций",
+      "text": null,
+      "brief": "Главные героини, NPC, модели и реальные анимации. Turntable — только при наличии удобного способа вне вмешательства в игру. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "characters/vera/vera_character.tscn",
+        "characters/marina/marina_character.tscn",
+        "chapters/euphrosyne/npc.tscn"
+      ],
+      "media": [
+        "C02",
+        "C03"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "C02",
+        "C03"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S67",
+      "number": 70,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "3D-пайплайн и доработка",
+      "text": null,
+      "brief": "Hunyuan3D/агент → Blender (геометрия, UV, карты, исправления) → Mixamo → Godot. Один-два читаемых примера, без демонстрации неудачных UV ради заполнения. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "characters/README.md",
+        "presentation/ONA.md"
+      ],
+      "media": [
+        "C01",
+        "C02"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "C01",
+        "C02"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S68",
+      "number": 71,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Как менялся двор в Сельце",
+      "text": "34\nХУДОЖЕСТВЕННАЯ РАБОТА   /   ОКРУЖЕНИЕ\nК ОГЛАВЛЕНИЮ\nКак менялся двор в Сельце\nДО   /   БЛОКИНГ ДВОРА\nПОСЛЕ   /   ИГРОВАЯ СЦЕНА\nВ блокинге сплошная стена отделяла двор от соседних домов. Теперь их видно\nсквозь частокол. Трава и тени от деревянного навеса подчёркивают глубину двора.",
+      "brief": "Из Git достать старую ревизию без изменения основной ветки. Одинаковые ракурсы деревни, города и станции. COMPARISON",
+      "layout": "COMPARISON",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/euphrosyne.tscn",
+        "chapters/vera/vera.tscn",
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [
+        "E01",
+        "EARLY",
+        "VILLAGE"
+      ],
+      "status": "working",
+      "review_page": 34,
+      "missing": [
+        "E01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "ART02",
+      "number": 72,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Как менялся Витебск",
+      "text": null,
+      "brief": "Сравнить блокинг улицы и итоговый маршрут.",
+      "layout": "COMPARISON",
+      "priority": "P1",
+      "sources": [
+        "chapters/vera/vera.tscn"
+      ],
+      "media": [
+        "E01",
+        "B06"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "E01",
+        "B06"
+      ],
+      "slots": []
+    },
+    {
+      "id": "ART03",
+      "number": 73,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Как менялась станция",
+      "text": "35\nХУДОЖЕСТВЕННАЯ РАБОТА   /   СТАНЦИЯ\nК ОГЛАВЛЕНИЮ\nИз чего складывается ощущение полёта\nБЛОКИНГ   /   РУБКА\nФИНАЛ   /   РУБКА\nВ обеих версиях курс задаёт круглая антенна в центре окна. В финале у пульта появился световой\nконтур, а Марина вытянулась в полёте. Теперь по позе видно, что в рубке нет привычной опоры под\nногами.",
+      "brief": "Показать переход от объёмов модулей к окружению с цветовыми ориентирами.",
+      "layout": "COMPARISON",
+      "priority": "P1",
+      "sources": [
+        "chapters/marina/marina.tscn"
+      ],
+      "media": [
+        "E01",
+        "B10"
+      ],
+      "status": "working",
+      "review_page": 35,
+      "missing": [
+        "E01",
+        "B10"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S69",
+      "number": 74,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Шейдеры как художественный инструмент",
+      "text": null,
+      "brief": "2D, 3D, постпроцесс, окружение: аист/глитчи, память, растительность, космос, студийная графика. Реальные кадры и пояснения. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "chapters/transitions/memory_ascii.gdshader",
+        "chapters/outro/studio_wall.gdshader",
+        "chapters/euphrosyne/terrain/village_grass.gdshader",
+        "chapters/marina/materials/earth.gdshader"
+      ],
+      "media": [
+        "S01",
+        "B15"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "S01",
+        "B15"
+      ],
+      "slots": []
+    },
+    {
+      "id": "TX07",
+      "number": 75,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Как крыло аиста распадается на буквы",
+      "text": "36\nШЕЙДЕРЫ   /   МЕНЮ\nК ОГЛАВЛЕНИЮ\nКак перья превращаются в буквы\nКрупный план крыла\nШейдер разбивает изображение\nна 115 × 77 ячеек. Для каждой он\nсчитывает цвет из центра и\nподбирает букву по яркости.\nСлучайное смещение разрывает\nровную сетку. На концах крыльев\nштрихи гравюры распадаются на\nотдельные знаки.",
+      "brief": "Рассмотреть выбор глифа в ячейке и смешивание с исходной гравюрой.",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "Menu/memory.gdshader",
+        "Menu/menu.gd"
+      ],
+      "media": [
+        "S01",
+        "B01"
+      ],
+      "status": "working",
+      "review_page": 36,
+      "missing": [
+        "S01",
+        "B01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "TX08",
+      "number": 76,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "Карты поверхности Земли",
+      "text": "37\nГРАФИКА   /   ШЕЙДЕРЫ\nК ОГЛАВЛЕНИЮ\nКак за иллюминатором появляется Земля\nALBEDO\nЦвет поверхности\nКонтуры материков и шум\nзадают форму побережья.\nNORMAL\nРельеф\nКарта нормалей меняет\nто, как поверхность\nотражает свет.\nORM\nБлеск воды\nЗелёный канал хранит\nшероховатость. По ней\nшейдер выделяет моря.\nEMISSION\nНочные города\nНа тёмной стороне\nпланеты проступают огни\nгородов.\nchapters/marina/tools/make_earth.py     /     chapters/marina/materials/earth.gdshader",
+      "brief": "Показать, как генератор создаёт карты для освещения планеты.",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/marina/tools/make_earth.py"
+      ],
+      "media": [
+        "S02"
+      ],
+      "status": "working",
+      "review_page": 37,
+      "missing": [
+        "S02"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S70",
+      "number": 77,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "VFX Forge — собственный инструмент",
+      "text": "39\nИНСТРУМЕНТЫ   /   \nGODOT\nК ОГЛАВЛЕНИЮ\nVFX Forge в главе Веры\nchapters/vera/vera.gd    /    1866–1872\nfunc _forge_explosion(\n    pos: Vector3, size: float,\n    duration: float, wave := 0.0\n) -> void:\n  var fx := Node3D.new()\n  fx.set_script(ForgeExplosion)\n  fx.position = pos\n  _sfx_root.add_child(fx)\n  fx.setup({\"params\": {\n    \"scale\": size, \"duration\": duration,\n    \"shockwave_radius\": maxf(0.1, wave)\n  }})\n  fx.play()\nВ редакторе команда собирает\nэффект из слоёв и проверяет его в\nокне предпросмотра. В игре сцена\nпередаёт эффекту размер,\nдлительность и радиус волны.\nВзрыв использует VFX Forge. Для огня в бочках команда подключила отдельный набор Emberset.",
+      "brief": "Созданный командой для хакатона генератор VFX, UI/редактор + полученный эффект, принцип параметризации; взрывы/огонь — при подтверждении происхождения. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "addons/vfx_forge/README.md",
+        "addons/vfx_forge/plugin.gd"
+      ],
+      "media": [
+        "V01"
+      ],
+      "status": "working",
+      "review_page": 39,
+      "missing": [
+        "V01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S71",
+      "number": 78,
+      "section": "J. Художественный и производственный showcase",
+      "thesis": "VFX и анимация в финальной игре",
+      "text": null,
+      "brief": "Реальные эффекты огня, взрывов, ветра и частиц; различать VFX Forge и сторонние наборы. Короткие петли, итоговые игровые сцены. GRID",
+      "layout": "GRID",
+      "priority": "P0",
+      "sources": [
+        "addons/vfx_forge/README.md",
+        "chapters/vera/scripts/war_fx.gd",
+        "chapters/euphrosyne/scripts/wind_vfx.gd"
+      ],
+      "media": [
+        "V02"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "V02"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S72",
+      "number": 79,
+      "section": "K. Музыка и звук",
+      "thesis": "Зарево",
+      "text": "40\nМУЗЫКА   /   ГЛАВНАЯ ТЕМА\nК ОГЛАВЛЕНИЮ\n«Зарево»\nВ меню звучит голос без слов. Когда после\nтрёх историй на экране появляются титры,\nигрок снова слышит эту мелодию.\nМатвей Савин и Юлия Левина\nМатвей придумал вокальную партию, написал\nинструментал, обработал голос и сделал мастеринг.\nЮлия исполнила вокализ.\nFL STUDIO    /    ABLETON",
+      "brief": "Авторская главная композиция: инструментал, обработка вокала и мастеринг — Матвей; вокал — Юлия (сверить подпись с титрами); вокализ без слов; FL Studio и Ableton. Короткий встроенный фрагмент, роль темы в меню/титрах. Без отдельного полного плеера и без фальшивого текста песни. EDITORIAL",
+      "layout": "EDITORIAL",
+      "priority": "P0",
+      "sources": [
+        "music/main_final.wav",
+        "Menu/credits/credits_text.gd"
+      ],
+      "media": [
+        "A01",
+        "TRACK"
+      ],
+      "status": "working",
+      "review_page": 40,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S73",
+      "number": 80,
+      "section": "K. Музыка и звук",
+      "thesis": "Звуковая режиссура",
+      "text": "42\nЗВУК   /   ПОСЛАНИЕ ЗЕМЛЕ\nК ОГЛАВЛЕНИЮ\nЧетыре голоса одной композиции\nВ начале сеанса все дорожки запускаются одновременно. Когда Марина переходит к\nследующей части рассказа, игра за 0,8 секунды открывает новый слой музыки.\n01   /   AIR\nВоздух\n00:16\n02   /   PAD\nГармония\n00:16\n03   /   PULSE\nПульс\n00:16\n04   /   MELODY\nМелодия\n00:16\nНажмите на аиста, чтобы услышать отдельную дорожку. Повторный щелчок ставит её на паузу.",
+      "brief": "Деревня, пространственный звук города, станция/фильтрация при приборах, цифровые глитчи и синтезированный ambient финального обращения. 2–3 небольших аудиопримера по возможности. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "chapters/euphrosyne/scripts/soundscape.gd",
+        "chapters/vera/scripts/sound_stage.gd",
+        "chapters/marina/scripts/station_sound.gd",
+        "chapters/marina/standalone/earth_audio.gd"
+      ],
+      "media": [
+        "A02",
+        "AIR",
+        "PAD",
+        "PULSE",
+        "MELODY"
+      ],
+      "status": "working",
+      "review_page": 42,
+      "missing": [
+        "A02"
+      ],
+      "slots": [
+        {
+          "id": "AIR",
+          "box_pt": [
+            38.0,
+            279.0,
+            55.0,
+            55.0
+          ],
+          "start": "manual"
+        },
+        {
+          "id": "PAD",
+          "box_pt": [
+            263.0,
+            279.0,
+            55.0,
+            55.0
+          ],
+          "start": "manual"
+        },
+        {
+          "id": "PULSE",
+          "box_pt": [
+            488.0,
+            279.0,
+            55.0,
+            55.0
+          ],
+          "start": "manual"
+        },
+        {
+          "id": "MELODY",
+          "box_pt": [
+            713.0,
+            279.0,
+            55.0,
+            55.0
+          ],
+          "start": "manual"
+        }
+      ]
+    },
+    {
+      "id": "S74",
+      "number": 81,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Архитектура проекта",
+      "text": "43\nТЕХНОЛОГИИ\nК ОГЛАВЛЕНИЮ\nЧто связывает главы\n01\nGame\nОбщий узел управляет сохранением, паузой и переходами. Он\nопределяет время чтения и клавишу для следующей реплики.\n02\nСценарий главы\nЛокальный контроллер решает, какие задания доступны. На\nстанции он отдельно проверяет связь, аварию и завершение\nопытов.\n03\nПереход\nСледующая сцена начинает загружаться заранее. Пока зритель\nвидит переход НИТИ, игра готовит ресурсы следующего мира.",
+      "brief": "Godot 4.7 Forward+, Jolt, Windows/D3D12 (сверить проект), дерево глав, Game, GraphicsSettings, локальные контроллеры. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "project.godot",
+        "core/game.gd",
+        "core/graphics_settings.gd"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 43,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S75",
+      "number": 82,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Состояния, сохранения и переходы",
+      "text": "44\nСОСТОЯНИЕ ИГРЫ   /   \nGODOT\nК ОГЛАВЛЕНИЮ\nКак устроено сохранение\ncore/game.gd    /    84–91\nfile.store_string(JSON.stringify({\n  \"version\": SAVE_VERSION,\n  \"chapter\": chapter,\n  \"state\": state,\n  \"saved_at\": Time.get_datetime_string_from_system(),\n}, \"\\t\"))\nfile.close()\nvar error := DirAccess.rename_absolute(draft, SAVE_PATH)\nИгра записывает номер версии,\nглаву, её состояние и время во\nвременный файл. Только после\nзакрытия файла она заменяет\nпредыдущее сохранение.\nЕсли запись прервётся до переименования, прежний файл останется на месте. При запуске отдельной сцены из\nредактора игра пропускает сохранение.",
+      "brief": "Глава владеет локальным состоянием, общий Game — жизненным циклом; JSON, одноразовое восстановление, подготовка ресурсов/смена сцен. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "core/game.gd",
+        "chapters/euphrosyne/euphrosyne_chapter.gd",
+        "chapters/vera/vera.gd",
+        "chapters/transitions/chapter_handoff.gd"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 44,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "TX04",
+      "number": 83,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Подготовка следующей главы",
+      "text": "45\nАРХИТЕКТУРА   /   ЗАГРУЗКА\nК ОГЛАВЛЕНИЮ\nКак игра готовит следующую главу\nchapters/transitions/chapter_handoff.gd    /    22–32\nvar slice_start := Time.get_ticks_usec()\nfor file in paths:\n  var resource := await _load_one(file)\n  if resource:\n    resources.append(resource)\n  if Time.get_ticks_usec() - slice_start >= GROUP_BUDGET_USEC:\n    await Game.frame()\n    slice_start = Time.get_ticks_usec()\nreturn await _load_one(path) as PackedScene\nИгра запрашивает ресурсы по\nгруппам и сохраняет ссылки на них\nдо создания сцены. Если работа\nзаняла 1,5 мс, загрузчик уступает\nкадр рендеру.\nПорог 1,5 мс определяет момент проверки. Одна тяжёлая операция может занять больше времени.",
+      "brief": "Показать жизненный цикл загрузки и момент смены сцены. Не приводить несопоставимые замеры.",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/transitions/chapter_handoff.gd"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 45,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S76",
+      "number": 84,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Оптимизация и режимы графики",
+      "text": "46\nТЕХНОЛОГИИ   /   ОПТИМИЗАЦИЯ\nК ОГЛАВЛЕНИЮ\nЧто меняют три режима графики\n100%\nКачество\nПолное разрешение,\nсглаживание MSAA 2×.\nДопустимая ошибка\nдетализации составляет один\nпиксель.\n77%\nБаланс\nFSR увеличивает изображение\nдо размера экрана.\nСглаживание остаётся, порог\nдетализации растёт до двух\nпикселей.\n55%\nПроизводительность\nСглаживание MSAA выключено.\nИгра упрощает эффекты\nокружения и повышает порог\nдо четырёх пикселей.\nПроценты показывают масштаб рендера по каждой оси. Частота кадров зависит от компьютера и сцены.",
+      "brief": "Три пресета, одинаковые ракурсы, FSR, изменения света/эффектов. Результаты измерений только с условиями. DATA/COMPARISON",
+      "layout": "DATA",
+      "priority": "P0",
+      "sources": [
+        "core/graphics_settings.gd",
+        "Menu/settings menu/settings.gd",
+        "docs/optimization.md"
+      ],
+      "media": [
+        "Q01"
+      ],
+      "status": "working",
+      "review_page": 46,
+      "missing": [
+        "Q01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S77",
+      "number": 85,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Производительность и размер сборки",
+      "text": "47\nОПТИМИЗАЦИЯ   /   ЗАМЕРЫ\nК ОГЛАВЛЕНИЮ\nСколько времени видеокарта тратит на кадр\nRTX 5070    /    1920 × 1080    /    GODOT 4.7.2    /    D3D12\nУлица в Сельце\nБаланс\n2,91 мс\nПроизводительность\n1,15 мс\nВитебск\nБаланс\n2,45 мс\nПроизводительность\n1,18 мс\nРубка\nБаланс\n1,18 мс\nПроизводительность\n0,45 мс\nДля каждой главы выбрали один ракурс и сравнили медиану за 45 кадров после прогрева. Кадры выше показывают\nлокации. Чем меньше время, тем быстрее видеокарта отрисовывает сцену.",
+      "brief": "Замеры на GTX 1650 при возможности, проверенные старые сравнения на RTX 3060 Ti отдельно, размер итогового EXE/PCK, оптимизация ресурсов и экспорта. DATA",
+      "layout": "DATA",
+      "priority": "P0",
+      "sources": [
+        "docs/optimization.md",
+        "export_presets.cfg",
+        "tools/export/refresh.py"
+      ],
+      "media": [
+        "Q02",
+        "Q03"
+      ],
+      "status": "working",
+      "review_page": 47,
+      "missing": [
+        "Q02",
+        "Q03"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S78",
+      "number": 86,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Анимационные системы и ИИ NPC",
+      "text": "49\nАНИМАЦИЯ   /   ВИТЕБСК\nК ОГЛАВЛЕНИЮ\nПочему шаг не начинается заново\nchapters/vera/scripts/locomotion.gd    /    32–40\nvar ap := _player(visual)\nif ap == null:\n  return\nvar anim := _pick(visual, ap, kind)\nif anim == \"\":\n  return\nif ap.current_animation != anim:\n  ap.play(anim, 0.2)\nvar base: float = BASE_SPEED.get(kind, 0.0)\nКонтроллер подбирает клип по\nсостоянию персонажа. Если этот\nклип уже идёт, он продолжает\nпроигрываться. Для перехода к\nновому движению отведено 0,2\nсекунды.\nСкорость клипа зависит от фактической скорости персонажа. Коэффициент ограничен диапазоном от 0,6 до 1,6.",
+      "brief": "Реальное AnimationTree, смешивание, анимационная режиссура; противники/сопровождение и соответствующие состояния/реакции. TECH (разделить при наличии времени)",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "chapters/vera/scripts/locomotion.gd",
+        "chapters/vera/scripts/enemy.gd",
+        "chapters/vera/scripts/ally.gd"
+      ],
+      "media": [
+        "C02",
+        "F04",
+        "F05"
+      ],
+      "status": "working",
+      "review_page": 49,
+      "missing": [
+        "C02",
+        "F04",
+        "F05"
+      ],
+      "slots": [
+        {
+          "id": "F04",
+          "after": "39",
+          "title": "Движение по городу",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F04.mp4"
+        },
+        {
+          "id": "F05",
+          "after": "41",
+          "title": "Что происходит, если отстать",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "F05.mp4"
+        }
+      ]
+    },
+    {
+      "id": "TX01",
+      "number": 87,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Как движение переходит в жест",
+      "text": null,
+      "brief": "Реальное дерево анимаций и связанный с ним клип.",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/vera/scripts/locomotion.gd"
+      ],
+      "media": [
+        "C02"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "C02"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S79",
+      "number": 88,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Интеграция 2D в 3D",
+      "text": "50\nТЕХНОЛОГИИ\nК ОГЛАВЛЕНИЮ\nЭкран внутри прибора\nКак сохранить чёткость\nнадписей\nСцена приёмника рисуется в отдельном\nSubViewport. Рамка задаёт область\nэкрана, а головоломка продолжает\nработать в собственных координатах.\nПри изменении размера окна код\nпересчитывает число пикселей и\nмасштаб контейнера. Для нового\nкорпуса можно изменить границы\nэкрана отдельно от логики.",
+      "brief": "Хост приборов, кадр/viewport, преобразование координат, фокус ввода, обработка отпускания мыши. Реальный код и схема. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/scripts/puzzle_host.gd",
+        "chapters/marina/scripts/puzzle_window.gd",
+        "chapters/marina/framed/framed_puzzle.gd"
+      ],
+      "media": [
+        "P01"
+      ],
+      "status": "working",
+      "review_page": 50,
+      "missing": [
+        "P01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "TX09",
+      "number": 89,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Один ход на электрощите",
+      "text": "51\nЛИСТИНГ КОДА   /   ЭЛЕКТРОЩИТ\nК ОГЛАВЛЕНИЮ\nОдин ход на электрощите\nНа каждом этапе нужно включить девять линий за 14 ходов.\nТумблер переключает свою линию и соседние по вертикали\nи горизонтали. Повторное нажатие вернёт прежнее состояние,\nно на это уйдёт ещё один ход.\nelectricity.gd    /    91–99\nfunc affected(i: int) -> int:\n  if i < 0 or i > 8:\n    return 0\n  var mask := 1 << i\n  if i%3 > 0: mask |= 1 << (i-1)\n  if i%3 < 2: mask |= 1 << (i+1)\n  if i >= 3: mask |= 1 << (i-3)\n  if i < 6: mask |= 1 << (i+3)\n  return mask\nЦЕНТРАЛЬНЫЙ ТУМБЛЕР\nДО\n0\n0\n0\n1\n0\n1\n1\n0\n1\nМАСКА\n0\n1\n0\n1\n1\n1\n0\n1\n0\nПОСЛЕ\n0\n1\n0\n0\n1\n0\n1\n1\n1\n^\n=\n1 означает, что линия включена.\nXOR меняет пять линий, которые\nмаска отмечает единицами.\npowered ^= affected(i)\nchapters/marina/standalone/electricity.gd",
+      "brief": "XOR для центрального переключателя и четырёх соседей.",
+      "layout": "TECH",
+      "priority": "P1",
+      "sources": [
+        "chapters/marina/standalone/electricity.gd"
+      ],
+      "media": [
+        "PANEL"
+      ],
+      "status": "working",
+      "review_page": 51,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S80",
+      "number": 90,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Листинг кода: ключевые решения",
+      "text": null,
+      "brief": "Три читаемых коротких фрагмента на отдельных слайдах при необходимости: переход/подгрузка, прибор или шейдер, постановка/ИИ. Путь к файлу, назначение, кадр результата. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "chapters/transitions/chapter_handoff.gd",
+        "chapters/marina/scripts/puzzle_host.gd",
+        "chapters/vera/scripts/enemy.gd"
+      ],
+      "media": [],
+      "status": "planned",
+      "review_page": null,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S81",
+      "number": 91,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Производство, Git и инструменты",
+      "text": "52\nКОМАНДА\nК ОГЛАВЛЕНИЮ\nПроизводство игры\n01\nСцены и модели\nКоманда собирала главы в Godot. В работе над моделями\nиспользовала Hunyuan3D и Blender, над анимацией персонажей\n— клипы Mixamo.\n02\nИнструменты\nКоманда создала аддон VFX Forge. В работе также участвовали\nИИ-агенты. В титрах указаны Claude и GPT, а также авторы\nсторонних ресурсов.\n03\nМасштаб исходников\nВ версии a736cdf под контролем Git 231 файл GDScript и 129\nфайлов шейдеров. Подсчёт включает аддоны и сторонние\nматериалы.",
+      "brief": "Хронология, параллельная разработка, генеративный пайплайн, собственные инструменты, командная интеграция. Скриншоты Git без мата/секретов. Не измерять авторский вклад по коммитам. DATA",
+      "layout": "DATA",
+      "priority": "P1",
+      "sources": [
+        "presentation/ONA.md"
+      ],
+      "media": [
+        "G01"
+      ],
+      "status": "working",
+      "review_page": 52,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S82",
+      "number": 92,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "QA и сборка",
+      "text": "53\nПРОИЗВОДСТВО   /   \nWINDOWS\nК ОГЛАВЛЕНИЮ\nЧто попадает в сборку игры\nWINDOWS COMPACT\nПРОВЕРКА ПЕРЕХОДОВ\nКак найти ресурсы\nКак найти задержку\nДля экспорта команда выбрала нужные игре\nресурсы. Godot сам находит связи между\nсценами, но часть файлов сценарии\nоткрывают по имени.\nСкрипт сборки дополнительно проверяет\nпути в коде и обновляет список ресурсов для\nэкспорта.\nТестовый маршрут проходит от меню до\nтитров и обратно. На каждом этапе скрипт\nзаписывает время между кадрами.\nЕсли интервал достигает 32 мс, в журнал\nпопадают этап, номер кадра и имя сцены. Так\nможно найти момент задержки при смене\nглав.\ntools/export/refresh.py\ntools/export/route.gd",
+      "brief": "Автоматизированные агентные проверки + многократные ручные прохождения, реальные исправления; финальная сборка и проверки запуска. Не выдавать тест-план за отчёт. TECH",
+      "layout": "TECH",
+      "priority": "P0",
+      "sources": [
+        "chapters/marina/tools/smoke_test.gd",
+        "chapters/vera/tools/smoke_test.gd",
+        "export_presets.cfg"
+      ],
+      "media": [],
+      "status": "working",
+      "review_page": 53,
+      "missing": [],
+      "slots": []
+    },
+    {
+      "id": "S83",
+      "number": 93,
+      "section": "L. Техническая реализация, листинг кода и команда",
+      "thesis": "Команда, авторство и итог",
+      "text": "54\nКОМАНДА\nК ОГЛАВЛЕНИЮ\n«Шустрый хог 2.6»\n01\nИдея и сценарий\nМатвей Савин и Иван Патук. Вместе с Глебом Кондратьевым они\nразработали игровые главы.\n02\nИзображение и\nвзаимодействие\nАртемий Якушев, Матвей и Иван работали над моделями. Иван\nотвечал за уровни и свет, Матвей — за шейдеры и эффекты.\nИнтерфейс создавали Глеб и Матвей.\n03\nМузыка\nМатвей Савин и Юлия Левина. Идея вокала, инструментальная\nпартия, обработка и мастеринг принадлежат Матвею. Вокал\nисполнила Юлия.",
+      "brief": "Имена, вклад из титров, инструменты и сторонние источники; без фотографий. Завершённость идеи, главный опыт хакатона. CREDITS",
+      "layout": "CREDITS",
+      "priority": "P0",
+      "sources": [
+        "Menu/credits/credits_text.gd",
+        "Menu/credits/credits.tscn"
+      ],
+      "media": [
+        "H01"
+      ],
+      "status": "working",
+      "review_page": 54,
+      "missing": [
+        "H01"
+      ],
+      "slots": []
+    },
+    {
+      "id": "S84",
+      "number": 94,
+      "section": "M. Последний слайд",
+      "thesis": "Полное прохождение ОНА",
+      "text": null,
+      "brief": "Встроенная непрерывная запись всей игры, от первого контакта до финальных титров, с оригинальным звуком. Кнопка Play, точная длительность и кнопка оглавления. Это последний слайд. VIDEO",
+      "layout": "VIDEO",
+      "priority": "P0",
+      "sources": [],
+      "media": [
+        "FULL"
+      ],
+      "status": "planned",
+      "review_page": null,
+      "missing": [
+        "FULL"
+      ],
+      "slots": [
+        {
+          "id": "FULL",
+          "after": "END",
+          "title": "Полное прохождение",
+          "box_pt": [
+            48,
+            47,
+            864,
+            486
+          ],
+          "start": "manual",
+          "expected_file": "FULL.mp4"
+        }
+      ]
+    }
+  ],
+  "working_deck": {
+    "file": "presentation/slides/ONA-showcase.pptx",
+    "sha256": "a203393f135f4f69803815d54097c2a60c73a72629cf5d8dc51936eb57a3d34f",
+    "bytes": 24646460,
+    "pages": [
+      {
+        "id": "S01",
+        "page": 1,
+        "key": "01",
+        "text": "ЦИФРОВОЕ ПРОТОТИПИРОВАНИЕ\nИгра о белорусских\nженщинах\nХАКАТОН  2026\n«Шустрый хог 2.6»",
+        "notes": [
+          "Menu/menu.tscn, Menu/letters.gdshader, Menu/memory.gdshader ",
+          "и ",
+          "Menu/print.gd. ",
+          "Кадр главного меню, фрагменты исходной композиции.",
+          "Menu/credits/credits_text.gd, OPENING ",
+          "и ",
+          "SECTIONS.",
+          "Задание на хакатон, раздел «Цифровое прототипирование»."
+        ],
+        "players": []
+      },
+      {
+        "id": "S03",
+        "page": 2,
+        "key": "03",
+        "text": "Оглавление\n03\nИгра и аудитория\n07\nМеханики и мир\n10\nМеню и настройки\n12\nЕвфросиния Полоцкая\n16\nВера Хоружая\n22\nМарина Василевская\n30\nВозвращение и финал\n33\nИскусство и звук\n43\nТехнологии и код\n52\nПроизводство и команда\nНажмите на аиста в режиме показа, чтобы услышать тему меню.",
+        "notes": [
+          "music/main_final.wav, ",
+          "отрывок 00:38–01:00."
+        ],
+        "players": [
+          {
+            "id": "MENU",
+            "box_pt": [
+              344.0,
+              456.0,
+              43.0,
+              43.0
+            ],
+            "start": "manual"
+          }
+        ]
+      },
+      {
+        "id": "S04",
+        "page": 3,
+        "key": "04",
+        "text": "03\nОБ ИГРЕ   /   ПК\nК ОГЛАВЛЕНИЮ\nДевушка из будущего входит в общую память\nСюжетное приключение для\nодного игрока\nВ городе будущего людям больше\nне нужно встречаться. Одной\nдевушке снятся незнакомые лица.\nДоктор К. предлагает ей войти в\nобщую память. Сможет ли она\nвернуться, он не знает.",
+        "notes": [
+          "chapters/intro/intro.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S05",
+        "page": 4,
+        "key": "05",
+        "text": "04\nКОНЦЕПЦИЯ   /   ПРИКЛЮЧЕНИЕ ДЛЯ ОДНОГО ИГРОКА НА ПК\nК ОГЛАВЛЕНИЮ\nТри истории в одной игре\nДевушке из будущего снятся незнакомые люди. Система «НИТЬ» даёт ей доступ\nк общей памяти, и игрок проживает эпизоды из жизни трёх белорусских женщин.\nСЕЛЬЦО   /   \nXII \nВЕК\nЕвфросиния Полоцкая\nПомогите Ивасю выучить\nпервую букву. Передайте ему\nдощечку другой ученицы.\nВИТЕБСК   /   1942\nВера Хоружая\nПередайте сведения связному.\nНа допросе двигайте мышью,\nчтобы Вера покачала головой.\nОРБИТА   /   2024\nМарина Василевская\nВ невесомости доберитесь\nдо пульта, настройте связь\nи передайте послание детям.",
+        "notes": [
+          "Сюжетные эпизоды являются художественной интерпретацией. Эпохи и имена сверены с ",
+          "Menu/credits/credits_text.gd.",
+          "chapters/intro/intro.gd, chapters/euphrosyne/euphrosyne_chapter.gd, characters/interrogation/game/interrogation.gd, chapters/marina/standalone/contact_bridge.gd.",
+          "Три кадра штатных сцен ",
+          "Godot. ",
+          "Для сопоставления обрезаны полосы игрового интерфейса."
+        ],
+        "players": []
+      },
+      {
+        "id": "S07",
+        "page": 5,
+        "key": "07",
+        "text": "05\nКОНЦЕПЦИЯ   /   ЦЕЛЕВАЯ АУДИТОРИЯ\nК ОГЛАВЛЕНИЮ\nКому адресована «ОНА»\nТем, кто любит сюжетные\nприключения\nИгра рассчитана и на тех, кто\nинтересуется историей Беларуси,\nи на тех, кто впервые услышит\nимена героинь.\nПостановочные сцены дают\nпрожить историю. После финала\nможно прочитать биографии всех\nтрёх женщин.",
+        "notes": [
+          "Menu/credits/credits_text.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S08",
+        "page": 6,
+        "key": "08",
+        "text": "06\nКОНЦЕПЦИЯ   /   НИТЬ\nК ОГЛАВЛЕНИЮ\nКак передать то,\nчто знаешь сам?\nНаучить\nЕвфросиния ждёт, пока ребёнок сам\nпрочтёт букву.\nПромолчать\nВера передаёт сведения связному.\nНа допросе их нужно сохранить в\nтайне.\nДоговорить\nМарина удерживает связь, чтобы\nдети на Земле услышали конец\nистории.",
+        "notes": [
+          "Художественная интерпретация трёх эпизодов. Система НИТЬ связывает их в общей памяти."
+        ],
+        "players": []
+      },
+      {
+        "id": "S11",
+        "page": 7,
+        "key": "11",
+        "text": "07\nМЕХАНИКИ\nК ОГЛАВЛЕНИЮ\nОсновные игровые механики\n01\nИсследование\nВ Сельце можно самому выбрать порядок встреч. На станции\nприходится учитывать инерцию, чтобы остановиться у прибора.\n02\nДействия в диалоге\nДвижением мыши игрок воспроизводит жест Веры. Во время\nсеанса с Землёй он ведёт курсор по траектории и удерживает\nсигнал.\n03\nЗадачи с разным\nтемпом\nВ биолаборатории можно обдумать ход и отменить его. У\nсепаратора образцы движутся непрерывно.",
+        "notes": [
+          "chapters/euphrosyne/euphrosyne_chapter.gd",
+          "chapters/vera/vera.gd",
+          "chapters/marina/marina.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S17",
+        "page": 8,
+        "key": "17",
+        "text": "08\nСЕТТИНГ   /   ПРОЛОГ\nК ОГЛАВЛЕНИЮ\nГород, в котором больше не встречаются\n01   /   00:03\nУлица\nСистема выбирает каждому\nжителю персональный маршрут.\n02   /   00:03\nДом\nДаже круг общения теперь можно\nзаказать вместе с другими\nуслугами.\n03   /   00:03\nПлощадь\nОбщие встречи признаны\nнеэффективными. Площади\nпереходят в режим тишины.\nНАЖМИТЕ НА ЛЮБОЙ КАДР   /   АНИМАЦИИ ДЛЯ ГОРОДСКОЙ СВОДКИ БЕЗ ЗВУКА",
+        "notes": [
+          "chapters/intro/gifs/1.gif, 2.gif, 3.gif. ",
+          "Исходники анимаций, конвертация в ",
+          "H.264.",
+          "chapters/intro/intro.gd, LINES ",
+          "и ",
+          "BROADCAST_IMAGES."
+        ],
+        "players": [
+          {
+            "id": "CITY1",
+            "box_pt": [
+              0.0,
+              137.0,
+              318.0,
+              178.875
+            ],
+            "start": "manual"
+          },
+          {
+            "id": "CITY2",
+            "box_pt": [
+              321.0,
+              137.0,
+              318.0,
+              178.875
+            ],
+            "start": "manual"
+          },
+          {
+            "id": "CITY3",
+            "box_pt": [
+              642.0,
+              137.0,
+              318.0,
+              178.875
+            ],
+            "start": "manual"
+          }
+        ]
+      },
+      {
+        "id": "S23",
+        "page": 9,
+        "key": "23",
+        "text": "09\nСЮЖЕТ   /   ПРОЛОГ\nК ОГЛАВЛЕНИЮ\nРешение героини\n«Понимаю. Я всё равно\nпойду».\nВ городской сводке звучит\nобещание хранить память вместо\nлюдей. Доктор предлагает\nдевушке проверить, осталась ли у\nнеё живая связь с прошлым.\nОна закрывает глаза. НИТЬ\nсообщает, что точка входа\nнеизвестна.",
+        "notes": [
+          "chapters/intro/intro.gd, LINES"
+        ],
+        "players": []
+      },
+      {
+        "id": "S24",
+        "page": 10,
+        "key": "24",
+        "text": "10\nМЕНЮ\nК ОГЛАВЛЕНИЮ\nПервый контакт с игрой\nКрасная нить следует за\nвыбором\nНить в клюве аиста тянется к\nвыбранному пункту. Если есть\nсохранение, меню предлагает\nпродолжить игру.\nПри попытке начать заново кнопка\nменяет текст. Для удаления старого\nпрогресса нужно подтвердить выбор.",
+        "notes": [
+          "Menu/menu.tscn",
+          "Menu/print.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S26",
+        "page": 11,
+        "key": "26",
+        "text": "11\nМЕНЮ\nК ОГЛАВЛЕНИЮ\nНастройки и пауза\n01\nГрафика\nТри режима качества меняют оформление уже в меню. На\nкрыльях аиста можно увидеть, как перья уступают место буквам.\n02\nУправление и звук\nВ настройках игрок меняет назначение клавиш и громкость.\nПанель паузы даёт доступ к настройкам во время главы.\n03\nПродолжение\nИгра сохраняет этап главы. На станции при загрузке\nучитываются завершённые опыты и состояние питания.",
+        "notes": [
+          "Menu/settings menu/settings.tscn",
+          "Menu/settings menu/settings.gd",
+          "core/graphics_settings.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S32",
+        "page": 12,
+        "key": "32",
+        "text": "12\nЕВФРОСИНИЯ\nК ОГЛАВЛЕНИЮ\nСельцо под Полоцком\nЕвфросиния Полоцкая, \nXII \nвек\nДо обедни нужно заглянуть к Улите,\nпоговорить у ткацкого станка и найти\nИоанна на стройке. В каком порядке\nобойти дворы, решает игрок.\nПока Евфросиния идёт по деревне,\nможно остановиться и поговорить с\nжителями. Для продолжения главы\nобходить всех не нужно.",
+        "notes": [
+          "chapters/euphrosyne/euphrosyne.tscn",
+          "chapters/euphrosyne/scripts/soundscape.gd",
+          "chapters/euphrosyne/terrain/grass_patches.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S35",
+        "page": 13,
+        "key": "35",
+        "text": "13\nСЕЛЬЦО   /   ПЛОЩАДЬ\nК ОГЛАВЛЕНИЮ\nПервая буква Ивася\n«Аз. С неё всё начинается».\nУлита запомнила букву и приносит\nдощечку. Игрок кладёт её на лавку\nперед Ивасем. Теперь нужно\nдождаться, пока мальчик сам\nрешится прочитать букву.\nПозже здесь откроется школа.",
+        "notes": [
+          "chapters/euphrosyne/euphrosyne_chapter.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S38",
+        "page": 14,
+        "key": "38",
+        "text": "14\nЕВФРОСИНИЯ\nК ОГЛАВЛЕНИЮ\nКак деревня помнит поступки\n01\nТри встречи\nУ каждой из трёх задач своё состояние. Завершение одного\nдела не закрывает два других, поэтому возможны шесть\nпорядков обхода.\n02\nОбщий сбор\nКогда утренние дела закончены, действие переносится на\nплощадь. Внимание жителей переключается на судьбу Ивася.\n03\nРечь\nВ нужный момент игрок помогает Евфросинии договорить\nфразу. Сбой НИТИ прерывает погружение.",
+        "notes": [
+          "chapters/euphrosyne/scripts/npc.gd",
+          "chapters/euphrosyne/euphrosyne_chapter.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "RX01",
+        "page": 15,
+        "key": "RX01",
+        "text": "15\nПОСЛЕДСТВИЯ ОШИБКИ   /   СЕЛЬЦО\nК ОГЛАВЛЕНИЮ\n«Евфросиния переводит\nдыхание…»\nНа площади игрок помогает Евфросинии\nзакончить речь. Последняя фраза требует\nдвойного нажатия F, а затем ещё двух\nдействий.\nЕсли время истекло, речь обрывается. После\nкороткой паузы игра возвращает ту же фразу.\nУже сказанное повторять не придётся.",
+        "notes": [
+          "chapters/euphrosyne/euphrosyne_chapter.gd, 42–46, 1699–1718. chapters/euphrosyne/lines_ru.gd, SPEECH_RETRY_NOTE."
+        ],
+        "players": []
+      },
+      {
+        "id": "S39",
+        "page": 16,
+        "key": "39",
+        "text": "16\nВЕРА\nК ОГЛАВЛЕНИЮ\nВитебск, осень 1942 года\nВера Хоружая\nЗадача Веры — передать связному\nсведения о складах и составе войск.\nОриентир на проспекте показывает\nрасстояние до цели.\nПо пути появляются люди, которых\nнужно сопроводить. Теперь приходится\nследить и за теми, кто остался позади.",
+        "notes": [
+          "chapters/vera/vera.tscn",
+          "chapters/vera/vera.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "RX02",
+        "page": 17,
+        "key": "RX02",
+        "text": "17\nПОСЛЕДСТВИЯ ОШИБКИ   /   ВИТЕБСК\nК ОГЛАВЛЕНИЮ\nГде Вера окажется после\nгибели?\nЭкран темнеет. Вера возвращается к\nпоследней контрольной точке. Игра заново\nрасставляет участников текущей сцены.\nНа ночном участке патрули занимают исходные\nпозиции, а прожектор начинает обход заново.\nЕсли Веру заметили, игра возвращает её к той же\nточке.",
+        "notes": [
+          "chapters/vera/vera.gd, 764–808. Сценический кадр Витебска иллюстрирует место действия."
+        ],
+        "players": []
+      },
+      {
+        "id": "S41",
+        "page": 18,
+        "key": "41",
+        "text": "18\nВИТЕБСК   /   СОПРОВОЖДЕНИЕ\nК ОГЛАВЛЕНИЮ\nДорога к связному\nВстреча в тестовой сцене\nСначала Вера держит путь к\nжелезной дороге. Там ей помогает\nпартизан. Дальше важно сохранить\nконтакт с людьми, которых она\nсопровождает.\nУ связного Вера передаёт\nсведения. Теперь ей предстоит\nобратная дорога.",
+        "notes": [
+          "characters/courier/courier_preview.tscn. ",
+          "Тестовый кадр. ",
+          "chapters/vera/vera.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S42",
+        "page": 19,
+        "key": "42",
+        "text": "19\nВИТЕБСК   /   ОБРАТНЫЙ ПУТЬ\nК ОГЛАВЛЕНИЮ\nОт проспекта до допроса\nВера приходит в себя\nНа обратном пути меняются свет и\nрасположение завалов. У машины\nгородской интерфейс исчезает.\nВ следующем кадре игрок смотрит\nна собственные руки глазами\nВеры. Теперь всё его внимание\nсосредоточено на голосе\nнапротив.",
+        "notes": [
+          "characters/interrogation/interrogation_game.tscn, ",
+          "кадр 23"
+        ],
+        "players": []
+      },
+      {
+        "id": "S46",
+        "page": 20,
+        "key": "45",
+        "text": "20\nВИТЕБСК   /   ПОСТАНОВКА\nК ОГЛАВЛЕНИЮ\nПо разные стороны стола\nРепетиция в \nGodot\nВ тестовой сцене режиссёр видит\nобоих персонажей и может\nпроверить жесты и паузы. В самой\nигре камера занимает место Веры.\nПоворот головы становится\nответом на вопрос Краузе.",
+        "notes": [
+          "characters/interrogation/interrogation_preview.tscn. ",
+          "Кадр постановочного предпросмотра."
+        ],
+        "players": []
+      },
+      {
+        "id": "S44",
+        "page": 21,
+        "key": "44",
+        "text": "21\nВЕРА\nК ОГЛАВЛЕНИЮ\nДопрос\n01\nВыдержать паузу\nИгроку нужно дождаться нужного момента. Заранее зажатая\nклавиша не заменяет своевременного нажатия.\n02\nОтказаться отвечать\nРезкие движения мыши влево и вправо заставляют Веру качать\nголовой. Если остановиться, голова возвращается в центр.\n03\nНазвать себя\nПоследовательные нажатия открывают ответ Веры по частям.\nКогда ей обещают забвение, она отвечает «Вспомнят».",
+        "notes": [
+          "characters/interrogation/game/interrogation_game.tscn",
+          "characters/interrogation/game/interrogation.gd",
+          "characters/interrogation/game/director.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S48",
+        "page": 22,
+        "key": "48",
+        "text": "22\nМАРИНА\nК ОГЛАВЛЕНИЮ\nНа орбите Земли\nМарина Василевская, 2024 год\nСтанция встречает Марину тишиной в\nнаушниках. Первое задание ведёт к\nприёмнику в командном отсеке.\nВ стилизованной невесомости тело\nпродолжает двигаться по инерции. У\nтерминала Марина фиксирует\nположение, чтобы работать с прибором.",
+        "notes": [
+          "chapters/marina/marina.tscn",
+          "chapters/marina/modules/exterior.tscn"
+        ],
+        "players": []
+      },
+      {
+        "id": "S49",
+        "page": 23,
+        "key": "49",
+        "text": "23\nОРБИТА   /   УПРАВЛЕНИЕ\nК ОГЛАВЛЕНИЮ\nКак остановиться у терминала\nТестовая сцена движения\nЕсли отпустить клавишу, Марина\nпродолжит плыть. У поручня\nсопротивление возрастает, чтобы\nеё не унесло от прибора.\nКонтроллер передаёт скорость\nдвижения в анимацию. Поза\nплавания постепенно сменяется\nзависанием.",
+        "notes": [
+          "chapters/marina/scripts/float_player.gd, characters/marina/marina_preview.tscn."
+        ],
+        "players": []
+      },
+      {
+        "id": "S50",
+        "page": 24,
+        "key": "50",
+        "text": "24\nИГРОВОЙ ПРОЦЕСС   /   ОРБИТАЛЬНАЯ СТАНЦИЯ\nК ОГЛАВЛЕНИЮ\nКак поймать сигнал Земли\n01   КАНАЛ\nКлавишами 1, 2 и 3\nвыберите несущую,\nголос или данные.\n02   НАСТРОЙКА\nМеняйте поворот,\nнаклон и глубину.\nПомехи на графике\nдолжны исчезнуть.\n03   СВЯЗЬ\nУдержите три чистых\nсигнала 0,65 секунды.\nМарине откроются\nобе лаборатории.",
+        "notes": [
+          "Кадр ",
+          "chapters/marina/framed/signal_framed.tscn, ",
+          "исходный размер рамки 1591 × 989.",
+          "Режимы и пороги в ",
+          "chapters/marina/puzzles/signal/signal_puzzle.gd ",
+          "и ",
+          "channel.gd, ",
+          "органы управления в ",
+          "standalone/signal/receiver_strip.gd.",
+          "Доступ к обеим лабораториям после ",
+          "SIGNAL ",
+          "в ",
+          "chapters/marina/scripts/station_progress.gd."
+        ],
+        "players": []
+      },
+      {
+        "id": "S51",
+        "page": 25,
+        "key": "51",
+        "text": "25\nМАРИНА\nК ОГЛАВЛЕНИЮ\nКак остановить рост плесени\nБиолаборатория\nНа игровом поле видны культура и\nместа появления спор. Игрок выбирает\nклетки по соседству и старается\nокружить плесень до того, как она\nзаймёт 40% поля.\nЗаморозка действует три хода. Клавиша\nZ отменяет решение, пробел завершает\nход.",
+        "notes": [
+          "chapters/marina/framed/biology_framed.tscn",
+          "chapters/marina/puzzles/biology/biology_puzzle.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S52",
+        "page": 26,
+        "key": "52",
+        "text": "26\nОРБИТА   /   АВАРИЙНОЕ ПИТАНИЕ\nК ОГЛАВЛЕНИЮ\nНа станции гаснет свет\nЗемля замолкает\nПосле первого опыта на станции пропадает питание.\nДверь во вторую лабораторию закрыта.\nОдин щелчок меняет несколько ламп\nВместе с выбранным тумблером переключаются его\nсоседи по горизонтали и вертикали.\nСвет возвращается\nМарине нужно зажечь все девять ламп дважды.\nПосле второго этапа можно продолжить опыты.",
+        "notes": [
+          "chapters/marina/standalone/electricity.gd. ",
+          "Штатный экран электрощита."
+        ],
+        "players": []
+      },
+      {
+        "id": "S53",
+        "page": 27,
+        "key": "53",
+        "text": "27\nМАРИНА\nК ОГЛАВЛЕНИЮ\nДве руки у сепаратора\nСортировка проб\nКлавишами A и D игрок направляет\nобразцы на входе, стрелками управляет\nвыходом. Нужно следить за двумя\nузлами сразу.\nТри волны по восемь образцов. Прибор\nпоказывает, сколько проб каждого вида\nудалось собрать и сколько разбилось.",
+        "notes": [
+          "chapters/marina/framed/separator_framed.tscn",
+          "chapters/marina/standalone/separator.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S57",
+        "page": 28,
+        "key": "57",
+        "text": "28\nОРБИТА   /   ПОРЯДОК ОПЫТОВ\nК ОГЛАВЛЕНИЮ\nДва маршрута по станции\nСначала культура\nКУЛЬТУРА\nПИТАНИЕ\nСЕПАРАТОР\nСначала\nсепаратор\nСЕПАРАТОР\nПИТАНИЕ\nКУЛЬТУРА\nМарина сама выбирает первую лабораторию. После первого опыта в обоих случаях гаснет свет.\nКогда питание восстановлено, остаётся завершить второй опыт и выйти на связь с Землёй.",
+        "notes": [
+          "chapters/marina/marina.gd. Состояние двух опытов и общий эпизод аварии."
+        ],
+        "players": []
+      },
+      {
+        "id": "S54",
+        "page": 29,
+        "key": "55",
+        "text": "29\nОРБИТА   /   ПОСЛАНИЕ ЗЕМЛЕ\nК ОГЛАВЛЕНИЮ\n«Подвиньте к себе ещё один стул».\nВ детстве Марина спросила, почему Луна едет\nза автобусом. Мама подвинула стул и ответила\n«Не знаю. Давай выясним вместе».\nТеперь Марина говорит с детьми своих внуков.\nИгрок ведёт курсор за сигналом 5,4 секунды,\nчтобы она успела договорить.",
+        "notes": [
+          "chapters/marina/standalone/contact_bridge.gd, earth_contact.gd."
+        ],
+        "players": []
+      },
+      {
+        "id": "S59",
+        "page": 30,
+        "key": "59",
+        "text": "30\nФИНАЛ   /   КЛИНИКА\nК ОГЛАВЛЕНИЮ\nКогда она открывает глаза\n«Слышишь меня? С\nвозвращением».\nЗа время погружения доктор успел\nпостареть. Теперь он предлагает\nпосмотреть телевизор вместе.\nТолько что Марина просила детей\nоставить за столом место для\nдругого человека. Доктор уже\nнашёл такое место рядом с собой.",
+        "notes": [
+          "chapters/outro/outro.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S60",
+        "page": 31,
+        "key": "60",
+        "text": "31\nФИНАЛ   /   РЕПОРТАЖ\nК ОГЛАВЛЕНИЮ\nЧто означает «ОНА»\nОбщество наследия и\nантропологии\nВедущие поздравляют институт с\nдвадцатилетием. Корреспонденты\nездят по Беларуси и собирают\nистории женщин.\nВ прологе система объявляла\nвстречи ненужными. Теперь люди\nсами приходят друг к другу, чтобы\nслушать и рассказывать.",
+        "notes": [
+          "chapters/outro/report.gd, DIALOGUE"
+        ],
+        "players": []
+      },
+      {
+        "id": "S62",
+        "page": 32,
+        "key": "62",
+        "text": "32\nФИНАЛ\nК ОГЛАВЛЕНИЮ\nГероини за пределами сюжета\n01\nЕвфросиния Полоцкая\nПросветительница и игуменья. Переписывала книги, основала\nмонастыри в Сельце. При них действовали школы.\n02\nВера Хоружая\nВ 1942 году возглавляла подпольную группу в оккупированном\nВитебске. Группа передавала сведения о немецких войсках.\n03\nМарина Василевская\nПервая белорусская женщина-космонавт. В марте 2024 года\nотправилась на станцию на корабле «Союз МС-25».",
+        "notes": [
+          "Menu/credits/history.gd",
+          "Menu/credits/credits.tscn"
+        ],
+        "players": []
+      },
+      {
+        "id": "S65",
+        "page": 33,
+        "key": "65",
+        "text": "33\nАНИМАЦИЯ   /   ПЕРСОНАЖИ\nК ОГЛАВЛЕНИЮ\nКак проверить движение до сборки уровня\nПартизан\nПоза за укрытием и переход к\nжесту.\nВера\nПоворот корпуса и\nнаправление взгляда.\nМарина\nНаклон корпуса при переходе\nот зависания к полёту.\nТЕСТОВЫЕ СЦЕНЫ ПЕРСОНАЖЕЙ В GODOT",
+        "notes": [
+          "characters/partizan/partizan_preview.tscn, characters/vera/vera_preview.tscn, characters/marina/marina_preview.tscn. ",
+          "Кадры тестовых сцен."
+        ],
+        "players": []
+      },
+      {
+        "id": "S68",
+        "page": 34,
+        "key": "68",
+        "text": "34\nХУДОЖЕСТВЕННАЯ РАБОТА   /   ОКРУЖЕНИЕ\nК ОГЛАВЛЕНИЮ\nКак менялся двор в Сельце\nДО   /   БЛОКИНГ ДВОРА\nПОСЛЕ   /   ИГРОВАЯ СЦЕНА\nВ блокинге сплошная стена отделяла двор от соседних домов. Теперь их видно\nсквозь частокол. Трава и тени от деревянного навеса подчёркивают глубину двора.",
+        "notes": [
+          "chapters/euphrosyne/euphrosyne.tscn в двух версиях. Первые игровые виды от третьего лица, с разной позицией камеры.",
+          "Ранний кадр из изолированной копии Git 2355405, текущий из a736cdf. См. сведения о кадрах в каталоге assets/before."
+        ],
+        "players": []
+      },
+      {
+        "id": "ART03",
+        "page": 35,
+        "key": "67",
+        "text": "35\nХУДОЖЕСТВЕННАЯ РАБОТА   /   СТАНЦИЯ\nК ОГЛАВЛЕНИЮ\nИз чего складывается ощущение полёта\nБЛОКИНГ   /   РУБКА\nФИНАЛ   /   РУБКА\nВ обеих версиях курс задаёт круглая антенна в центре окна. В финале у пульта появился световой\nконтур, а Марина вытянулась в полёте. Теперь по позе видно, что в рубке нет привычной опоры под\nногами.",
+        "notes": [
+          "Стартовые кадры ",
+          "chapters/marina/marina.tscn, f35ff8d ",
+          "и ",
+          "a736cdf. ",
+          "Ранний вид из изолированной копии ",
+          "Git."
+        ],
+        "players": []
+      },
+      {
+        "id": "TX07",
+        "page": 36,
+        "key": "69",
+        "text": "36\nШЕЙДЕРЫ   /   МЕНЮ\nК ОГЛАВЛЕНИЮ\nКак перья превращаются в буквы\nКрупный план крыла\nШейдер разбивает изображение\nна 115 × 77 ячеек. Для каждой он\nсчитывает цвет из центра и\nподбирает букву по яркости.\nСлучайное смещение разрывает\nровную сетку. На концах крыльев\nштрихи гравюры распадаются на\nотдельные знаки.",
+        "notes": [
+          "Menu/memory.gdshader"
+        ],
+        "players": []
+      },
+      {
+        "id": "TX08",
+        "page": 37,
+        "key": "MAP",
+        "text": "37\nГРАФИКА   /   ШЕЙДЕРЫ\nК ОГЛАВЛЕНИЮ\nКак за иллюминатором появляется Земля\nALBEDO\nЦвет поверхности\nКонтуры материков и шум\nзадают форму побережья.\nNORMAL\nРельеф\nКарта нормалей меняет\nто, как поверхность\nотражает свет.\nORM\nБлеск воды\nЗелёный канал хранит\nшероховатость. По ней\nшейдер выделяет моря.\nEMISSION\nНочные города\nНа тёмной стороне\nпланеты проступают огни\nгородов.\nchapters/marina/tools/make_earth.py     /     chapters/marina/materials/earth.gdshader",
+        "notes": [
+          "chapters/marina/textures/earth_*.png. ",
+          "Стилизованные карты игровой станции.",
+          "chapters/marina/materials/earth.gdshader, fragment() ",
+          "и ",
+          "light()."
+        ],
+        "players": []
+      },
+      {
+        "id": "FORGE",
+        "page": 38,
+        "key": "FORGE",
+        "text": "38\nИНСТРУМЕНТЫ   /   \nVFX FORGE\nК ОГЛАВЛЕНИЮ\nКак команда собирала эффекты в Godot\nСобственный аддон\nДля хакатона команда создала VFX Forge. В панели\nредактора можно выбрать эффект и увидеть его в\nдвижении до запуска главы.\nКомпозиция из слоёв\nКаждому слою задают параметры. Генератор\nпредлагает варианты. С тем же исходным числом\nможно повторить генерацию.\nЭффект в сцене\nВ Витебске один и тот же эффект нужен в разных\nместах. Сценарий передаёт ему координаты и\nнастраивает масштаб.",
+        "notes": [
+          "Git 7f03908, 09.12.2026, addons/vfx_forge/README.md ",
+          "и ",
+          "docs/RANDOMIZER.md. ",
+          "Авторство по ",
+          "MASTER_PROMPT.md. ",
+          "Кадр игровой главы, не интерфейс аддона."
+        ],
+        "players": []
+      },
+      {
+        "id": "S70",
+        "page": 39,
+        "key": "70",
+        "text": "39\nИНСТРУМЕНТЫ   /   \nGODOT\nК ОГЛАВЛЕНИЮ\nVFX Forge в главе Веры\nchapters/vera/vera.gd    /    1866–1872\nfunc _forge_explosion(\n    pos: Vector3, size: float,\n    duration: float, wave := 0.0\n) -> void:\n  var fx := Node3D.new()\n  fx.set_script(ForgeExplosion)\n  fx.position = pos\n  _sfx_root.add_child(fx)\n  fx.setup({\"params\": {\n    \"scale\": size, \"duration\": duration,\n    \"shockwave_radius\": maxf(0.1, wave)\n  }})\n  fx.play()\nВ редакторе команда собирает\nэффект из слоёв и проверяет его в\nокне предпросмотра. В игре сцена\nпередаёт эффекту размер,\nдлительность и радиус волны.\nВзрыв использует VFX Forge. Для огня в бочках команда подключила отдельный набор Emberset.",
+        "notes": [
+          "chapters/vera/vera.gd L1866–1872. Изменены переносы и отступы, комментарии опущены."
+        ],
+        "players": []
+      },
+      {
+        "id": "S72",
+        "page": 40,
+        "key": "72",
+        "text": "40\nМУЗЫКА   /   ГЛАВНАЯ ТЕМА\nК ОГЛАВЛЕНИЮ\n«Зарево»\nВ меню звучит голос без слов. Когда после\nтрёх историй на экране появляются титры,\nигрок снова слышит эту мелодию.\nМатвей Савин и Юлия Левина\nМатвей придумал вокальную партию, написал\nинструментал, обработал голос и сделал мастеринг.\nЮлия исполнила вокализ.\nFL STUDIO    /    ABLETON",
+        "notes": [
+          "ONA_PRESENTATION_MASTER_PLAN.md, ",
+          "слайд 72. ",
+          "MASTER_PROMPT.md, ",
+          "раздел 7. ",
+          "Menu/menu.tscn ",
+          "и ",
+          "Menu/credits/credits.tscn ",
+          "используют ",
+          "music/main_final.wav."
+        ],
+        "players": []
+      },
+      {
+        "id": "AUDIO",
+        "page": 41,
+        "key": "THEME",
+        "text": "41\nМУЗЫКА   /   ОТ МЕНЮ ДО ТИТРОВ\nК ОГЛАВЛЕНИЮ\nВозвращение темы\nВ начале игры перед нами аист и\nназвание «ОНА». К финалу за этим\nсловом уже стоят имена трёх\nженщин. Музыка возвращает нас к\nпервому экрану.\nПослушать фрагмент\n01:36 – 02:01",
+        "notes": [
+          "music/main_final.wav, 96–121 с. Отрывок из общей темы главного меню и титров."
+        ],
+        "players": [
+          {
+            "id": "A01",
+            "box_pt": [
+              587.0,
+              414.0,
+              63.0,
+              63.0
+            ],
+            "start": "manual"
+          }
+        ]
+      },
+      {
+        "id": "S73",
+        "page": 42,
+        "key": "73",
+        "text": "42\nЗВУК   /   ПОСЛАНИЕ ЗЕМЛЕ\nК ОГЛАВЛЕНИЮ\nЧетыре голоса одной композиции\nВ начале сеанса все дорожки запускаются одновременно. Когда Марина переходит к\nследующей части рассказа, игра за 0,8 секунды открывает новый слой музыки.\n01   /   AIR\nВоздух\n00:16\n02   /   PAD\nГармония\n00:16\n03   /   PULSE\nПульс\n00:16\n04   /   MELODY\nМелодия\n00:16\nНажмите на аиста, чтобы услышать отдельную дорожку. Повторный щелчок ставит её на паузу.",
+        "notes": [
+          "chapters/marina/standalone/earth_audio.gd, mix_stage(). ",
+          "Отдельные дорожки ",
+          "contact_air, contact_pad, contact_pulse, contact_melody. ",
+          "Перекодированы из ",
+          "Ogg ",
+          "в ",
+          "MP3."
+        ],
+        "players": [
+          {
+            "id": "AIR",
+            "box_pt": [
+              38.0,
+              279.0,
+              55.0,
+              55.0
+            ],
+            "start": "manual"
+          },
+          {
+            "id": "PAD",
+            "box_pt": [
+              263.0,
+              279.0,
+              55.0,
+              55.0
+            ],
+            "start": "manual"
+          },
+          {
+            "id": "PULSE",
+            "box_pt": [
+              488.0,
+              279.0,
+              55.0,
+              55.0
+            ],
+            "start": "manual"
+          },
+          {
+            "id": "MELODY",
+            "box_pt": [
+              713.0,
+              279.0,
+              55.0,
+              55.0
+            ],
+            "start": "manual"
+          }
+        ]
+      },
+      {
+        "id": "S74",
+        "page": 43,
+        "key": "74",
+        "text": "43\nТЕХНОЛОГИИ\nК ОГЛАВЛЕНИЮ\nЧто связывает главы\n01\nGame\nОбщий узел управляет сохранением, паузой и переходами. Он\nопределяет время чтения и клавишу для следующей реплики.\n02\nСценарий главы\nЛокальный контроллер решает, какие задания доступны. На\nстанции он отдельно проверяет связь, аварию и завершение\nопытов.\n03\nПереход\nСледующая сцена начинает загружаться заранее. Пока зритель\nвидит переход НИТИ, игра готовит ресурсы следующего мира.",
+        "notes": [
+          "project.godot",
+          "core/game.gd",
+          "core/graphics_settings.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S75",
+        "page": 44,
+        "key": "SAVE",
+        "text": "44\nСОСТОЯНИЕ ИГРЫ   /   \nGODOT\nК ОГЛАВЛЕНИЮ\nКак устроено сохранение\ncore/game.gd    /    84–91\nfile.store_string(JSON.stringify({\n  \"version\": SAVE_VERSION,\n  \"chapter\": chapter,\n  \"state\": state,\n  \"saved_at\": Time.get_datetime_string_from_system(),\n}, \"\\t\"))\nfile.close()\nvar error := DirAccess.rename_absolute(draft, SAVE_PATH)\nИгра записывает номер версии,\nглаву, её состояние и время во\nвременный файл. Только после\nзакрытия файла она заменяет\nпредыдущее сохранение.\nЕсли запись прервётся до переименования, прежний файл останется на месте. При запуске отдельной сцены из\nредактора игра пропускает сохранение.",
+        "notes": [
+          "core/game.gd L84–91. Изменены переносы и отступы, комментарии опущены."
+        ],
+        "players": []
+      },
+      {
+        "id": "TX04",
+        "page": 45,
+        "key": "75",
+        "text": "45\nАРХИТЕКТУРА   /   ЗАГРУЗКА\nК ОГЛАВЛЕНИЮ\nКак игра готовит следующую главу\nchapters/transitions/chapter_handoff.gd    /    22–32\nvar slice_start := Time.get_ticks_usec()\nfor file in paths:\n  var resource := await _load_one(file)\n  if resource:\n    resources.append(resource)\n  if Time.get_ticks_usec() - slice_start >= GROUP_BUDGET_USEC:\n    await Game.frame()\n    slice_start = Time.get_ticks_usec()\nreturn await _load_one(path) as PackedScene\nИгра запрашивает ресурсы по\nгруппам и сохраняет ссылки на них\nдо создания сцены. Если работа\nзаняла 1,5 мс, загрузчик уступает\nкадр рендеру.\nПорог 1,5 мс определяет момент проверки. Одна тяжёлая операция может занять больше времени.",
+        "notes": [
+          "chapters/transitions/chapter_handoff.gd L22–32. ",
+          "Изменены переносы и отступы, комментарии опущены."
+        ],
+        "players": []
+      },
+      {
+        "id": "S76",
+        "page": 46,
+        "key": "76",
+        "text": "46\nТЕХНОЛОГИИ   /   ОПТИМИЗАЦИЯ\nК ОГЛАВЛЕНИЮ\nЧто меняют три режима графики\n100%\nКачество\nПолное разрешение,\nсглаживание MSAA 2×.\nДопустимая ошибка\nдетализации составляет один\nпиксель.\n77%\nБаланс\nFSR увеличивает изображение\nдо размера экрана.\nСглаживание остаётся, порог\nдетализации растёт до двух\nпикселей.\n55%\nПроизводительность\nСглаживание MSAA выключено.\nИгра упрощает эффекты\nокружения и повышает порог\nдо четырёх пикселей.\nПроценты показывают масштаб рендера по каждой оси. Частота кадров зависит от компьютера и сцены.",
+        "notes": [
+          "core/graphics_settings.gd, PRESETS. Значения конфигурации, не замеры частоты кадров."
+        ],
+        "players": []
+      },
+      {
+        "id": "S77",
+        "page": 47,
+        "key": "77",
+        "text": "47\nОПТИМИЗАЦИЯ   /   ЗАМЕРЫ\nК ОГЛАВЛЕНИЮ\nСколько времени видеокарта тратит на кадр\nRTX 5070    /    1920 × 1080    /    GODOT 4.7.2    /    D3D12\nУлица в Сельце\nБаланс\n2,91 мс\nПроизводительность\n1,15 мс\nВитебск\nБаланс\n2,45 мс\nПроизводительность\n1,18 мс\nРубка\nБаланс\n1,18 мс\nПроизводительность\n0,45 мс\nДля каждой главы выбрали один ракурс и сравнили медиану за 45 кадров после прогрева. Кадры выше показывают\nлокации. Чем меньше время, тем быстрее видеокарта отрисовывает сцену.",
+        "notes": [
+          "docs/optimization.md, «Замер новых режимов». Данные команды. Снимки глав иллюстративные, сделаны отдельно от теста."
+        ],
+        "players": []
+      },
+      {
+        "id": "AI",
+        "page": 48,
+        "key": "AI",
+        "text": "48\nТЕХНОЛОГИИ   /   ВИТЕБСК\nК ОГЛАВЛЕНИЮ\nПоведение персонажей в городе\nЧетыре состояния\nпротивника\nПерсонаж ждёт активации,\nперемещается к укрытию и меняет\nпозу на месте. При переходе к\nследующей точке контроллер\nзаново строит маршрут.\nЧетвёртое состояние завершает\nповедение персонажа и включает\nфинальную анимацию.",
+        "notes": [
+          "chapters/vera/scripts/enemy.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "S78",
+        "page": 49,
+        "key": "78",
+        "text": "49\nАНИМАЦИЯ   /   ВИТЕБСК\nК ОГЛАВЛЕНИЮ\nПочему шаг не начинается заново\nchapters/vera/scripts/locomotion.gd    /    32–40\nvar ap := _player(visual)\nif ap == null:\n  return\nvar anim := _pick(visual, ap, kind)\nif anim == \"\":\n  return\nif ap.current_animation != anim:\n  ap.play(anim, 0.2)\nvar base: float = BASE_SPEED.get(kind, 0.0)\nКонтроллер подбирает клип по\nсостоянию персонажа. Если этот\nклип уже идёт, он продолжает\nпроигрываться. Для перехода к\nновому движению отведено 0,2\nсекунды.\nСкорость клипа зависит от фактической скорости персонажа. Коэффициент ограничен диапазоном от 0,6 до 1,6.",
+        "notes": [
+          "chapters/vera/scripts/locomotion.gd L32–40. Изменены переносы и отступы, комментарии опущены."
+        ],
+        "players": []
+      },
+      {
+        "id": "S79",
+        "page": 50,
+        "key": "79",
+        "text": "50\nТЕХНОЛОГИИ\nК ОГЛАВЛЕНИЮ\nЭкран внутри прибора\nКак сохранить чёткость\nнадписей\nСцена приёмника рисуется в отдельном\nSubViewport. Рамка задаёт область\nэкрана, а головоломка продолжает\nработать в собственных координатах.\nПри изменении размера окна код\nпересчитывает число пикселей и\nмасштаб контейнера. Для нового\nкорпуса можно изменить границы\nэкрана отдельно от логики.",
+        "notes": [
+          "chapters/marina/scripts/puzzle_host.gd",
+          "chapters/marina/scripts/puzzle_window.gd",
+          "chapters/marina/framed/framed_puzzle.gd"
+        ],
+        "players": []
+      },
+      {
+        "id": "TX09",
+        "page": 51,
+        "key": "80",
+        "text": "51\nЛИСТИНГ КОДА   /   ЭЛЕКТРОЩИТ\nК ОГЛАВЛЕНИЮ\nОдин ход на электрощите\nНа каждом этапе нужно включить девять линий за 14 ходов.\nТумблер переключает свою линию и соседние по вертикали\nи горизонтали. Повторное нажатие вернёт прежнее состояние,\nно на это уйдёт ещё один ход.\nelectricity.gd    /    91–99\nfunc affected(i: int) -> int:\n  if i < 0 or i > 8:\n    return 0\n  var mask := 1 << i\n  if i%3 > 0: mask |= 1 << (i-1)\n  if i%3 < 2: mask |= 1 << (i+1)\n  if i >= 3: mask |= 1 << (i-3)\n  if i < 6: mask |= 1 << (i+3)\n  return mask\nЦЕНТРАЛЬНЫЙ ТУМБЛЕР\nДО\n0\n0\n0\n1\n0\n1\n1\n0\n1\nМАСКА\n0\n1\n0\n1\n1\n1\n0\n1\n0\nПОСЛЕ\n0\n1\n0\n0\n1\n0\n1\n1\n1\n^\n=\n1 означает, что линия включена.\nXOR меняет пять линий, которые\nмаска отмечает единицами.\npowered ^= affected(i)\nchapters/marina/standalone/electricity.gd",
+        "notes": [
+          "Листинг ",
+          "GDScript, a736cdf, chapters/marina/standalone/electricity.gd, ",
+          "строки 91–99 и 105. Изменены только отступы.",
+          "Пример первого этапа, ",
+          "i = 4. ",
+          "Единица означает питание, нуль означает отключённую линию. В маске единица означает смену состояния. Двоичные разряды идут слева направо, сверху вниз с младшего бита.",
+          "Изображение прибора из ",
+          "chapters/marina/standalone/electricity.tscn."
+        ],
+        "players": []
+      },
+      {
+        "id": "S81",
+        "page": 52,
+        "key": "81",
+        "text": "52\nКОМАНДА\nК ОГЛАВЛЕНИЮ\nПроизводство игры\n01\nСцены и модели\nКоманда собирала главы в Godot. В работе над моделями\nиспользовала Hunyuan3D и Blender, над анимацией персонажей\n— клипы Mixamo.\n02\nИнструменты\nКоманда создала аддон VFX Forge. В работе также участвовали\nИИ-агенты. В титрах указаны Claude и GPT, а также авторы\nсторонних ресурсов.\n03\nМасштаб исходников\nВ версии a736cdf под контролем Git 231 файл GDScript и 129\nфайлов шейдеров. Подсчёт включает аддоны и сторонние\nматериалы.",
+        "notes": [
+          "presentation/ONA.md"
+        ],
+        "players": []
+      },
+      {
+        "id": "S82",
+        "page": 53,
+        "key": "82",
+        "text": "53\nПРОИЗВОДСТВО   /   \nWINDOWS\nК ОГЛАВЛЕНИЮ\nЧто попадает в сборку игры\nWINDOWS COMPACT\nПРОВЕРКА ПЕРЕХОДОВ\nКак найти ресурсы\nКак найти задержку\nДля экспорта команда выбрала нужные игре\nресурсы. Godot сам находит связи между\nсценами, но часть файлов сценарии\nоткрывают по имени.\nСкрипт сборки дополнительно проверяет\nпути в коде и обновляет список ресурсов для\nэкспорта.\nТестовый маршрут проходит от меню до\nтитров и обратно. На каждом этапе скрипт\nзаписывает время между кадрами.\nЕсли интервал достигает 32 мс, в журнал\nпопадают этап, номер кадра и имя сцены. Так\nможно найти момент задержки при смене\nглав.\ntools/export/refresh.py\ntools/export/route.gd",
+        "notes": [
+          "export_presets.cfg, tools/export/refresh.py, tools/export/route.gd. Описана методика команды."
+        ],
+        "players": []
+      },
+      {
+        "id": "S83",
+        "page": 54,
+        "key": "83",
+        "text": "54\nКОМАНДА\nК ОГЛАВЛЕНИЮ\n«Шустрый хог 2.6»\n01\nИдея и сценарий\nМатвей Савин и Иван Патук. Вместе с Глебом Кондратьевым они\nразработали игровые главы.\n02\nИзображение и\nвзаимодействие\nАртемий Якушев, Матвей и Иван работали над моделями. Иван\nотвечал за уровни и свет, Матвей — за шейдеры и эффекты.\nИнтерфейс создавали Глеб и Матвей.\n03\nМузыка\nМатвей Савин и Юлия Левина. Идея вокала, инструментальная\nпартия, обработка и мастеринг принадлежат Матвею. Вокал\nисполнила Юлия.",
+        "notes": [
+          "Menu/credits/credits_text.gd",
+          "Menu/credits/credits.tscn"
+        ],
+        "players": []
+      },
+      {
+        "id": "S64",
+        "page": 55,
+        "key": "END",
+        "text": "55\nОНА   /   ЭПИЛОГ\nК ОГЛАВЛЕНИЮ\nКому вы\nрасскажете эту\nисторию?\nУлита передаёт свою дощечку\nИвасю. Вера называет имя,\nкоторое обещали забыть. Марина\nоставляет место за столом для\nследующего ребёнка.\nВЕРНУТЬСЯ К НАЧАЛУ",
+        "notes": [
+          "Сюжетный итог. ",
+          "chapters/outro/report.gd, chapters/marina/standalone/contact_bridge.gd, characters/interrogation/game/lines_ru.gd."
+        ],
+        "players": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОНА • Шустрый хог 2.6</title>
+<style>
+@font-face{font-family:Golos;src:url(@@regular@@)}@font-face{font-family:Golos;src:url(@@bold@@);font-weight:700}@font-face{font-family:Jet;src:url(@@mono@@)}
+*{box-sizing:border-box}body{margin:0;background:#080d0c;color:#f8eed8;font-family:Golos,Arial,sans-serif;--g:4.5vw;--red:#ff5140;--line:#efe3cb38}button{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--red);outline-offset:3px}button:hover{color:white}button,svg{flex-shrink:0}svg{width:1.45em;height:1.45em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+main{isolation:isolate;position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--g) 3.7vh;overflow:hidden;background:radial-gradient(ellipse at 23% 30%,#161d19 0%,transparent 51%)}
+header,footer,.tools,.sound,.row,.brand,.team,.strip,.switch{display:flex;align-items:center}
+header{justify-content:space-between;min-height:9vh;border-bottom:1px solid var(--line);position:relative;z-index:1}
+.small{font:normal clamp(11px,.93vw,18px)/1.45 Jet,monospace;text-transform:uppercase;letter-spacing:.065em}
+.brand,.team{gap:1.35vw}.brand strong{font-size:1.13vw;letter-spacing:.01em}.brand span{color:#c6bea9}.brand i,.team:after{display:block;width:1px;height:1.15em;background:var(--line)}.tools{gap:2vw}.team{font-size:1.12vw;gap:.35em}.team span{color:#c6bea9}.team:after{margin-left:1.65vw!important}.team:after{content:"";margin-left:.65vw}
+.sound{gap:.82em;font-size:1.03vw}.bars{height:1.25em;display:flex;align-items:center;gap:3px}.bars i{width:2px;height:35%;background:var(--red)}.bars i:nth-child(2){height:80%;animation-delay:-.3s}.bars i:nth-child(3){height:52%;animation-delay:-.72s}.bars i:nth-child(4){height:99%;animation-delay:-.48s}.bars i:nth-child(5){animation-delay:-.61s}
+[aria-pressed=true] i{animation:beats .65s infinite alternate ease-in-out}@keyframes beats{from{transform:scaleY(.35)}to{transform:scaleY(1.26)}}
+#screen,.icon{display:grid;place-items:center;width:2.3em;height:2.3em;font-size:1.13vw}
+.hero{position:relative;display:flex;align-items:center;min-height:34vw}
+.art{position:absolute;right:-2.25vw;top:49%;transform:translateY(-50%);width:55.5%;height:auto;pointer-events:none;z-index:-1;mask-image:linear-gradient(180deg,transparent,#000 16%,#000 82%,transparent);mix-blend-mode:lighten}
+.copy{width:52%;position:relative;padding:2.4vh 0}
+.tag{display:flex;align-items:center;gap:1.15em;color:#e8deca}
+.tag:before{content:"";width:2.1vw;height:2px;background:var(--red)}
+h1{margin:2.1vh 0 2.4vh;width:min(28vw,49vh)}h1 img{display:block;width:100%;margin-left:-.45vw;mix-blend-mode:lighten}
+h2,h3,p{margin:0}h2{font-size:clamp(25px,2.45vw,56px);letter-spacing:-.045em;line-height:1.08}
+.copy p{font-size:clamp(15px,1.28vw,29px);line-height:1.48;max-width:35.8vw;color:#c8c8b9;margin-top:1.6vh}
+.shelf{position:relative}.strip{justify-content:space-between;gap:1.4vw;margin-bottom:1.65vh}.strip i{flex:1;height:1px;background:var(--line)}.strip span:last-child{font:normal clamp(12px,1vw,22px) Golos;color:#bcbbaa}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.05vw}
+.shot{min-width:0;position:relative;isolation:isolate;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:clamp(145px,21.8vh,18vw);padding:1.35vw 1.55vw;box-shadow:0 0 0 1px #fff2 inset}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 53%;z-index:-2;transition:transform .5s,filter .4s}
+.shot:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(3,7,7,.95),rgba(5,8,7,.55) 33%,transparent 70%)}
+.shot:hover img{transform:scale(1.052);filter:brightness(1.19)}
+.shot .small{text-shadow:0 1px 4px black,0 0 9px black;font-size:clamp(11px,.9vw,19px);color:#f3e6cc;letter-spacing:.06em}.shot b{font-size:1.72vw;letter-spacing:-.035em;line-height:1.25;margin-top:.28em}
+.shot svg{position:absolute;right:1.25vw;bottom:1.67vw;width:1.52vw;height:1.52vw;transition:transform .25s}.shot:hover svg{transform:translate(3px,-3px);color:var(--red)}
+dialog{padding:0;background:#080d0c;color:inherit;width:100%;max-width:none;height:100dvh;max-height:none;border:0;overflow:auto}
+dialog::backdrop{background:#080d0c}dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.7vh;padding:2.4vh 4vw}
+dialog .row,footer{width:min(124vh,92vw);justify-content:space-between;gap:1.5em}
+dialog .row{color:#d7ceba}#frame{display:block;max-width:100%;width:min(124vh,92vw);height:auto;max-height:68vh;object-fit:contain}
+h3{font-size:clamp(20px,1.9vw,45px);letter-spacing:-.035em;margin-bottom:.3em}footer p{font-size:clamp(15px,1.1vw,25px);line-height:1.45;max-width:64ch;color:#c5c4b6}.switch{gap:.5em}.switch button{border:1px solid var(--line);height:2.85em;width:2.85em}.switch button:hover,#close:hover{background:#b82e21}
+@media(max-aspect-ratio:1/1),(max-width:760px){
+body{--g:5vw}.team span,.brand i,.brand span,.team:after,.tools .sound span:last-child,#screen{display:none}.brand strong,.team,.sound,.icon{font-size:clamp(13px,2.7vw,20px)}.tools{gap:4vw}header{min-height:70px}.hero{min-height:0;display:block;padding:0 0 5vw}.art{top:0;right:-11vw;transform:none;width:70vw;mask-image:linear-gradient(180deg,transparent,#000 12%,#000 68%,transparent)}.copy{width:100%;padding:0}.tag{padding-top:5vw;font-size:clamp(10px,2vw,15px);max-width:40vw}.tag:before{display:none}h1{width:34vw;margin:16vw 0 16vw}h2{font-size:6.4vw}.copy p{max-width:100%;font-size:clamp(16px,3vw,23px)}.grid{grid-template-columns:1fr;gap:14px}.shot{min-height:35vw;padding:4vw}.shot b{font-size:clamp(20px,4.4vw,35px)}.shot svg{width:22px;height:22px;bottom:4vw;right:4vw}.strip{margin-top:1.8vh}.strip span:last-child{font-size:12px}.strip .small{font-size:11px}footer{flex-wrap:wrap}.switch{margin:auto}dialog[open]{justify-content:safe center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header><div class="brand"><strong>Цифровое прототипирование</strong><i></i><span class="small">Хакатон 2026</span></div>
+<div class="tools"><div class="team"><span>Команда </span>«Шустрый хог 2.6»</div>
+<button class="sound" aria-label="Включить музыку меню" aria-pressed="false" title="Фрагмент темы меню, 22 секунды"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span>Музыка меню</span></button>
+<button id="screen" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div></header>
+<section class="hero">
+<img class="art" src="@@art@@" alt="">
+<svg id="thread" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;stroke:#fa503c;stroke-width:1.5;filter:drop-shadow(0 0 4px #d02d1c88)"><path/></svg><div class="copy"><div class="tag small">Сюжетное приключение　/　ПК</div>
+<h1><img src="@@logo@@" alt="ОНА"></h1>
+<h2>Игра о белорусских женщинах</h2>
+<p>В Сельце вы учите ребёнка читать, в оккупированном Витебске доставляете сведения связному, а на орбите восстанавливаете связь с Землёй.</p></div>
+</section>
+<section class="shelf"><div class="strip"><span class="small">Три главы</span><i></i><span>Нажмите на кадр для просмотра</span></div>
+<div class="grid">
+<button class="shot"><img src="@@scene0@@" alt=""><span class="small">Сельцо　 /　 XII век</span><b>Евфросиния Полоцкая</b></button>
+<button class="shot"><img src="@@scene1@@" alt=""><span class="small">Витебск　 /　 1942</span><b>Вера Хоружая</b></button>
+<button class="shot"><img src="@@scene2@@" alt=""><span class="small">Орбита Земли　 /　 2024</span><b>Марина Василевская</b></button>
+</div></section></main>
+<audio preload="none" src="@@music@@"></audio>
+<dialog aria-labelledby="name">
+<div class="row"><span class="small" id="counter"></span><button class="icon" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button></div>
+<img id="frame" alt="">
+<footer><div><h3 id="name"></h3><p id="task"></p></div><div class="switch"><button class="icon" id="prev" aria-label="Предыдущая глава"><svg viewBox="0 0 24 24"><path d="M21 12H3M11 4L3 12L11 20"/></svg></button><button class="icon" id="next" aria-label="Следующая глава"><svg viewBox="0 0 24 24"><path d="M3 12H21M13 4L21 12L13 20"/></svg></button></div></footer></dialog>
+<script>
+const $=s=>document.querySelector(s),modal=$('dialog'),shots=[...document.querySelectorAll('.shot')],audio=$('audio');
+const frames=['@@game0@@','@@game1@@','@@game2@@'];
+const tasks=['До обедни Евфросинии нужно навестить Улиту, заглянуть к ткацкому станку и найти зодчего Иоанна. Порядок обхода выбираете вы.','Вера идёт к железной дороге. Ориентир на проспекте показывает расстояние до цели. Дальше предстоит сопроводить людей и встретиться со связным.','Марина в рубке станции. Подлетите к приёмнику и настройте три канала связи. После этого можно выбрать, в какую из двух лабораторий отправиться первой.'];
+let current=0;
+function show(i){current=(i+3)%3;const tile=shots[current];$('#name').textContent=tile.querySelector('b').textContent;$('#task').textContent=tasks[current];$('#counter').textContent='Кадр из игры　 /　 '+tile.querySelector('span').textContent;$('#frame').src=frames[current];$('#frame').alt=$('#name').textContent+' — игровой интерфейс';if(!modal.open)modal.showModal()}
+shots.forEach((el,i)=>{el.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M6 5H19V18"/></svg>');el.onclick=()=>show(i)});
+$('#prev').onclick=()=>show(current-1);$('#next').onclick=()=>show(current+1);$('#close').onclick=()=>modal.close();
+onkeydown=e=>{if(modal.open&&['ArrowLeft','ArrowRight'].includes(e.key))show(current+(e.key==='ArrowRight'?1:-1))};
+const music=$('.sound');audio.volume=.68;
+function sync(){music.setAttribute('aria-pressed',String(!audio.paused));music.setAttribute('aria-label',audio.paused?'Включить музыку меню':'Пауза');music.lastElementChild.textContent=audio.paused?'Музыка меню':'Пауза'}
+music.onclick=()=>audio.paused?audio.play():audio.pause();audio.onplay=audio.onpause=audio.onended=sync;
+$('#screen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>{$('#screen').title=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран';$('#screen').setAttribute('aria-label',$('#screen').title)};
+function tie(){
+ const b=$('.hero').getBoundingClientRect(),a=$('.art').getBoundingClientRect(),l=$('h1 img').getBoundingClientRect();
+ const x=l.right-b.left-l.width*.046,y=l.bottom-b.top-l.height*.185,u=a.left-b.left+.6,v=a.top-b.top+a.height*.464,d=u-x;
+ $('#thread path').setAttribute('d','M'+x+' '+y+' C'+(x+d*.38)+' '+(y+d*.11)+' '+(u-d*.24)+' '+(v-d*.47)+' '+u+' '+v)
+}
+new ResizeObserver(tie).observe($('.hero'));window.addEventListener('load',tie);document.fonts.ready.then(tie);
+</script></html>

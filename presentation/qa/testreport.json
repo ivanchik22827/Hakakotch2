@@ -1,0 +1,82 @@
+{
+  "bytes": 5295553,
+  "missing": [],
+  "external": [],
+  "links": [
+    [
+      "ppt/slides/_rels/slide1.xml.rels",
+      "ppt/slides/slide2.xml"
+    ],
+    [
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/slides/slide1.xml"
+    ]
+  ],
+  "media": [
+    [
+      "ppt/media/image1.png",
+      274351
+    ],
+    [
+      "ppt/media/image2.png",
+      16169
+    ],
+    [
+      "ppt/media/media1.mp4",
+      4347830
+    ],
+    [
+      "ppt/media/media2.mp3",
+      529807
+    ]
+  ],
+  "fonts": [
+    "ppt/fonts/font1.fntdata",
+    "ppt/fonts/font2.fntdata",
+    "ppt/fonts/font3.fntdata"
+  ],
+  "macros": false,
+  "sha256": "46d20405137c1b921647d4820e0273e484e9a693bc561efb05a1699fe36efdb6",
+  "slides": 2,
+  "bounds": [],
+  "actions": [
+    [
+      1,
+      "Музыка",
+      "257,2, "
+    ],
+    [
+      2,
+      "Назад к видео",
+      "256,1, "
+    ]
+  ],
+  "playback": [
+    {
+      "slide": 1,
+      "key": "RETURN",
+      "play_ms": 1320,
+      "pause_ms": [
+        1416,
+        1416
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3036,
+      "left_for": 2,
+      "passed": true
+    },
+    {
+      "slide": 2,
+      "key": "MENU",
+      "play_ms": 1244,
+      "pause_ms": [
+        1351,
+        1351
+      ],
+      "seek_ms": 2400,
+      "resume_ms": 3015,
+      "left_for": 1,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "1": [
+    "Menu/menu.tscn",
+    "Menu/print.gd"
+  ],
+  "2": [],
+  "3": [
+    "presentation/ONA_PRESENTATION_MASTER_PLAN.md"
+  ],
+  "4": [
+    "presentation/ONA.md",
+    "chapters/intro/intro.tscn",
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/vera/vera.tscn",
+    "chapters/marina/marina.tscn"
+  ],
+  "5": [
+    "chapters/intro/intro.tscn",
+    "chapters/intro/intro.gd",
+    "chapters/transitions/immersion_cut.tscn"
+  ],
+  "6": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/vera/vera.tscn",
+    "chapters/marina/marina.tscn"
+  ],
+  "7": [
+    "presentation/ONA.md"
+  ],
+  "8": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/vera/vera.tscn",
+    "chapters/marina/marina.tscn"
+  ],
+  "9": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/vera/vera.tscn",
+    "chapters/marina/marina.tscn"
+  ],
+  "10": [
+    "presentation/ONA.md",
+    "core/graphics_settings.gd",
+    "chapters/marina/marina.tscn"
+  ],
+  "11": [
+    "chapters/euphrosyne/euphrosyne_chapter.gd",
+    "chapters/vera/vera.gd",
+    "chapters/marina/marina.gd"
+  ],
+  "12": [
+    "chapters/euphrosyne/scripts/player.gd",
+    "chapters/vera/scripts/player.gd",
+    "chapters/marina/scripts/float_player.gd"
+  ],
+  "13": [
+    "chapters/vera/scripts/player.gd",
+    "chapters/vera/scripts/enemy.gd",
+    "chapters/vera/scripts/ally.gd"
+  ],
+  "14": [
+    "chapters/euphrosyne/euphrosyne_chapter.gd",
+    "characters/interrogation/game/interrogation.gd",
+    "chapters/marina/standalone/earth_contact.gd"
+  ],
+  "15": [
+    "chapters/marina/scripts/float_player.gd",
+    "chapters/marina/scripts/puzzle_host.gd"
+  ],
+  "16": [
+    "chapters/marina/framed/signal_framed.tscn",
+    "chapters/marina/framed/biology_framed.tscn",
+    "chapters/marina/framed/separator_framed.tscn",
+    "chapters/marina/framed/electricity_framed.tscn",
+    "chapters/marina/standalone/earth_contact.tscn"
+  ],
+  "17": [
+    "chapters/intro/intro.tscn",
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/vera/vera.tscn",
+    "chapters/marina/marina.tscn"
+  ],
+  "18": [
+    "chapters/intro/intro.tscn",
+    "chapters/intro/intro.gd"
+  ],
+  "19": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/euphrosyne/euphrosyne_chapter.gd"
+  ],
+  "20": [
+    "chapters/vera/vera.tscn",
+    "chapters/vera/vera.gd"
+  ],
+  "21": [
+    "chapters/marina/marina.tscn",
+    "chapters/marina/marina.gd"
+  ],
+  "22": [
+    "chapters/intro/intro.tscn",
+    "chapters/outro/outro.tscn",
+    "chapters/intro/intro.gd",
+    "chapters/outro/outro.gd"
+  ],
+  "23": [
+    "chapters/intro/intro.tscn",
+    "chapters/intro/intro.gd",
+    "chapters/transitions/immersion_cut.tscn"
+  ],
+  "24": [
+    "Menu/menu.tscn",
+    "Menu/print.gd"
+  ],
+  "25": [
+    "Menu/menu.tscn",
+    "Menu/menu.gd"
+  ],
+  "26": [
+    "Menu/settings menu/settings.tscn",
+    "Menu/settings menu/settings.gd",
+    "core/graphics_settings.gd"
+  ],
+  "27": [
+    "Menu/pause menu/pause_menu.tscn",
+    "Menu/pause menu/pause_menu.gd",
+    "core/game.gd"
+  ],
+  "28": [
+    "core/game.gd",
+    "presentation/ONA.md"
+  ],
+  "29": [
+    "chapters/intro/intro.tscn",
+    "chapters/intro/intro.gd"
+  ],
+  "30": [
+    "chapters/intro/intro.tscn",
+    "chapters/intro/intro.gd"
+  ],
+  "31": [
+    "chapters/transitions/immersion_cut.tscn",
+    "chapters/transitions/immersion_cut.gd"
+  ],
+  "32": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/euphrosyne/scripts/soundscape.gd",
+    "chapters/euphrosyne/terrain/grass_patches.gd"
+  ],
+  "33": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/euphrosyne/euphrosyne_chapter.gd"
+  ],
+  "34": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/euphrosyne/euphrosyne_chapter.gd"
+  ],
+  "35": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/euphrosyne/euphrosyne_chapter.gd"
+  ],
+  "36": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/euphrosyne/euphrosyne_chapter.gd"
+  ],
+  "37": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/euphrosyne/euphrosyne_chapter.gd"
+  ],
+  "38": [
+    "chapters/euphrosyne/scripts/npc.gd",
+    "chapters/euphrosyne/euphrosyne_chapter.gd"
+  ],
+  "39": [
+    "chapters/vera/vera.tscn",
+    "chapters/vera/vera.gd"
+  ],
+  "40": [
+    "chapters/vera/vera.tscn",
+    "chapters/vera/vera.gd"
+  ],
+  "41": [
+    "chapters/vera/vera.tscn",
+    "chapters/vera/scripts/ally.gd"
+  ],
+  "42": [
+    "chapters/vera/vera.tscn",
+    "chapters/vera/vera.gd"
+  ],
+  "43": [
+    "chapters/vera/vera.tscn",
+    "chapters/vera/vera.gd"
+  ],
+  "44": [
+    "characters/interrogation/game/interrogation_game.tscn",
+    "characters/interrogation/game/interrogation.gd",
+    "characters/interrogation/game/director.gd"
+  ],
+  "45": [
+    "characters/interrogation/game/interrogation_game.tscn",
+    "characters/interrogation/game/interrogation.gd"
+  ],
+  "46": [
+    "chapters/vera/actors/partizan_visual.tscn",
+    "chapters/vera/scripts/locomotion.gd"
+  ],
+  "47": [
+    "chapters/vera/lines_ru.gd"
+  ],
+  "48": [
+    "chapters/marina/marina.tscn",
+    "chapters/marina/modules/exterior.tscn"
+  ],
+  "49": [
+    "chapters/marina/scripts/float_player.gd",
+    "chapters/marina/scripts/float_camera.gd"
+  ],
+  "50": [
+    "chapters/marina/framed/signal_framed.tscn",
+    "chapters/marina/standalone/signal/receiver.gd"
+  ],
+  "51": [
+    "chapters/marina/framed/biology_framed.tscn",
+    "chapters/marina/puzzles/biology/biology_puzzle.gd"
+  ],
+  "52": [
+    "chapters/marina/framed/electricity_framed.tscn",
+    "chapters/marina/standalone/electricity.gd"
+  ],
+  "53": [
+    "chapters/marina/framed/separator_framed.tscn",
+    "chapters/marina/standalone/separator.gd"
+  ],
+  "54": [
+    "chapters/marina/standalone/earth_contact.tscn",
+    "chapters/marina/standalone/earth_contact.gd"
+  ],
+  "55": [
+    "chapters/marina/standalone/earth_contact.tscn"
+  ],
+  "56": [
+    "chapters/marina/framed/signal_framed.tscn",
+    "chapters/marina/framed/biology_framed.tscn",
+    "chapters/marina/framed/separator_framed.tscn",
+    "chapters/marina/framed/electricity_framed.tscn",
+    "chapters/marina/standalone/earth_contact.tscn"
+  ],
+  "57": [
+    "chapters/marina/scripts/station_progress.gd",
+    "chapters/marina/scripts/story.gd"
+  ],
+  "58": [
+    "chapters/marina/framed/framed_puzzle.gd",
+    "chapters/marina/scripts/puzzle_host.gd"
+  ],
+  "59": [
+    "chapters/outro/outro.tscn",
+    "chapters/outro/outro.gd"
+  ],
+  "60": [
+    "chapters/outro/report.tscn",
+    "chapters/outro/report.gd"
+  ],
+  "61": [
+    "chapters/intro/intro.tscn",
+    "chapters/outro/outro.tscn",
+    "chapters/intro/intro.gd",
+    "chapters/outro/outro.gd"
+  ],
+  "62": [
+    "Menu/credits/history.gd",
+    "Menu/credits/credits.tscn"
+  ],
+  "63": [
+    "Menu/credits/history.gd",
+    "Menu/credits/credits.tscn"
+  ],
+  "64": [
+    "chapters/intro/intro.tscn",
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/vera/vera.tscn",
+    "chapters/marina/marina.tscn",
+    "chapters/outro/outro.tscn"
+  ],
+  "65": [
+    "characters/README.md",
+    "characters/vera/vera_character.tscn",
+    "characters/marina/marina_character.tscn"
+  ],
+  "66": [
+    "characters/vera/vera_character.tscn",
+    "characters/marina/marina_character.tscn",
+    "chapters/euphrosyne/npc.tscn"
+  ],
+  "67": [
+    "characters/README.md",
+    "presentation/ONA.md"
+  ],
+  "68": [
+    "chapters/euphrosyne/euphrosyne.tscn",
+    "chapters/vera/vera.tscn",
+    "chapters/marina/marina.tscn"
+  ],
+  "69": [
+    "chapters/transitions/memory_ascii.gdshader",
+    "chapters/outro/studio_wall.gdshader",
+    "chapters/euphrosyne/terrain/village_grass.gdshader",
+    "chapters/marina/materials/earth.gdshader"
+  ],
+  "70": [
+    "addons/vfx_forge/README.md",
+    "addons/vfx_forge/plugin.gd"
+  ],
+  "71": [
+    "addons/vfx_forge/README.md",
+    "chapters/vera/scripts/war_fx.gd",
+    "chapters/euphrosyne/scripts/wind_vfx.gd"
+  ],
+  "72": [
+    "music/main_final.wav",
+    "Menu/credits/credits_text.gd"
+  ],
+  "73": [
+    "chapters/euphrosyne/scripts/soundscape.gd",
+    "chapters/vera/scripts/sound_stage.gd",
+    "chapters/marina/scripts/station_sound.gd",
+    "chapters/marina/standalone/earth_audio.gd"
+  ],
+  "74": [
+    "project.godot",
+    "core/game.gd",
+    "core/graphics_settings.gd"
+  ],
+  "75": [
+    "core/game.gd",
+    "chapters/euphrosyne/euphrosyne_chapter.gd",
+    "chapters/vera/vera.gd",
+    "chapters/transitions/chapter_handoff.gd"
+  ],
+  "76": [
+    "core/graphics_settings.gd",
+    "Menu/settings menu/settings.gd",
+    "docs/optimization.md"
+  ],
+  "77": [
+    "docs/optimization.md",
+    "export_presets.cfg",
+    "tools/export/refresh.py"
+  ],
+  "78": [
+    "chapters/vera/scripts/locomotion.gd",
+    "chapters/vera/scripts/enemy.gd",
+    "chapters/vera/scripts/ally.gd"
+  ],
+  "79": [
+    "chapters/marina/scripts/puzzle_host.gd",
+    "chapters/marina/scripts/puzzle_window.gd",
+    "chapters/marina/framed/framed_puzzle.gd"
+  ],
+  "80": [
+    "chapters/transitions/chapter_handoff.gd",
+    "chapters/marina/scripts/puzzle_host.gd",
+    "chapters/vera/scripts/enemy.gd"
+  ],
+  "81": [
+    "presentation/ONA.md"
+  ],
+  "82": [
+    "chapters/marina/tools/smoke_test.gd",
+    "chapters/vera/tools/smoke_test.gd",
+    "export_presets.cfg"
+  ],
+  "83": [
+    "Menu/credits/credits_text.gd",
+    "Menu/credits/credits.tscn"
+  ],
+  "84": []
+}
