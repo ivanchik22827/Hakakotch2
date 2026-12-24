@@ -1,8 +1,8 @@
 # ОНА
 
-**EN.** ONA is a narrative 3D adventure about memory and three Belarusian women, built with Godot 4.7.2 by team **Шустрый хог 2.6** for a 2026 hackathon.
+**EN.** ONA is a narrative 3D adventure about memory and three Belarusian women, built with Godot 4.7.2 by team **Шустрый хог 2.6**. The project won **1st place** at the 2026 BGUIR hackathon.
 
-**RU.** Сюжетное 3D-приключение о памяти, доверии и трёх исторических пространствах: Сельце, оккупированном Витебске и орбитальной станции.
+**RU.** Сюжетное 3D-приключение о памяти, доверии и трёх исторических пространствах: Сельце, оккупированном Витебске и орбитальной станции. Проект занял **1-е место** на хакатоне БГУИР (2026).
 
 ## Основные особенности
 
